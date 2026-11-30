@@ -37,7 +37,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
 | OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta`, 한↔영 번역음과 저장 자막. 재현된 수량·금액 오류에 대한 경고와 정상 기간·금액의 비교를 확인. ⚠️ 번역 정확도, 실제 장치 청취, 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
-| 화장품 전문 통역 | `translation/specialist-provider.ts`, `/api/translation/specialist/*` | 독립 Chromium 2세션의 LIVE 합성 음성으로 번역음 신호·재생·자막 저장·회의 종료·회의록 양측 승인 확인. 문장 번역 요청 2.8–3.3초. 종료·서비스 실패·긴 발화·용어집 경합 회귀 통과. ⚠️ 실제 사람의 청취와 전체 지연 평가는 남음 |
+| 화장품 전문 통역 | `translation/specialist-provider.ts`, `/api/translation/specialist/*` | 로컬 LIVE의 독립 Chromium 2세션·합성 음성으로 번역음 신호·재생·자막 저장·회의 종료·회의록 양측 승인 확인. 문장 번역 요청 2.8–3.3초. 종료·서비스 실패·긴 발화·용어집 경합 회귀 통과. ⚠️ 실제 사람의 청취와 전체 지연 평가는 남음 |
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
