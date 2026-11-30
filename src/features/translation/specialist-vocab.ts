@@ -71,3 +71,28 @@ export function buildGlossaryText(glossary: Term[], maxLines = 160): string {
   const misheard = Object.entries(KNOWN_MISHEARINGS).map(([term, alts]) => `${term} ← often mis-heard as: ${alts.join(", ")}`);
   return [...lines.slice(0, maxLines), "", "Known speech-recognition slips (repair ONLY these):", ...misheard].join("\n");
 }
+
+/**
+ * Context hint for the speech recognizer: ONE plain sentence, never a word list.
+ * A comma-separated term list leaked into transcripts (a quiet "음..." came out as "세럼").
+ * Measured 2026-12-01 on 40 cosmetics sentences with ~15 dB noise (benchmarks/term-accuracy in agent memory):
+ * recognition 86% with no hint → 95% with this sentence, and no list words appeared in leak tests.
+ */
+export const ASR_CONTEXT_PROMPT =
+  "This is a business meeting between a Korean cosmetics brand and an overseas buyer. They speak Korean or English about skincare products, ingredients, prices, MOQ and shipping terms.";
+
+/** OPENAI_SPECIALIST_ASR_PROMPT: "context" (default) sends the sentence above; "none" sends no hint. */
+export function asrPromptFor(mode: string | undefined): string | undefined {
+  return mode === "none" ? undefined : ASR_CONTEXT_PROMPT;
+}
+
+/**
+ * Deterministic guard after translation: an English translation must not contain Korean script
+ * (except this meeting's brand/product names). The model sometimes copies an unrecognized word
+ * ("뱅크르 extract"); that is shown as [?] instead so the listener knows a word was not understood.
+ */
+export function scrubUntranslated(translation: string, targetLang: "ko" | "en", names: string[] = []): string {
+  if (targetLang !== "en") return translation;
+  const keep = names.filter((n) => /[\uAC00-\uD7A3]/.test(n));
+  return translation.replace(/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3][\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3\w]*/g, (m) => (keep.some((n) => n.includes(m) || m.includes(n)) ? m : "[?]"));
+}

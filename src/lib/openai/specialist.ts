@@ -2,16 +2,19 @@ import "server-only";
 import OpenAI from "openai";
 import { env } from "@/config/env";
 import { AppError } from "@/lib/errors";
+import { asrPromptFor, scrubUntranslated } from "@/features/translation/specialist-vocab";
 
 /**
  * Specialist (accuracy-first) interpreting pipeline, server side:
  *   1. realtime TRANSCRIPTION session with a cosmetics/trade vocabulary prompt (browser connects by WebRTC)
  *   2. per-utterance translation with a cosmetics B2B interpreter instruction + glossary + recent context
  *   3. speech synthesis of the translation (played locally by the listener only)
- * The realtime transcription session receives no vocabulary prompt; the full glossary is applied only
- * during translation so recognizer context cannot leak into the transcript. Events are conversation.item.input_audio_transcription.*.
+ * The recognizer never receives a vocabulary LIST (it leaked into transcripts). It may receive one plain
+ * context sentence (OPENAI_SPECIALIST_ASR_PROMPT=context, default), which measurably helps in noise; the
+ * glossary itself is applied only during translation. Events are conversation.item.input_audio_transcription.*.
  */
 export async function createSpecialistTranscriptionSecret(safetyId: string) {
+  const asrPrompt = asrPromptFor(env.specialistAsrPrompt);
   const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json", "OpenAI-Safety-Identifier": safetyId },
@@ -23,7 +26,7 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
             // No fixed language: participants may speak Korean or English; the translator detects it.
             // Keep ASR independent from the translation glossary. A comma-separated
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
-            transcription: { model: env.specialistTranscribeModel },
+            transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
             noise_reduction: { type: "near_field" },
             turn_detection: { type: "server_vad", silence_duration_ms: 650, prefix_padding_ms: 300 },
           },
@@ -39,9 +42,15 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
 const SYSTEM = `You are a professional interpreter for B2B cosmetics export meetings between Korean brands (exporters) and overseas buyers.
 The input is a live speech-recognition transcript of ONE utterance and may contain mis-heard words.
 1) Detect the spoken language (ko or en).
-2) Repair mis-heard words ONLY when the garbled word sounds like a glossary term, a listed known recognition slip, or one of this meeting's names, and the context fits (e.g. 때럼/대럼 → 세럼, 나이어마이디 → 나이아신아마이드). Do NOT replace a garbled word with an ordinary word you think fits the meaning; if it cannot be repaired this way, keep the closest literal reading and add [?] after it. Never guess.
-3) Translate into the listener's language as a skilled business interpreter would: natural, polite, concise; use the glossary's standard industry terms (e.g. 세럼 → serum, 병풀 추출물 → Centella Asiatica extract, 단가 → unit price).
-Hard rules: keep every number, quantity, unit, price, currency, date, Incoterm and certification exactly; never add facts, opinions or politeness that changes meaning; keep brand and product names as written.
+2) Repair recognition errors, but never invent:
+   a. A garbled word may be repaired to a glossary term, a listed known recognition slip, or one of this meeting's names when it sounds alike (about one or two syllables or letters differ) AND the surrounding words fit that term (e.g. 히알루롱산 → 히알루론산 next to 보습; 때럼 → 세럼).
+   b. Certification, regulatory and trade abbreviations are a closed set: CPNP, CGMP, GMP, ISO 22716, FDA, MoCRA, OEM, ODM, MOQ, SKU, FOB, CIF, EXW, DDP, T/T, L/C, SPF, PA. In a certification, regulation or trade context, an unknown abbreviation one or two letters away from one of these is that abbreviation (e.g. CMGP → CGMP).
+   c. Any other word that is not a real word in that language and cannot be repaired by (a) or (b) must NOT be transliterated or turned into a made-up name. Keep it as heard followed by [?] in corrected_source, and write [?] in its place in the translation. Never pick an ordinary word from meaning alone.
+3) Translate into the listener's language as a skilled business interpreter would: natural, polite, concise.
+   - Into English: use the glossary's standard industry terms (e.g. 병풀 추출물 → Centella Asiatica extract, 단가 → unit price).
+   - Into Korean: write product types, ingredients, claims and sales channels with the Korean terms Korean cosmetics professionals use (e.g. cleansing balm → 클렌징 밤, lotion → 로션, bakuchiol → 바쿠치올, online marketplace → 온라인 마켓플레이스). Do not leave such English words untranslated. Keep abbreviations (MOQ, FOB, CPNP, SKU) and this meeting's brand and product names as written.
+Hard rules: keep every number, quantity, unit, price, currency, date, Incoterm and certification exactly; never add facts, opinions or politeness that changes meaning.
+The translation must be written entirely in the listener's language: never copy words in the other language's script into it, except brand and product names and abbreviations; an unrepairable word becomes [?].
 If the utterance is already in the listener's language, the translation is the corrected text unchanged.
 Return JSON only.`;
 
@@ -66,7 +75,7 @@ export async function translateUtterance(input: { text: string; targetLang: "ko"
     text: { format: { type: "json_schema", name: "interpretation", schema: SCHEMA as unknown as Record<string, unknown>, strict: true } },
   } as OpenAI.Responses.ResponseCreateParamsNonStreaming);
   const out = JSON.parse(res.output_text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
-  return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: out.translation.trim() };
+  return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
 }
 
 export async function synthesizeSpeech(text: string, lang: "ko" | "en") {

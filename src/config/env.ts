@@ -26,6 +26,8 @@ export const env = {
   get summaryModel() { return process.env.OPENAI_SUMMARY_MODEL ?? ""; },
   /** Specialist interpreting: prompt-capable realtime transcription, utterance translator, speech synthesis. */
   get specialistTranscribeModel() { return process.env.OPENAI_SPECIALIST_TRANSCRIBE_MODEL || "gpt-4o-transcribe"; },
+  /** "context" (default): one-sentence meeting context for the recognizer; "none": no hint. */
+  get specialistAsrPrompt() { return process.env.OPENAI_SPECIALIST_ASR_PROMPT || "context"; },
   get specialistModel() { return process.env.OPENAI_SPECIALIST_MODEL || "gpt-5.4-mini"; },
   get ttsModel() { return process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts"; },
   get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "alloy"; },
