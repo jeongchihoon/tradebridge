@@ -17,6 +17,7 @@ import * as requests from "@/lib/services/requests";
 import * as admin from "@/lib/services/admin";
 import * as assistant from "@/lib/services/assistant";
 import * as auth from "@/lib/services/auth";
+import * as testing from "@/lib/services/testing";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -71,6 +72,7 @@ export const ops = {
   "meetings.get": op("GET", "/api/meetings/:id", id, (ctx, i) => meetings.getMeeting(ctx, i)),
   "meetings.translateRequest": op("POST", "/api/meetings/:id/request-translation", S.requestTranslationSchema, (ctx, i) => meetings.translateRequest(ctx, i)),
   "auth.localTestLogin": op("POST", "/api/auth/local-test-login", S.localTestLoginSchema, (ctx, i) => auth.localTestLogin(ctx, i)),
+  "testing.quickMeeting": op("POST", "/api/testing/quick-meeting", S.empty, (ctx) => testing.quickTestMeeting(ctx)),
   "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),

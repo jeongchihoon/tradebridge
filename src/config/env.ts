@@ -31,7 +31,9 @@ export const env = {
   get summaryDailyCap() { return Number(process.env.SUMMARIES_PER_USER_PER_DAY || 30); },
   get assistantModel() { return process.env.OPENAI_ASSISTANT_MODEL || process.env.OPENAI_SUMMARY_MODEL || ""; },
   get assistantDailyCap() { return Number(process.env.ASSISTANT_QUESTIONS_PER_USER_PER_DAY || 60); },
-  get localTestLoginEnabled() { return process.env.LOCAL_TEST_LOGIN_ENABLED === "true" && !process.env.VERCEL; },
+  /** Explicit opt-in to allow the temporary test login on a hosted deployment (e.g. Vercel) for live trials. */
+  get hostedTestLoginAllowed() { return process.env.TEST_LOGIN_ALLOW_HOSTED === "true"; },
+  get localTestLoginEnabled() { return process.env.LOCAL_TEST_LOGIN_ENABLED === "true" && (!process.env.VERCEL || this.hostedTestLoginAllowed); },
   get localTestPassword() { return process.env.LOCAL_TEST_LOGIN_PASSWORD ?? ""; },
   get testAccountPassword() { return process.env.TEST_ACCOUNT_PASSWORD ?? ""; },
 };

@@ -16,8 +16,8 @@ export const localTestAuth: LocalTestAuthProvider = {
     const origin = requestHeaders.get("origin");
     const hostname = new URL(`http://${host || "invalid"}`).hostname;
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
-    if (!env.localTestLoginEnabled || !env.localTestPassword || !env.testAccountPassword || !local || !origin || new URL(origin).host !== host) {
-      throw new AppError("FORBIDDEN", "임시 로그인은 이 Mac의 테스트 화면에서만 사용할 수 있습니다.");
+    if (!env.localTestLoginEnabled || !env.localTestPassword || !env.testAccountPassword || !(local || env.hostedTestLoginAllowed) || !origin || new URL(origin).host !== host) {
+      throw new AppError("FORBIDDEN", "임시 로그인은 테스트용으로 허용된 화면에서만 사용할 수 있습니다.");
     }
     const previous = attempts.get(account);
     const attempt = previous && previous.until > Date.now() ? previous : { count: 0, until: Date.now() + 600000 };

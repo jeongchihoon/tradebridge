@@ -62,6 +62,7 @@
 | `POST` | `/api/meeting-requests` | `meetings.request` | companyId, buyerId, productIds, message, proposals, replacementForMeetingId |
 | `POST` | `/api/meetings/:id/request-translation` | `meetings.translateRequest` | id, language(선택). 참가자·관리자만 원문 번역 조회 |
 | `POST` | `/api/auth/local-test-login` | `auth.localTestLogin` | account, password. 명시적으로 활성화한 로컬 서버의 임시 테스트 로그인 |
+| `POST` | `/api/testing/quick-meeting` | `testing.quickMeeting` | (없음) — 임시 로그인이 켜진 서버에서만, 테스트 계정 두 개(한울랩↔Maple Glow)가 바로 들어갈 확정 회의를 찾거나 만들어 반환 |
 | `POST` | `/api/meetings/:id/actions` | `meetings.act` | id, action, proposalId, proposals, reason, noShowParty |
 | `GET` | `/api/meetings/:id/replacements` | `meetings.replacements` | id |
 | `GET` | `/api/meetings/:meetingId/messages` | `messages.list` | meetingId |

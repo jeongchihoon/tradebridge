@@ -20,9 +20,15 @@ export function LocalTestLogin() {
     setError("");
     try {
       await session.loginLocalTest?.(account, password);
+      // Both test accounts land in the same scheduled test meeting so two people can meet immediately.
+      let target = "/app";
+      try {
+        const { meetingId } = await session.client.call("testing.quickMeeting", {});
+        target = `/app/meetings/${meetingId}/room`;
+      } catch { /* fall back to Home if the quick meeting is unavailable */ }
       // Recreate the browser auth client from the newly issued server cookie.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A new Supabase cookie needs a fresh browser auth client.
-      window.location.assign("/app");
+      window.location.assign(target);
     } catch {
       setError(tx({ ko: "로그인하지 못했습니다. 임시 비밀번호를 확인해 주세요. 여러 번 시도했다면 잠시 후 다시 해 주세요.", en: "Could not sign in. Check the temporary password. If you tried several times, wait before trying again." }));
     } finally { setBusy(false); }
@@ -30,7 +36,7 @@ export function LocalTestLogin() {
   return (
     <section className="mt-6 border-t pt-5">
       <h2 className="text-lg font-semibold">{tx({ ko: "실제 연결 테스트", en: "Live connection test" })}</h2>
-      <p className="mt-1 text-[15px] text-muted-foreground">{tx({ ko: "기업과 바이어로 각각 로그인해 같은 미팅을 시험합니다. 두 번째 역할은 시크릿 창에서 열어 주세요.", en: "Sign in on each side to test the same meeting. Open the second role in a private window." })}</p>
+      <p className="mt-1 text-[15px] text-muted-foreground">{tx({ ko: "기업과 바이어가 각자 로그인하면 같은 테스트 회의 방으로 바로 들어갑니다. 같은 컴퓨터라면 두 번째 역할은 시크릿 창에서 열어 주세요.", en: "When the company and the buyer each sign in, both go straight into the same test meeting room. On one computer, open the second role in a private window." })}</p>
       <form onSubmit={submit} className="mt-4 space-y-4">
         <Field label={tx({ ko: "임시 아이디", en: "Temporary account" })} htmlFor="test-account">
           <Select id="test-account" value={account} disabled={!mounted || busy} onChange={(event) => setAccount(event.target.value as "1234" | "5678")}>
