@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primit
 import { Button } from "@/components/ui/button";
 import { DemoBadge, MatchReasons, MeetingStatusBadge, PageHeader, ProductImage, ScorePill, StatCard, useFmt } from "@/components/shared";
 import { PENDING_RESPONSE, UPCOMING } from "@/features/meetings/state-machine";
+import { GettingStarted } from "@/features/help/getting-started";
 import { REWARD_STATUS_LABELS } from "@/config/catalog";
 
 export function BuyerDashboard() {
@@ -28,8 +29,9 @@ export function BuyerDashboard() {
 
   return (
     <div>
-      <PageHeader title={tx({ ko: "바이어 대시보드", en: "Buyer dashboard" })} description={tx({ ko: "추천과 수치는 저장된 데이터 기준입니다.", en: "Recommendations and figures come from stored data." })}
+      <PageHeader title={tx({ ko: "홈", en: "Home" })} description={tx({ ko: "답해야 할 미팅 요청과 다가오는 일정을 한눈에 봅니다.", en: "Meeting requests to answer and what's coming up." })}
         actions={<Button asChild><Link href="/app/marketplace">{tx({ ko: "제품 탐색", en: "Browse products" })}</Link></Button>} />
+      <GettingStarted />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label={tx({ ko: "받은 미팅 요청", en: "Requests to answer" })} value={meetings.data ? received.length : "–"} icon={Inbox} />
         <StatCard label={tx({ ko: "예정 미팅", en: "Upcoming meetings" })} value={meetings.data ? upcoming.length : "–"} icon={CalendarClock} />

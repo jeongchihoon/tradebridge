@@ -16,7 +16,7 @@ export function NotificationsView() {
   const emailLabel = (s: string) => s === "SIMULATED" ? tx({ ko: "이메일 모의 발송 (DEMO)", en: "Email simulated (DEMO)" }) : s === "SENT" ? tx({ ko: "이메일 발송됨", en: "Email sent" }) : s === "FAILED" ? tx({ ko: "이메일 실패", en: "Email failed" }) : tx({ ko: "이메일 미발송", en: "No email" });
   return (
     <div>
-      <PageHeader title={tx({ ko: "알림 센터", en: "Notifications" })} actions={<Button variant="outline" size="sm" onClick={() => readAll.mutate({})}>{tx({ ko: "모두 읽음", en: "Mark all read" })}</Button>} />
+      <PageHeader title={tx({ ko: "알림", en: "Notifications" })} actions={<Button variant="outline" size="sm" onClick={() => readAll.mutate({})}>{tx({ ko: "모두 읽음", en: "Mark all read" })}</Button>} />
       <QueryState q={q}>{(list) => (
         <Card className="divide-y">
           {list.map((n) => (

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DemoBadge, EmptyState, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, StatCard, useFmt } from "@/components/shared";
 import { countryName } from "@/config/catalog";
 import { PENDING_RESPONSE, UPCOMING } from "@/features/meetings/state-machine";
+import { GettingStarted } from "@/features/help/getting-started";
 import { DealStageChart } from "./deal-chart";
 
 export function ExporterDashboard() {
@@ -32,19 +33,20 @@ export function ExporterDashboard() {
 
   return (
     <div>
-      <PageHeader title={tx({ ko: "수출기업 대시보드", en: "Exporter dashboard" })} description={tx({ ko: "모든 수치는 저장된 데이터에서 계산됩니다.", en: "All figures are computed from stored data." })}
+      <PageHeader title={tx({ ko: "홈", en: "Home" })} description={tx({ ko: "오늘 확인할 일과 잘 맞는 바이어를 보여드립니다.", en: "What needs your attention today and your best-matching buyers." })}
         actions={<><Button variant="outline" asChild><Link href="/app/products/new">{tx({ ko: "제품 등록", en: "Add product" })}</Link></Button><Button asChild><Link href="/app/buyers">{tx({ ko: "바이어 찾기", en: "Find buyers" })}</Link></Button></>} />
+      <GettingStarted />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label={tx({ ko: "등록 제품", en: "Products" })} value={products.data?.length ?? "–"} icon={Package} />
-        <StatCard label={tx({ ko: "추천 바이어 (60점+)", en: "Recommended buyers (60+)" })} value={recs.data ? goodRecs.length : "–"} icon={Users} />
-        <StatCard label={tx({ ko: "응답 대기 미팅", en: "Pending requests" })} value={meetings.data ? pending.length : "–"} icon={Inbox} hint={tx({ ko: `전체 ${ms.length}건`, en: `${ms.length} total` })} />
+        <StatCard label={tx({ ko: "잘 맞는 바이어", en: "Well-matched buyers" })} value={recs.data ? goodRecs.length : "–"} icon={Users} />
+        <StatCard label={tx({ ko: "답변 기다리는 미팅", en: "Awaiting reply" })} value={meetings.data ? pending.length : "–"} icon={Inbox} hint={tx({ ko: `전체 ${ms.length}건`, en: `${ms.length} total` })} />
         <StatCard label={tx({ ko: "예정 미팅", en: "Upcoming meetings" })} value={meetings.data ? upcoming.length : "–"} icon={CalendarClock} />
         <StatCard label={tx({ ko: "진행 중 거래", en: "Active deals" })} value={deals.data ? activeDeals.length : "–"} icon={Handshake} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex-row items-center justify-between"><CardTitle>{tx({ ko: "추천 바이어", en: "Recommended buyers" })}</CardTitle><Link href="/app/buyers" className="text-xs text-accent hover:underline">{tx({ ko: "전체 보기", en: "View all" })}</Link></CardHeader>
+          <CardHeader className="flex-row items-center justify-between"><CardTitle>{tx({ ko: "우리 제품과 잘 맞는 바이어", en: "Buyers that fit your products" })}</CardTitle><Link href="/app/buyers" className="text-xs text-accent hover:underline">{tx({ ko: "전체 보기", en: "View all" })}</Link></CardHeader>
           <CardContent className="divide-y p-0">
             {(recs.data ?? []).slice(0, 5).map((r) => {
               const b = buyers.data?.find((x) => x.id === r.buyerId);
@@ -64,7 +66,7 @@ export function ExporterDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>{tx({ ko: "해야 할 후속 업무", en: "Follow-up tasks" })}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{tx({ ko: "할 일", en: "To-do" })}</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {openTasks.length === 0 && <p className="text-sm text-muted-foreground">{tx({ ko: "남은 업무가 없습니다.", en: "No open tasks." })}</p>}
             {openTasks.slice(0, 7).map((t) => (
@@ -91,7 +93,7 @@ export function ExporterDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>{tx({ ko: "최근 바이어 활동", en: "Recent buyer activity" })}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{tx({ ko: "최근 바이어 소식", en: "Recent buyer activity" })}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {activity.map((m) => (
               <Link key={m.id} href={`/app/meetings/${m.id}`} className="flex items-center justify-between gap-2 text-sm hover:underline">
@@ -103,7 +105,7 @@ export function ExporterDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>{tx({ ko: "거래 진행 현황", en: "Deal pipeline" })}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{tx({ ko: "거래 단계별 현황", en: "Deals by stage" })}</CardTitle></CardHeader>
           <CardContent>{deals.data && <DealStageChart deals={deals.data} />}</CardContent>
         </Card>
       </div>

@@ -33,7 +33,10 @@ tests/ e2e/ docs/
 ```
 
 ## 2. 디자인 원칙
-- 밝은 회색 배경 + 흰 카드, 딥 네이비(`--primary`) 강조. 색은 반드시 `globals.css` 토큰(`bg-primary`, `text-muted-foreground`, `bg-danger-soft` …)으로.
+- **대상 사용자 = 옆에 도와줄 사람 없이 처음 쓰는 중소 수출기업 담당자.** 애플·구글 같은 정석적이고 차분한 UI. 유행하는(MZ) 표현·개발자스러운 화면 금지.
+- 밝은 회색(#f5f5f7) 배경 + 흰 카드, 파란색 하나(`--primary` #0066cc)만 강조. 색은 반드시 `globals.css` 토큰(`bg-primary`, `text-muted-foreground`, `bg-danger-soft` …)으로.
+- 본문 15px 이상, 버튼·입력 높이 40px 이상. 화면 제목/설명은 "이 화면에서 무엇을 하는지"를 쉬운 말로. `EXPORTER`, `UTC`, ID, "규칙 기반" 같은 내부 용어·코드를 화면에 노출하지 않는다 (역할은 `<RoleName>`).
+- 혼자 쓸 수 있게: 새 화면은 `src/features/help/guides.ts`에 사용법(단계·버튼 이름)을 추가한다 — 같은 내용이 '이 화면 사용법' 버튼, 사용법 센터(`/app/help`), 홈의 '시작하기', AI 도우미 답변 근거로 쓰인다.
 - 새 UI는 `components/ui` + `components/shared`를 재사용. 버튼·입력·카드·배지·테이블·모달을 새로 만들지 않는다.
 - 모든 목록/상세는 로딩·빈 상태·오류 상태를 가진다 (`QueryState`, `EmptyState`, `ErrorState`).
 - 이모지·과한 그라데이션·애니메이션 금지. 가상 데이터는 `DemoBadge`로 표시.

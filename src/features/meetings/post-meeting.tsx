@@ -5,7 +5,7 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, CardContent, Input, Textarea } from "@/components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { EmptyState, useFmt } from "@/components/shared";
+import { EmptyState, useFmt, RoleName } from "@/components/shared";
 import { TRADE_TERM_LABELS } from "@/config/catalog";
 import type { Locale, Meeting, MeetingSummary, SummaryItem, TradeTermField, TranscriptSegment, TranslationIssue } from "@/types/domain";
 import { cn } from "@/lib/utils";
@@ -142,7 +142,7 @@ export function SegmentRow({ seg, issues, highlight, onIssue }: { seg: Transcrip
   const lang = tx({ ko: "ko", en: "en" }) as Locale;
   return (
     <div id={`seg-${seg.id}`} className={cn("rounded-md border p-3", highlight && "border-accent bg-primary-soft/40", issues.some((i) => i.status !== "DISMISSED") && "border-danger/40")} data-testid="segment">
-      <div className="mb-1 flex items-center gap-2 text-[11px] text-muted-foreground"><Badge tone={seg.speakerRole === "EXPORTER" ? "primary" : "default"}>{seg.speakerRole}</Badge>{seg.sourceLang.toUpperCase()} → {seg.targetLang.toUpperCase()}<span>{Math.round(seg.offsetMs / 1000)}s</span></div>
+      <div className="mb-1 flex items-center gap-2 text-[11px] text-muted-foreground"><Badge tone={seg.speakerRole === "EXPORTER" ? "primary" : "default"}><RoleName role={seg.speakerRole} /></Badge>{seg.sourceLang.toUpperCase()} → {seg.targetLang.toUpperCase()}<span>{Math.round(seg.offsetMs / 1000)}s</span></div>
       <p className="text-sm text-muted-foreground">{seg.sourceText}</p>
       <p className={cn("mt-1 text-sm font-medium", seg.correctedText && "line-through decoration-danger/60 opacity-70")}>{seg.translatedText}</p>
       {seg.correctedText && <p className="mt-1 text-sm font-medium text-success">✓ {seg.correctedText} <span className="text-[10px] font-normal">({tx({ ko: "용어 정정 자막", en: "glossary-corrected" })})</span></p>}
@@ -233,7 +233,7 @@ function TasksPanel({ meeting }: { meeting: Meeting }) {
         <label key={t.id} className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={t.done} onChange={(e) => update.mutate({ id: t.id, done: e.target.checked })} disabled={actor!.role === "ADMIN"} />
           <span className={cn("flex-1", t.done && "line-through text-muted-foreground")}>{t.title}</span>
-          <Badge tone="outline">{t.ownerRole}</Badge><span className="text-xs text-muted-foreground">{f.d(t.dueDate)}</span>
+          <Badge tone="outline"><RoleName role={t.ownerRole} /></Badge><span className="text-xs text-muted-foreground">{f.d(t.dueDate)}</span>
         </label>
       ))}
       {list.length === 0 && <p className="text-sm text-muted-foreground">-</p>}

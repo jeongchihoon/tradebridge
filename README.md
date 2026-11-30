@@ -96,6 +96,7 @@ npm run dev
 | `OPENAI_TRANSCRIPTION_MODEL` | 원문 자막 모델, 기본 `gpt-realtime-whisper` | - |
 | `OPENAI_SUMMARY_MODEL` | Responses API 회의록 모델 (JSON Schema 지원 모델) | - |
 | `TRANSLATION_SESSIONS_PER_USER_PER_DAY` / `SUMMARIES_PER_USER_PER_DAY` | 비용 상한 (기본 20 / 30) | - |
+| `OPENAI_ASSISTANT_MODEL` / `ASSISTANT_QUESTIONS_PER_USER_PER_DAY` | AI 도우미 모델(기본: 회의록 모델) / 일일 질문 상한(기본 60) | - |
 | `RESEND_API_KEY` / `EMAIL_FROM` | 이메일 알림 | resend.com → API Keys / 인증된 도메인 주소 |
 | `CRON_SECRET` | `/api/cron/sweep` 보호 (Vercel Cron) | 임의의 긴 난수 |
 
@@ -103,8 +104,9 @@ npm run dev
 1. 프로젝트 생성 → 위 키 복사
 2. 마이그레이션 실행 (둘 중 하나)
    - Supabase CLI: `supabase link --project-ref <ref>` 후 `supabase db push`
-   - 또는 SQL Editor에 `supabase/migrations/20261130000000_init.sql` 붙여넣고 실행
-3. (선택) 가상 카탈로그 로드: SQL Editor에서 `supabase/seed.sql` 실행
+   - 또는 SQL Editor에서 `supabase/migrations/` 파일을 **이름 순서대로** 실행 (`…_init.sql` → `…_grants.sql`)
+   - `_grants.sql`은 필수: 최신 Supabase 프로젝트는 새 테이블에 권한을 자동 부여하지 않아 없으면 서버 키로도 `42501 permission denied`
+3. (선택) 가상 카탈로그 로드: `npm run db:seed:live` (`.env.local`의 secret key로 upsert) 또는 SQL Editor에서 `supabase/seed.sql` 실행
 4. Auth → URL Configuration: Site URL과 Redirect URL에 배포 주소 `/login` 추가. 이메일 확인 사용 권장
 5. 첫 관리자 지정 (앱에서 불가, SQL로만):
    ```sql
@@ -152,8 +154,11 @@ git push -u origin main
 | 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 36개 테스트 통과 |
 | lint / typecheck / build | ✅ 통과 |
 | LIVE: 키 없을 때 설정 오류 표시·503 반환 | ✅ 검증 |
-| LIVE: Supabase Auth/DB/Storage, LiveKit, OpenAI 통역·회의록, Resend | ⚠️ **코드 작성 완료, 실제 키가 없어 실행 검증 안 됨** |
-| SQL Migration / seed | ⚠️ PostgreSQL 파서로 **문법만 검증**. 실제 DB 적용·RLS 동작은 미검증 |
+| LIVE 키 확인 (2026-11-30) | ✅ OpenAI 통역 client secret 발급(`value` 필드)·회의록 모델 JSON Schema 응답, LiveKit 서버 API, Resend 발송, Supabase 관리자 API |
+| SQL Migration / seed | ✅ 실제 Supabase 프로젝트에 적용(init + grants), 카탈로그 시드 로드, publishable key 직접 접근 차단 확인 |
+| LIVE: 로그인 → 대시보드 → 매칭 → 미팅 요청 저장 → 알림 | ✅ 실제 Supabase로 확인 (이메일은 Resend 테스트 도메인이라 계정 소유자 외 수신자는 `FAILED` 기록) |
+| LIVE: 회원가입 이메일 확인, Storage 업로드, LiveKit 2인 통화, 실시간 통역, OpenAI 회의록, RLS 정책별 동작 | ⚠️ 앱 화면에서 아직 실행 검증 안 됨 (LiveKit 토큰 발급 API는 ✅) |
+| 처음 쓰는 사용자 지원: 홈 '시작하기' 단계, 화면별 '이 화면 사용법', 사용법 센터 `/app/help`, AI 도우미(DEMO 안내 검색 / LIVE OpenAI) | ✅ 브라우저 확인 (LIVE 도우미 실제 OpenAI 응답 포함) · 안내 영상은 ⬜ |
 
 자세한 내용은 [docs/ROADMAP.md](docs/ROADMAP.md)를 참고하세요.
 

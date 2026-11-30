@@ -18,7 +18,7 @@ export function ProductListView() {
   const products = useOp("products.list", { companyId: actor!.companyId!, q: q || undefined, category: cat || undefined });
   return (
     <div>
-      <PageHeader title={tx({ ko: "제품 관리", en: "Products" })} description={tx({ ko: "등록한 제품의 공개 여부와 공급 조건을 관리합니다.", en: "Manage listings, visibility and supply terms." })}
+      <PageHeader title={tx({ ko: "제품", en: "Products" })} description={tx({ ko: "바이어에게 보여줄 제품을 등록하고 고칩니다. '공개'로 둔 제품만 바이어에게 보입니다.", en: "Add and edit the products buyers see. Only public products are visible." })}
         actions={<Button asChild data-testid="new-product"><Link href="/app/products/new"><Plus />{tx({ ko: "제품 등록", en: "Add product" })}</Link></Button>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <SearchInput value={q} onChange={setQ} placeholder={tx({ ko: "제품명·성분 검색", en: "Search name or ingredient" })} />

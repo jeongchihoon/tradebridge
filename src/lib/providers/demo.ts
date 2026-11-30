@@ -1,4 +1,5 @@
-import type { NotificationProvider, SummaryProvider } from "./types";
+import type { AssistantProvider, NotificationProvider, SummaryProvider } from "./types";
+import { guidesForPath, pick, searchGuides } from "@/features/help/guides";
 import { buildRuleSummary } from "@/features/summaries/rules";
 
 /** DEMO: never sends real email. Records a SIMULATED delivery in notification history. */
@@ -13,5 +14,24 @@ export const ruleSummaryProvider: SummaryProvider = {
   name: "DEMO_RULES",
   async summarize(input) {
     return buildRuleSummary(input);
+  },
+};
+
+/** DEMO helper: answers from the built-in usage guides (keyword retrieval, no AI call). */
+export const ruleAssistantProvider: AssistantProvider = {
+  name: "DEMO_RULES",
+  async answer({ question, role, locale, page }) {
+    const found = searchGuides(question, role, page);
+    const list = found.length ? found : guidesForPath(page, role);
+    const top = list[0];
+    if (!top) {
+      return { source: "RULES", guideIds: [], answer: locale === "en" ? "I couldn't find a guide for that. Try words like \"product\", \"meeting\" or \"quote\", or open Help to see every guide." : "관련 안내를 찾지 못했어요. '제품', '미팅', '견적'처럼 짧은 단어로 다시 물어보시거나, 사용법 화면에서 전체 안내를 확인해 주세요." };
+    }
+    const lines = [
+      found.length ? pick(top.summary, locale) : (locale === "en" ? "Here is how this page works:" : "이 화면은 이렇게 사용합니다.") + "\n" + pick(top.summary, locale),
+      "",
+      ...top.steps.map((s, i) => `${i + 1}. ${pick(s.title, locale)} — ${pick(s.body, locale)}`),
+    ];
+    return { source: "RULES", guideIds: list.slice(0, 3).map((g) => g.id), answer: lines.join("\n") };
   },
 };

@@ -15,6 +15,7 @@ import * as room from "@/lib/services/room";
 import * as deals from "@/lib/services/deals";
 import * as requests from "@/lib/services/requests";
 import * as admin from "@/lib/services/admin";
+import * as assistant from "@/lib/services/assistant";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ export const ops = {
 
   "meetings.list": op("GET", "/api/meetings", S.empty, (ctx) => meetings.listMeetings(ctx)),
   "meetings.get": op("GET", "/api/meetings/:id", id, (ctx, i) => meetings.getMeeting(ctx, i)),
+  "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),
   "meetings.replacements": op("GET", "/api/meetings/:id/replacements", id, (ctx, i) => meetings.suggestReplacements(ctx, i)),

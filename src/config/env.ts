@@ -29,6 +29,8 @@ export const env = {
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },
   get translationDailyCap() { return Number(process.env.TRANSLATION_SESSIONS_PER_USER_PER_DAY || 20); },
   get summaryDailyCap() { return Number(process.env.SUMMARIES_PER_USER_PER_DAY || 30); },
+  get assistantModel() { return process.env.OPENAI_ASSISTANT_MODEL || process.env.OPENAI_SUMMARY_MODEL || ""; },
+  get assistantDailyCap() { return Number(process.env.ASSISTANT_QUESTIONS_PER_USER_PER_DAY || 60); },
 };
 
 export type IntegrationKey = "supabase" | "livekit" | "openaiTranslation" | "openaiSummary" | "resend";

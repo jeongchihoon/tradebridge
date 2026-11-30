@@ -9,7 +9,7 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { ErrorState, LoadingRows, useFmt } from "@/components/shared";
+import { ErrorState, LoadingRows, useFmt, RoleName } from "@/components/shared";
 import { ConsentCard } from "@/features/meetings/meeting-detail";
 import { SegmentRow, TermsPanel } from "@/features/meetings/post-meeting";
 import type { Locale, Meeting, Role, TranscriptSegment, TranslationIssue } from "@/types/domain";
@@ -83,7 +83,17 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
         <h1 className="mb-3 text-xl font-semibold">{tx({ ko: "입장 전 카메라·마이크 확인", en: "Check camera & microphone" })}</h1>
         <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-900">
           <video ref={videoRef} autoPlay playsInline muted className={cn("size-full -scale-x-100 object-cover", !sel.camOn && "invisible")} />
-          {(!stream || !sel.camOn) && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">{err ? tx({ ko: `카메라를 사용할 수 없습니다: ${err}`, en: `Camera unavailable: ${err}` }) : tx({ ko: "카메라 꺼짐", en: "Camera off" })}</div>}
+          {(!stream || !sel.camOn) && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-white/85">
+              {err ? (
+                <>
+                  <p className="text-[15px] font-medium">{tx({ ko: "카메라·마이크를 쓸 수 없어요", en: "Camera and microphone are blocked" })}</p>
+                  <p className="max-w-md text-sm text-white/70">{tx({ ko: "주소창 왼쪽의 자물쇠(또는 설정) 아이콘을 누르고 카메라와 마이크를 '허용'으로 바꾼 뒤 새로고침해 주세요. 다른 프로그램(줌 등)이 카메라를 쓰고 있으면 꺼 주세요.", en: "Click the lock (or settings) icon left of the address bar, set Camera and Microphone to Allow, then reload. Close other apps (e.g. Zoom) using the camera." })}</p>
+                  <p className="text-xs text-white/40">{err}</p>
+                </>
+              ) : <p className="text-sm text-white/70">{tx({ ko: "카메라 꺼짐", en: "Camera off" })}</p>}
+            </div>
+          )}
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
             <Button size="icon" variant={sel.micOn ? "secondary" : "destructive"} onClick={() => setSel({ ...sel, micOn: !sel.micOn })} aria-label="mic">{sel.micOn ? <Mic /> : <MicOff />}</Button>
             <Button size="icon" variant={sel.camOn ? "secondary" : "destructive"} onClick={() => setSel({ ...sel, camOn: !sel.camOn })} aria-label="camera">{sel.camOn ? <Video /> : <VideoOff />}</Button>
@@ -237,7 +247,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
           </div>
           {subs && caption && (
             <div className="pointer-events-none absolute inset-x-6 bottom-6 rounded-md bg-black/75 px-4 py-2 text-center" aria-live="polite" data-testid="live-caption">
-              <p className="text-xs text-white/70">{caption.speakerRole} · {caption.source}</p>
+              <p className="text-xs text-white/70"><RoleName role={caption.speakerRole} /> · {caption.source}</p>
               <p className="text-base font-medium">{caption.translated || "…"}</p>
             </div>
           )}

@@ -6,10 +6,10 @@
     "language": "Language", "logout": "Sign out", "switchRole": "Switch role", "resetDemo": "Reset demo data", "resetConfirm": "Discard all changes and restore the initial demo data?", "required": "Required"
   },
   "nav": {
-    "dashboard": "Dashboard", "company": "Company profile", "products": "Products", "buyers": "Find buyers", "marketplace": "Brands & products", "favorites": "Saved products",
-    "profile": "Buyer profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
+    "dashboard": "Home", "company": "Company info", "products": "Products", "buyers": "Find buyers", "marketplace": "Browse products", "favorites": "Saved",
+    "profile": "Company profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
     "admin": "Operations", "approvals": "Approvals", "adminMeetings": "Meetings", "adminMatches": "Manual matching", "adminRewards": "Rewards", "glossary": "Glossary",
-    "settings": "Settings", "integrations": "Integrations", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings…", "workspace": "Workspace", "operations": "Operations"
+    "settings": "Settings", "integrations": "Integrations", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support"
   },
   "roles": { "EXPORTER": "Exporter", "BUYER": "Buyer", "ADMIN": "Admin" },
   "banner": {

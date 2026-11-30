@@ -13,7 +13,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
 
   // 2. exporter login
   await loginAs(page, "EXPORTER", IDS.exporter);
-  await expect(page.getByRole("heading", { name: "수출기업 대시보드" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "홈", exact: true })).toBeVisible();
 
   // 3. company profile edit
   await page.goto("/app/company");

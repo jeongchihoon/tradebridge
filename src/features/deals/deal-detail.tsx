@@ -5,7 +5,7 @@ import { CheckCircle2, FileText } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DealStageBadge, DemoBadge, ErrorState, FileUpload, LoadingRows, MeetingStatusBadge, PageHeader, useFmt } from "@/components/shared";
+import { DealStageBadge, DemoBadge, ErrorState, FileUpload, LoadingRows, MeetingStatusBadge, PageHeader, useFmt, RoleName } from "@/components/shared";
 import { DEAL_STAGES, DEAL_STAGE_LABELS, TRADE_TERM_LABELS } from "@/config/catalog";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { DealStage, TradeTermField } from "@/types/domain";
@@ -107,7 +107,7 @@ export function DealDetailView({ id }: { id: string }) {
                 {activities.map((a) => (
                   <li key={a.id} className="text-sm"><span className="absolute -left-1.5 mt-1.5 size-3 rounded-full border-2 border-card bg-primary" />
                     <p>{a.body}{a.toStage && <span className="ml-2"><DealStageBadge stage={a.toStage} /></span>}</p>
-                    <p className="text-xs text-muted-foreground">{a.actorName} ({a.actorRole}) · {f.dt(a.createdAt)}</p></li>
+                    <p className="text-xs text-muted-foreground">{a.actorName} (<RoleName role={a.actorRole} />) · {f.dt(a.createdAt)}</p></li>
                 ))}
               </ol>
             </CardContent>

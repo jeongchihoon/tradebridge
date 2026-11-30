@@ -58,6 +58,7 @@
 | `POST` | `/api/matches` | `matches.create` | companyId, buyerId, productId, note |
 | `GET` | `/api/meetings` | `meetings.list` | - |
 | `GET` | `/api/meetings/:id` | `meetings.get` | id |
+| `POST` | `/api/assistant` | `assistant.ask` | question, page, history |
 | `POST` | `/api/meeting-requests` | `meetings.request` | companyId, buyerId, productIds, message, proposals, replacementForMeetingId |
 | `POST` | `/api/meetings/:id/actions` | `meetings.act` | id, action, proposalId, proposals, reason, noShowParty |
 | `GET` | `/api/meetings/:id/replacements` | `meetings.replacements` | id |

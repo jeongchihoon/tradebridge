@@ -6,7 +6,7 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea } from "@/components/ui/primitives";
 import { Dialog, DialogContent, DialogTrigger, Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt, useNow } from "@/components/shared";
+import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
 import { PENDING_RESPONSE } from "./state-machine";
@@ -33,7 +33,7 @@ export function MeetingDetailView({ id }: { id: string }) {
 
   return (
     <div>
-      <PageHeader title={counterpart ?? "…"} description={tx({ ko: `미팅 ID ${m.id.slice(0, 8)} · 모든 시간은 ${f.tz} 기준`, en: `Meeting ${m.id.slice(0, 8)} · times in ${f.tz}` })}
+      <PageHeader title={counterpart ?? "…"} description={tx({ ko: `미팅 상세 · 시간은 내 지역(${f.tz}) 기준입니다.`, en: `Meeting details · times in your time zone (${f.tz}).` })}
         actions={<><DemoBadge show={m.isDemo} /><MeetingStatusBadge status={m.status} /><Actions m={m} myRole={myRole} /></>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -45,7 +45,7 @@ export function MeetingDetailView({ id }: { id: string }) {
               <ul className="divide-y rounded-md border">
                 {m.proposals.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span>{f.dt(p.startsAt)} · {p.durationMin} min <span className="text-xs text-muted-foreground">({tx({ ko: "제안", en: "proposed by" })} {p.proposedBy})</span></span>
+                    <span>{f.dt(p.startsAt)} · {p.durationMin} min <span className="text-xs text-muted-foreground">(<RoleName role={p.proposedBy} /> {tx({ ko: "제안", en: "proposed" })})</span></span>
                     {iAmReceiver && p.proposedBy === lastProposer && <AcceptButton m={m} proposalId={p.id} startsAt={p.startsAt} />}
                     {m.scheduledAt === p.startsAt && !PENDING_RESPONSE.includes(m.status) && <Badge tone="success">{tx({ ko: "선택됨", en: "Selected" })}</Badge>}
                   </li>
@@ -62,7 +62,7 @@ export function MeetingDetailView({ id }: { id: string }) {
             <CardContent className="space-y-3 text-sm">
               <p className="whitespace-pre-wrap">{m.message}</p>
               <div className="space-y-1">{meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block text-xs text-accent hover:underline">{p.nameEn}</Link>)}</div>
-              <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested" })}: {f.dt(m.createdAt)} · {m.requestedBy}</p>
+              <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested" })}: {f.dt(m.createdAt)} · <RoleName role={m.requestedBy} /></p>
               {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
                 <p className="text-xs">{tx({ ko: "참석", en: "Attendance" })}: EXPORTER {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"} · BUYER {m.attendance.buyer == null ? tx({ ko: "미확인", en: "unconfirmed" }) : m.attendance.buyer ? "✓" : "✗"}</p>
               )}

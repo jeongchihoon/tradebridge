@@ -15,7 +15,7 @@ export function DealStageChart({ deals }: { deals: Deal[] }) {
           <XAxis dataKey="stage" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={50} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
           <Tooltip cursor={{ fill: "#f1f5f9" }} />
-          <Bar dataKey="count" fill="#1e3a8a" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="count" fill="#0066cc" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

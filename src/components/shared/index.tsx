@@ -2,6 +2,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { useHelp } from "@/features/help/help-panel";
+import { guidesForPath } from "@/features/help/guides";
 import { AlertCircle, CheckCircle2, CircleDashed, HelpCircle, Inbox, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useSession, useTx } from "@/components/providers/app-providers";
@@ -12,15 +15,31 @@ import { DEAL_STAGE_LABELS, MEETING_STATUS_LABELS } from "@/config/catalog";
 import type { DealStage, FileRef, MatchReason, MeetingStatus } from "@/types/domain";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+export function PageHeader({ title, description, actions, help = true }: { title: string; description?: string; actions?: React.ReactNode; help?: boolean }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {(actions || help) && <div className="flex flex-wrap gap-2">{help && <PageHelpButton />}{actions}</div>}
     </div>
+  );
+}
+
+/** Opens the help panel on this page's guide(s). Hidden when no guide covers the page. */
+function PageHelpButton() {
+  const tx = useTx();
+  const { actor } = useSession();
+  const path = usePathname();
+  const help = useHelp();
+  if (!actor) return null;
+  const guides = guidesForPath(path, actor.role);
+  if (guides.length === 0) return null;
+  return (
+    <Button variant="ghost" onClick={() => help.open(guides.length === 1 ? { guideId: guides[0].id } : undefined)} className="text-accent">
+      <HelpCircle />{tx({ ko: "이 화면 사용법", en: "How this page works" })}
+    </Button>
   );
 }
 
@@ -29,8 +48,8 @@ export function EmptyState({ title, description, action }: { title?: string; des
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card px-6 py-12 text-center">
       <Inbox className="size-8 text-muted-foreground" aria-hidden />
-      <p className="mt-3 text-sm font-medium">{title ?? t("empty")}</p>
-      {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
+      <p className="mt-3 text-[15px] font-medium">{title ?? t("empty")}</p>
+      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -61,10 +80,10 @@ export function QueryState<T>({ q, empty, children }: { q: { isLoading: boolean;
 
 export function StatCard({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between text-xs text-muted-foreground"><span>{label}</span>{Icon && <Icon className="size-4" />}</div>
-      <p className="mt-2 text-xl font-semibold tabular-nums leading-tight lg:text-2xl">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    <Card className="p-5">
+      <div className="flex items-center justify-between text-sm text-muted-foreground"><span>{label}</span>{Icon && <Icon className="size-[18px]" />}</div>
+      <p className="mt-2 text-2xl font-semibold tabular-nums leading-tight lg:text-[28px]">{value}</p>
+      {hint && <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p>}
     </Card>
   );
 }
@@ -228,4 +247,10 @@ export function useNow(ms = 30_000) {
 
 export function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return <Input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="max-w-xs" />;
+}
+
+/** Human label for a role code (EXPORTER → 수출기업). Never show raw enum codes to users. */
+export function RoleName({ role }: { role: string }) {
+  const t = useTranslations("roles");
+  return <>{["EXPORTER", "BUYER", "ADMIN"].includes(role) ? t(role as "EXPORTER" | "BUYER" | "ADMIN") : role}</>;
 }

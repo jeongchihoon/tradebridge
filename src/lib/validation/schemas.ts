@@ -229,3 +229,10 @@ export const messageSchema = z.object({ meetingId: id, body: z.string().trim().m
 export const idSchema = z.object({ id });
 export const meetingIdSchema = z.object({ meetingId: id });
 export const empty = z.object({}).default({});
+
+export const assistantAskSchema = z.object({
+  question: z.string().trim().min(1).max(500),
+  page: z.string().max(200).default("/app"),
+  history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(2000) })).max(8).default([]),
+});
+export type AssistantAskInput = z.infer<typeof assistantAskSchema>;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Card, Table, Td, Th } from "@/components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
-import { DemoBadge, EmptyState, LoadingRows, MeetingStatusBadge, PageHeader, useFmt } from "@/components/shared";
+import { DemoBadge, EmptyState, LoadingRows, MeetingStatusBadge, PageHeader, useFmt, RoleName } from "@/components/shared";
 import { PENDING_RESPONSE, TERMINAL_STATUSES, UPCOMING } from "./state-machine";
 import type { Meeting } from "@/types/domain";
 
@@ -30,14 +30,14 @@ export function MeetingListView() {
           <Td><MeetingStatusBadge status={m.status} /></Td>
           <Td className="whitespace-nowrap">{m.scheduledAt ? f.dt(m.scheduledAt) : tx({ ko: `제안 ${m.proposals.length}개`, en: `${m.proposals.length} proposed` })}</Td>
           <Td className="whitespace-nowrap text-xs">{PENDING_RESPONSE.includes(m.status) ? f.dt(m.respondBy) : "-"}</Td>
-          <Td className="text-xs">{m.requestedBy}</Td>
+          <Td className="text-sm"><RoleName role={m.requestedBy} /></Td>
         </tr>
       ))}</tbody>
     </Table></Card>
   );
   return (
     <div>
-      <PageHeader title={tx({ ko: "미팅", en: "Meetings" })} description={tx({ ko: `모든 시간은 ${f.tz} 기준으로 표시됩니다 (UTC 저장).`, en: `Times shown in ${f.tz} (stored in UTC).` })} />
+      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} description={tx({ ko: `요청한 미팅과 확정된 미팅을 모두 볼 수 있습니다. 시간은 내 지역(${f.tz}) 기준입니다.`, en: `All your requested and scheduled meetings. Times are in your time zone (${f.tz}).` })} />
       {q.isLoading ? <LoadingRows /> : (
         <Tabs defaultValue={needsMe.length ? "action" : "upcoming"}>
           <TabsList>

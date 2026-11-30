@@ -557,7 +557,7 @@ export interface AuditLog {
 
 export interface UsageLog {
   id: string;
-  kind: "TRANSLATION_SESSION" | "SUMMARY" | "LIVEKIT_TOKEN" | "EMAIL" | "VERIFY";
+  kind: "TRANSLATION_SESSION" | "SUMMARY" | "LIVEKIT_TOKEN" | "EMAIL" | "VERIFY" | "ASSISTANT";
   actorId: string;
   meetingId?: string | null;
   units: number;

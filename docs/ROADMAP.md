@@ -18,20 +18,25 @@
 - ✅ LIVE 모드 키 미설정 시: 배너 + `503 NOT_CONFIGURED`, 가짜 데이터 미사용, 비밀 키 클라이언트 번들 미포함
 - ✅ 테스트: Vitest 36개, Playwright E2E 4개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃), lint·typecheck·build
 
-## 2. 외부 서비스 연결 후 테스트할 기능 (⚠️)
+## 2. 외부 서비스 연결 후 테스트할 기능
+
+2026-11-30 LIVE 확인 완료(✅): 키 5종 API 호출, 마이그레이션 적용(`_grants.sql` 추가 필요했음), 카탈로그 시드, 이메일·비밀번호 로그인 → `/api/me` → 대시보드·매칭, 미팅 요청 저장 + 알림 생성, publishable key 직접 조회 차단.
+아래 표는 남은 ⚠️ 항목입니다.
+
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
-| Supabase 가입/로그인/세션 갱신 | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
+| Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
 | 온보딩(기업/바이어 생성) | ops `companies.create`, `buyers.create` | **온보딩 화면은 아직 없음** (API만 존재) — ⬜ 참조 |
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | 2인 접속, 화면공유, data channel |
 | OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | client secret 응답 필드(`value` vs `client_secret`), 이벤트명, 지연, DeltaSegmenter 임계값 |
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | JSON Schema strict 응답, 출처 id 검증 |
-| Resend | `lib/providers/resend.ts` | 도메인 인증, ko/en 템플릿 |
+| Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
 
 ## 3. 추가 개발 필요 (⬜)
+0. **안내 영상**: 주요 흐름(제품 등록, 미팅 요청, 화상회의·통역)의 짧은 화면 녹화 영상을 사용법 센터에 추가 (Playwright 녹화로 DEMO 흐름 자동 생성 가능)
 1. **LIVE 온보딩 화면**: 가입 후 기업/바이어 프로필 생성 마법사 (API는 구현됨)
 2. 비밀번호 재설정, 회사 멤버 초대(`company_members`)
 3. 실시간 반영(Supabase Realtime)으로 폴링 대체
@@ -43,7 +48,7 @@
 9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)
 
 ## 4. 개선 우선순위
-1. (P0) 키 발급 → LIVE 스모크 테스트(§2) → 발견 이슈 수정
+1. (P0) LIVE 나머지 스모크 테스트(§2: 화상회의·통역·회의록·업로드) → 발견 이슈 수정
 2. (P0) LIVE 온보딩 화면
 3. (P1) Supabase 쿼리 필터를 DB로 이동(현재 일부 목록은 서버 메모리 필터링, 2,000행 제한)
 4. (P1) 통역 지연·정확도 계측 대시보드 (`usage_logs` + 세그먼트 타이밍)

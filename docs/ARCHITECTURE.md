@@ -29,6 +29,7 @@ Browser (Next.js client components)
 | AuthProvider (세션) | `DemoSession` (sessionStorage 페르소나) | `LiveSession` (Supabase Auth 쿠키, `/api/me`) |
 | NotificationProvider | `demoNotificationProvider` (SIMULATED 기록) | `createResendProvider` / 미설정 시 `noEmailProvider` (NOT_SENT) |
 | SummaryProvider | `ruleSummaryProvider` (결정적 규칙) | `createOpenAISummaryProvider` (Responses API + JSON Schema) |
+| AssistantProvider (도움말 AI) | `ruleAssistantProvider` (사용법 안내 키워드 검색) | `createOpenAIAssistantProvider` (사용법 안내만 근거로 답변, 일일 상한) |
 | VideoConferenceProvider | `DemoVideoProvider` (로컬 카메라 미리보기 + 시뮬레이션 상대) | `LiveKitVideoProvider` |
 | TranslationProvider | `DemoScenarioTranslationProvider` (스크립트 + 브라우저 TTS) | `OpenAIRealtimeTranslationProvider` (WebRTC) |
 

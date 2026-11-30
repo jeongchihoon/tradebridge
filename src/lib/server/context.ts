@@ -7,6 +7,7 @@ import { createSupabaseRepositories, rowToDomain } from "@/lib/repositories/supa
 import { createSupabaseServiceClient, createSupabaseUserClient } from "@/lib/supabase/server";
 import { createResendProvider, noEmailProvider } from "@/lib/providers/resend";
 import { createOpenAISummaryProvider } from "@/lib/openai/summary-provider";
+import { createOpenAIAssistantProvider } from "@/lib/openai/assistant-provider";
 
 const configured = (k: string) => integrationStatus().find((s) => s.key === k)?.configured ?? false;
 
@@ -36,7 +37,8 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     mode: "live",
     notifier: configured("resend") ? createResendProvider() : noEmailProvider,
     summarizer: configured("openaiSummary") ? createOpenAISummaryProvider() : null,
+    assistant: configured("openaiSummary") ? createOpenAIAssistantProvider() : null,
     now: () => new Date(),
-    limits: { translationDaily: env.translationDailyCap, summaryDaily: env.summaryDailyCap },
+    limits: { translationDaily: env.translationDailyCap, summaryDaily: env.summaryDailyCap, assistantDaily: env.assistantDailyCap },
   };
 }
