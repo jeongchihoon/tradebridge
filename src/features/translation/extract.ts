@@ -4,7 +4,7 @@
  * Results are candidates; nothing becomes a contract term automatically.
  */
 import type { Locale, TradeTermField, TranscriptSegment } from "@/types/domain";
-import { detectCurrencies, detectIncoterms, extractDates, extractDurations, extractNumbers } from "./numbers";
+import { detectCurrencies, detectIncoterms, extractComparisonNumbers, extractDates, extractDurations, extractNumbers, stripDatesAndDurations } from "./numbers";
 import type { GlossaryEntry } from "./verify";
 
 export interface TermCandidate { field: TradeTermField; value: string; segmentIds: string[]; sourceQuote: string }
@@ -12,10 +12,11 @@ export interface TermCandidate { field: TradeTermField; value: string; segmentId
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 function numberNear(text: string, lang: Locale, keyword: RegExp): number | null {
-  const k = text.search(keyword);
-  if (k < 0) return null;
-  const nums = extractNumbers(text, lang).filter((n) => n.index >= k - 2);
-  return nums[0]?.value ?? null;
+  const match = text.match(keyword);
+  if (!match || match.index === undefined) return null;
+  const [clause] = text.slice(match.index + match[0].length).split(/[!?。]|\.(?!\d)/, 1);
+  const numbers = extractComparisonNumbers(stripDatesAndDurations(clause, lang), lang);
+  return numbers.find((number) => number.kind !== "money")?.value ?? null;
 }
 
 export function extractTradeTerms(segments: TranscriptSegment[], glossary: GlossaryEntry[] = []): TermCandidate[] {
@@ -37,8 +38,12 @@ export function extractTradeTerms(segments: TranscriptSegment[], glossary: Gloss
     const priceKw = lang === "ko" ? /(개당|단가|공급가|가격)/ : /(per unit|unit price|price|each)/i;
     const cur = detectCurrencies(t);
     if (cur.length && priceKw.test(t)) {
-      const m = t.match(/\$\s?(\d+(?:\.\d+)?)/) ?? t.match(/(\d+(?:\.\d+)?)\s*(달러|USD|dollars?)/i) ?? t.match(/USD\s?(\d+(?:\.\d+)?)/i);
-      if (m) { put("unitPrice", `${m[1]}`, seg); put("currency", cur[0], seg); }
+      const amount = extractComparisonNumbers(t, lang).find((number) => number.kind === "money");
+      if (amount) {
+        const price = amount.value.toLocaleString("en-US", { useGrouping: false, minimumFractionDigits: Number.isInteger(amount.value) ? 0 : 2, maximumFractionDigits: 10 });
+        put("unitPrice", price, seg);
+        put("currency", cur[0], seg);
+      }
     }
 
     const qty = lang === "ko" ? t.match(/(?:첫\s*주문|주문|발주)[^.?!]*?(\d[\d,]*(?:\s*[천만]\s*\d*)?)\s*개/) : t.match(/(?:order|purchase)[^.?!]*?(\d[\d,]*)\s*(?:units|pcs|pieces)/i);
@@ -54,7 +59,7 @@ export function extractTradeTerms(segments: TranscriptSegment[], glossary: Gloss
       put("incoterms", port ? `${inc} ${port[1]}` : inc, seg);
     }
 
-    if (/리드\s*타임|납기|생산\s*기간|lead time|production time|ship within/i.test(t)) {
+    if (/리드\s*타임|납기|납품까지|생산\s*기간|lead time|production time|delivery time|ship within/i.test(t)) {
       const d = extractDurations(t, lang)[0];
       if (d) put("leadTime", `${d.days} days`, seg);
     }

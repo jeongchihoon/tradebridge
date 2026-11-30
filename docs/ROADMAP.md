@@ -16,7 +16,7 @@
 - ✅ 알림 센터(읽음 저장, 이메일 SIMULATED 표시)
 - ✅ 관리자: 운영 지표(분자/분모/정의), 승인·검증·협력 상태, 제품 숨김/삭제, 수동 추천 연결, 미팅 관리, 보상 승인·지급 기록, 용어 사전 CRUD, 가중치·보상 정책, 연동 상태, 감사 로그
 - ✅ LIVE 모드 키 미설정 시: 배너 + `503 NOT_CONFIGURED`, 가짜 데이터 미사용, 비밀 키 클라이언트 번들 미포함
-- ✅ 테스트: Vitest 43개, Playwright E2E 5개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃, 안내 영상과 자막), lint·typecheck·build
+- ✅ 테스트: Vitest 48개, Playwright E2E 5개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃, 안내 영상과 자막), lint·typecheck·build
 - ✅ 안내 영상 4편: 제품 등록, 미팅 요청, 화상회의와 AI 통역, 회의록 승인. DEMO 화면 녹화에 한국어·영어 자막 제공
 
 ## 2. 외부 서비스 연결 후 테스트할 기능
@@ -31,7 +31,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
-| OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta` 이벤트, 한↔영 번역음과 저장 자막, 숫자·단위 확인 표시. 이번 합성 음성 검증에서는 마지막 조각 수신 약 1.2초 후 저장 구간을 확정. ⚠️ 실제 장치 청취 및 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
+| OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta`, 한↔영 번역음과 저장 자막. 재현된 수량·금액 오류에 대한 경고와 정상 기간·금액의 비교를 확인. ⚠️ 번역 정확도, 실제 장치 청취, 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |

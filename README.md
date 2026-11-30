@@ -151,14 +151,14 @@ git push -u origin main
 | 구분 | 상태 |
 |---|---|
 | DEMO 전체 흐름 (§26 1–19단계) | ✅ Playwright E2E로 실제 브라우저에서 검증 (데스크톱 + 모바일 레이아웃) |
-| 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 43개 테스트 통과 |
+| 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 48개 테스트 통과 |
 | lint / typecheck / build | ✅ 통과 |
 | LIVE: 키 없을 때 설정 오류 표시·503 반환 | ✅ 검증 |
 | LIVE 키 확인 (2026-11-30) | ✅ OpenAI 통역 client secret 발급(`value` 필드)·회의록 모델 JSON Schema 응답, LiveKit 서버 API, Resend 발송, Supabase 관리자 API |
 | SQL Migration / seed | ✅ 실제 Supabase 프로젝트에 적용(init + grants), 카탈로그 시드 로드, publishable key 직접 접근 차단 확인 |
 | LIVE: 로그인 → 대시보드 → 매칭 → 미팅 요청 저장 → 알림 | ✅ 실제 Supabase로 확인 (이메일은 Resend 테스트 도메인이라 계정 소유자 외 수신자는 `FAILED` 기록) |
 | LIVE 첫 로그인 프로필 등록 | ✅ 실제 Supabase의 미등록 수출기업·바이어 계정으로 3단계 입력, 프로필 연결, 홈의 ‘시작하기’와 새로고침 후 유지 확인 |
-| LIVE 2인 화상회의·한↔영 실시간 통역 | ✅ 독립 Chromium 세션 2개와 합성 음성으로 상대 영상 디코딩, 원음·번역음 재생, 양방향 자막 저장, 숫자·단위 확인 표시 검증. 실제 장치와 청취는 [수동 확인 절차](docs/LIVE-INTERPRETATION.md) 참조 |
+| LIVE 2인 화상회의·한↔영 실시간 통역 | ✅ 독립 Chromium 세션 2개와 합성 음성으로 상대 영상, 원음·번역음 재생, 양방향 자막 저장 확인. 합성 음성에서 수량 오역을 재현했고, 해당 발화의 경고와 원문 수치 추출을 수정. 실제 장치 청취와 다양한 발화에서의 정확도는 [수동 확인 절차](docs/LIVE-INTERPRETATION.md) 참조 |
 | LIVE OpenAI 회의록 | ✅ 테스트 미팅 종료 후 실제 저장 자막에서 생성, 양측 승인 표시 확인 |
 | LIVE 회원가입 이메일 확인, Storage 업로드, 화면 공유, RLS 정책별 동작 | ⚠️ 앱 화면에서 실행 확인 필요 |
 | 처음 쓰는 사용자 지원: 홈 '시작하기' 단계, 화면별 '이 화면 사용법', 사용법 센터 `/app/help`, AI 도우미(DEMO 안내 검색 / LIVE OpenAI) | ✅ 브라우저 확인 (LIVE 도우미 실제 OpenAI 응답 포함). 제품 등록·미팅 요청·화상회의와 통역·회의록 승인 영상 4편, 한국어·영어 자막 제공 |

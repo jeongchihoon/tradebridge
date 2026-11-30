@@ -6,7 +6,7 @@
  * Every finding is a CANDIDATE error for the participants to confirm, never a verdict.
  */
 import type { GlossaryTerm, IssueType, Locale } from "@/types/domain";
-import { detectCurrencies, detectIncoterms, extractDates, extractDurations, extractNumbers, stripDatesAndDurations } from "./numbers";
+import { detectCurrencies, detectIncoterms, extractComparisonNumbers, extractDates, extractDurations, stripDatesAndDurations, type TradeNumber } from "./numbers";
 
 export type GlossaryEntry = Pick<GlossaryTerm, "ko" | "en" | "aliases" | "category" | "avoid">;
 
@@ -31,22 +31,31 @@ const containsTerm = (text: string, term: string) =>
   /^[\x00-\x7F]+$/.test(term) ? new RegExp(`\\b${escapeRe(term)}\\b`, "i").test(text) : text.includes(term);
 
 function compareNumbers(source: string, target: string, srcLang: Locale, tgtLang: Locale): IssueCandidate[] {
-  const src = extractNumbers(stripDatesAndDurations(source, srcLang), srcLang).map((n) => n.value);
-  const tgt = extractNumbers(stripDatesAndDurations(target, tgtLang), tgtLang).map((n) => n.value);
-  const missing = src.filter((v) => !tgt.some((t) => Math.abs(t - v) < 1e-9));
-  const extra = tgt.filter((v) => !src.some((s) => Math.abs(s - v) < 1e-9));
+  const src = extractComparisonNumbers(stripDatesAndDurations(source, srcLang), srcLang);
+  const tgt = extractComparisonNumbers(stripDatesAndDurations(target, tgtLang), tgtLang);
+  const compatible = (a: TradeNumber, b: TradeNumber) => a.kind === b.kind || a.kind === "other" || b.kind === "other";
+  const same = (a: TradeNumber, b: TradeNumber) => compatible(a, b) && Math.abs(a.value - b.value) < 1e-9;
+  const missing = src.filter((s) => !tgt.some((t) => same(s, t)));
+  const extra = tgt.filter((t) => !src.some((s) => same(s, t)));
   const issues: IssueCandidate[] = [];
   const usedExtra = new Set<number>();
-  for (const v of missing) {
+  for (const expected of missing) {
+    const v = expected.value;
+    const moneyInPlaceOfQuantity = expected.kind === "quantity" && tgt.some((number) => number.kind === "money" && Math.abs(number.value - v) < 1e-9);
+    if (moneyInPlaceOfQuantity) {
+      issues.push({ type: "NUMBER_MISMATCH", severity: "HIGH", sourceValue: fmt(v), translatedValue: fmt(v),
+        message: { ko: `원문의 수량 ${fmt(v)}이 번역에서 금액으로 표시됐습니다. 상대방과 다시 확인해 주세요.`, en: `The source quantity of ${fmt(v)} was translated as a price. Confirm it with the other person.` } });
+      continue;
+    }
     // Pair with the closest unmatched extra number (by order of magnitude).
     let best: number | null = null;
     let bestDist = Infinity;
-    extra.forEach((e, i) => {
-      if (usedExtra.has(i) || v === 0 || e === 0) return;
-      const d = Math.abs(Math.log10(e / v));
+    extra.forEach((candidate, i) => {
+      if (usedExtra.has(i) || !compatible(expected, candidate)) return;
+      const d = v === 0 || candidate.value === 0 ? Infinity : Math.abs(Math.log10(candidate.value / v));
       if (d < bestDist) { bestDist = d; best = i; }
     });
-    const paired = best != null ? extra[best] : null;
+    const paired = best != null ? extra[best].value : null;
     if (best != null) usedExtra.add(best);
     const magnitude = paired != null && v > 0 ? paired / v : null;
     const digitSlip = magnitude != null && [10, 100, 0.1, 0.01].some((m) => Math.abs(magnitude - m) < 1e-9);
