@@ -17,6 +17,7 @@ export interface Guide {
   keywords: string[];
   steps: GuideStep[];
   tips?: L[];
+  video?: `/guides/${string}.webm`;
 }
 
 const both: Role[] = ["EXPORTER", "BUYER"];
@@ -60,6 +61,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "product", roles: ["EXPORTER"], paths: ["/app/products"],
+    video: "/guides/product.webm",
     title: { ko: "제품 등록하기", en: "Adding a product" },
     summary: { ko: "제품 1개당 한 번 등록합니다. 최소 주문 수량(MOQ)과 공급 단가는 바이어 추천에 꼭 필요합니다.", en: "Register each product once. MOQ and unit price are required for matching." },
     keywords: ["제품", "상품", "등록", "사진", "이미지", "moq", "최소", "주문", "단가", "가격", "product", "price", "photo"],
@@ -84,6 +86,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "request", roles: ["EXPORTER"], paths: ["/app/meetings"],
+    video: "/guides/meeting-request.webm",
     title: { ko: "미팅 요청하고 일정 잡기", en: "Requesting and scheduling a meeting" },
     summary: { ko: "가능한 시간을 여러 개 보내면 바이어가 하나를 고릅니다. 바이어는 정해진 기한 안에 답해야 하며, 답이 없으면 비슷한 다른 바이어를 추천해 드립니다.", en: "Send several times; the buyer picks one. If they don't reply by the deadline, we suggest similar buyers." },
     keywords: ["미팅", "요청", "일정", "시간", "수락", "거절", "변경", "취소", "기한", "meeting", "request", "schedule", "time", "cancel"],
@@ -108,6 +111,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "meeting-room", roles: both, paths: ["/app/meetings/"],
+    video: "/guides/meeting-room.webm",
     title: { ko: "화상회의와 AI 통역 사용법", en: "Using the video meeting and AI interpreting" },
     summary: { ko: "회의 시간에 '화상회의 입장'을 누르고, 마이크·카메라를 확인한 뒤 'AI 통역'을 켭니다. 이어폰을 착용하면 상대방 목소리가 울리는 것을 줄일 수 있습니다.", en: "Press Join video meeting, check your microphone and camera, then turn on the AI interpreter. Wear headphones to reduce echo." },
     keywords: ["화상", "회의", "통역", "번역", "자막", "마이크", "카메라", "소리", "음성", "이어폰", "안들려", "안 들려", "video", "interpret", "translate", "caption", "mic", "camera", "audio", "sound"],
@@ -125,6 +129,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "after-meeting", roles: both, paths: ["/app/meetings/"],
+    video: "/guides/meeting-approval.webm",
     title: { ko: "회의록 확인과 승인", en: "Reviewing and approving the minutes" },
     summary: { ko: "회의가 끝나면 AI가 회의록과 거래조건 후보를 만듭니다. 양쪽이 모두 '승인'해야 확정됩니다. AI가 만든 숫자는 반드시 확인하세요.", en: "After the meeting AI drafts minutes and candidate trade terms. Both sides must approve. Always check AI numbers." },
     keywords: ["회의록", "요약", "승인", "거래조건", "minutes", "summary", "approve", "terms"],
