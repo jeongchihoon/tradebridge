@@ -2,7 +2,7 @@
 
 이 파일은 Claude Code와 Codex 및 팀원이 함께 따르는 개발 규칙의 원본입니다. Codex의 진입점인 [AGENTS.md](AGENTS.md)도 이 파일을 참조합니다. 변경 시 PR에서 두 개발자 모두 리뷰합니다.
 
-작업 시작과 기존 세션 재개 시 이 파일을 끝까지 읽고 [docs/PROJECT_MEMORY.md](docs/PROJECT_MEMORY.md), [docs/WORK_LOG.md](docs/WORK_LOG.md), 아래 §9의 실제 Git 대조 절차를 확인합니다. 에이전트 전환은 사용자가 직접 합니다.
+작업 시작과 기존 세션 재개 시 이 파일을 끝까지 읽고 공통 메모리 `.agent-memory/`(브랜치와 무관한 로컬 worktree — README.md·PROJECT_MEMORY.md·WORK_LOG.md), 아래 §9의 실제 Git 대조 절차를 확인합니다. 에이전트 전환은 사용자가 직접 합니다.
 
 ## 0. 항상 지킬 것
 - 작업 전 관련 파일을 먼저 읽고, 기존 기능·파일을 불필요하게 삭제하거나 덮어쓰지 않는다.
@@ -85,8 +85,12 @@ tests/ e2e/ docs/
 ### 공유 파일의 역할
 
 - 이 파일은 지속적으로 적용할 공통 개발 지침의 원본이다. AGENTS.md에는 진입 절차와 링크를 유지하며 규칙 원본을 복제하지 않는다.
-- `docs/PROJECT_MEMORY.md`는 현재 사용자 요구사항과 우선순위, 진행 단계, 다음 작업, 미해결 사항, 보호할 Git 작업을 간결하게 유지한다.
-- `docs/WORK_LOG.md`는 중요한 변경의 목적과 내용, 선택한 방식과 이유, 실패한 접근, 검사 결과와 남은 작업을 이력으로 남긴다.
+- **공통 메모리의 단일 기준은 저장소 안 `.agent-memory/` 폴더다.** orphan 브랜치 `agent-memory`를 체크아웃한 git worktree라서 메인 폴더에서 브랜치를 바꿔도 내용이 유지된다. 운영 규칙은 `.agent-memory/README.md`에 있다. `agent-memory` 브랜치는 제품 브랜치·main에 병합하지 않는다.
+- `.agent-memory/PROJECT_MEMORY.md`는 현재 사용자 요구사항과 우선순위, 담당 표시, 진행 단계, 다음 작업, 미해결 사항, 보호할 Git 작업을 간결하게 유지한다.
+- `.agent-memory/WORK_LOG.md`는 중요한 변경의 목적과 내용, 선택한 방식과 이유, 실패한 접근, 검사 결과와 남은 작업을 이력으로 끝에 추가한다.
+- 브랜치에 남아 있는 `docs/PROJECT_MEMORY.md`, `docs/WORK_LOG.md`는 이전 위치를 가리키는 안내 또는 과거 스냅샷이며 갱신하지 않는다.
+- 어느 브랜치에서도 읽히는 로컬 진입 파일: Claude Code는 `CLAUDE.local.md`, Codex는 `AGENTS.override.md` (둘 다 `.git/info/exclude`로 무시됨).
+- 커밋 메시지 끝에 담당 트레일러 `Agent: Claude Code` 또는 `Agent: Codex`를 붙인다. 이전 커밋은 수정하지 않는다.
 - README §7과 ROADMAP은 기존 기능 상태표로 계속 사용한다. 공통 메모리에는 해당 문서를 연결하고 현재 판단에 필요한 차이와 한계를 적는다.
 - 비밀 키, 비밀번호, 토큰, 인증 쿠키, 실제 대화 전문과 개인정보를 기록에 넣지 않는다. 환경변수 이름과 관련 파일 위치를 참조한다.
 

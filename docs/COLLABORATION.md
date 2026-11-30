@@ -2,7 +2,7 @@
 
 ## Claude Code와 Codex를 번갈아 사용하는 경우
 
-사용자가 에이전트를 직접 전환한다. 공통 규칙은 [CLAUDE.md](../CLAUDE.md) §9, 현재 맥락은 [PROJECT_MEMORY.md](PROJECT_MEMORY.md), 진행·결정 이력은 [WORK_LOG.md](WORK_LOG.md)를 사용한다. Codex의 [AGENTS.md](../AGENTS.md)도 같은 원본에 연결된다.
+사용자가 에이전트를 직접 전환한다. 공통 규칙은 [CLAUDE.md](../CLAUDE.md) §9, 현재 맥락과 진행·결정 이력은 로컬 공통 메모리 `.agent-memory/`(PROJECT_MEMORY.md·WORK_LOG.md, 브랜치와 무관한 worktree)를 사용한다. Codex의 [AGENTS.md](../AGENTS.md)도 같은 원본에 연결된다.
 
 새 작업과 세션 재개 때 공유 기록을 읽고 Git status·diff·staged diff·stash와 실제 코드를 대조한다. 중요한 구현·결정·실패·검사·사용자 요구 변경 직후 기록을 갱신한다. 현재 브랜치와 미커밋 작업을 보존하며 상대 에이전트의 의도를 이해한 뒤 변경한다. 아래 팀 브랜치 절차의 pull·rebase·충돌 해결은 시작 시 자동으로 실행하는 절차가 아니다. 기존 미커밋 변경과 stash의 내용을 먼저 확인한다.
 
