@@ -240,5 +240,5 @@ export async function suggestReplacements(ctx: ServiceContext, { id }: { id: str
   if (!company) throw new AppError("NOT_FOUND", "Company not found");
   const focus = m.productIds.length ? products.filter((p) => m.productIds.includes(p.id)) : products;
   const pool = buyers.filter((b) => b.id !== m.buyerId && b.approvalStatus === "APPROVED" && b.acceptingMeetings);
-  return rankBuyers(pool, company, focus, settings.matchingWeights).filter((r) => r.eligible).slice(0, 5);
+  return rankBuyers(pool, company, focus, settings.matchingWeights, { demands: await ctx.repos.buyer_demands.list(), now: ctx.now() }).filter((r) => r.eligible).slice(0, 5);
 }

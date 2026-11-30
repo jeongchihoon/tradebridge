@@ -190,7 +190,24 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   COMPANIES.forEach((c, i) => push("profiles", { id: did(T.profile, i + 1), email: c[13], fullName: c[12], role: "EXPORTER", locale: "ko", timezone: "Asia/Seoul", companyId: did(T.company, i + 1), ...st(24 * 200) }));
   BUYERS.forEach((b, i) => push("profiles", { id: did(T.profile, 200 + i + 1), email: b[10], fullName: b[9], role: "BUYER", locale: "en", timezone: b[11], buyerId: did(T.buyer, i + 1), ...st(24 * 150) }));
 
-  push("platform_settings", { id: "global", matchingWeights: DEFAULT_MATCHING_WEIGHTS, rewardPolicy: DEFAULT_REWARD_POLICY, defaultResponseHours: DEFAULT_RESPONSE_HOURS, ...st(24 * 365) });
+  push("platform_settings", { id: "global", matchingWeights: DEFAULT_MATCHING_WEIGHTS, rewardPolicy: DEFAULT_REWARD_POLICY, defaultResponseHours: DEFAULT_RESPONSE_HOURS, meetingGuarantee: { enabled: false, windowDays: null, maxRearrangements: null, refundPolicy: "" }, ...st(24 * 365) });
+
+  // Current sourcing demand for some buyers (FICTIONAL). One is deliberately stale to show "re-check".
+  data.buyers.slice(0, 6).forEach((b, i) => {
+    push("buyer_demands", {
+      id: did(10, i + 1), buyerId: b.id,
+      title: `${b.preferredCategories[0] ?? "SKINCARE"} sourcing for ${b.channels[0] ?? "retail"} (demo)`,
+      categories: b.preferredCategories.slice(0, 2), countries: [], channels: b.channels.slice(0, 2),
+      priceRange: b.priceRange, quantity: { min: b.moqRange.min ?? null, max: b.moqRange.max ?? null }, quantityUndecided: b.moqRange.max == null,
+      timing: (["NOW", "WITHIN_3M", "WITHIN_6M"] as const)[i % 3], requiredCertifications: b.requiredCertifications, notes: "",
+      status: "ACTIVE", lastConfirmedAt: at(i === 5 ? -24 * 120 : -24 * (i + 2)), ...st(24 * (i === 5 ? 150 : 20 + i)),
+    });
+  });
+  // Verification examples (FICTIONAL): separate "exists" from "actually distributes".
+  data.buyers.slice(0, 3).forEach((b, i) => {
+    push("verification_records", { id: did(11, i * 2 + 1), subjectType: "buyer", subjectId: b.id, item: "BUSINESS_EXISTS", status: "VERIFIED", source: "Demo ops check (fictional)", evidence: [], checkedAt: at(-24 * 10), checkedBy: "demo-admin", ...st(24 * 10) });
+    push("verification_records", { id: did(11, i * 2 + 2), subjectType: "buyer", subjectId: b.id, item: "SALES_CHANNELS", status: i === 0 ? "EVIDENCE_SUBMITTED" : "NEEDS_CHECK", source: i === 0 ? "Store listing links provided (fictional)" : "", evidence: [], checkedAt: null, checkedBy: null, ...st(24 * 10) });
+  });
 
   // ── Meetings ──
   const C = (n: number) => did(T.company, n);

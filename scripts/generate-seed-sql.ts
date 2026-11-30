@@ -35,8 +35,9 @@ const sql = [
   inserts("buyers", seed.buyers),
   inserts("products", seed.products),
   inserts("glossary_terms", seed.glossary_terms),
+  inserts("buyer_demands", seed.buyer_demands),
   "commit;",
   "",
 ].join("\n");
 writeFileSync("supabase/seed.sql", sql);
-console.log(`supabase/seed.sql written: ${seed.companies.length} companies, ${seed.buyers.length} buyers, ${seed.products.length} products, ${seed.glossary_terms.length} glossary terms`);
+console.log(`supabase/seed.sql written: ${seed.companies.length} companies, ${seed.buyers.length} buyers, ${seed.products.length} products, ${seed.glossary_terms.length} glossary terms, ${seed.buyer_demands.length} buyer demands`);

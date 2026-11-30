@@ -16,6 +16,7 @@ const tables: [string, object[]][] = [
   ["buyers", seed.buyers],
   ["products", seed.products],
   ["glossary_terms", seed.glossary_terms],
+  ["buyer_demands", seed.buyer_demands],
 ];
 
 async function main() {

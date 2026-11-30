@@ -1,5 +1,6 @@
 import type {
-  BuyerType, Channel, DealStage, GlossaryCategory, MeetingStatus, ProductCategory, RewardStatus, TradeTermField, Locale,
+  BuyerType, Channel, CompanyBusinessType, DealStage, GlossaryCategory, MeetingStatus, ProductCategory, PurchaseTiming, ReadinessStatus,
+  RewardStatus, TradeTermField, Locale, VerificationItem, VerificationState, Visibility,
 } from "@/types/domain";
 
 type L = { ko: string; en: string };
@@ -34,6 +35,52 @@ export const BUYER_TYPE_LABELS: Record<BuyerType, L> = {
   WHOLESALER: { ko: "도매업체", en: "Wholesaler" },
   RETAILER: { ko: "소매업체", en: "Retailer" },
   ECOMMERCE: { ko: "이커머스", en: "E-commerce" },
+  AGENT: { ko: "중개사", en: "Agent / broker" },
+};
+
+export const COMPANY_BUSINESS_TYPE_LABELS: Record<CompanyBusinessType, L> = {
+  BRAND_OWNER: { ko: "브랜드사", en: "Brand owner" },
+  MANUFACTURER: { ko: "제조사 (OEM·ODM)", en: "Manufacturer (OEM/ODM)" },
+  DISTRIBUTOR: { ko: "유통사", en: "Distributor" },
+};
+
+export const READINESS_LABELS: Record<ReadinessStatus, L> = {
+  READY: { ko: "등록·인증 완료", en: "Registered / certified" },
+  IN_PROGRESS: { ko: "준비 중", en: "In progress" },
+  NOT_STARTED: { ko: "아직 안 함", en: "Not started" },
+  UNKNOWN: { ko: "모름", en: "Not sure" },
+};
+
+export const PURCHASE_TIMING_LABELS: Record<PurchaseTiming, L> = {
+  NOW: { ko: "바로", en: "Now" },
+  WITHIN_3M: { ko: "3개월 이내", en: "Within 3 months" },
+  WITHIN_6M: { ko: "6개월 이내", en: "Within 6 months" },
+  UNDECIDED: { ko: "미정", en: "Not decided" },
+};
+
+export const VISIBILITY_LABELS: Record<Visibility, L> = {
+  PUBLIC: { ko: "로그인한 모든 회원", en: "All signed-in members" },
+  MATCHED: { ko: "미팅 상대에게만", en: "Meeting counterparts only" },
+  PRIVATE: { ko: "공개 안 함 (운영팀만)", en: "Not shown (ops only)" },
+};
+
+export const VERIFICATION_ITEM_LABELS: Record<VerificationItem, L> = {
+  BUSINESS_EXISTS: { ko: "사업체 실재", en: "Business exists" },
+  CONTACT_AFFILIATION: { ko: "담당자 소속", en: "Contact works there" },
+  OFFICIAL_WEBSITE: { ko: "공식 홈페이지", en: "Official website" },
+  SALES_CHANNELS: { ko: "실제 판매·유통채널", en: "Actual sales channels" },
+  BRANDS_CARRIED: { ko: "기존 취급 브랜드", en: "Brands carried" },
+  DISTRIBUTION_RIGHTS: { ko: "정식 유통 권한", en: "Distribution rights" },
+  DECISION_MAKER: { ko: "구매·제품 검토 담당자", en: "Buying / review decision maker" },
+  OPEN_TO_NEW_BRANDS: { ko: "신규 브랜드 검토 의사", en: "Open to new brands now" },
+};
+
+export const VERIFICATION_STATE_LABELS: Record<VerificationState, L> = {
+  SELF_REPORTED: { ko: "기업 직접 입력", en: "Self-reported" },
+  EVIDENCE_SUBMITTED: { ko: "증빙자료 제출", en: "Evidence submitted" },
+  VERIFIED: { ko: "검증 완료", en: "Verified" },
+  NEEDS_CHECK: { ko: "추가 확인 필요", en: "Needs follow-up" },
+  UNVERIFIED: { ko: "미확인", en: "Unverified" },
 };
 
 export const MEETING_STATUS_LABELS: Record<MeetingStatus, L> = {

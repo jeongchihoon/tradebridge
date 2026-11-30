@@ -36,7 +36,7 @@ export type Channel =
   | "SALON_SPA"
   | "SOCIAL_COMMERCE";
 
-export type BuyerType = "IMPORTER" | "DISTRIBUTOR" | "WHOLESALER" | "RETAILER" | "ECOMMERCE";
+export type BuyerType = "IMPORTER" | "DISTRIBUTOR" | "WHOLESALER" | "RETAILER" | "ECOMMERCE" | "AGENT";
 export type Currency = "USD" | "KRW" | "JPY" | "EUR" | "VND" | "AED" | "CAD";
 export type Incoterm = "EXW" | "FOB" | "CIF" | "DDP" | "DAP" | "CFR";
 
@@ -60,6 +60,89 @@ export interface Contact {
   phone?: string;
 }
 
+/* ─── Match-ready profile details (all optional: minimal sign-up, fill in later) ─── */
+/** Brand owner, OEM/ODM manufacturer, or distributor of other brands. */
+export type CompanyBusinessType = "BRAND_OWNER" | "MANUFACTURER" | "DISTRIBUTOR";
+/** Per-country product registration / certification readiness. */
+export type ReadinessStatus = "READY" | "IN_PROGRESS" | "NOT_STARTED" | "UNKNOWN";
+export interface CountryReadiness { country: string; status: ReadinessStatus; note?: string }
+/** Region already covered by an exclusive distribution contract (cannot sell there). */
+export interface ExclusiveTerritory { country: string; note?: string }
+/** Who may see a sensitive field: everyone signed in, only matched/meeting counterparts, or nobody but admins. */
+export type Visibility = "PUBLIC" | "MATCHED" | "PRIVATE";
+export interface VisibilitySettings { pricing: Visibility; trackRecord: Visibility; evidence: Visibility }
+export type PurchaseTiming = "NOW" | "WITHIN_3M" | "WITHIN_6M" | "UNDECIDED";
+/** Where a profile value came from. AI-extracted values stay "AI_EXTRACTED" until the user confirms them. */
+export type FieldOrigin = "USER" | "AI_EXTRACTED" | "AI_CONFIRMED";
+
+/** A buyer's current, time-bound sourcing need — managed separately from the company profile. */
+export interface BuyerDemand {
+  id: string;
+  buyerId: string;
+  title: string;
+  categories: ProductCategory[];
+  /** Empty = any country the buyer sells in. */
+  countries: string[];
+  channels: Channel[];
+  priceRange: { min?: number | null; max?: number | null; currency: Currency };
+  /** null min/max with quantityUndecided=true means "not decided yet". */
+  quantity: { min?: number | null; max?: number | null };
+  quantityUndecided: boolean;
+  timing: PurchaseTiming | null;
+  requiredCertifications: string[];
+  notes: string;
+  status: "ACTIVE" | "PAUSED" | "CLOSED";
+  lastConfirmedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ─── Verification (separate "the company exists" from "it really distributes") ─── */
+export type VerificationItem =
+  | "BUSINESS_EXISTS" | "CONTACT_AFFILIATION" | "OFFICIAL_WEBSITE" | "SALES_CHANNELS"
+  | "BRANDS_CARRIED" | "DISTRIBUTION_RIGHTS" | "DECISION_MAKER" | "OPEN_TO_NEW_BRANDS";
+/** SELF_REPORTED = entered by the company, EVIDENCE_SUBMITTED = file/link provided, VERIFIED = checked by ops. */
+export type VerificationState = "SELF_REPORTED" | "EVIDENCE_SUBMITTED" | "VERIFIED" | "NEEDS_CHECK" | "UNVERIFIED";
+export interface VerificationRecord {
+  id: string;
+  subjectType: "company" | "buyer";
+  subjectId: string;
+  item: VerificationItem;
+  status: VerificationState;
+  /** Where the check came from (e.g. "사업자등록 조회", "공식 홈페이지", "AI 자료 분석"). */
+  source: string;
+  evidence: FileRef[];
+  note?: string;
+  checkedAt: string | null;
+  checkedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Post-meeting feedback from each party (match fit, interpreting quality). */
+export interface MeetingFeedback {
+  id: string;
+  meetingId: string;
+  role: "EXPORTER" | "BUYER";
+  userId: string;
+  meetingHeld: boolean;
+  /** 1–5, null = no answer */
+  matchFit: number | null;
+  translationQuality: number | null;
+  translationProblems: string;
+  comment: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Business-policy knobs for the meeting guarantee. Values are set by ops; null = not defined yet. */
+export interface MeetingGuaranteePolicy {
+  enabled: boolean;
+  windowDays: number | null;
+  maxRearrangements: number | null;
+  refundPolicy: string;
+}
+
 export interface Company {
   id: string;
   industry: Industry;
@@ -80,6 +163,18 @@ export interface Company {
   monthlyCapacityUnits?: number | null;
   certifications: string[];
   catalogFile?: FileRef | null;
+  businessType?: CompanyBusinessType | null;
+  catalogUrl?: string;
+  /** null = not decided / negotiable */
+  moqNegotiable?: boolean | null;
+  sampleAvailable?: boolean | null;
+  salesTrackRecord?: string;
+  exclusiveTerritories?: ExclusiveTerritory[];
+  registrationReadiness?: CountryReadiness[];
+  preferredBuyerTypes?: BuyerType[];
+  visibility?: VisibilitySettings;
+  /** Provenance of auto-filled fields (field name → origin). */
+  fieldOrigins?: Record<string, FieldOrigin>;
   approvalStatus: ApprovalStatus;
   isDemo: boolean;
   createdAt: string;
@@ -124,6 +219,15 @@ export interface Buyer {
   /** Computed from real request history only; null when there is no history. */
   stats: { requestsReceived: number; responded: number; meetingsHeld: number; noShows: number };
   responseDeadlineHours: number;
+  /** Buys and holds stock itself (vs. agent / marketplace). null = unknown */
+  purchasesDirectly?: boolean | null;
+  /** Legal entity that actually places purchase orders, if different. */
+  orderingEntity?: string;
+  purchaseTiming?: PurchaseTiming | null;
+  importTrackRecord?: string;
+  companyDeck?: FileRef | null;
+  visibility?: VisibilitySettings;
+  fieldOrigins?: Record<string, FieldOrigin>;
   isDemo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -240,6 +344,10 @@ export interface Meeting {
   roomName: string;
   reminderSentAt?: string | null;
   replacementForMeetingId?: string | null;
+  /** When the meeting reached SCHEDULED (for "time to confirm" metrics). */
+  confirmedAt?: string | null;
+  /** Ops cost recorded by admins for this meeting (USD), for cost-per-meeting metrics. */
+  opsCostUsd?: number | null;
   isDemo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -539,6 +647,7 @@ export interface PlatformSettings {
   matchingWeights: MatchingWeights;
   rewardPolicy: RewardPolicy;
   defaultResponseHours: number;
+  meetingGuarantee?: MeetingGuaranteePolicy;
   createdAt: string;
   updatedAt: string;
 }
@@ -593,6 +702,9 @@ export interface Collections {
   platform_settings: PlatformSettings;
   usage_logs: UsageLog;
   audit_logs: AuditLog;
+  buyer_demands: BuyerDemand;
+  verification_records: VerificationRecord;
+  meeting_feedback: MeetingFeedback;
 }
 
 export type CollectionName = keyof Collections;

@@ -23,7 +23,8 @@ function matches<T>(item: T, where?: Partial<T>) {
 
 export function createMemoryRepositories(store: SnapshotStore): Repositories {
   const make = <K extends CollectionName>(name: K): Repo<Collections[K]> => {
-    const rows = (d: DataSnapshot) => d[name] as unknown as Collections[K][];
+    // Older saved DEMO snapshots may predate newer collections: treat a missing one as empty.
+    const rows = (d: DataSnapshot) => ((d[name] ?? []) as unknown as Collections[K][]);
     const setRows = (d: DataSnapshot, v: Collections[K][]) => { (d as unknown as Record<string, unknown>)[name] = v; };
     return {
     async list(where) {

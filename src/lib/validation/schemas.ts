@@ -37,6 +37,25 @@ const contact = z.object({
   phone: shortText.optional(),
 });
 
+const buyerType = z.enum(["IMPORTER", "DISTRIBUTOR", "WHOLESALER", "RETAILER", "ECOMMERCE", "AGENT"]);
+const visibility = z.enum(["PUBLIC", "MATCHED", "PRIVATE"]);
+const visibilitySettings = z.object({ pricing: visibility, trackRecord: visibility, evidence: visibility });
+const purchaseTiming = z.enum(["NOW", "WITHIN_3M", "WITHIN_6M", "UNDECIDED"]);
+const fieldOrigins = z.record(z.string().max(60), z.enum(["USER", "AI_EXTRACTED", "AI_CONFIRMED"]));
+/** Optional match-ready company details; every field can be filled in later. */
+const companyDetails = {
+  businessType: z.enum(["BRAND_OWNER", "MANUFACTURER", "DISTRIBUTOR"]).nullable().optional(),
+  catalogUrl: z.string().url().max(500).or(z.literal("")).optional(),
+  moqNegotiable: z.boolean().nullable().optional(),
+  sampleAvailable: z.boolean().nullable().optional(),
+  salesTrackRecord: z.string().trim().max(2000).optional(),
+  exclusiveTerritories: z.array(z.object({ country, note: z.string().trim().max(200).optional() })).max(60).optional(),
+  registrationReadiness: z.array(z.object({ country, status: z.enum(["READY", "IN_PROGRESS", "NOT_STARTED", "UNKNOWN"]), note: z.string().trim().max(200).optional() })).max(60).optional(),
+  preferredBuyerTypes: z.array(buyerType).max(6).optional(),
+  visibility: visibilitySettings.optional(),
+  fieldOrigins: fieldOrigins.optional(),
+};
+
 export const companyUpdateSchema = z.object({
   name: shortText.min(1),
   nameEn: shortText.min(1),
@@ -55,6 +74,7 @@ export const companyUpdateSchema = z.object({
   monthlyCapacityUnits: z.number().int().nonnegative().nullable().optional(),
   certifications: strList,
   catalogFile: fileRef.nullable().optional(),
+  ...companyDetails,
 });
 export type CompanyUpdateInput = z.infer<typeof companyUpdateSchema>;
 
@@ -88,7 +108,7 @@ export const buyerUpdateSchema = z.object({
   companyName: shortText.min(1),
   country,
   website: z.string().url().max(300).or(z.literal("")).optional(),
-  buyerType: z.enum(["IMPORTER", "DISTRIBUTOR", "WHOLESALER", "RETAILER", "ECOMMERCE"]),
+  buyerType: buyerType,
   description: longText,
   distributionCountries: z.array(country).max(60),
   channels: z.array(channel).max(9),
@@ -105,6 +125,13 @@ export const buyerUpdateSchema = z.object({
   language: z.enum(["ko", "en"]),
   timezone: z.string().max(64),
   acceptingMeetings: z.boolean(),
+  purchasesDirectly: z.boolean().nullable().optional(),
+  orderingEntity: z.string().trim().max(200).optional(),
+  purchaseTiming: purchaseTiming.nullable().optional(),
+  importTrackRecord: z.string().trim().max(2000).optional(),
+  companyDeck: fileRef.nullable().optional(),
+  visibility: visibilitySettings.optional(),
+  fieldOrigins: fieldOrigins.optional(),
 });
 export type BuyerUpdateInput = z.infer<typeof buyerUpdateSchema>;
 
@@ -239,3 +266,44 @@ export const assistantAskSchema = z.object({
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(2000) })).max(8).default([]),
 });
 export type AssistantAskInput = z.infer<typeof assistantAskSchema>;
+
+export const buyerDemandSchema = z.object({
+  title: shortText.min(1),
+  categories: z.array(category).max(9),
+  countries: z.array(country).max(60),
+  channels: z.array(channel).max(9),
+  priceRange: z.object({ min: z.number().nonnegative().nullable().optional(), max: z.number().nonnegative().nullable().optional(), currency }),
+  quantity: z.object({ min: z.number().int().nonnegative().nullable().optional(), max: z.number().int().nonnegative().nullable().optional() }),
+  quantityUndecided: z.boolean(),
+  timing: purchaseTiming.nullable(),
+  requiredCertifications: strList,
+  notes: z.string().trim().max(2000),
+  status: z.enum(["ACTIVE", "PAUSED", "CLOSED"]),
+});
+export type BuyerDemandInput = z.infer<typeof buyerDemandSchema>;
+export const buyerDemandCreateSchema = buyerDemandSchema.extend({ buyerId: id });
+export const buyerDemandUpdateSchema = buyerDemandSchema.partial().extend({ id, reconfirm: z.boolean().optional() });
+
+export const verificationUpsertSchema = z.object({
+  subjectType: z.enum(["company", "buyer"]),
+  subjectId: id,
+  item: z.enum(["BUSINESS_EXISTS", "CONTACT_AFFILIATION", "OFFICIAL_WEBSITE", "SALES_CHANNELS", "BRANDS_CARRIED", "DISTRIBUTION_RIGHTS", "DECISION_MAKER", "OPEN_TO_NEW_BRANDS"]),
+  status: z.enum(["SELF_REPORTED", "EVIDENCE_SUBMITTED", "VERIFIED", "NEEDS_CHECK", "UNVERIFIED"]),
+  source: z.string().trim().max(300),
+  evidence: z.array(fileRef).max(10).default([]),
+  note: z.string().trim().max(1000).optional(),
+});
+export type VerificationUpsertInput = z.infer<typeof verificationUpsertSchema>;
+export const verificationListSchema = z.object({ subjectType: z.enum(["company", "buyer"]).optional(), subjectId: id.optional() });
+
+export const meetingFeedbackSchema = z.object({
+  meetingId: id,
+  meetingHeld: z.boolean(),
+  matchFit: z.number().int().min(1).max(5).nullable(),
+  translationQuality: z.number().int().min(1).max(5).nullable(),
+  translationProblems: z.string().trim().max(2000),
+  comment: z.string().trim().max(2000),
+});
+export type MeetingFeedbackInput = z.infer<typeof meetingFeedbackSchema>;
+
+export const meetingOpsCostSchema = z.object({ id, opsCostUsd: z.number().nonnegative().max(100000).nullable() });

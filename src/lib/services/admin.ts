@@ -57,7 +57,7 @@ export async function recommendBuyers(ctx: ServiceContext, input: { companyId?: 
   const [company, products, buyers, settings] = await Promise.all([ctx.repos.companies.get(companyId), ctx.repos.products.list({ companyId }), ctx.repos.buyers.list(), getSettings(ctx)]);
   if (!company) throw new AppError("NOT_FOUND", "Company not found");
   const focus = input.productId ? products.filter((p) => p.id === input.productId) : products;
-  return rankBuyers(buyers.filter((b) => b.approvalStatus === "APPROVED"), company, focus, settings.matchingWeights);
+  return rankBuyers(buyers.filter((b) => b.approvalStatus === "APPROVED"), company, focus, settings.matchingWeights, { demands: await ctx.repos.buyer_demands.list(), now: ctx.now() });
 }
 
 /** Buyer-side: recommended brands, scored with the same engine from the buyer's perspective. */
@@ -65,10 +65,11 @@ export async function recommendCompanies(ctx: ServiceContext) {
   const a = requireRole(ctx, "BUYER", "ADMIN");
   const buyer = a.buyerId ? await ctx.repos.buyers.get(a.buyerId) : null;
   if (!buyer) return [];
-  const [companies, products, settings] = await Promise.all([ctx.repos.companies.list(), ctx.repos.products.list(), getSettings(ctx)]);
+  const [companies, products, settings, demands] = await Promise.all([ctx.repos.companies.list(), ctx.repos.products.list(), getSettings(ctx), ctx.repos.buyer_demands.list({ buyerId: buyer.id })]);
+  const demandCtx = { demands, now: ctx.now() };
   return companies
     .filter((c) => c.approvalStatus === "APPROVED")
-    .map((c) => bestMatchForCompany(buyer, c, products.filter((p) => p.companyId === c.id && p.isPublic), settings.matchingWeights))
+    .map((c) => bestMatchForCompany(buyer, c, products.filter((p) => p.companyId === c.id && p.isPublic), settings.matchingWeights, demandCtx))
     .sort((x, y) => Number(y.eligible) - Number(x.eligible) || y.score - x.score);
 }
 
@@ -78,8 +79,9 @@ export async function matchDetail(ctx: ServiceContext, input: { buyerId: string;
   const [b, c, settings] = await Promise.all([ctx.repos.buyers.get(input.buyerId), ctx.repos.companies.get(input.companyId), getSettings(ctx)]);
   if (!b || !c) throw new AppError("NOT_FOUND", "Not found");
   const p = input.productId ? await ctx.repos.products.get(input.productId) : null;
-  if (p) return computeMatch(b, c, p, settings.matchingWeights);
-  return bestMatchForCompany(b, c, await ctx.repos.products.list({ companyId: c.id }), settings.matchingWeights);
+  const mctx = { demands: await ctx.repos.buyer_demands.list({ buyerId: b.id }), now: ctx.now() };
+  if (p) return computeMatch(b, c, p, settings.matchingWeights, mctx);
+  return bestMatchForCompany(b, c, await ctx.repos.products.list({ companyId: c.id }), settings.matchingWeights, mctx);
 }
 
 export async function listMatches(ctx: ServiceContext) {
@@ -93,7 +95,8 @@ export async function createManualMatch(ctx: ServiceContext, input: { companyId:
   const [b, c, settings] = await Promise.all([ctx.repos.buyers.get(input.buyerId), ctx.repos.companies.get(input.companyId), getSettings(ctx)]);
   if (!b || !c) throw new AppError("NOT_FOUND", "Company or buyer not found");
   const p = input.productId ? await ctx.repos.products.get(input.productId) : null;
-  const result = p ? computeMatch(b, c, p, settings.matchingWeights) : bestMatchForCompany(b, c, await ctx.repos.products.list({ companyId: c.id }), settings.matchingWeights);
+  const mctx = { demands: await ctx.repos.buyer_demands.list({ buyerId: b.id }), now: ctx.now() };
+  const result = p ? computeMatch(b, c, p, settings.matchingWeights, mctx) : bestMatchForCompany(b, c, await ctx.repos.products.list({ companyId: c.id }), settings.matchingWeights, mctx);
   const reasons: MatchReason[] = [{ code: "ADMIN_PICK", kind: "match", label: { ko: "운영팀 추천 연결", en: "Introduced by the TradeBridge team" } }, ...result.reasons];
   const m = await ctx.repos.matches.insert({ id: newId(), companyId: c.id, buyerId: b.id, productId: p?.id ?? null, score: result.score, reasons, source: "ADMIN", note: input.note, status: "SUGGESTED", createdBy: a.userId, ...stamp(ctx) });
   await audit(ctx, "match.create", "match", m.id, `${c.nameEn} ↔ ${b.companyName}`);
