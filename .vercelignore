@@ -1,0 +1,14 @@
+# never upload local secrets or agent-only files to Vercel
+.env
+.env.*
+!.env.example
+.agent-memory
+CLAUDE.local.md
+AGENTS.override.md
+.claude
+.idea
+node_modules
+.next
+test-results
+playwright-report
+work
