@@ -24,6 +24,11 @@ export const env = {
   get translationModel() { return process.env.OPENAI_TRANSLATION_MODEL || "gpt-realtime-translate"; },
   get transcriptionModel() { return process.env.OPENAI_TRANSCRIPTION_MODEL || "gpt-realtime-whisper"; },
   get summaryModel() { return process.env.OPENAI_SUMMARY_MODEL ?? ""; },
+  /** Specialist interpreting: prompt-capable realtime transcription, utterance translator, speech synthesis. */
+  get specialistTranscribeModel() { return process.env.OPENAI_SPECIALIST_TRANSCRIBE_MODEL || "gpt-4o-transcribe"; },
+  get specialistModel() { return process.env.OPENAI_SPECIALIST_MODEL || "gpt-5.4-mini"; },
+  get ttsModel() { return process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts"; },
+  get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "alloy"; },
   get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },

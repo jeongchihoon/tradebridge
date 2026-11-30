@@ -84,7 +84,15 @@ LIVE 설정값이 없으면 각 경로는 `NOT_CONFIGURED`(503)를 반환하고 
 
 모든 검증 결과는 "오류 후보"이며 확정 사실로 표시하지 않습니다.
 
-### 향후 확장: ASR → 용어 인지 MT → 검증 → TTS
+### 화장품 전문 통역 모드 (구현됨, 2026-11-30) — ASR → 용어 인지 MT → 검증 → TTS
+`gpt-realtime-translate`는 지시·용어집을 받지 않아 실제 두 사람 시험에서 화장품 용어(세럼, 나이아신아마이드)가 음성 인식 단계에서 틀렸다. 그래서 같은 `TranslationProvider` 인터페이스로 `SpecialistInterpretingProvider`(`PIPELINE_ASR_MT_TTS`)를 추가했고 방 화면에서 기본값이다.
+1. 브라우저가 상대 원본 마이크 트랙을 OpenAI **실시간 전사** 세션(WebRTC, `gpt-4o-transcribe`)에 보낸다. 세션은 서버(`/api/translation/specialist/session`)가 만들며 미팅 이름·용어집·화장품·무역 우선 단어를 `prompt`(최대 1,024자)로 준다. `gpt-realtime-whisper`는 prompt를 거부한다(실측).
+2. 문장이 끝나면(`conversation.item.input_audio_transcription.completed`) `/api/translation/specialist/translate`가 화장품 B2B 통역 지시 + 용어집 + 알려진 오인식 목록 + 최근 대화로 번역한다(`gpt-5.4-mini`, 추론 none). 숫자·단위·통화·인코텀즈 유지, 확신 없는 단어는 [?]. 말한 언어를 자동 감지하므로 바이어가 한국어로 말해도 된다.
+3. `/api/translation/specialist/speech`가 번역문을 `gpt-4o-mini-tts`로 합성하고, 듣는 사람 브라우저에서만 재생한다(LiveKit에 publish 안 함).
+4. 저장·검증은 기존과 같이 `transcripts.add` → `verify.ts`.
+세 라우트 모두 참가자·진행 중·양측 동의·일일 상한을 확인한다. 모델은 `OPENAI_SPECIALIST_TRANSCRIBE_MODEL`, `OPENAI_SPECIALIST_MODEL`, `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE`로 바꿀 수 있다.
+
+### (이전 메모) 향후 확장: ASR → 용어 인지 MT → 검증 → TTS
 `TranslationProvider` 인터페이스(`kind: "PIPELINE_ASR_MT_TTS"`)로 추가합니다. 같은 `segment`/`caption`/`audio` 이벤트를 내보내면 UI·저장·검증은 그대로이며, `usage_logs`와 세그먼트 `offsetMs`로 두 방식의 지연·정확도(검증 이슈 수)를 비교할 수 있습니다.
 
 ## 5. DEMO와 LIVE 차이

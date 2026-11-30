@@ -54,7 +54,7 @@ export async function logUsage(ctx: ServiceContext, kind: import("@/types/domain
   await ctx.repos.usage_logs.insert({ id: newId(), kind, provider, actorId: ctx.actor?.userId ?? "system", meetingId: meetingId ?? null, units, ...stamp(ctx) });
 }
 
-export async function enforceDailyCap(ctx: ServiceContext, kind: "TRANSLATION_SESSION" | "SUMMARY" | "ASSISTANT" | "EXTRACT", cap: number) {
+export async function enforceDailyCap(ctx: ServiceContext, kind: "TRANSLATION_SESSION" | "SUMMARY" | "ASSISTANT" | "EXTRACT" | "SPECIALIST_SEGMENT" | "TTS", cap: number) {
   const a = requireActor(ctx);
   const since = new Date(ctx.now().getTime() - 24 * 3600_000).toISOString();
   const used = (await ctx.repos.usage_logs.list({ kind, actorId: a.userId })).filter((u) => u.createdAt >= since).length;

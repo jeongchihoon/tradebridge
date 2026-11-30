@@ -1,0 +1,81 @@
+import "server-only";
+import OpenAI from "openai";
+import { env } from "@/config/env";
+import { AppError } from "@/lib/errors";
+
+/**
+ * Specialist (accuracy-first) interpreting pipeline, server side:
+ *   1. realtime TRANSCRIPTION session with a cosmetics/trade vocabulary prompt (browser connects by WebRTC)
+ *   2. per-utterance translation with a cosmetics B2B interpreter instruction + glossary + recent context
+ *   3. speech synthesis of the translation (played locally by the listener only)
+ * Verified 2026-11-30: gpt-4o-transcribe / gpt-transcribe accept `prompt` in realtime transcription
+ * sessions (gpt-realtime-whisper does not); events are conversation.item.input_audio_transcription.*.
+ */
+export async function createSpecialistTranscriptionSecret(prompt: string, safetyId: string) {
+  const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json", "OpenAI-Safety-Identifier": safetyId },
+    body: JSON.stringify({
+      session: {
+        type: "transcription",
+        audio: {
+          input: {
+            // No fixed language: participants may speak Korean or English; the translator detects it.
+            transcription: { model: env.specialistTranscribeModel, prompt },
+            noise_reduction: { type: "near_field" },
+            turn_detection: { type: "server_vad", silence_duration_ms: 650, prefix_padding_ms: 300 },
+          },
+        },
+      },
+    }),
+  });
+  const json = (await res.json().catch(() => null)) as { value?: string; expires_at?: number; error?: { message?: string } } | null;
+  if (!res.ok || !json?.value) throw new AppError("UPSTREAM", `OpenAI transcription session failed (${res.status}) ${json?.error?.message ?? ""}`.trim());
+  return { clientSecret: json.value, expiresAt: json.expires_at ?? null, model: env.specialistTranscribeModel };
+}
+
+const SYSTEM = `You are a professional interpreter for B2B cosmetics export meetings between Korean brands (exporters) and overseas buyers.
+The input is a live speech-recognition transcript of ONE utterance and may contain mis-heard words.
+1) Detect the spoken language (ko or en).
+2) Repair mis-heard words ONLY when the garbled word sounds like a glossary term, a listed known recognition slip, or one of this meeting's names, and the context fits (e.g. 때럼/대럼 → 세럼, 나이어마이디 → 나이아신아마이드). Do NOT replace a garbled word with an ordinary word you think fits the meaning; if it cannot be repaired this way, keep the closest literal reading and add [?] after it. Never guess.
+3) Translate into the listener's language as a skilled business interpreter would: natural, polite, concise; use the glossary's standard industry terms (e.g. 세럼 → serum, 병풀 추출물 → Centella Asiatica extract, 단가 → unit price).
+Hard rules: keep every number, quantity, unit, price, currency, date, Incoterm and certification exactly; never add facts, opinions or politeness that changes meaning; keep brand and product names as written.
+If the utterance is already in the listener's language, the translation is the corrected text unchanged.
+Return JSON only.`;
+
+const SCHEMA = {
+  type: "object", additionalProperties: false, required: ["source_language", "corrected_source", "translation"],
+  properties: { source_language: { type: "string", enum: ["ko", "en"] }, corrected_source: { type: "string" }, translation: { type: "string" } },
+} as const;
+
+export async function translateUtterance(input: { text: string; targetLang: "ko" | "en"; glossary: string; names: string[]; history: { speaker: string; text: string }[] }) {
+  const client = new OpenAI({ apiKey: env.openaiApiKey });
+  const user = [
+    `Listener's language: ${input.targetLang === "ko" ? "Korean (ko)" : "English (en)"}`,
+    input.names.length ? `This meeting's companies/brands/products: ${input.names.join(", ")}` : "",
+    input.history.length ? `Recent conversation (oldest first):\n${input.history.map((h) => `- ${h.speaker}: ${h.text}`).join("\n")}` : "",
+    `Glossary (Korean = English):\n${input.glossary}`,
+    `Utterance transcript:\n${input.text}`,
+  ].filter(Boolean).join("\n\n");
+  const res = await client.responses.create({
+    model: env.specialistModel,
+    ...(env.specialistModel.startsWith("gpt-5") || env.specialistModel.startsWith("gpt-6") ? { reasoning: { effort: env.specialistModel.startsWith("gpt-5") ? "none" : "low" } } : {}),
+    input: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
+    text: { format: { type: "json_schema", name: "interpretation", schema: SCHEMA as unknown as Record<string, unknown>, strict: true } },
+  } as OpenAI.Responses.ResponseCreateParamsNonStreaming);
+  const out = JSON.parse(res.output_text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
+  return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: out.translation.trim() };
+}
+
+export async function synthesizeSpeech(text: string, lang: "ko" | "en") {
+  const res = await fetch("https://api.openai.com/v1/audio/speech", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: env.ttsModel, voice: env.ttsVoice, input: text.slice(0, 1500), response_format: "mp3",
+      instructions: lang === "ko" ? "차분하고 또렷한 비즈니스 통역사 말투로, 숫자와 제품명을 정확하게 읽어 주세요." : "Speak clearly and calmly like a professional business interpreter; pronounce numbers and product names precisely.",
+    }),
+  });
+  if (!res.ok) throw new AppError("UPSTREAM", `Speech synthesis failed (${res.status})`);
+  return res.arrayBuffer();
+}

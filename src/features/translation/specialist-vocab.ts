@@ -1,0 +1,93 @@
+/**
+ * Cosmetics B2B vocabulary for the specialist interpreting mode.
+ * - ASR prompt: words the speech recognizer should expect (it cannot be taught otherwise).
+ * - MT glossary: preferred KO↔EN renderings, merged with the meeting's own glossary.
+ * Pure module — shared by the server routes and tests.
+ */
+import type { MeetingGlossary } from "@/types/domain";
+
+type Term = MeetingGlossary["terms"][number];
+
+/** Product types, ingredients, claims, trade and channel words that come up in buyer meetings. */
+export const BASE_VOCAB: [ko: string, en: string][] = [
+  ["세럼", "serum"], ["앰플", "ampoule"], ["에센스", "essence"], ["토너", "toner"], ["스킨", "toner"], ["로션", "lotion"], ["크림", "cream"],
+  ["클렌저", "cleanser"], ["클렌징 폼", "cleansing foam"], ["클렌징 오일", "cleansing oil"], ["선크림", "sunscreen"], ["선스틱", "sun stick"],
+  ["마스크팩", "sheet mask"], ["패드", "toner pad"], ["쿠션", "cushion compact"], ["립틴트", "lip tint"], ["아이크림", "eye cream"], ["미스트", "mist"],
+  ["나이아신아마이드", "niacinamide"], ["병풀 추출물", "Centella Asiatica extract"], ["시카", "cica"], ["마데카소사이드", "madecassoside"],
+  ["히알루론산", "hyaluronic acid"], ["세라마이드", "ceramide"], ["레티놀", "retinol"], ["펩타이드", "peptide"], ["판테놀", "panthenol"],
+  ["비타민C", "vitamin C"], ["아젤라산", "azelaic acid"], ["살리실산", "salicylic acid"], ["티트리", "tea tree"], ["어성초", "houttuynia cordata"],
+  ["달팽이 점액", "snail mucin"], ["프로폴리스", "propolis"], ["쌀 추출물", "rice extract"], ["녹차", "green tea"],
+  ["미백", "brightening"], ["주름 개선", "anti-wrinkle"], ["진정", "soothing"], ["보습", "hydrating"], ["저자극", "hypoallergenic"], ["무향", "fragrance-free"],
+  ["비건", "vegan"], ["크루얼티 프리", "cruelty-free"], ["기능성 화장품", "functional cosmetics"], ["피부 장벽", "skin barrier"], ["민감 피부", "sensitive skin"],
+  ["MOQ", "MOQ"], ["최소 주문 수량", "minimum order quantity"], ["단가", "unit price"], ["공급가", "supply price"], ["견적", "quotation"], ["샘플", "sample"],
+  ["납기", "lead time"], ["리드타임", "lead time"], ["선적", "shipment"], ["FOB", "FOB"], ["CIF", "CIF"], ["EXW", "EXW"], ["DDP", "DDP"], ["인코텀즈", "Incoterms"],
+  ["T/T", "T/T"], ["선금", "advance payment"], ["L/C", "L/C"], ["독점 유통", "exclusive distribution"], ["총판", "master distributor"],
+  ["OEM", "OEM"], ["ODM", "ODM"], ["CGMP", "CGMP"], ["ISO 22716", "ISO 22716"], ["CPNP", "CPNP"], ["FDA", "FDA"], ["MoCRA", "MoCRA"], ["할랄", "halal"],
+  ["성분표", "ingredient list"], ["전성분", "full ingredient list"], ["유통기한", "shelf life"], ["용량", "volume"], ["밀리리터", "ml"],
+  ["올리브영", "Olive Young"], ["쿠팡", "Coupang"], ["아마존", "Amazon"], ["세포라", "Sephora"], ["큐텐", "Qoo10"], ["쇼피", "Shopee"], ["라자다", "Lazada"],
+  ["드럭스토어", "drugstore"], ["면세점", "duty-free"], ["홈쇼핑", "TV home shopping"], ["바이어", "buyer"], ["유통사", "distributor"], ["수입사", "importer"],
+];
+
+/** OpenAI realtime transcription rejects prompts longer than 1,024 characters (verified 2026-11-30). */
+export const ASR_PROMPT_LIMIT = 1000;
+
+/** Words most likely to be mis-heard in buyer meetings, highest priority first (KO and EN spellings). */
+export const ASR_PRIORITY = [
+  "MOQ", "FOB", "CIF", "EXW", "DDP", "OEM", "ODM", "CGMP", "CPNP", "FDA", "MoCRA", "T/T", "L/C",
+  "세럼", "serum", "앰플", "ampoule", "에센스", "토너", "toner", "크림", "선크림", "sunscreen", "클렌저", "마스크팩", "쿠션", "패드",
+  "나이아신아마이드", "niacinamide", "병풀", "센텔라", "Centella Asiatica", "시카", "cica", "마데카소사이드", "히알루론산", "hyaluronic acid",
+  "세라마이드", "ceramide", "레티놀", "retinol", "펩타이드", "판테놀", "panthenol", "어성초", "달팽이 점액", "snail mucin", "프로폴리스",
+  "올리브영", "Olive Young", "쿠팡", "아마존", "Amazon", "세포라", "Sephora", "큐텐", "Qoo10", "쇼피", "Shopee", "드럭스토어", "면세점",
+  "단가", "unit price", "공급가", "견적", "quotation", "샘플", "납기", "lead time", "선적", "독점 유통", "총판", "인코텀즈", "유통기한", "전성분",
+  "미백", "주름 개선", "진정", "보습", "저자극", "비건", "vegan", "기능성 화장품", "피부 장벽",
+];
+
+/** Recognizer hint: meeting names first, then the meeting glossary (Korean), then the priority list — within the length limit. */
+export function buildAsrPrompt(glossary: Term[], extraNames: string[], maxChars = ASR_PROMPT_LIMIT): string {
+  const words: string[] = [];
+  const add = (w: string) => { const t = w.trim(); if (t && !words.includes(t)) words.push(t); };
+  extraNames.slice(0, 20).forEach(add);
+  glossary.slice(0, 20).forEach((g) => add(g.ko));
+  ASR_PRIORITY.forEach(add);
+  BASE_VOCAB.forEach(([ko]) => add(ko));
+  let out = "";
+  for (const w of words) {
+    const next = out ? `${out}, ${w}` : w;
+    if (next.length > maxChars) break;
+    out = next;
+  }
+  return out;
+}
+
+/**
+ * Sound-alikes the recognizer produced for real cosmetics words (observed in the 2026-11-30 live test and
+ * common Korean ASR slips). The translator may repair these; anything else garbled is marked [?].
+ */
+export const KNOWN_MISHEARINGS: Record<string, string[]> = {
+  "세럼": ["대럼", "때럼", "데럼", "떼럼", "세렴", "때려먹", "대려먹"],
+  "나이아신아마이드": ["나이어마이디", "나이아신아마이디", "나이아신 마이드", "나이어신아마이드"],
+  "앰플": ["엠플", "앵플", "앰풀"],
+  "병풀": ["벙풀", "병플"],
+  "MOQ": ["엠오큐", "에모키", "엠오케이"],
+  "FOB": ["에프오비", "포브"],
+  "올리브영": ["올리브 영", "올리부영"],
+  "토너": ["터너", "토나"],
+};
+
+/** Translator glossary lines "ko = en", meeting terms first; known mistranslations listed to avoid. */
+export function buildGlossaryText(glossary: Term[], maxLines = 160): string {
+  const lines: string[] = [];
+  const seen = new Set<string>();
+  for (const g of glossary) {
+    const k = `${g.ko}=${g.en}`.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    lines.push(`${g.ko} = ${g.en}${g.aliases?.length ? ` (also: ${g.aliases.join(", ")})` : ""}${g.avoid?.length ? ` [never: ${g.avoid.join(", ")}]` : ""}`);
+  }
+  for (const [ko, en] of BASE_VOCAB) {
+    const k = `${ko}=${en}`.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); lines.push(`${ko} = ${en}`); }
+  }
+  const misheard = Object.entries(KNOWN_MISHEARINGS).map(([term, alts]) => `${term} ← often mis-heard as: ${alts.join(", ")}`);
+  return [...lines.slice(0, maxLines), "", "Known speech-recognition slips (repair ONLY these):", ...misheard].join("\n");
+}

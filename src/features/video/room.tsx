@@ -19,6 +19,7 @@ import { LiveKitVideoProvider } from "./livekit-provider";
 import type { FinalSegment, LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
 import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
 import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
+import { SpecialistInterpretingProvider } from "@/features/translation/specialist-provider";
 import { interpretationDebug } from "./interpretation-debug";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +162,10 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const [subs, setSubs] = React.useState(true);
   const [tOn, setTOn] = React.useState(false);
   const [tState, setTState] = React.useState<TranslationState>("DISABLED");
+  // Specialist = cosmetics-vocabulary recognition + glossary-aware translation (accuracy first); realtime = fastest.
+  const [tMode, setTMode] = React.useState<"specialist" | "realtime">("specialist");
+  // The language I want to hear. Defaults to my role's language; either side may change it (e.g. a Korean-speaking buyer).
+  const [listenLang, setListenLang] = React.useState<Locale>(myLang);
   const [caption, setCaption] = React.useState<LiveCaption | null>(null);
   const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
   const [origVol, setOrigVol] = React.useState(0.25);
@@ -221,7 +226,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     setTOn(true);
     // ?demoSpeed=4 plays the scripted scenario faster (presentations, E2E tests).
     const speed = Math.min(8, Math.max(0.5, Number(new URLSearchParams(window.location.search).get("demoSpeed")) || 1));
-    const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed) : new OpenAIRealtimeTranslationProvider();
+    const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed)
+      : tMode === "specialist" ? new SpecialistInterpretingProvider() : new OpenAIRealtimeTranslationProvider();
     transP.current = tp;
     if (tp instanceof DemoScenarioTranslationProvider) tp.ttsVolume = transVol;
     if (config.mode === "demo") {
@@ -256,8 +262,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       pending.add(save);
       void save.finally(() => pending.delete(save));
     });
-    await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: myLang, speakerRole: partnerRole });
-  }, [bothConsented, config.mode, myLang, transVol, client, meeting.id, remote?.audioTrack, partnerRole, qc, tx]);
+    await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: config.mode === "demo" ? myLang : listenLang, speakerRole: partnerRole });
+  }, [bothConsented, config.mode, myLang, listenLang, tMode, transVol, client, meeting.id, remote?.audioTrack, partnerRole, qc, tx]);
 
   const stopTranslation = React.useCallback(async () => {
     const provider = transP.current;
@@ -311,6 +317,19 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
         <Button size="icon" variant={mic ? "secondary" : "destructive"} aria-label="mic" aria-pressed={mic} onClick={async () => { await videoP.current?.setMicEnabled(!mic); setMic(!mic); }}>{mic ? <Mic /> : <MicOff />}</Button>
         <Button size="icon" variant={cam ? "secondary" : "destructive"} aria-label="camera" aria-pressed={cam} onClick={async () => { await videoP.current?.setCameraEnabled(!cam); setCam(!cam); }}>{cam ? <Video /> : <VideoOff />}</Button>
         <Button size="icon" variant={sharing ? "default" : "secondary"} aria-label="share screen" aria-pressed={sharing} onClick={async () => setSharing(!!(await videoP.current?.setScreenShare(!sharing)))}><MonitorUp /></Button>
+        {config.mode === "live" && (
+          <div className="flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 text-[12px]">
+            <select aria-label={tx({ ko: "통역 방식", en: "Interpreting mode" })} title={tx({ ko: "통역을 끈 상태에서 바꿀 수 있습니다", en: "Change while the interpreter is off" })} disabled={tOn} value={tMode} onChange={(e) => setTMode(e.target.value as "specialist" | "realtime")} className="rounded bg-transparent py-0.5 text-white disabled:opacity-60 [&>option]:text-black" data-testid="interp-mode">
+              <option value="specialist">{tx({ ko: "화장품 전문 통역 (정확도 우선)", en: "Cosmetics specialist (accuracy)" })}</option>
+              <option value="realtime">{tx({ ko: "빠른 실시간 통역", en: "Fast realtime" })}</option>
+            </select>
+            <span aria-hidden className="text-white/40">·</span>
+            <select aria-label={tx({ ko: "내가 들을 언어", en: "Language I hear" })} disabled={tOn} value={listenLang} onChange={(e) => setListenLang(e.target.value as Locale)} className="rounded bg-transparent py-0.5 text-white disabled:opacity-60 [&>option]:text-black" data-testid="listen-lang">
+              <option value="ko">{tx({ ko: "한국어로 듣기", en: "Hear in Korean" })}</option>
+              <option value="en">{tx({ ko: "영어로 듣기", en: "Hear in English" })}</option>
+            </select>
+          </div>
+        )}
         <Button variant={tOn ? "default" : "secondary"} aria-pressed={tOn} onClick={() => void (tOn ? stopTranslation() : startTranslation())} data-testid="toggle-translation"><Languages />{tx({ ko: "AI 통역", en: "AI interpreter" })} {tOn ? "ON" : "OFF"}</Button>
         <Button size="icon" variant="secondary" aria-label="subtitles" aria-pressed={subs} onClick={() => setSubs(!subs)}>{subs ? <Captions /> : <CaptionsOff />}</Button>
         <div className="flex items-center gap-2 rounded-md bg-white/10 px-2 py-1 text-[11px]">
