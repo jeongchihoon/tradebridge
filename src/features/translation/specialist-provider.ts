@@ -40,6 +40,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private discardCurrentUtterance = false;
   private queue: Promise<void> = Promise.resolve();
   private playback: Promise<void> = Promise.resolve();
+  private playingSource: AudioBufferSourceNode | null = null;
   private history: { speaker: string; text: string }[] = [];
   private audioCtx: AudioContext | null = null;
   private dest: MediaStreamAudioDestinationNode | null = null;
@@ -95,11 +96,11 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     let ev: { type?: string; delta?: unknown; transcript?: unknown; error?: { code?: string; message?: string } };
     try { ev = JSON.parse(raw); } catch { return; }
     if (!ev || typeof ev.type !== "string") return;
-    const o = this.opts!;
     switch (ev.type) {
       case "input_audio_buffer.speech_started":
         this.partial = "";
         this.discardCurrentUtterance = false;
+        if (!this.playingSource) this.ev.emit("caption", null);
         this.ev.emit("state", "TRANSLATING");
         break;
       case "conversation.item.input_audio_transcription.delta":
@@ -111,7 +112,6 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
             return;
           }
           if (this.discardCurrentUtterance) return;
-          this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, source: this.partial, translated: "…", final: false });
         }
         break;
       case "conversation.item.input_audio_transcription.completed": {
@@ -136,7 +136,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     }
   }
 
-  /** Utterances are processed in order so captions, saved transcript and speech stay in sequence. */
+  /** Keep translated captions, saved transcript and speech in the same playback order. */
   private async process(text: string) {
     const o = this.opts;
     if (!o || this.closed) return;
@@ -154,15 +154,33 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       if (this.closed) return;
       const out = json as { sourceLang: "ko" | "en"; correctedSource: string; translation: string };
       interpretationDebug("translation", "utterance translated", { ms: Math.round(performance.now() - t0), sourceLang: out.sourceLang });
-      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source: out.correctedSource, translated: out.translation, final: true });
-      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: out.correctedSource || text, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
       this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: (out.correctedSource || text).slice(-600) });
       if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
       this.ev.emit("state", "CONNECTED");
-      if (!this.stopped && out.sourceLang !== o.targetLang && out.translation) this.playback = this.playback.then(() => this.speak(out.translation, o.targetLang)).catch(() => {
-        if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
-        interpretationDebug("translation", "specialist speech failed");
-      });
+      let announced = false;
+      const announce = () => {
+        if (announced) return;
+        announced = true;
+        this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source: out.correctedSource || text, translated: out.translation, final: true });
+        this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: out.correctedSource || text, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
+      };
+      if (!this.stopped && out.sourceLang !== o.targetLang && out.translation) {
+        try {
+          const buffer = await this.prepareSpeech(out.translation, o.targetLang);
+          const play = this.playback.then(() => this.playSpeech(buffer, announce)).catch(() => {
+            announce();
+            if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
+            interpretationDebug("translation", "specialist speech failed");
+          });
+          this.playback = play;
+        } catch {
+          announce();
+          if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 준비하지 못했습니다. 자막과 원음을 확인해 주세요.");
+          interpretationDebug("translation", "specialist speech failed");
+        }
+      } else {
+        announce();
+      }
     } catch {
       interpretationDebug("translation", "utterance failed");
       // Keep the meeting going: show what was heard even if translation failed.
@@ -174,20 +192,31 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     }
   }
 
-  private async speak(text: string, lang: "ko" | "en") {
+  private async prepareSpeech(text: string, lang: "ko" | "en") {
     const o = this.opts;
-    if (!o || this.stopped || !this.audioCtx || !this.dest) return;
+    if (!o || this.stopped || !this.audioCtx) throw new Error("Speech is unavailable");
     const res = await fetch("/api/translation/specialist/speech", { signal: AbortSignal.any([this.speechAbort.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId, text, lang }) });
-    if (this.stopped) return;
+    if (this.stopped) throw new Error("Speech was stopped");
     if (!res.ok) throw new Error("Speech synthesis unavailable");
-    const buf = await this.audioCtx.decodeAudioData(await res.arrayBuffer());
-    if (this.stopped) return;
+    return this.audioCtx.decodeAudioData(await res.arrayBuffer());
+  }
+
+  private async playSpeech(buffer: AudioBuffer, onPlaybackStart: () => void) {
+    if (this.stopped || !this.audioCtx || !this.dest) { onPlaybackStart(); return; }
     await new Promise<void>((resolve) => {
       const src = this.audioCtx!.createBufferSource();
-      src.buffer = buf;
+      src.buffer = buffer;
       src.connect(this.dest!);
-      src.onended = () => resolve();
+      this.playingSource = src;
+      src.onended = () => {
+        if (this.playingSource === src) {
+          this.playingSource = null;
+          this.ev.emit("caption", null);
+        }
+        resolve();
+      };
       src.start();
+      onPlaybackStart();
     });
   }
 
@@ -216,10 +245,12 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     this.abort.abort();
     this.teardownPeer();
     this.speechAbort.abort();
+    try { this.playingSource?.stop(); } catch { /* already ended */ }
+    this.playingSource = null;
     // Drain recognized utterances before clearing listeners. If the service stalls,
     // abort outstanding requests and let each queued utterance emit its original text.
     const deadline = setTimeout(() => this.requests.abort(), STOP_TIMEOUT_MS);
-    try { await this.queue; } finally { clearTimeout(deadline); }
+    try { await this.queue; await this.playback; } finally { clearTimeout(deadline); }
     this.requests.abort();
     this.closed = true;
     void this.audioCtx?.close();
