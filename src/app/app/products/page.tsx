@@ -1,3 +1,4 @@
 "use client";
 import { ProductListView } from "@/features/products/product-list";
-export default function Page() { return <ProductListView />; }
+import { CompanyTabs } from "@/features/companies/company-tabs";
+export default function Page() { return <><CompanyTabs /><ProductListView /></>; }

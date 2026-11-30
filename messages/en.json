@@ -9,7 +9,7 @@
     "dashboard": "Home", "company": "Company info", "products": "Products", "buyers": "Find buyers", "marketplace": "Browse products", "favorites": "Saved",
     "profile": "Company profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
     "admin": "Operations", "approvals": "Approvals", "adminMeetings": "Meetings", "adminMatches": "Manual matching", "adminRewards": "Rewards", "glossary": "Glossary",
-    "settings": "Settings", "integrations": "Integrations", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification"
+    "settings": "Settings", "integrations": "Integrations", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification", "ourCompany": "Our company"
   },
   "roles": { "EXPORTER": "Exporter", "BUYER": "Buyer", "ADMIN": "Admin" },
   "banner": {

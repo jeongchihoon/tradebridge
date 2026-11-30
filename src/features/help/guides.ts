@@ -48,7 +48,7 @@ export const GUIDES: Guide[] = [
   {
     id: "exporter-start", roles: ["EXPORTER"], paths: ["/app/dashboard"],
     title: { ko: "처음 시작하기 — 전체 순서", en: "Getting started — the whole flow" },
-    summary: { ko: "회사 정보 → 제품 등록 → 바이어 찾기 → 미팅 요청 → 화상회의 순서로 진행합니다. 홈 화면의 '시작하기' 목록을 위에서부터 하나씩 따라 하면 됩니다.", en: "Company info → products → find buyers → request a meeting → video meeting. Follow the Getting started list on Home from top to bottom." },
+    summary: { ko: "홈 화면 맨 위의 '지금 할 일'만 누르면 됩니다. 메뉴는 홈 · 미팅 · 우리 회사 세 개뿐이고, 나머지는 홈 아래 바로가기에 있어요.", en: "Just press the 'Do this now' card at the top of Home. There are only three menus — Home, Meetings, Our company — and shortcuts below Home for the rest." },
     keywords: ["처음", "시작", "순서", "무엇부터", "뭐부터", "어떻게", "사용법", "start", "begin", "first", "how"],
     steps: [
       { title: { ko: "회사 정보 입력", en: "Enter company info" }, body: { ko: "바이어가 가장 먼저 보는 정보입니다. 회사 소개, 생산 가능 수량, 인증, 수출하고 싶은 국가를 적습니다.", en: "This is what buyers see first: description, capacity, certifications and target countries." }, href: "/app/company", action: { ko: "회사 정보 열기", en: "Open company info" } },

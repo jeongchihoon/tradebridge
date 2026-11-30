@@ -99,7 +99,8 @@ function Sidebar({ onClose }: { onClose: () => void }) {
           <div key={g.key} className={cn(gi > 0 && "mt-4 border-t pt-4")}>
             <ul className="space-y-1">
               {g.items.map((item) => {
-                const active = item.href === "/app/admin" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+                const under = (h: string) => pathname === h || pathname.startsWith(h + "/");
+                const active = item.href === "/app/admin" ? pathname === item.href : under(item.href) || (item.also ?? []).some(under);
                 return (
                   <li key={item.href}>
                     <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px]", active ? "bg-primary-soft font-semibold text-primary" : "text-foreground hover:bg-muted")}>
