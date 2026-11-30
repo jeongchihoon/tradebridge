@@ -65,7 +65,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
   await page.getByTestId("enter-room").click();
   await expect(page.getByTestId("video-state")).toContainText("DEMO");
   await page.getByTestId("toggle-translation").click();
-  await expect(page.getByTestId("translation-state")).toContainText(/CONNECT|TRANSLATING/);
+  await expect(page.getByTestId("translation-state")).toContainText(/통역 (연결 중|준비됨|중)/);
   await expect(page.getByTestId("segment")).toHaveCount(15, { timeout: 90_000 });
   const issues = page.getByTestId("subtitle-panel").getByTestId("issue");
   await expect(issues.filter({ hasText: "1,500" }).first()).toBeVisible();

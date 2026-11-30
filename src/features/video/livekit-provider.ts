@@ -6,6 +6,7 @@
 import { ConnectionState, Room, RoomEvent, Track, type Participant, type RemoteParticipant } from "livekit-client";
 import type { Role } from "@/types/domain";
 import { Emitter, type ConnectOptions, type RoomDataMessage, type RoomParticipant, type VideoConferenceProvider, type VideoEvents } from "./types";
+import { interpretationDebug } from "./interpretation-debug";
 
 export class LiveKitVideoProvider implements VideoConferenceProvider {
   readonly kind = "LIVEKIT" as const;
@@ -13,21 +14,29 @@ export class LiveKitVideoProvider implements VideoConferenceProvider {
   private room: Room | null = null;
   private encoder = new TextEncoder();
   private decoder = new TextDecoder();
+  private tokenRequest = new AbortController();
 
   on<K extends keyof VideoEvents>(e: K, cb: VideoEvents[K]) { return this.ev.on(e, cb); }
 
   async connect(o: ConnectOptions) {
     this.ev.emit("state", "CONNECTING");
-    const res = await fetch("/api/livekit/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId }) });
+    const signal = this.tokenRequest.signal;
+    const res = await fetch("/api/livekit/token", { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId }) });
+    interpretationDebug("video", "room token request", { status: res.status });
     const json = await res.json().catch(() => null);
+    if (signal.aborted) return;
     if (!res.ok) { this.ev.emit("state", "ERROR", json?.error?.message ?? `LiveKit token failed (${res.status})`); throw new Error(json?.error?.message ?? "LiveKit token failed"); }
     const room = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true } });
     this.room = room;
     room
       .on(RoomEvent.ConnectionStateChanged, (s) => {
+        interpretationDebug("video", "room state", { state: s });
         this.ev.emit("state", s === ConnectionState.Connected ? "CONNECTED" : s === ConnectionState.Reconnecting || s === ConnectionState.SignalReconnecting ? "RECONNECTING" : s === ConnectionState.Disconnected ? "DISCONNECTED" : "CONNECTING");
       })
-      .on(RoomEvent.TrackSubscribed, () => this.emitParticipants())
+      .on(RoomEvent.TrackSubscribed, (track) => {
+        interpretationDebug("video", "remote track subscribed", { kind: track.kind, source: track.source });
+        this.emitParticipants();
+      })
       .on(RoomEvent.TrackUnsubscribed, () => this.emitParticipants())
       .on(RoomEvent.TrackMuted, () => this.emitParticipants())
       .on(RoomEvent.TrackUnmuted, () => this.emitParticipants())
@@ -39,12 +48,15 @@ export class LiveKitVideoProvider implements VideoConferenceProvider {
         try { this.ev.emit("data", JSON.parse(this.decoder.decode(payload)) as RoomDataMessage); } catch { /* ignore malformed */ }
       });
     await room.connect(json.url, json.token);
+    if (signal.aborted) return;
     await room.localParticipant.setMicrophoneEnabled(o.micEnabled, o.micDeviceId ? { deviceId: o.micDeviceId } : undefined);
+    if (signal.aborted) return;
     await room.localParticipant.setCameraEnabled(o.cameraEnabled, o.cameraDeviceId ? { deviceId: o.cameraDeviceId } : undefined);
     this.emitParticipants();
   }
 
   async disconnect() {
+    this.tokenRequest.abort();
     await this.room?.disconnect(true);
     this.room?.removeAllListeners();
     this.room = null;

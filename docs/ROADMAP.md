@@ -1,6 +1,6 @@
 # Roadmap & 상태
 
-기준일 2026-11-30. ✅ = 실제 실행으로 검증, ⚠️ = 코드 작성됨·키 없음으로 미검증, ⬜ = 미구현.
+기준일 2026-11-30. ✅ = 실제 실행으로 검증, ⚠️ = 추가 실행 검증 필요, ⬜ = 미구현.
 
 ## 1. 구현 및 검증 완료 (DEMO, 실제 브라우저/테스트로 확인)
 - ✅ 공개 홈페이지(ko/en), DEMO 역할 로그인, 탭별 역할 분리, 데모 데이터 초기화
@@ -16,12 +16,12 @@
 - ✅ 알림 센터(읽음 저장, 이메일 SIMULATED 표시)
 - ✅ 관리자: 운영 지표(분자/분모/정의), 승인·검증·협력 상태, 제품 숨김/삭제, 수동 추천 연결, 미팅 관리, 보상 승인·지급 기록, 용어 사전 CRUD, 가중치·보상 정책, 연동 상태, 감사 로그
 - ✅ LIVE 모드 키 미설정 시: 배너 + `503 NOT_CONFIGURED`, 가짜 데이터 미사용, 비밀 키 클라이언트 번들 미포함
-- ✅ 테스트: Vitest 36개, Playwright E2E 4개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃), lint·typecheck·build
+- ✅ 테스트: Vitest 43개, Playwright E2E 4개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃), lint·typecheck·build
 
 ## 2. 외부 서비스 연결 후 테스트할 기능
 
 2026-11-30 LIVE 확인 완료(✅): 키 5종 API 호출, 마이그레이션 적용(`_grants.sql` 추가 필요했음), 카탈로그 시드, 이메일·비밀번호 로그인 → `/api/me` → 대시보드·매칭, 미팅 요청 저장 + 알림 생성, publishable key 직접 조회 차단.
-아래 표는 남은 ⚠️ 항목입니다.
+LIVE 진행 상황과 남은 확인 항목입니다.
 
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
@@ -29,9 +29,9 @@
 | 온보딩(기업/바이어 생성) | ops `companies.create`, `buyers.create` | **온보딩 화면은 아직 없음** (API만 존재) — ⬜ 참조 |
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
-| LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | 2인 접속, 화면공유, data channel |
-| OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | client secret 응답 필드(`value` vs `client_secret`), 이벤트명, 지연, DeltaSegmenter 임계값 |
-| OpenAI 회의록 | `lib/openai/summary-provider.ts` | JSON Schema strict 응답, 출처 id 검증 |
+| LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
+| OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta` 이벤트, 한↔영 번역음과 저장 자막, 숫자·단위 확인 표시. 이번 합성 음성 검증에서는 마지막 조각 수신 약 1.2초 후 저장 구간을 확정. ⚠️ 실제 장치 청취 및 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
+| OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
 
@@ -48,7 +48,7 @@
 9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)
 
 ## 4. 개선 우선순위
-1. (P0) LIVE 나머지 스모크 테스트(§2: 화상회의·통역·회의록·업로드) → 발견 이슈 수정
+1. (P0) LIVE 나머지 스모크 테스트(§2: 실제 장치로 화상회의·통역, 가입 이메일 확인·업로드) → 발견 이슈 수정
 2. (P0) LIVE 온보딩 화면
 3. (P1) Supabase 쿼리 필터를 DB로 이동(현재 일부 목록은 서버 메모리 필터링, 2,000행 제한)
 4. (P1) 통역 지연·정확도 계측 대시보드 (`usage_logs` + 세그먼트 타이밍)

@@ -98,14 +98,14 @@ export const GUIDES: Guide[] = [
   {
     id: "meeting-room", roles: both, paths: ["/app/meetings/"],
     title: { ko: "화상회의와 AI 통역 사용법", en: "Using the video meeting and AI interpreting" },
-    summary: { ko: "회의 시간에 '화상회의 입장'을 누르고, 마이크·카메라를 확인한 뒤 'AI 통역 켜기'를 누르면 됩니다. 이어폰 사용을 권장합니다.", en: "Press Join video meeting, check mic and camera, then turn on AI interpreting. Headphones are recommended." },
+    summary: { ko: "회의 시간에 '화상회의 입장'을 누르고, 마이크·카메라를 확인한 뒤 'AI 통역'을 켭니다. 이어폰을 착용하면 상대방 목소리가 울리는 것을 줄일 수 있습니다.", en: "Press Join video meeting, check your microphone and camera, then turn on the AI interpreter. Wear headphones to reduce echo." },
     keywords: ["화상", "회의", "통역", "번역", "자막", "마이크", "카메라", "소리", "음성", "이어폰", "안들려", "안 들려", "video", "interpret", "translate", "caption", "mic", "camera", "audio", "sound"],
     steps: [
-      { title: { ko: "입장 전 확인", en: "Before joining" }, body: { ko: "브라우저가 마이크·카메라 권한을 물으면 '허용'을 누릅니다. 내 얼굴이 보이고 마이크 막대가 움직이면 정상입니다.", en: "Allow microphone and camera when the browser asks. You should see yourself and the mic bar moving." } },
-      { title: { ko: "AI 통역 켜기", en: "Turn on interpreting" }, body: { ko: "'AI 통역' 버튼을 누르면 상대방 말이 내 언어로 들리고 자막이 나옵니다. 상태가 '통역 중'이면 정상입니다.", en: "Press AI interpreting: you hear the other side in your language and see captions. 'Translating' means it works." } },
+      { title: { ko: "입장 전 확인", en: "Before joining" }, body: { ko: "브라우저가 마이크·카메라 권한을 물으면 '허용'을 누릅니다. 양쪽에서 필요한 항목을 켜고 '동의 저장'을 누른 뒤 '미팅 입장'을 누릅니다.", en: "Allow microphone and camera access. Each person selects the consent options, presses Save consent, then presses Join meeting." } },
+      { title: { ko: "AI 통역 켜기", en: "Turn on interpreting" }, body: { ko: "상대방도 마이크를 연결하면 'AI 통역 OFF'를 눌러 켭니다. 상대가 말하면 '통역 중'이 표시되며, 번역된 음성과 자막이 나옵니다.", en: "Once the other person connects their microphone, press AI interpreter OFF to turn it on. Interpreting appears when they speak and you receive translated audio and captions." } },
       { title: { ko: "원음·통역 소리 조절", en: "Original vs. interpreted volume" }, body: { ko: "화면 아래 두 개의 볼륨으로 상대방 원래 목소리와 통역 목소리 크기를 따로 조절합니다.", en: "Two sliders control the original voice and the interpreted voice separately." } },
       { title: { ko: "숫자·용어 확인 표시", en: "Number & term warnings" }, body: { ko: "가격·수량·날짜가 통역 과정에서 바뀐 것 같으면 자막에 주황색 '확인 필요'가 뜹니다. 그 자리에서 숫자를 다시 말해 확인하세요.", en: "If a price, quantity or date may have changed in translation, an orange 'check' flag appears. Confirm the number aloud." } },
-      { title: { ko: "끝내기", en: "Ending" }, body: { ko: "'회의 종료'를 누르면 회의록 화면으로 이동합니다.", en: "Press End meeting to go to the minutes." } },
+      { title: { ko: "끝내기", en: "Ending" }, body: { ko: "양쪽에서 마지막 자막이 표시됐는지 확인하고 '종료'를 누릅니다. 미팅 상세에서 회의록을 만들 수 있습니다.", en: "Check that the last captions are visible on both sides, then press End. You can generate minutes on the meeting page." } },
     ],
     tips: [
       { ko: "같은 공간에서 두 기기를 쓰면 소리가 울립니다. 이어폰을 쓰세요.", en: "Two devices in one room cause echo — use headphones." },

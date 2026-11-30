@@ -56,7 +56,10 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
         <div className="flex items-center gap-2">
           <Badge tone={s.status === "APPROVED" ? "success" : "warning"}>{s.status === "APPROVED" ? tx({ ko: "양측 승인 완료", en: "Approved by both" }) : tx({ ko: "초안", en: "Draft" })}</Badge>
           <Badge tone="outline">{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반 (DEMO)", en: "Rule-based (DEMO)" })}</Badge>
-          <span className="text-xs text-muted-foreground">{tx({ ko: "승인", en: "Approved by" })}: {s.approvedBy.join(", ") || "-"}</span>
+          <span className="flex gap-1 text-xs text-muted-foreground">
+            {tx({ ko: "승인", en: "Approved by" })}
+            {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role) => <RoleName key={role} role={role} />)}
+          </span>
         </div>
         <div className="flex gap-1">
           <Button size="sm" variant={lang === "ko" ? "secondary" : "ghost"} onClick={() => setLang("ko")}>한국어</Button>

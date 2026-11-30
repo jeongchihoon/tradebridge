@@ -16,9 +16,10 @@ import type { Locale, Meeting, Role, TranscriptSegment, TranslationIssue } from 
 import type { RoomParticipant, VideoConferenceProvider, VideoState } from "./types";
 import { DemoVideoProvider } from "./demo-provider";
 import { LiveKitVideoProvider } from "./livekit-provider";
-import type { LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
+import type { FinalSegment, LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
 import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
 import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
+import { interpretationDebug } from "./interpretation-debug";
 import { cn } from "@/lib/utils";
 
 const langOf = (r: Role): Locale => (r === "BUYER" ? "en" : "ko");
@@ -116,6 +117,25 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
 const TSTATE_TONE: Record<TranslationState, "success" | "warning" | "danger" | "outline" | "primary"> = {
   CONNECTING: "warning", CONNECTED: "success", TRANSLATING: "primary", DELAYED: "warning", RECONNECTING: "warning", DISCONNECTED: "outline", ERROR: "danger", DISABLED: "outline",
 };
+const VIDEO_STATE_LABEL = {
+  IDLE: { ko: "연결 대기", en: "Waiting to connect" },
+  CONNECTING: { ko: "연결 중", en: "Connecting" },
+  CONNECTED: { ko: "연결됨", en: "Connected" },
+  LOCAL_ONLY: { ko: "DEMO · 로컬 미리보기", en: "DEMO · local preview" },
+  RECONNECTING: { ko: "다시 연결 중", en: "Reconnecting" },
+  DISCONNECTED: { ko: "연결 끊김", en: "Disconnected" },
+  ERROR: { ko: "연결 오류", en: "Connection error" },
+} satisfies Record<VideoState, { ko: string; en: string }>;
+const TRANSLATION_STATE_LABEL = {
+  CONNECTING: { ko: "통역 연결 중", en: "Connecting interpreter" },
+  CONNECTED: { ko: "통역 준비됨", en: "Interpreter ready" },
+  TRANSLATING: { ko: "통역 중", en: "Interpreting" },
+  DELAYED: { ko: "통역 지연", en: "Interpretation delayed" },
+  RECONNECTING: { ko: "통역 다시 연결 중", en: "Reconnecting interpreter" },
+  DISCONNECTED: { ko: "통역 연결 끊김", en: "Interpreter disconnected" },
+  ERROR: { ko: "통역 연결 오류", en: "Interpreter connection error" },
+  DISABLED: { ko: "통역 꺼짐", en: "Interpreter off" },
+} satisfies Record<TranslationState, { ko: string; en: string }>;
 
 function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: string; cam?: string; micOn: boolean; camOn: boolean } }) {
   const tx = useTx();
@@ -128,7 +148,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const myLang = langOf(myRole);
   const companies = useOp("companies.list");
   const buyers = useOp("buyers.list");
-  const consents = useOp("consents.list", { meetingId: meeting.id });
+  const consents = useOp("consents.list", { meetingId: meeting.id }, { refetchInterval: 4000 });
   const complete = useMutate("meetings.act", { silent: true });
   const partnerName = myRole === "EXPORTER" ? buyers.data?.find((b) => b.id === meeting.buyerId)?.companyName : companies.data?.find((c) => c.id === meeting.companyId)?.brandName;
   const bothConsented = (consents.data ?? []).filter((c) => c.transcription).length >= 2;
@@ -140,7 +160,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const [sharing, setSharing] = React.useState(false);
   const [subs, setSubs] = React.useState(true);
   const [tOn, setTOn] = React.useState(false);
-  const [tState, setTState] = React.useState<{ s: TranslationState; d?: string }>({ s: "DISABLED" });
+  const [tState, setTState] = React.useState<TranslationState>("DISABLED");
   const [caption, setCaption] = React.useState<LiveCaption | null>(null);
   const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
   const [origVol, setOrigVol] = React.useState(0.25);
@@ -151,6 +171,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const origAudio = React.useRef<HTMLAudioElement>(null);
   const transAudio = React.useRef<HTMLAudioElement>(null);
   const persistRef = React.useRef(true);
+  const pendingSegments = React.useRef(new Set<Promise<void>>());
 
   // Video provider lifecycle
   React.useEffect(() => {
@@ -161,8 +182,13 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       vp.on("participants", setParticipants),
       vp.on("data", (msg) => { if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries(); }),
     ];
-    vp.connect({ meetingId: meeting.id, role: myRole, name: actor!.name, micDeviceId: devices.mic, cameraDeviceId: devices.cam, micEnabled: devices.micOn, cameraEnabled: devices.camOn }).catch((e) => toast.error((e as Error).message));
-    return () => { offs.forEach((o) => o()); void vp.disconnect(); videoP.current = null; };
+    let active = true;
+    vp.connect({ meetingId: meeting.id, role: myRole, name: actor!.name, micDeviceId: devices.mic, cameraDeviceId: devices.cam, micEnabled: devices.micOn, cameraEnabled: devices.camOn }).catch(() => {
+      if (!active) return;
+      setVState({ s: "ERROR" });
+      toast.error(tx({ ko: "화상회의에 연결할 수 없습니다. 카메라와 마이크 설정을 확인하고 다시 입장해 주세요.", en: "Could not connect to the call. Check your camera and microphone settings, then rejoin." }));
+    });
+    return () => { active = false; offs.forEach((o) => o()); void vp.disconnect(); videoP.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -188,6 +214,11 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
 
   const startTranslation = React.useCallback(async () => {
     if (!bothConsented) { toast.error(tx({ ko: "양측이 음성 처리에 동의해야 통역을 시작할 수 있습니다.", en: "Both parties must consent before interpretation starts." })); return; }
+    if (videoP.current?.kind === "LIVEKIT" && !remote?.audioTrack) {
+      toast.error(tx({ ko: "상대방이 입장하고 마이크를 연결한 뒤 다시 눌러 주세요.", en: "Try again after the other person joins and connects their microphone." }));
+      return;
+    }
+    setTOn(true);
     // ?demoSpeed=4 plays the scripted scenario faster (presentations, E2E tests).
     const speed = Math.min(8, Math.max(0.5, Number(new URLSearchParams(window.location.search).get("demoSpeed")) || 1));
     const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed) : new OpenAIRealtimeTranslationProvider();
@@ -198,10 +229,11 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       persistRef.current = existing.length === 0;
       if (!persistRef.current) toast.message(tx({ ko: "이미 저장된 자막이 있어 이번 재생은 저장하지 않습니다.", en: "Transcript already stored; this replay won't be saved." }));
     }
-    tp.on("state", (s, d) => setTState({ s, d }));
+    if (transP.current !== tp) return;
+    tp.on("state", setTState);
     tp.on("caption", (c) => setCaption(c));
-    tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); transAudio.current.volume = transVol; } });
-    tp.on("segment", async (s) => {
+    tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); } });
+    const saveSegment = async (s: FinalSegment) => {
       if (!persistRef.current) {
         setSegments((prev) => [...prev, { seg: { id: `local-${prev.length}`, meetingId: meeting.id, speakerRole: s.speakerRole, sourceLang: s.sourceLang, targetLang: s.sourceLang === "ko" ? "en" : "ko", sourceText: s.sourceText, translatedText: s.translatedText, offsetMs: s.offsetMs, createdAt: "", updatedAt: "" }, issues: [] }]);
         return;
@@ -210,19 +242,38 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
         const r = await client.call("transcripts.add", { meetingId: meeting.id, ...s });
         setSegments((prev) => [...prev, { seg: r.segment, issues: r.issues }]);
         if (r.issues.length) toast.warning(r.issues[0].message[myLang]);
-        void videoP.current?.sendData({ type: "segment", segmentId: r.segment.id });
-        void client.call("terms.extract", { meetingId: meeting.id }).then(() => qc.invalidateQueries({ queryKey: ["terms.list"] }));
-      } catch (e) { toast.error((e as Error).message); }
+        interpretationDebug("room", "transcript checked", { persisted: r.persisted, issues: r.issues.length });
+        if (!r.persisted) return;
+        void videoP.current?.sendData({ type: "segment", segmentId: r.segment.id }).catch(() => interpretationDebug("room", "transcript notification failed"));
+        void client.call("terms.extract", { meetingId: meeting.id }).then(() => qc.invalidateQueries({ queryKey: ["terms.list"] })).catch(() => interpretationDebug("room", "term extraction failed"));
+      } catch {
+        toast.error(tx({ ko: "자막을 처리하지 못했습니다. 연결 상태를 확인해 주세요.", en: "Could not process the subtitles. Check your connection." }));
+      }
+    };
+    tp.on("segment", (s) => {
+      const pending = pendingSegments.current;
+      const save = saveSegment(s);
+      pending.add(save);
+      void save.finally(() => pending.delete(save));
     });
     await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: myLang, speakerRole: partnerRole });
   }, [bothConsented, config.mode, myLang, transVol, client, meeting.id, remote?.audioTrack, partnerRole, qc, tx]);
 
-  const stopTranslation = React.useCallback(async () => { await transP.current?.stop(); transP.current = null; setTState({ s: "DISABLED" }); setCaption(null); }, []);
+  const stopTranslation = React.useCallback(async () => {
+    const provider = transP.current;
+    transP.current = null;
+    await provider?.stop();
+    if (transAudio.current) transAudio.current.srcObject = null;
+    setTOn(false);
+    setTState("DISABLED");
+    setCaption(null);
+  }, []);
   React.useEffect(() => () => { void transP.current?.stop(); }, []);
 
   const end = async () => {
     if (!window.confirm(tx({ ko: "미팅을 종료하고 완료 처리할까요?", en: "End the meeting and mark it completed?" }))) return;
     await stopTranslation();
+    await Promise.all(pendingSegments.current);
     await videoP.current?.disconnect();
     try { await complete.mutateAsync({ id: meeting.id, action: "complete" }); } catch { /* already completed by other party */ }
     router.push(`/app/meetings/${meeting.id}`);
@@ -233,9 +284,9 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     <div className="-mx-4 -my-6 flex min-h-[calc(100dvh-5.5rem)] flex-col bg-slate-950 text-white md:-mx-8 lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2 text-xs">
         <span className="font-medium">{partnerName ?? "…"}</span>
-        <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state">{vState.s === "LOCAL_ONLY" ? tx({ ko: "DEMO · 로컬 미리보기", en: "DEMO · local preview" }) : vState.s}</Badge>
-        <Badge tone={TSTATE_TONE[tState.s]} data-testid="translation-state"><Languages className="size-3" />AI {tState.s}</Badge>
-        {tState.d && tState.s === "ERROR" && <span className="text-red-300">{tState.d}</span>}
+        <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state">{tx(VIDEO_STATE_LABEL[vState.s])}</Badge>
+        <Badge tone={TSTATE_TONE[tState]} data-testid="translation-state"><Languages className="size-3" />AI {tx(TRANSLATION_STATE_LABEL[tState])}</Badge>
+        {(tState === "ERROR" || tState === "DISCONNECTED") && <span>{tx({ ko: "통역을 껐다가 다시 켜 주세요.", en: "Turn the interpreter off and then on again." })}</span>}
         {config.mode === "demo" && tOn && <Badge tone="demo">{tx({ ko: "시나리오 재생 (실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
         <span className="ml-auto tabular-nums">{mmss}</span>
       </div>
@@ -260,7 +311,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
         <Button size="icon" variant={mic ? "secondary" : "destructive"} aria-label="mic" aria-pressed={mic} onClick={async () => { await videoP.current?.setMicEnabled(!mic); setMic(!mic); }}>{mic ? <Mic /> : <MicOff />}</Button>
         <Button size="icon" variant={cam ? "secondary" : "destructive"} aria-label="camera" aria-pressed={cam} onClick={async () => { await videoP.current?.setCameraEnabled(!cam); setCam(!cam); }}>{cam ? <Video /> : <VideoOff />}</Button>
         <Button size="icon" variant={sharing ? "default" : "secondary"} aria-label="share screen" aria-pressed={sharing} onClick={async () => setSharing(!!(await videoP.current?.setScreenShare(!sharing)))}><MonitorUp /></Button>
-        <Button variant={tOn ? "default" : "secondary"} aria-pressed={tOn} onClick={() => { const next = !tOn; setTOn(next); void (next ? startTranslation() : stopTranslation()); }} data-testid="toggle-translation"><Languages />{tx({ ko: "AI 통역", en: "AI interpreter" })} {tOn ? "ON" : "OFF"}</Button>
+        <Button variant={tOn ? "default" : "secondary"} aria-pressed={tOn} onClick={() => void (tOn ? stopTranslation() : startTranslation())} data-testid="toggle-translation"><Languages />{tx({ ko: "AI 통역", en: "AI interpreter" })} {tOn ? "ON" : "OFF"}</Button>
         <Button size="icon" variant="secondary" aria-label="subtitles" aria-pressed={subs} onClick={() => setSubs(!subs)}>{subs ? <Captions /> : <CaptionsOff />}</Button>
         <div className="flex items-center gap-2 rounded-md bg-white/10 px-2 py-1 text-[11px]">
           <Volume2 className="size-4" />

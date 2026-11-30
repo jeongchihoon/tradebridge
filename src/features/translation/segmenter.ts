@@ -1,3 +1,6 @@
+export const SEGMENT_QUIET_MS = 1200;
+const UNPAIRED_QUIET_MS = 5000;
+
 /**
  * Turns streaming transcript deltas into final segments.
  * The realtime translation API streams `session.input_transcript.delta` and
@@ -13,7 +16,7 @@ export class DeltaSegmenter {
   constructor(
     private onUpdate: (source: string, translated: string) => void,
     private onFinal: (source: string, translated: string) => void,
-    private quietMs = 1200,
+    private quietMs = SEGMENT_QUIET_MS,
     private now: () => number = () => Date.now(),
   ) {}
   input(delta: string) { this.source += delta; this.pendingSince ??= this.now(); this.bump(); }
@@ -32,6 +35,8 @@ export class DeltaSegmenter {
   private bump() {
     this.onUpdate(this.source, this.translated);
     if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.flush(), this.quietMs);
+    // The text streams can start at different times. Give a missing side more time to arrive.
+    const paired = this.source.trim() && this.translated.trim();
+    this.timer = setTimeout(() => this.flush(), paired ? this.quietMs : Math.max(this.quietMs, UNPAIRED_QUIET_MS));
   }
 }
