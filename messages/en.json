@@ -1,0 +1,42 @@
+{
+  "common": {
+    "save": "Save", "saving": "Saving…", "cancel": "Cancel", "edit": "Edit", "delete": "Delete", "create": "Create", "search": "Search", "filters": "Filters", "reset": "Reset",
+    "loading": "Loading…", "empty": "Nothing here yet", "error": "Something went wrong", "retry": "Retry", "back": "Back", "viewAll": "View all", "details": "Details",
+    "demo": "DEMO", "demoData": "Fictional demo data", "yes": "Yes", "no": "No", "confirm": "Confirm", "close": "Close", "all": "All", "none": "None", "notProvided": "Not provided", "noData": "No data",
+    "language": "Language", "logout": "Sign out", "switchRole": "Switch role", "resetDemo": "Reset demo data", "resetConfirm": "Discard all changes and restore the initial demo data?", "required": "Required"
+  },
+  "nav": {
+    "dashboard": "Dashboard", "company": "Company profile", "products": "Products", "buyers": "Find buyers", "marketplace": "Brands & products", "favorites": "Saved products",
+    "profile": "Buyer profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
+    "admin": "Operations", "approvals": "Approvals", "adminMeetings": "Meetings", "adminMatches": "Manual matching", "adminRewards": "Rewards", "glossary": "Glossary",
+    "settings": "Settings", "integrations": "Integrations", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings…", "workspace": "Workspace", "operations": "Operations"
+  },
+  "roles": { "EXPORTER": "Exporter", "BUYER": "Buyer", "ADMIN": "Admin" },
+  "banner": {
+    "demo": "DEMO mode — all companies, buyers and products are fictional; video, AI interpretation and email are simulated. No external API calls or real payouts happen.",
+    "liveMissing": "LIVE configuration error — missing environment variables: {vars}. Fake data is never substituted."
+  },
+  "landing": {
+    "eyebrow": "Export meetings for K-beauty",
+    "title": "Export meetings with vetted global buyers,\nwithout the language barrier.",
+    "subtitle": "TradeBridge connects Korean beauty brands with partner buyers worldwide, then runs the meeting with cosmetics- and trade-aware AI interpretation and tracks quotes, samples and orders in one place.",
+    "ctaExporter": "Start as a Korean brand", "ctaBuyer": "Start as a buyer", "ctaDemo": "Try the demo",
+    "howTitle": "How it works", "how1": "List company & products", "how1d": "Specs, MOQ, unit price and certifications in one standard format.", "how2": "Get matched", "how2d": "Rule-based matching on category, country, price, channel — with the reasons shown.", "how3": "Schedule", "how3d": "Propose, accept or reschedule with automatic time-zone conversion.", "how4": "Interpreted video call", "how4d": "Korean↔English interpretation with flagged number, price and terminology errors.", "how5": "Notes & follow-up", "how5d": "Meeting notes, trade terms, quotes, samples and confirmed orders.",
+    "f1t": "Partner buyer network", "f1d": "Not a scraped contact list: buyers who partner with the platform and actually respond. Hard requirements are checked first and every recommendation explains itself.",
+    "f2t": "Interpretation built for beauty trade", "f2d": "Each participant's original audio is translated in its own per-direction session. A glossary and trade-term checker flag errors like 'MOQ 1,500 → 15,000' as they happen.",
+    "f3t": "Deal tracking", "f3d": "Kanban from meeting to quote, sample, contract review and order. Orders count only when both sides confirm.",
+    "faqTitle": "FAQ",
+    "q1": "Which languages are supported?", "a1": "Korean and English, both directions, at launch.",
+    "q2": "What if the interpretation is wrong?", "a2": "Prices, quantities, dates, Incoterms and key terms are compared with the original speech and flagged as candidates for both parties to re-confirm. AI never finalizes trade terms.",
+    "q3": "Is the meeting recorded?", "a3": "Subtitles are stored and summarized only if both parties consent. Audio and video recordings are not stored by default.",
+    "q4": "How are buyer rewards paid?", "a4": "This MVP does not move money. Admins confirm attendance, approve the reward and record the manual payout.",
+    "q5": "Are the companies on this site real?", "a5": "No. In demo mode every company, buyer and product is fictional.",
+    "noClaims": "TradeBridge is a pre-launch MVP. We don't publish match counts, GMV or partner logos yet.",
+    "footer": "© TradeBridge. Pre-launch MVP. No payments, remittance, e-contracts or customs services."
+  },
+  "auth": {
+    "login": "Sign in", "signup": "Create account", "email": "Email", "password": "Password", "fullName": "Full name", "role": "Account type", "noAccount": "No account yet?", "haveAccount": "Already have an account?",
+    "demoTitle": "Enter with a demo account", "demoDesc": "In DEMO mode you pick a role without a password. This is fully disabled in LIVE mode.",
+    "persona": "Account", "enter": "Enter", "checkEmail": "We sent a confirmation email. Verify, then sign in.", "adminNote": "Admin accounts cannot be self-registered; they are assigned in the database."
+  }
+}

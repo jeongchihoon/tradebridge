@@ -1,0 +1,35 @@
+# deps
+node_modules/
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# env (never commit real keys)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+!.env.example
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+# logs
+npm-debug.log*
+*.log
+# OS / IDE
+.DS_Store
+.idea/*
+!.idea/runConfigurations/
+*.iml
+.vscode/
+# vercel / supabase local
+.vercel
+supabase/.temp/
+supabase/.branches/
+
+# local tooling
+.claude/

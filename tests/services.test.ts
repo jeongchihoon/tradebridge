@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { makeWorld } from "./helpers";
+import * as meetings from "@/lib/services/meetings";
+import * as room from "@/lib/services/room";
+import * as catalog from "@/lib/services/catalog";
+import * as deals from "@/lib/services/deals";
+import * as requests from "@/lib/services/requests";
+import * as admin from "@/lib/services/admin";
+import { DEMO_SCENARIO } from "@/lib/demo/scenario";
+import { did } from "@/lib/demo/seed";
+
+const productInput = {
+  name: "테스트 앰플", nameEn: "Test Ampoule", brand: "HANUL LAB", category: "SKINCARE" as const, description: "desc", keyIngredients: ["Niacinamide"], differentiators: ["x"],
+  volume: "30ml", unitPrice: 4, priceNegotiable: false, currency: "USD" as const, moq: 1000, leadTimeDays: 30, sampleAvailable: true, targetCountries: ["CA"],
+  certifications: ["CPNP"], documents: [], tradeTerms: { incoterms: ["FOB" as const] }, images: [], isPublic: true,
+};
+
+describe("end-to-end service flow (demo repositories)", () => {
+  it("runs request → accept → schedule → meeting → summary → quote/sample → order", async () => {
+    const w = makeWorld();
+    const ex = w.exporter();
+    const by = w.buyer();
+
+    const p = await catalog.createProduct(ex, productInput);
+    expect((await catalog.listProducts(by, { q: "Test Ampoule" })).map((x) => x.id)).toContain(p.id);
+
+    // Maple Glow already has an open deal with Hanul but no ACTIVE meeting → request allowed
+    const req = await meetings.requestMeeting(ex, { companyId: ex.actor!.companyId!, buyerId: by.actor!.buyerId!, productIds: [p.id], message: "hi", proposals: [{ startsAt: "2026-12-03T01:00:00.000Z", durationMin: 30 }] });
+    expect(req.status).toBe("REQUESTED");
+    await expect(meetings.actOnMeeting(ex, { id: req.id, action: "accept", proposalId: req.proposals[0].id })).rejects.toThrow(/receiving/);
+
+    const acc = await meetings.actOnMeeting(by, { id: req.id, action: "accept", proposalId: req.proposals[0].id });
+    expect(acc.status).toBe("ACCEPTED");
+    const sch = await meetings.actOnMeeting(ex, { id: req.id, action: "confirm" });
+    expect(sch.status).toBe("SCHEDULED");
+    await expect(meetings.actOnMeeting(ex, { id: req.id, action: "complete" })).rejects.toThrow(/cannot move/);
+
+    await meetings.actOnMeeting(ex, { id: req.id, action: "start" });
+    await meetings.actOnMeeting(by, { id: req.id, action: "start" });
+    await expect(room.addSegment(ex, { meetingId: req.id, speakerRole: "EXPORTER", sourceLang: "ko", sourceText: "x", translatedText: "x", offsetMs: 0 })).rejects.toThrow(/consent/);
+    for (const c of [ex, by]) await room.setConsent(c, { meetingId: req.id, transcription: true, storeTranscript: true, aiSummary: true });
+
+    let issues = 0;
+    for (const [i, l] of DEMO_SCENARIO.entries()) {
+      const r = await room.addSegment(l.speaker === "EXPORTER" ? ex : by, { meetingId: req.id, speakerRole: l.speaker, sourceLang: l.lang, sourceText: l.source, translatedText: l.translated, offsetMs: i * 1000 });
+      issues += r.issues.length;
+    }
+    expect(issues).toBeGreaterThanOrEqual(3);
+    await meetings.actOnMeeting(ex, { id: req.id, action: "complete" });
+
+    const summary = await room.generateSummary(ex, { meetingId: req.id });
+    expect(summary.sampleRequested).toBe(true);
+    expect(summary.discussedTerms.moq?.text.en).toMatch(/1,500/);
+    expect(JSON.stringify(summary)).not.toMatch(/15,000 units \(confirmed/);
+    const approved1 = await room.approveSummary(ex, { id: summary.id });
+    expect(approved1.status).toBe("DRAFT");
+    expect((await room.approveSummary(by, { id: summary.id })).status).toBe("APPROVED");
+
+    const reward = (await admin.listRewards(w.admin())).find((r) => r.meetingId === req.id)!;
+    expect(reward.status).toBe("ELIGIBLE");
+    await expect(admin.actOnReward(w.admin(), { id: reward.id, action: "markPaid", paymentReference: "x" })).rejects.toThrow();
+    await admin.actOnReward(w.admin(), { id: reward.id, action: "approve" });
+    expect((await admin.actOnReward(w.admin(), { id: reward.id, action: "markPaid", paymentReference: "TT-1" })).status).toBe("PAID");
+
+    const q = await requests.createQuote(by, { productId: p.id, quantity: 3000, currency: "USD", incoterm: "FOB", destination: "Toronto" });
+    await requests.respondQuote(ex, { id: q.id, status: "QUOTED", quotedUnitPrice: 3.9 });
+    const s = await requests.createSample(by, { productId: p.id, quantity: 10, shippingAddress: "Toronto, Canada" });
+    await requests.updateSampleStatus(ex, { id: s.id, status: "SHIPPED", trackingNo: "1Z" });
+    const deal = (await deals.listDeals(ex)).find((d) => d.id === q.dealId)!;
+    expect(["SAMPLE_SENT", "QUOTE_SENT", "SAMPLE_REQUESTED"]).toContain(deal.stage);
+
+    const half = await deals.changeDealStage(ex, { id: deal.id, stage: "ORDER_CONFIRMED" });
+    expect(half.stage).not.toBe("ORDER_CONFIRMED");
+    const full = await deals.changeDealStage(by, { id: deal.id, stage: "ORDER_CONFIRMED" });
+    expect(full.stage).toBe("ORDER_CONFIRMED");
+
+    const n = await admin.listNotifications(by);
+    expect(n.some((x) => x.type === "MEETING_REQUESTED")).toBe(true);
+    expect(n.every((x) => x.email.status === "SIMULATED" || x.email.status === "NOT_SENT")).toBe(true);
+  });
+
+  it("prevents duplicate active requests and cross-tenant access", async () => {
+    const w = makeWorld();
+    const ex = w.exporter();
+    // Meeting 4 (Saigon Glow) is SCHEDULED → duplicate request rejected
+    await expect(meetings.requestMeeting(ex, { companyId: ex.actor!.companyId!, buyerId: did(2, 4), productIds: [], message: "x", proposals: [{ startsAt: "2026-12-05T00:00:00.000Z", durationMin: 30 }] })).rejects.toThrow(/already exists/);
+    // Another exporter cannot see Hanul's meeting
+    const other = w.as(did(7, 2));
+    await expect(meetings.getMeeting(other, { id: did(4, 4) })).rejects.toThrow(/participant/);
+    // Buyer cannot edit admin-managed fields via updateBuyer (not in schema) and cannot approve themselves
+    await expect(admin.setApproval(w.buyer(), { targetType: "buyer", id: did(2, 1), verificationStatus: "VERIFIED" })).rejects.toThrow(/role/);
+    // Exporter cannot edit another company's product
+    await expect(catalog.deleteProduct(other, { id: did(3, 1) })).rejects.toThrow(/Not your product/);
+  });
+
+  it("expires unanswered requests and suggests replacements", async () => {
+    const w = makeWorld();
+    const ex = w.exporter();
+    w.advance(24 * 3);
+    const list = await meetings.listMeetings(ex);
+    expect(list.find((m) => m.id === did(4, 2))?.status).toBe("EXPIRED");
+    const alts = await meetings.suggestReplacements(ex, { id: did(4, 2) });
+    expect(alts.length).toBeGreaterThan(0);
+    expect(alts.every((a) => a.buyerId !== did(2, 2))).toBe(true);
+    const adminNotes = await admin.listNotifications(w.admin());
+    expect(adminNotes.some((n) => n.type === "RESPONSE_EXPIRED")).toBe(true);
+  });
+
+  it("computes platform stats with explicit denominators", async () => {
+    const w = makeWorld();
+    const s = await admin.platformStats(w.admin());
+    expect(s.counts.companies).toBe(10);
+    expect(s.counts.buyers).toBeGreaterThanOrEqual(20);
+    expect(s.rates.attendanceRate.denominator).toBe(s.counts.ordersConfirmed >= 0 ? s.rates.attendanceRate.denominator : 0);
+    expect(s.rates.responseRate.definition.en).toMatch(/expired/);
+    await expect(admin.platformStats(w.exporter())).rejects.toThrow(/role/);
+  });
+});

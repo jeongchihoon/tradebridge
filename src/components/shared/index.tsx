@@ -1,0 +1,231 @@
+"use client";
+import * as React from "react";
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { AlertCircle, CheckCircle2, CircleDashed, HelpCircle, Inbox, Upload, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useSession, useTx } from "@/components/providers/app-providers";
+import { Badge, Card, Input, Skeleton } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
+import { DEAL_STAGE_LABELS, MEETING_STATUS_LABELS } from "@/config/catalog";
+import type { DealStage, FileRef, MatchReason, MeetingStatus } from "@/types/domain";
+import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
+
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function EmptyState({ title, description, action }: { title?: string; description?: string; action?: React.ReactNode }) {
+  const t = useTranslations("common");
+  return (
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card px-6 py-12 text-center">
+      <Inbox className="size-8 text-muted-foreground" aria-hidden />
+      <p className="mt-3 text-sm font-medium">{title ?? t("empty")}</p>
+      {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function ErrorState({ error, onRetry }: { error: { message: string } | null; onRetry?: () => void }) {
+  const t = useTranslations("common");
+  return (
+    <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
+      <AlertCircle className="mt-0.5 size-4 shrink-0" />
+      <div className="flex-1"><p className="font-medium">{t("error")}</p><p className="mt-0.5 text-xs">{error?.message}</p></div>
+      {onRetry && <Button size="sm" variant="outline" onClick={onRetry}>{t("retry")}</Button>}
+    </div>
+  );
+}
+
+export function LoadingRows({ rows = 4 }: { rows?: number }) {
+  return <div className="space-y-2" aria-busy>{Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}</div>;
+}
+
+/** Renders a query's loading / error / empty states uniformly. */
+export function QueryState<T>({ q, empty, children }: { q: { isLoading: boolean; error: { message: string } | null; data: T | undefined; refetch: () => unknown }; empty?: React.ReactNode; children: (data: T) => React.ReactNode }) {
+  if (q.isLoading) return <LoadingRows />;
+  if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  if (q.data === undefined || (Array.isArray(q.data) && q.data.length === 0)) return <>{empty ?? <EmptyState />}</>;
+  return <>{children(q.data)}</>;
+}
+
+export function StatCard({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ComponentType<{ className?: string }> }) {
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between text-xs text-muted-foreground"><span>{label}</span>{Icon && <Icon className="size-4" />}</div>
+      <p className="mt-2 text-xl font-semibold tabular-nums leading-tight lg:text-2xl">{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </Card>
+  );
+}
+
+const MEETING_TONE: Record<MeetingStatus, "default" | "primary" | "success" | "warning" | "danger" | "outline"> = {
+  REQUESTED: "warning", ACCEPTED: "primary", DECLINED: "danger", RESCHEDULE_REQUESTED: "warning", SCHEDULED: "success", IN_PROGRESS: "primary",
+  COMPLETED: "default", CANCELLED: "outline", NO_SHOW: "danger", EXPIRED: "outline",
+};
+export function MeetingStatusBadge({ status }: { status: MeetingStatus }) {
+  const tx = useTx();
+  return <Badge tone={MEETING_TONE[status]} data-status={status}>{tx(MEETING_STATUS_LABELS[status])}</Badge>;
+}
+export function DealStageBadge({ stage }: { stage: DealStage }) {
+  const tx = useTx();
+  const tone = stage === "ORDER_CONFIRMED" ? "success" : stage === "CLOSED" ? "outline" : "primary";
+  return <Badge tone={tone}>{tx(DEAL_STAGE_LABELS[stage])}</Badge>;
+}
+
+export function DemoBadge({ show = true }: { show?: boolean }) {
+  const { config } = useSession();
+  if (!show || config.mode !== "demo") return null;
+  return <Badge tone="demo" title="Fictional demo data">DEMO</Badge>;
+}
+
+const REASON_ICON = { match: CheckCircle2, partial: CircleDashed, mismatch: XCircle, missing: HelpCircle, check: AlertCircle };
+const REASON_CLS = { match: "text-success", partial: "text-primary", mismatch: "text-danger", missing: "text-muted-foreground", check: "text-warning" };
+export function MatchReasons({ reasons, limit }: { reasons: MatchReason[]; limit?: number }) {
+  const tx = useTx();
+  return (
+    <ul className="space-y-1">
+      {reasons.slice(0, limit ?? reasons.length).map((r) => {
+        const Icon = REASON_ICON[r.kind];
+        return <li key={r.code} className={cn("flex items-start gap-1.5 text-xs", REASON_CLS[r.kind])}><Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden /><span className="text-foreground/80">{tx(r.label)}</span></li>;
+      })}
+    </ul>
+  );
+}
+
+export function ScorePill({ score, eligible, coverage }: { score: number; eligible: boolean; coverage?: number }) {
+  const tx = useTx();
+  return (
+    <div className="flex flex-col items-end">
+      <span className={cn("rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums", !eligible ? "bg-danger-soft text-danger" : score >= 75 ? "bg-success-soft text-success" : score >= 50 ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground")}>{score}<span className="text-[10px] font-normal">/100</span></span>
+      {!eligible && <span className="mt-0.5 text-[10px] text-danger">{tx({ ko: "필수 조건 불충족", en: "Hard requirement failed" })}</span>}
+      {eligible && coverage != null && coverage < 1 && <span className="mt-0.5 text-[10px] text-muted-foreground">{tx({ ko: `정보 충족도 ${Math.round(coverage * 100)}%`, en: `Data coverage ${Math.round(coverage * 100)}%` })}</span>}
+    </div>
+  );
+}
+
+/** Toggleable chips for multi-select enums. */
+export function ChipSelect<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T[]; onChange: (v: T[]) => void; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const on = value.includes(o.value);
+        return (
+          <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+            className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary-soft font-medium text-primary" : "bg-card text-muted-foreground hover:bg-muted")}>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Free-text tag input (Enter or comma to add). */
+export function TagInput({ value, onChange, placeholder, id }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; id?: string }) {
+  const [draft, setDraft] = React.useState("");
+  const commit = (raw: string) => {
+    const parts = raw.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+    const next = [...value];
+    for (const p of parts) if (!next.includes(p)) next.push(p);
+    if (next.length !== value.length) onChange(next);
+  };
+  const add = () => { commit(draft); setDraft(""); };
+  const onDraft = (v: string) => {
+    // Typed or pasted commas create tags immediately; the text after the last comma stays as draft.
+    if (/[,\n]/.test(v)) { const i = Math.max(v.lastIndexOf(","), v.lastIndexOf("\n")); commit(v.slice(0, i)); setDraft(v.slice(i + 1)); }
+    else setDraft(v);
+  };
+  return (
+    <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input bg-card px-1.5 py-1">
+      {value.map((v) => (
+        <span key={v} className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs">
+          {v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))} className="text-muted-foreground hover:text-foreground">×</button>
+        </span>
+      ))}
+      <input id={id} value={draft} placeholder={placeholder} onChange={(e) => onDraft(e.target.value)} onBlur={add}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } if (e.key === "Backspace" && !draft && value.length) onChange(value.slice(0, -1)); }}
+        className="min-w-24 flex-1 bg-transparent px-1 text-sm outline-none" />
+    </div>
+  );
+}
+
+/**
+ * File picker with type/size validation. DEMO: reads as data URL (local preview, stored in localStorage).
+ * LIVE: uploads to Supabase Storage via /api/uploads and stores the returned path.
+ */
+export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; onFile: (f: FileRef) => void; kind: "image" | "document"; label: string }) {
+  const { config } = useSession();
+  const tx = useTx();
+  const [busy, setBusy] = React.useState(false);
+  const max = config.mode === "demo" ? UPLOAD_LIMITS.demoMaxBytes : UPLOAD_LIMITS.liveMaxBytes;
+  const handle = async (file: File) => {
+    if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})` })); return; }
+    if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)` })); return; }
+    setBusy(true);
+    try {
+      if (config.mode === "demo") {
+        const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
+        onFile({ name: file.name, size: file.size, mimeType: file.type, url });
+      } else {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("kind", kind);
+        const res = await fetch("/api/uploads", { method: "POST", body: fd });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.error?.message ?? "Upload failed");
+        onFile(json as FileRef);
+      }
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <label className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed bg-card px-3 py-4 text-xs text-muted-foreground hover:bg-muted", busy && "opacity-60")}>
+      <Upload className="size-4" aria-hidden />
+      <span>{label} · {accept.map((a) => a.split("/")[1]).join(", ")} · ≤ {Math.round(max / 1024)}KB</span>
+      <input type="file" className="sr-only" accept={accept.join(",")} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = ""; }} />
+    </label>
+  );
+}
+
+export function ProductImage({ src, alt, className }: { src?: string; alt: string; className?: string }) {
+  if (!src) return <div className={cn("flex items-center justify-center bg-muted text-xs text-muted-foreground", className)}>No image</div>;
+  // data: URLs (DEMO uploads) and remote storage URLs are rendered unoptimized.
+  return <Image src={src} alt={alt} width={400} height={300} unoptimized className={cn("object-cover", className)} />;
+}
+
+/** Locale/timezone-aware formatting bound to the current user. */
+export function useFmt() {
+  const locale = useLocale();
+  const { actor } = useSession();
+  const tz = actor?.timezone;
+  return {
+    dt: (iso?: string | null) => formatDateTime(iso, locale, tz),
+    d: (iso?: string | null) => formatDate(iso, locale, tz),
+    money: (n: number | null | undefined, c: string) => formatMoney(n, c, locale),
+    num: (n: number) => n.toLocaleString(locale === "ko" ? "ko-KR" : "en-US"),
+    tz,
+    locale,
+  };
+}
+
+/** Current time, refreshed every `ms` (keeps render pure). */
+export function useNow(ms = 30_000) {
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+export function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return <Input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="max-w-xs" />;
+}

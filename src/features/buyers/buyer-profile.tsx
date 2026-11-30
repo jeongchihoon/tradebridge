@@ -1,0 +1,101 @@
+"use client";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
+import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { Switch } from "@/components/ui/overlay";
+import { Button } from "@/components/ui/button";
+import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput } from "@/components/shared";
+import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES } from "@/config/catalog";
+import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schemas";
+import type { Buyer, BuyerType, Channel, ProductCategory } from "@/types/domain";
+
+const pick = (b: Buyer): BuyerUpdateInput => ({
+  companyName: b.companyName, country: b.country, website: b.website ?? "", buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
+  brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
+  requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
+  sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
+});
+const num = (v: unknown) => (v === "" || v == null ? null : Number(v));
+
+export function BuyerProfileView() {
+  const { actor } = useSession();
+  const q = useOp("buyers.get", { id: actor!.buyerId! });
+  if (q.isLoading) return <LoadingRows rows={6} />;
+  if (!q.data) return <ErrorState error={q.error} />;
+  return <BuyerForm buyer={q.data} />;
+}
+
+function BuyerForm({ buyer }: { buyer: Buyer }) {
+  const tx = useTx();
+  const loc = tx({ ko: "ko", en: "en" }) as "ko" | "en";
+  const { register, control, handleSubmit, reset, setValue, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: pick(buyer) });
+  const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(pick(b)) });
+  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: l[loc] }));
+  const availability = useWatch({ control, name: "availability" });
+  const days = tx({ ko: "일,월,화,수,목,금,토", en: "Sun,Mon,Tue,Wed,Thu,Fri,Sat" }).split(",");
+  return (
+    <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: buyer.id }))} noValidate>
+      <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })} description={tx({ ko: "검증·협력 상태는 관리자만 변경할 수 있습니다.", en: "Verification and partner status are managed by TradeBridge admins." })}
+        actions={<>
+          <DemoBadge show={buyer.isDemo} />
+          <Badge tone={buyer.verificationStatus === "VERIFIED" ? "success" : "outline"}>{buyer.verificationStatus}</Badge>
+          <Badge tone={buyer.partnerStatus === "ACTIVE" ? "primary" : "outline"}>{tx({ ko: "협력", en: "Partner" })}: {buyer.partnerStatus}</Badge>
+          <Button type="submit" disabled={!isDirty || save.isPending}>{tx({ ko: "저장", en: "Save" })}</Button>
+        </>} />
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader><CardTitle>{tx({ ko: "회사 정보", en: "Company" })}</CardTitle></CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <Field label={tx({ ko: "회사명", en: "Company name" })} htmlFor="cn" error={errors.companyName?.message}><Input id="cn" {...register("companyName")} /></Field>
+            <Field label={tx({ ko: "소재 국가", en: "Country" })} htmlFor="ct"><Select id="ct" {...register("country")}>{countryOpts.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</Select></Field>
+            <Field label={tx({ ko: "홈페이지", en: "Website" })} htmlFor="ws" error={errors.website?.message}><Input id="ws" {...register("website")} /></Field>
+            <Field label={tx({ ko: "사업 유형", en: "Business type" })} htmlFor="bt"><Select id="bt" {...register("buyerType")}>{(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => <option key={k} value={k}>{BUYER_TYPE_LABELS[k][loc]}</option>)}</Select></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "회사 소개", en: "About" })} htmlFor="ds"><Textarea id="ds" {...register("description")} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "소싱 목적", en: "Sourcing purpose" })} htmlFor="sp"><Textarea id="sp" {...register("sourcingPurpose")} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "주요 유통 국가", en: "Distribution countries" })}><Controller control={control} name="distributionCountries" render={({ field }) => <ChipSelect label="dist" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><Controller control={control} name="channels" render={({ field }) => <ChipSelect label="ch" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: CHANNEL_LABELS[k][loc] }))} />} /></Field>
+            <Field label={tx({ ko: "취급 브랜드", en: "Brands carried" })}><Controller control={control} name="brandsCarried" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
+            <Field label={tx({ ko: "희망 제품 특성", en: "Preferred attributes" })}><Controller control={control} name="preferredAttributes" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>{tx({ ko: "담당자 · 미팅", en: "Contact & meetings" })}</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <Field label={tx({ ko: "담당자", en: "Contact" })} htmlFor="cnm" error={errors.contact?.name?.message}><Input id="cnm" {...register("contact.name")} /></Field>
+            <Field label={tx({ ko: "이메일", en: "Email" })} htmlFor="cem" error={errors.contact?.email?.message}><Input id="cem" {...register("contact.email")} /></Field>
+            <Field label={tx({ ko: "기본 언어", en: "Language" })} htmlFor="lg"><Select id="lg" {...register("language")}><option value="en">English</option><option value="ko">한국어</option></Select></Field>
+            <Field label={tx({ ko: "타임존", en: "Time zone" })} htmlFor="tz"><Input id="tz" {...register("timezone")} /></Field>
+            <Controller control={control} name="acceptingMeetings" render={({ field }) => <label className="flex items-center justify-between text-sm">{tx({ ko: "미팅 요청 받기", en: "Accept meeting requests" })}<Switch checked={field.value} onCheckedChange={field.onChange} /></label>} />
+            <div>
+              <p className="mb-1 text-sm font-medium">{tx({ ko: "미팅 가능 시간", en: "Availability" })}</p>
+              {availability.map((a, i) => (
+                <div key={i} className="mb-1 flex items-center gap-1 text-xs">
+                  <Select className="h-8 w-20" value={a.weekday} onChange={(e) => setValue("availability", availability.map((x, j) => j === i ? { ...x, weekday: Number(e.target.value) } : x), { shouldDirty: true })}>{days.map((d, k) => <option key={k} value={k}>{d}</option>)}</Select>
+                  <Input className="h-8 w-16" type="number" min={0} max={23} value={a.startHour} onChange={(e) => setValue("availability", availability.map((x, j) => j === i ? { ...x, startHour: Number(e.target.value) } : x), { shouldDirty: true })} />–
+                  <Input className="h-8 w-16" type="number" min={1} max={24} value={a.endHour} onChange={(e) => setValue("availability", availability.map((x, j) => j === i ? { ...x, endHour: Number(e.target.value) } : x), { shouldDirty: true })} />
+                  <button type="button" className="text-danger" onClick={() => setValue("availability", availability.filter((_, j) => j !== i), { shouldDirty: true })}>×</button>
+                </div>
+              ))}
+              <Button type="button" size="sm" variant="outline" onClick={() => setValue("availability", [...availability, { weekday: 1, startHour: 9, endHour: 17 }], { shouldDirty: true })}>+</Button>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader><CardTitle>{tx({ ko: "소싱 조건", en: "Sourcing criteria" })}</CardTitle></CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 제품군", en: "Categories" })}><Controller control={control} name="preferredCategories" render={({ field }) => <ChipSelect label="cats" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: CATEGORY_LABELS[k][loc] }))} />} /></Field>
+            <Field label={tx({ ko: "최소 단가", en: "Min unit price" })} htmlFor="pmin"><Input id="pmin" type="number" step="0.01" {...register("priceRange.min", { setValueAs: num })} /></Field>
+            <Field label={tx({ ko: "최대 단가", en: "Max unit price" })} htmlFor="pmax"><Input id="pmax" type="number" step="0.01" {...register("priceRange.max", { setValueAs: num })} /></Field>
+            <Field label={tx({ ko: "최소 MOQ", en: "Min MOQ" })} htmlFor="mmin"><Input id="mmin" type="number" {...register("moqRange.min", { setValueAs: num })} /></Field>
+            <Field label={tx({ ko: "최대 MOQ", en: "Max MOQ" })} htmlFor="mmax"><Input id="mmax" type="number" {...register("moqRange.max", { setValueAs: num })} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "요구 인증·서류 (가점)", en: "Preferred certifications (scored)" })}><Controller control={control} name="requiredCertifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "필수 인증 (미충족 시 추천 제외)", en: "Must-have certifications (hard filter)" })}><Controller control={control} name="mustHave.certifications" render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />} /></Field>
+            <Field label={tx({ ko: "필수: 최대 허용 MOQ", en: "Must: max MOQ" })} htmlFor="mx"><Input id="mx" type="number" {...register("mustHave.maxMoq", { setValueAs: num })} /></Field>
+            <Controller control={control} name="mustHave.sampleRequired" render={({ field }) => <label className="flex items-center gap-2 text-sm"><Switch checked={!!field.value} onCheckedChange={field.onChange} />{tx({ ko: "필수: 샘플 제공", en: "Must: samples" })}</label>} />
+          </CardContent>
+        </Card>
+      </div>
+    </form>
+  );
+}

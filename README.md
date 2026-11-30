@@ -1,0 +1,162 @@
+# TradeBridge
+
+국내 중소 화장품 브랜드와 해외 바이어를 연결하고, 화장품·무역 특화 AI 양방향 통역 화상회의로 수출 상담부터 견적·샘플·주문 확정까지 관리하는 B2B SaaS MVP입니다.
+
+> 서비스명·로고·브랜드 색상은 `src/config/brand.ts`(+ `src/app/globals.css`의 `--primary` 등)에서 한 번에 변경합니다.
+
+**흐름:** 회원가입 → 기업·제품 등록 → 바이어 탐색·추천 → 미팅 요청 → 일정 확정 → AI 통역 화상회의 → AI 회의록 → 견적·샘플 요청 → 거래조건 협의 → 주문 확정
+
+---
+
+## 1. 기술 스택
+
+| 영역 | 사용 기술 |
+|---|---|
+| Framework | Next.js 16 (App Router, Route Handlers, Turbopack) · React 19 · TypeScript 5.9 |
+| UI | Tailwind CSS 4 · shadcn/ui 스타일 컴포넌트(Radix UI) · Lucide · Recharts · Sonner |
+| 데이터 | TanStack Query 5 · React Hook Form 7 · Zod 4 |
+| i18n | next-intl 4 (쿠키 기반 ko/en) |
+| LIVE 연동 | Supabase (Auth·Postgres·Storage) · LiveKit · OpenAI Realtime Translation / Responses · Resend |
+| 테스트 | Vitest 5 · Playwright 1.65 |
+| 런타임 | **Node.js 24.22.3 LTS** (`.nvmrc`) · npm 11 |
+
+## 2. 설치 및 로컬 실행
+
+```bash
+nvm use            # .nvmrc → Node 24.22.3 (없으면: nvm install)
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다. `.env.local`이 없어도 **DEMO 모드로 바로 실행**됩니다.
+
+| 명령 | 설명 |
+|---|---|
+| `npm run dev` | 개발 서버 (DEMO 기본) |
+| `npm run build` / `npm start` | 프로덕션 빌드 / 실행 |
+| `npm run lint` | ESLint (Next + React Compiler 규칙) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test` | Vitest 단위·서비스 테스트 |
+| `npm run test:e2e` | Playwright (빌드 후 `npm start`로 서버 기동, 최초 1회 `npx playwright install chromium`) |
+| `npm run check` | typecheck + lint + test + build |
+| `npm run db:seed:generate` | 데모 시드 → `supabase/seed.sql` 재생성 |
+
+## 3. DEMO 모드 사용법 (기본값)
+
+- 외부 API 키 없이 동작합니다. **외부 API 호출, 실제 이메일 발송, 실제 금전 지급은 일어나지 않습니다.**
+- 모든 데이터는 이 브라우저의 `localStorage`에 저장되어 새로고침 후에도 유지됩니다. 로그인 역할은 탭별(`sessionStorage`)이라 **여러 탭에서 서로 다른 역할로** 동시에 흐름을 확인할 수 있습니다.
+- 우측 상단 프로필 메뉴 → **데모 데이터 초기화**로 초기 시드를 복원합니다.
+- 화면 상단의 노란 배너와 `DEMO` 배지가 가상 데이터·시뮬레이션임을 항상 표시합니다.
+
+### 가상 계정 (`/login`에서 비밀번호 없이 선택)
+
+| 역할 | 기본 계정 | 비고 |
+|---|---|---|
+| 수출기업 | 김지현 · HANUL LAB (외 9개 브랜드) | 기본 언어 한국어 |
+| 해외 바이어 | Olivia Tremblay · Maple Glow Distribution, Canada (외 21개) | 기본 언어 영어 |
+| 관리자 | TradeBridge Ops (Demo) | 승인·매칭·보상·용어·설정 |
+
+> 모든 기업·바이어·인물·제품은 **가상**이며 실제 업체와 무관합니다. 실제 제휴 실적·거래액은 표시하지 않습니다.
+
+### 추천 시연 순서
+1. 수출기업으로 입장 → 기업 프로필 수정 → 제품 등록 → **바이어 탐색**에서 점수·추천 이유 확인 → 미팅 요청
+2. 다른 탭에서 바이어로 입장 → 미팅 상세에서 시간 수락 → 일정 확정 → 처리 동의
+3. 수출기업 탭 → 미팅 → **화상회의 입장** → 동의 → **AI 통역 ON**
+   - `…/room?demoSpeed=4` 로 시나리오를 빠르게 재생할 수 있습니다.
+   - 시나리오에는 의도적 오역 3건(병풀→"disease grass", MOQ 1,500→15,000, 4주→4 days)이 있으며 검증 모듈이 오류 후보로 표시합니다.
+4. 종료 → AI 회의록 생성·승인(양측) → 바이어: 견적·샘플 요청 → 수출기업: 견적 전달·샘플 발송 → 거래 Kanban
+5. 관리자 → 보상 관리(참석 확인 → 지급 승인 → 지급 완료 기록) → 감사 로그
+
+## 4. LIVE 모드 전환
+
+1. 아래 서비스 설정 후 `.env.local` 작성 (`.env.example` 복사). **실제 키는 절대 커밋하지 않습니다** (`.gitignore` 처리됨).
+2. `APP_MODE=live`
+3. 재시작. 필수 값이 빠지면 화면 상단에 **설정 오류 배너**가 뜨고 API는 `503 NOT_CONFIGURED`를 반환합니다 — 가짜 데이터로 대체하지 않습니다.
+4. 관리자 → **API 연동 상태**에서 각 서비스 설정 여부(키 값은 표시하지 않음)를 확인합니다.
+
+### 환경변수
+
+| 변수 | 용도 | 발급 위치 |
+|---|---|---|
+| `APP_MODE` | `demo`(기본) / `live` | - |
+| `NEXT_PUBLIC_APP_URL` | 이메일 링크 등 절대 URL | 배포 도메인 |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 브라우저 인증용 공개 키 | 同 (Publishable key) |
+| `SUPABASE_SECRET_KEY` | **서버 전용** 서비스 키 | 同 (Secret key) — 브라우저 노출 금지 |
+| `SUPABASE_STORAGE_BUCKET` | 문서 버킷명 (이미지는 `<이름>-public`) | 마이그레이션이 생성 |
+| `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | 화상회의 | LiveKit Cloud → Project Settings → Keys |
+| `OPENAI_API_KEY` | 실시간 통역·회의록 (**서버 전용**) | platform.openai.com → API keys |
+| `OPENAI_TRANSLATION_MODEL` | 기본 `gpt-realtime-translate` | - |
+| `OPENAI_TRANSCRIPTION_MODEL` | 원문 자막 모델, 기본 `gpt-realtime-whisper` | - |
+| `OPENAI_SUMMARY_MODEL` | Responses API 회의록 모델 (JSON Schema 지원 모델) | - |
+| `TRANSLATION_SESSIONS_PER_USER_PER_DAY` / `SUMMARIES_PER_USER_PER_DAY` | 비용 상한 (기본 20 / 30) | - |
+| `RESEND_API_KEY` / `EMAIL_FROM` | 이메일 알림 | resend.com → API Keys / 인증된 도메인 주소 |
+| `CRON_SECRET` | `/api/cron/sweep` 보호 (Vercel Cron) | 임의의 긴 난수 |
+
+### Supabase 설정
+1. 프로젝트 생성 → 위 키 복사
+2. 마이그레이션 실행 (둘 중 하나)
+   - Supabase CLI: `supabase link --project-ref <ref>` 후 `supabase db push`
+   - 또는 SQL Editor에 `supabase/migrations/20261130000000_init.sql` 붙여넣고 실행
+3. (선택) 가상 카탈로그 로드: SQL Editor에서 `supabase/seed.sql` 실행
+4. Auth → URL Configuration: Site URL과 Redirect URL에 배포 주소 `/login` 추가. 이메일 확인 사용 권장
+5. 첫 관리자 지정 (앱에서 불가, SQL로만):
+   ```sql
+   update profiles set role = 'ADMIN' where email = 'ops@your-company.com';
+   ```
+
+### LiveKit 설정
+LiveKit Cloud 프로젝트 생성 → `wss://…livekit.cloud` URL과 API Key/Secret을 입력합니다. 토큰은 `/api/livekit/token`이 해당 미팅의 승인된 참가자에게만 2시간짜리로 발급합니다.
+
+### OpenAI 설정
+- 실시간 통역: `gpt-realtime-translate` 전용 번역 세션(WebRTC). 서버가 `/v1/realtime/translations/client_secrets`로 단기 토큰을 발급하고, 브라우저는 상대방의 **원본 음성 트랙만** 입력으로 보냅니다.
+- 공식 문서상 이 모델은 **사용자 정의 프롬프트·용어집을 지원하지 않으므로**, 전문 용어·거래조건 검증은 별도 파이프라인(`src/features/translation/verify.ts`)이 담당합니다.
+- 회의록: Responses API + JSON Schema(strict). 자막에 없는 수치·합의는 만들지 않도록 제한하고 출처 segment id를 검증합니다.
+
+### Resend 설정
+도메인 추가 → DNS(SPF/DKIM) 인증 → `EMAIL_FROM`에 인증 도메인 주소 사용. 미설정 시 인앱 알림만 저장되고 이메일 상태는 `NOT_SENT`로 기록됩니다.
+
+## 5. GitHub 연결
+
+원격 저장소는 아직 만들지 않았습니다. GitHub에서 **비공개** 저장소를 만든 뒤:
+
+```bash
+git remote add origin git@github.com:<org>/<repo>.git
+```
+
+```bash
+git push -u origin main
+```
+
+브랜치 전략·PR 규칙은 [docs/COLLABORATION.md](docs/COLLABORATION.md)를 참고하세요.
+
+## 6. Vercel 배포
+
+1. Vercel → New Project → GitHub 저장소 import (Framework: Next.js 자동 인식)
+2. Environment Variables에 §4 변수 입력 (Production / Preview 분리 권장, Preview는 별도 Supabase 프로젝트)
+3. Node.js 버전 24.x 선택
+4. `vercel.json`의 Cron(`/api/cron/sweep`, 매시)은 `CRON_SECRET`을 설정해야 동작합니다 — 응답 기한 만료·리마인더 처리
+5. 배포 후 Supabase Auth Redirect URL에 배포 도메인 추가
+
+## 7. 현재 구현 및 검증 상태 (2026-11-30)
+
+| 구분 | 상태 |
+|---|---|
+| DEMO 전체 흐름 (§26 1–19단계) | ✅ Playwright E2E로 실제 브라우저에서 검증 (데스크톱 + 모바일 레이아웃) |
+| 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 36개 테스트 통과 |
+| lint / typecheck / build | ✅ 통과 |
+| LIVE: 키 없을 때 설정 오류 표시·503 반환 | ✅ 검증 |
+| LIVE: Supabase Auth/DB/Storage, LiveKit, OpenAI 통역·회의록, Resend | ⚠️ **코드 작성 완료, 실제 키가 없어 실행 검증 안 됨** |
+| SQL Migration / seed | ⚠️ PostgreSQL 파서로 **문법만 검증**. 실제 DB 적용·RLS 동작은 미검증 |
+
+자세한 내용은 [docs/ROADMAP.md](docs/ROADMAP.md)를 참고하세요.
+
+## 문서
+- [CLAUDE.md](CLAUDE.md) — 개발 규칙 (AI 코딩 도우미 포함)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API.md](docs/API.md) · [docs/DATABASE.md](docs/DATABASE.md) · [docs/COLLABORATION.md](docs/COLLABORATION.md) · [docs/ROADMAP.md](docs/ROADMAP.md)

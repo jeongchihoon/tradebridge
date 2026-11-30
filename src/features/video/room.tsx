@@ -1,0 +1,362 @@
+"use client";
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Captions, CaptionsOff, Languages, Mic, MicOff, MonitorUp, PhoneOff, Send, Video, VideoOff, Volume2 } from "lucide-react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
+import { Badge, Card, Input, Select, Textarea } from "@/components/ui/primitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
+import { Button } from "@/components/ui/button";
+import { ErrorState, LoadingRows, useFmt } from "@/components/shared";
+import { ConsentCard } from "@/features/meetings/meeting-detail";
+import { SegmentRow, TermsPanel } from "@/features/meetings/post-meeting";
+import type { Locale, Meeting, Role, TranscriptSegment, TranslationIssue } from "@/types/domain";
+import type { RoomParticipant, VideoConferenceProvider, VideoState } from "./types";
+import { DemoVideoProvider } from "./demo-provider";
+import { LiveKitVideoProvider } from "./livekit-provider";
+import type { LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
+import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
+import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
+import { cn } from "@/lib/utils";
+
+const langOf = (r: Role): Locale => (r === "BUYER" ? "en" : "ko");
+
+export function MeetingRoomView({ id }: { id: string }) {
+  const tx = useTx();
+  const { actor } = useSession();
+  const q = useOp("meetings.get", { id });
+  const [stage, setStage] = React.useState<"prejoin" | "room">("prejoin");
+  const [devices, setDevices] = React.useState<{ mic?: string; cam?: string; micOn: boolean; camOn: boolean }>({ micOn: true, camOn: true });
+  if (q.isLoading) return <LoadingRows />;
+  if (!q.data) return <ErrorState error={q.error} />;
+  const m = q.data;
+  if (actor!.role === "ADMIN") return <ErrorState error={{ message: tx({ ko: "관리자는 미팅에 입장할 수 없습니다.", en: "Admins cannot join meetings." }) }} />;
+  if (!["SCHEDULED", "IN_PROGRESS"].includes(m.status)) {
+    return <Card className="p-6 text-sm">{tx({ ko: "일정이 확정된 미팅만 입장할 수 있습니다.", en: "Only scheduled meetings can be joined." })} <Link className="text-accent hover:underline" href={`/app/meetings/${m.id}`}>{tx({ ko: "미팅 상세로", en: "Back to meeting" })}</Link></Card>;
+  }
+  return stage === "prejoin"
+    ? <PreJoin meeting={m} onJoin={(d) => { setDevices(d); setStage("room"); }} />
+    : <InRoom meeting={m} devices={devices} />;
+}
+
+function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: string; cam?: string; micOn: boolean; camOn: boolean }) => void }) {
+  const tx = useTx();
+  const { actor, config } = useSession();
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const [stream, setStream] = React.useState<MediaStream | null>(null);
+  const [err, setErr] = React.useState<string | null>(null);
+  const [mics, setMics] = React.useState<MediaDeviceInfo[]>([]);
+  const [cams, setCams] = React.useState<MediaDeviceInfo[]>([]);
+  const [sel, setSel] = React.useState<{ mic?: string; cam?: string; micOn: boolean; camOn: boolean }>({ micOn: true, camOn: true });
+  const start = useMutate("meetings.act", { silent: true });
+
+  React.useEffect(() => {
+    let s: MediaStream | null = null;
+    let cancelled = false;
+    (async () => {
+      try {
+        s = await navigator.mediaDevices.getUserMedia({ video: sel.cam ? { deviceId: { exact: sel.cam } } : true, audio: sel.mic ? { deviceId: { exact: sel.mic } } : true });
+        if (cancelled) { s.getTracks().forEach((t) => t.stop()); return; }
+        setStream(s); setErr(null);
+        const list = await navigator.mediaDevices.enumerateDevices();
+        setMics(list.filter((d) => d.kind === "audioinput")); setCams(list.filter((d) => d.kind === "videoinput"));
+      } catch (e) { setErr((e as Error).message || "Camera/mic unavailable"); }
+    })();
+    return () => { cancelled = true; s?.getTracks().forEach((t) => t.stop()); };
+  }, [sel.cam, sel.mic]);
+
+  React.useEffect(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, [stream]);
+  React.useEffect(() => { stream?.getVideoTracks().forEach((t) => (t.enabled = sel.camOn)); stream?.getAudioTracks().forEach((t) => (t.enabled = sel.micOn)); }, [stream, sel.camOn, sel.micOn]);
+
+  const join = async () => {
+    stream?.getTracks().forEach((t) => t.stop());
+    try { await start.mutateAsync({ id: meeting.id, action: "start" }); }
+    catch (e) { toast.error((e as Error).message); return; }
+    onJoin(sel);
+  };
+
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h1 className="mb-3 text-xl font-semibold">{tx({ ko: "입장 전 카메라·마이크 확인", en: "Check camera & microphone" })}</h1>
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-900">
+          <video ref={videoRef} autoPlay playsInline muted className={cn("size-full -scale-x-100 object-cover", !sel.camOn && "invisible")} />
+          {(!stream || !sel.camOn) && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">{err ? tx({ ko: `카메라를 사용할 수 없습니다: ${err}`, en: `Camera unavailable: ${err}` }) : tx({ ko: "카메라 꺼짐", en: "Camera off" })}</div>}
+          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+            <Button size="icon" variant={sel.micOn ? "secondary" : "destructive"} onClick={() => setSel({ ...sel, micOn: !sel.micOn })} aria-label="mic">{sel.micOn ? <Mic /> : <MicOff />}</Button>
+            <Button size="icon" variant={sel.camOn ? "secondary" : "destructive"} onClick={() => setSel({ ...sel, camOn: !sel.camOn })} aria-label="camera">{sel.camOn ? <Video /> : <VideoOff />}</Button>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <Select aria-label="microphone" value={sel.mic ?? ""} onChange={(e) => setSel({ ...sel, mic: e.target.value || undefined })}><option value="">{tx({ ko: "기본 마이크", en: "Default microphone" })}</option>{mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
+          <Select aria-label="camera device" value={sel.cam ?? ""} onChange={(e) => setSel({ ...sel, cam: e.target.value || undefined })}><option value="">{tx({ ko: "기본 카메라", en: "Default camera" })}</option>{cams.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
+        </div>
+        {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning">{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
+      </div>
+      <div className="space-y-4">
+        <ConsentCard m={meeting} myRole={actor!.role} />
+        <Button className="w-full" size="lg" onClick={join} disabled={start.isPending} data-testid="enter-room">{tx({ ko: "미팅 입장", en: "Join meeting" })}</Button>
+      </div>
+    </div>
+  );
+}
+
+const TSTATE_TONE: Record<TranslationState, "success" | "warning" | "danger" | "outline" | "primary"> = {
+  CONNECTING: "warning", CONNECTED: "success", TRANSLATING: "primary", DELAYED: "warning", RECONNECTING: "warning", DISCONNECTED: "outline", ERROR: "danger", DISABLED: "outline",
+};
+
+function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: string; cam?: string; micOn: boolean; camOn: boolean } }) {
+  const tx = useTx();
+  const f = useFmt();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { actor, config, client } = useSession();
+  const myRole = actor!.role as "EXPORTER" | "BUYER";
+  const partnerRole: Role = myRole === "EXPORTER" ? "BUYER" : "EXPORTER";
+  const myLang = langOf(myRole);
+  const companies = useOp("companies.list");
+  const buyers = useOp("buyers.list");
+  const consents = useOp("consents.list", { meetingId: meeting.id });
+  const complete = useMutate("meetings.act", { silent: true });
+  const partnerName = myRole === "EXPORTER" ? buyers.data?.find((b) => b.id === meeting.buyerId)?.companyName : companies.data?.find((c) => c.id === meeting.companyId)?.brandName;
+  const bothConsented = (consents.data ?? []).filter((c) => c.transcription).length >= 2;
+
+  const [vState, setVState] = React.useState<{ s: VideoState; d?: string }>({ s: "IDLE" });
+  const [participants, setParticipants] = React.useState<RoomParticipant[]>([]);
+  const [mic, setMic] = React.useState(devices.micOn);
+  const [cam, setCam] = React.useState(devices.camOn);
+  const [sharing, setSharing] = React.useState(false);
+  const [subs, setSubs] = React.useState(true);
+  const [tOn, setTOn] = React.useState(false);
+  const [tState, setTState] = React.useState<{ s: TranslationState; d?: string }>({ s: "DISABLED" });
+  const [caption, setCaption] = React.useState<LiveCaption | null>(null);
+  const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
+  const [origVol, setOrigVol] = React.useState(0.25);
+  const [transVol, setTransVol] = React.useState(1);
+  const [elapsed, setElapsed] = React.useState(0);
+  const videoP = React.useRef<VideoConferenceProvider | null>(null);
+  const transP = React.useRef<TranslationProvider | null>(null);
+  const origAudio = React.useRef<HTMLAudioElement>(null);
+  const transAudio = React.useRef<HTMLAudioElement>(null);
+  const persistRef = React.useRef(true);
+
+  // Video provider lifecycle
+  React.useEffect(() => {
+    const vp: VideoConferenceProvider = config.mode === "demo" ? new DemoVideoProvider({ name: tx({ ko: "상대방 (시뮬레이션)", en: "Counterpart (simulated)" }), role: partnerRole }) : new LiveKitVideoProvider();
+    videoP.current = vp;
+    const offs = [
+      vp.on("state", (s, d) => setVState({ s, d })),
+      vp.on("participants", setParticipants),
+      vp.on("data", (msg) => { if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries(); }),
+    ];
+    vp.connect({ meetingId: meeting.id, role: myRole, name: actor!.name, micDeviceId: devices.mic, cameraDeviceId: devices.cam, micEnabled: devices.micOn, cameraEnabled: devices.camOn }).catch((e) => toast.error((e as Error).message));
+    return () => { offs.forEach((o) => o()); void vp.disconnect(); videoP.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    const started = meeting.startedAt ? new Date(meeting.startedAt).getTime() : Date.now();
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [meeting.startedAt]);
+
+  const remote = participants.find((p) => !p.isLocal);
+  const local = participants.find((p) => p.isLocal);
+
+  // Original remote audio (LIVE only) with its own volume.
+  React.useEffect(() => {
+    if (!origAudio.current) return;
+    origAudio.current.srcObject = remote?.audioTrack ? new MediaStream([remote.audioTrack]) : null;
+  }, [remote?.audioTrack]);
+  React.useEffect(() => { if (origAudio.current) origAudio.current.volume = origVol; }, [origVol]);
+  React.useEffect(() => {
+    if (transAudio.current) transAudio.current.volume = transVol;
+    if (transP.current instanceof DemoScenarioTranslationProvider) transP.current.ttsVolume = transVol;
+  }, [transVol]);
+
+  const startTranslation = React.useCallback(async () => {
+    if (!bothConsented) { toast.error(tx({ ko: "양측이 음성 처리에 동의해야 통역을 시작할 수 있습니다.", en: "Both parties must consent before interpretation starts." })); return; }
+    // ?demoSpeed=4 plays the scripted scenario faster (presentations, E2E tests).
+    const speed = Math.min(8, Math.max(0.5, Number(new URLSearchParams(window.location.search).get("demoSpeed")) || 1));
+    const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed) : new OpenAIRealtimeTranslationProvider();
+    transP.current = tp;
+    if (tp instanceof DemoScenarioTranslationProvider) tp.ttsVolume = transVol;
+    if (config.mode === "demo") {
+      const existing = await client.call("transcripts.list", { meetingId: meeting.id });
+      persistRef.current = existing.length === 0;
+      if (!persistRef.current) toast.message(tx({ ko: "이미 저장된 자막이 있어 이번 재생은 저장하지 않습니다.", en: "Transcript already stored; this replay won't be saved." }));
+    }
+    tp.on("state", (s, d) => setTState({ s, d }));
+    tp.on("caption", (c) => setCaption(c));
+    tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); transAudio.current.volume = transVol; } });
+    tp.on("segment", async (s) => {
+      if (!persistRef.current) {
+        setSegments((prev) => [...prev, { seg: { id: `local-${prev.length}`, meetingId: meeting.id, speakerRole: s.speakerRole, sourceLang: s.sourceLang, targetLang: s.sourceLang === "ko" ? "en" : "ko", sourceText: s.sourceText, translatedText: s.translatedText, offsetMs: s.offsetMs, createdAt: "", updatedAt: "" }, issues: [] }]);
+        return;
+      }
+      try {
+        const r = await client.call("transcripts.add", { meetingId: meeting.id, ...s });
+        setSegments((prev) => [...prev, { seg: r.segment, issues: r.issues }]);
+        if (r.issues.length) toast.warning(r.issues[0].message[myLang]);
+        void videoP.current?.sendData({ type: "segment", segmentId: r.segment.id });
+        void client.call("terms.extract", { meetingId: meeting.id }).then(() => qc.invalidateQueries({ queryKey: ["terms.list"] }));
+      } catch (e) { toast.error((e as Error).message); }
+    });
+    await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: myLang, speakerRole: partnerRole });
+  }, [bothConsented, config.mode, myLang, transVol, client, meeting.id, remote?.audioTrack, partnerRole, qc, tx]);
+
+  const stopTranslation = React.useCallback(async () => { await transP.current?.stop(); transP.current = null; setTState({ s: "DISABLED" }); setCaption(null); }, []);
+  React.useEffect(() => () => { void transP.current?.stop(); }, []);
+
+  const end = async () => {
+    if (!window.confirm(tx({ ko: "미팅을 종료하고 완료 처리할까요?", en: "End the meeting and mark it completed?" }))) return;
+    await stopTranslation();
+    await videoP.current?.disconnect();
+    try { await complete.mutateAsync({ id: meeting.id, action: "complete" }); } catch { /* already completed by other party */ }
+    router.push(`/app/meetings/${meeting.id}`);
+  };
+
+  const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  return (
+    <div className="-mx-4 -my-6 flex min-h-[calc(100dvh-5.5rem)] flex-col bg-slate-950 text-white md:-mx-8 lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2 text-xs">
+        <span className="font-medium">{partnerName ?? "…"}</span>
+        <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state">{vState.s === "LOCAL_ONLY" ? tx({ ko: "DEMO · 로컬 미리보기", en: "DEMO · local preview" }) : vState.s}</Badge>
+        <Badge tone={TSTATE_TONE[tState.s]} data-testid="translation-state"><Languages className="size-3" />AI {tState.s}</Badge>
+        {tState.d && tState.s === "ERROR" && <span className="text-red-300">{tState.d}</span>}
+        {config.mode === "demo" && tOn && <Badge tone="demo">{tx({ ko: "시나리오 재생 (실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
+        <span className="ml-auto tabular-nums">{mmss}</span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="relative flex min-h-[320px] flex-1 flex-col gap-2 p-3">
+          <div className="grid flex-1 gap-2 md:grid-cols-2">
+            <Tile p={remote} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 — 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
+            <Tile p={local} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
+          </div>
+          {subs && caption && (
+            <div className="pointer-events-none absolute inset-x-6 bottom-6 rounded-md bg-black/75 px-4 py-2 text-center" aria-live="polite" data-testid="live-caption">
+              <p className="text-xs text-white/70">{caption.speakerRole} · {caption.source}</p>
+              <p className="text-base font-medium">{caption.translated || "…"}</p>
+            </div>
+          )}
+        </div>
+        <aside className="flex w-full min-h-0 flex-col border-t border-white/10 bg-card text-foreground lg:w-[400px] lg:border-l lg:border-t-0">
+          <SidePanel meeting={meeting} segments={segments} caption={caption} myLang={myLang} onChat={(msg) => videoP.current?.sendData(msg)} />
+        </aside>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-3 py-3">
+        <Button size="icon" variant={mic ? "secondary" : "destructive"} aria-label="mic" aria-pressed={mic} onClick={async () => { await videoP.current?.setMicEnabled(!mic); setMic(!mic); }}>{mic ? <Mic /> : <MicOff />}</Button>
+        <Button size="icon" variant={cam ? "secondary" : "destructive"} aria-label="camera" aria-pressed={cam} onClick={async () => { await videoP.current?.setCameraEnabled(!cam); setCam(!cam); }}>{cam ? <Video /> : <VideoOff />}</Button>
+        <Button size="icon" variant={sharing ? "default" : "secondary"} aria-label="share screen" aria-pressed={sharing} onClick={async () => setSharing(!!(await videoP.current?.setScreenShare(!sharing)))}><MonitorUp /></Button>
+        <Button variant={tOn ? "default" : "secondary"} aria-pressed={tOn} onClick={() => { const next = !tOn; setTOn(next); void (next ? startTranslation() : stopTranslation()); }} data-testid="toggle-translation"><Languages />{tx({ ko: "AI 통역", en: "AI interpreter" })} {tOn ? "ON" : "OFF"}</Button>
+        <Button size="icon" variant="secondary" aria-label="subtitles" aria-pressed={subs} onClick={() => setSubs(!subs)}>{subs ? <Captions /> : <CaptionsOff />}</Button>
+        <div className="flex items-center gap-2 rounded-md bg-white/10 px-2 py-1 text-[11px]">
+          <Volume2 className="size-4" />
+          <label className="flex items-center gap-1">{tx({ ko: "원음", en: "Original" })}<input type="range" min={0} max={1} step={0.05} value={origVol} onChange={(e) => setOrigVol(Number(e.target.value))} aria-label="original volume" className="w-16" /></label>
+          <label className="flex items-center gap-1">{tx({ ko: "번역음", en: "Translated" })}<input type="range" min={0} max={1} step={0.05} value={transVol} onChange={(e) => setTransVol(Number(e.target.value))} aria-label="translated volume" className="w-16" /></label>
+          <button type="button" className="rounded bg-white/10 px-1.5 py-0.5" onClick={() => { const swap = origVol > transVol; setOrigVol(swap ? 0.1 : 1); setTransVol(swap ? 1 : 0.1); }}>{tx({ ko: "전환", en: "Swap" })}</button>
+        </div>
+        <Button variant="destructive" onClick={end} data-testid="end-meeting"><PhoneOff />{tx({ ko: "종료", en: "End" })}</Button>
+      </div>
+      <audio ref={origAudio} autoPlay />
+      <audio ref={transAudio} autoPlay />
+      {!bothConsented && <p className="bg-warning-soft px-4 py-1.5 text-center text-xs text-warning">{tx({ ko: "양측 동의 전에는 AI 통역·자막 저장이 비활성화됩니다. 일반 화상회의는 계속 사용할 수 있습니다.", en: "AI interpretation and transcripts stay off until both parties consent. The video call continues normally." })}</p>}
+      <span className="sr-only">{f.tz}</span>
+    </div>
+  );
+}
+
+function Tile({ p, label, mirror, simulatedLabel, waiting }: { p?: RoomParticipant; label: string; mirror?: boolean; simulatedLabel?: string; waiting?: string }) {
+  const ref = React.useRef<HTMLVideoElement>(null);
+  const track = p?.screenTrack ?? p?.videoTrack ?? null;
+  React.useEffect(() => { if (ref.current) ref.current.srcObject = track ? new MediaStream([track]) : null; }, [track]);
+  return (
+    <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-800 md:aspect-auto md:min-h-[240px]">
+      {track && p?.cameraEnabled !== false ? <video ref={ref} autoPlay playsInline muted className={cn("size-full object-cover", mirror && !p?.screenTrack && "-scale-x-100")} /> : (
+        <div className="flex flex-col items-center gap-2 text-white/70">
+          <span className="flex size-16 items-center justify-center rounded-full bg-slate-700 text-xl font-semibold">{label.slice(0, 1)}</span>
+          {p?.simulated && <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] text-amber-200">{simulatedLabel}</span>}
+          {!p && <span className="text-xs">{waiting}</span>}
+        </div>
+      )}
+      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/60 px-2 py-0.5 text-xs">{p && !p.micEnabled && <MicOff className="size-3" />}{label}</span>
+    </div>
+  );
+}
+
+function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Meeting; segments: { seg: TranscriptSegment; issues: TranslationIssue[] }[]; caption: LiveCaption | null; myLang: Locale; onChat: (m: { type: "chat"; id: string; senderRole: Role; senderName: string; body: string; at: string }) => void }) {
+  const tx = useTx();
+  const { actor } = useSession();
+  const stored = useOp("transcripts.list", { meetingId: meeting.id });
+  const storedIssues = useOp("issues.list", { meetingId: meeting.id });
+  const products = useOp("products.list", { companyId: meeting.companyId });
+  const messages = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 4000 });
+  const send = useMutate("messages.send", { silent: false });
+  const [body, setBody] = React.useState("");
+  const memoKey = `tradebridge.memo.${meeting.id}.${actor!.userId}`;
+  const [memo, setMemo] = React.useState(() => (typeof window !== "undefined" ? window.localStorage.getItem(memoKey) ?? "" : ""));
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  // Merge stored (both sides, e.g. partner-posted in LIVE) and local session segments, dedup by id.
+  const all = React.useMemo(() => {
+    const map = new Map<string, { seg: TranscriptSegment; issues: TranslationIssue[] }>();
+    for (const s of stored.data ?? []) map.set(s.id, { seg: s, issues: (storedIssues.data ?? []).filter((i) => i.segmentId === s.id) });
+    for (const s of segments) map.set(s.seg.id, s);
+    return [...map.values()].sort((a, b) => a.seg.offsetMs - b.seg.offsetMs || a.seg.createdAt.localeCompare(b.seg.createdAt));
+  }, [stored.data, storedIssues.data, segments]);
+  React.useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight; }, [all.length, caption?.translated]);
+  const issueCount = all.reduce((a, s) => a + s.issues.length, 0);
+  const mp = (products.data ?? []).filter((p) => meeting.productIds.includes(p.id));
+  void myLang;
+  return (
+    <Tabs defaultValue="subs" className="flex h-full max-h-[70vh] min-h-0 flex-col lg:max-h-none">
+      <TabsList className="m-2 grid grid-cols-5 [&>button]:px-1 [&>button]:whitespace-nowrap">
+        <TabsTrigger value="subs">{tx({ ko: "자막", en: "Subs" })}{issueCount > 0 && <Badge tone="danger" className="ml-1">{issueCount}</Badge>}</TabsTrigger>
+        <TabsTrigger value="terms">{tx({ ko: "조건", en: "Terms" })}</TabsTrigger>
+        <TabsTrigger value="docs">{tx({ ko: "자료", en: "Docs" })}</TabsTrigger>
+        <TabsTrigger value="chat">{tx({ ko: "채팅", en: "Chat" })}</TabsTrigger>
+        <TabsTrigger value="memo">{tx({ ko: "메모", en: "Notes" })}</TabsTrigger>
+      </TabsList>
+      <TabsContent ref={scrollRef} value="subs" className="mt-0 min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3" data-testid="subtitle-panel">
+        {all.length === 0 && !caption && <p className="p-4 text-center text-xs text-muted-foreground">{tx({ ko: "AI 통역을 켜면 원문과 번역 자막이 표시됩니다.", en: "Turn on the AI interpreter to see original and translated subtitles." })}</p>}
+        {all.map((s) => <SegmentRow key={s.seg.id} seg={s.seg} issues={s.issues} />)}
+        {caption && !caption.final && <div className="rounded-md border border-dashed p-3 text-sm"><p className="text-muted-foreground">{caption.source}</p><p className="font-medium">{caption.translated}<span className="animate-pulse">▍</span></p></div>}
+      </TabsContent>
+      <TabsContent value="terms" className="mt-0 min-h-0 flex-1 overflow-y-auto px-3 pb-3"><TermsPanel meetingId={meeting.id} compact /></TabsContent>
+      <TabsContent value="docs" className="mt-0 min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3 text-sm">
+        {mp.map((p) => (
+          <Card key={p.id} className="p-3">
+            <p className="font-medium">{p.nameEn}</p>
+            <p className="text-xs text-muted-foreground">{p.name} · {p.volume}</p>
+            <dl className="mt-2 grid grid-cols-2 gap-1 text-xs">
+              <dt className="text-muted-foreground">{tx({ ko: "공급가", en: "Price" })}</dt><dd>{p.unitPrice != null ? `${p.unitPrice} ${p.currency}` : tx({ ko: "협의", en: "On request" })}</dd>
+              <dt className="text-muted-foreground">MOQ</dt><dd>{p.moq.toLocaleString()}</dd>
+              <dt className="text-muted-foreground">{tx({ ko: "납기", en: "Lead time" })}</dt><dd>{p.leadTimeDays}d</dd>
+              <dt className="text-muted-foreground">{tx({ ko: "인증", en: "Certs" })}</dt><dd>{p.certifications.join(", ") || "-"}</dd>
+            </dl>
+            <p className="mt-2 text-xs">{p.keyIngredients.join(", ")}</p>
+            {p.documents.map((d) => <a key={d.name} href={d.url} download={d.name} className="mt-1 block text-xs text-accent hover:underline">{d.name}</a>)}
+          </Card>
+        ))}
+        {mp.length === 0 && <p className="text-xs text-muted-foreground">-</p>}
+      </TabsContent>
+      <TabsContent value="chat" className="mt-0 flex min-h-0 flex-1 flex-col px-3 pb-3">
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
+          {(messages.data ?? []).map((m) => (
+            <div key={m.id} className={cn("max-w-[85%] rounded-md px-2.5 py-1.5 text-sm", m.senderRole === actor!.role ? "ml-auto bg-primary text-primary-foreground" : "bg-muted")}>
+              <p className="text-[10px] opacity-70">{m.senderName}</p>{m.body}
+            </div>
+          ))}
+        </div>
+        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!body.trim()) return; send.mutate({ meetingId: meeting.id, body }, { onSuccess: (m) => { onChat({ type: "chat", id: m.id, senderRole: m.senderRole, senderName: m.senderName, body: m.body, at: m.createdAt }); setBody(""); } }); }}>
+          <Input value={body} onChange={(e) => setBody(e.target.value)} placeholder={tx({ ko: "메시지 입력", en: "Message" })} aria-label="chat message" />
+          <Button size="icon" type="submit" aria-label="send"><Send /></Button>
+        </form>
+      </TabsContent>
+      <TabsContent value="memo" className="mt-0 flex-1 px-3 pb-3">
+        <Textarea rows={12} value={memo} onChange={(e) => { setMemo(e.target.value); try { window.localStorage.setItem(memoKey, e.target.value); } catch { /* storage full */ } }} placeholder={tx({ ko: "나만 보는 미팅 메모 (이 브라우저에만 저장)", en: "Private notes (saved in this browser only)" })} />
+      </TabsContent>
+    </Tabs>
+  );
+}

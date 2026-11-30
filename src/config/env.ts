@@ -1,0 +1,82 @@
+/**
+ * Server-side environment access. NEVER import this file from a client component:
+ * it reads secrets. Client code receives only `PublicConfig` via props.
+ */
+import "server-only";
+
+export type AppMode = "demo" | "live";
+
+export function getAppMode(): AppMode {
+  return process.env.APP_MODE === "live" ? "live" : "demo";
+}
+
+const has = (v: string | undefined) => typeof v === "string" && v.trim().length > 0;
+
+export const env = {
+  get supabaseUrl() { return process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""; },
+  get supabasePublishableKey() { return process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""; },
+  get supabaseSecretKey() { return process.env.SUPABASE_SECRET_KEY ?? ""; },
+  get storageBucket() { return process.env.SUPABASE_STORAGE_BUCKET || "tradebridge-files"; },
+  get livekitUrl() { return process.env.LIVEKIT_URL ?? ""; },
+  get livekitApiKey() { return process.env.LIVEKIT_API_KEY ?? ""; },
+  get livekitApiSecret() { return process.env.LIVEKIT_API_SECRET ?? ""; },
+  get openaiApiKey() { return process.env.OPENAI_API_KEY ?? ""; },
+  get translationModel() { return process.env.OPENAI_TRANSLATION_MODEL || "gpt-realtime-translate"; },
+  get transcriptionModel() { return process.env.OPENAI_TRANSCRIPTION_MODEL || "gpt-realtime-whisper"; },
+  get summaryModel() { return process.env.OPENAI_SUMMARY_MODEL ?? ""; },
+  get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
+  get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
+  get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },
+  get translationDailyCap() { return Number(process.env.TRANSLATION_SESSIONS_PER_USER_PER_DAY || 20); },
+  get summaryDailyCap() { return Number(process.env.SUMMARIES_PER_USER_PER_DAY || 30); },
+};
+
+export type IntegrationKey = "supabase" | "livekit" | "openaiTranslation" | "openaiSummary" | "resend";
+
+export interface IntegrationStatus {
+  key: IntegrationKey;
+  configured: boolean;
+  /** Names of missing variables. Values are never exposed. */
+  missing: string[];
+}
+
+export function integrationStatus(): IntegrationStatus[] {
+  const check = (key: IntegrationKey, vars: Record<string, string>): IntegrationStatus => {
+    const missing = Object.entries(vars).filter(([, v]) => !has(v)).map(([k]) => k);
+    return { key, configured: missing.length === 0, missing };
+  };
+  return [
+    check("supabase", {
+      NEXT_PUBLIC_SUPABASE_URL: env.supabaseUrl,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: env.supabasePublishableKey,
+      SUPABASE_SECRET_KEY: env.supabaseSecretKey,
+    }),
+    check("livekit", { LIVEKIT_URL: env.livekitUrl, LIVEKIT_API_KEY: env.livekitApiKey, LIVEKIT_API_SECRET: env.livekitApiSecret }),
+    check("openaiTranslation", { OPENAI_API_KEY: env.openaiApiKey, OPENAI_TRANSLATION_MODEL: env.translationModel }),
+    check("openaiSummary", { OPENAI_API_KEY: env.openaiApiKey, OPENAI_SUMMARY_MODEL: env.summaryModel }),
+    check("resend", { RESEND_API_KEY: env.resendApiKey, EMAIL_FROM: env.emailFrom }),
+  ];
+}
+
+/** Safe-to-ship subset passed from the root layout to client code. */
+export interface PublicConfig {
+  mode: AppMode;
+  supabaseUrl: string;
+  supabasePublishableKey: string;
+  livekitUrl: string;
+  liveReady: boolean;
+  missing: string[];
+}
+
+export function getPublicConfig(): PublicConfig {
+  const mode = getAppMode();
+  const sb = integrationStatus().find((s) => s.key === "supabase")!;
+  return {
+    mode,
+    supabaseUrl: mode === "live" ? env.supabaseUrl : "",
+    supabasePublishableKey: mode === "live" ? env.supabasePublishableKey : "",
+    livekitUrl: mode === "live" ? env.livekitUrl : "",
+    liveReady: mode === "live" ? sb.configured : false,
+    missing: mode === "live" ? sb.missing : [],
+  };
+}
