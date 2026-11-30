@@ -166,5 +166,6 @@ git push -u origin main
 자세한 내용은 [docs/ROADMAP.md](docs/ROADMAP.md)를 참고하세요.
 
 ## 문서
+- 에이전트 작업 시작·재개는 [CLAUDE.md §9](CLAUDE.md#9-claude-code와-codex의-공통-맥락-관리), [현재 프로젝트 메모리](docs/PROJECT_MEMORY.md), [작업·결정 기록](docs/WORK_LOG.md)을 함께 확인합니다.
 - [CLAUDE.md](CLAUDE.md) — 개발 규칙 (AI 코딩 도우미 포함)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API.md](docs/API.md) · [docs/DATABASE.md](docs/DATABASE.md) · [docs/COLLABORATION.md](docs/COLLABORATION.md) · [docs/ROADMAP.md](docs/ROADMAP.md)
