@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, BookOpenText, CircleHelp, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, Package, PlugZap, ScrollText, Search, Settings2, Store, UserRound, Wand2 } from "lucide-react";
+import { ShieldCheck, BarChart3, BookOpenText, CircleHelp, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, Package, PlugZap, ScrollText, Search, Settings2, Store, UserRound, Wand2 } from "lucide-react";
 import type { Role } from "@/types/domain";
 
 export interface NavItem { href: string; key: string; icon: LucideIcon }
@@ -33,6 +33,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { key: "operations", items: [
       { href: "/app/admin", key: "admin", icon: BarChart3 },
       { href: "/app/admin/approvals", key: "approvals", icon: CheckCircle2 },
+      { href: "/app/admin/verifications", key: "verifications", icon: ShieldCheck },
       { href: "/app/admin/matches", key: "adminMatches", icon: Wand2 },
       { href: "/app/admin/meetings", key: "adminMeetings", icon: CalendarDays },
       { href: "/app/deals", key: "deals", icon: Handshake },

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
+import { FEEDBACK_STATUSES, MeetingFeedbackCard } from "./feedback-card";
 import { PENDING_RESPONSE } from "./state-machine";
 import { RequestMessage } from "./request-message";
 import type { Meeting, MeetingConsent, Role } from "@/types/domain";
@@ -56,6 +57,7 @@ export function MeetingDetailView({ id }: { id: string }) {
             </CardContent>
           </Card>
           {(m.status === "IN_PROGRESS" || m.status === "COMPLETED") && <PostMeetingPanels meeting={m} />}
+          {myRole && FEEDBACK_STATUSES.includes(m.status) && <MeetingFeedbackCard m={m} myRole={myRole} />}
         </div>
         <div className="space-y-6">
           <Card>

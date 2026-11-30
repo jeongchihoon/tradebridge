@@ -38,6 +38,13 @@ export const BUYER_TYPE_LABELS: Record<BuyerType, L> = {
   AGENT: { ko: "중개사", en: "Agent / broker" },
 };
 
+export const APPROVAL_STATUS_LABELS: Record<"PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED", L> = {
+  PENDING: { ko: "승인 대기", en: "Pending review" },
+  APPROVED: { ko: "승인됨", en: "Approved" },
+  REJECTED: { ko: "반려됨", en: "Rejected" },
+  SUSPENDED: { ko: "일시 중지", en: "Suspended" },
+};
+
 export const COMPANY_BUSINESS_TYPE_LABELS: Record<CompanyBusinessType, L> = {
   BRAND_OWNER: { ko: "브랜드사", en: "Brand owner" },
   MANUFACTURER: { ko: "제조사 (OEM·ODM)", en: "Manufacturer (OEM/ODM)" },

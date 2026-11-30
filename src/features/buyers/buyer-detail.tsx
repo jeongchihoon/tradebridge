@@ -1,4 +1,6 @@
 "use client";
+import { DemandManager } from "@/features/buyers/demand-manager";
+import { VerificationPanel } from "@/features/profiles/verification";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useOp, useSession, useTx } from "@/components/providers/app-providers";
@@ -29,7 +31,7 @@ export function BuyerDetailView({ id }: { id: string }) {
       <PageHeader title={b.companyName} description={`${countryName(b.country, loc)} · ${BUYER_TYPE_LABELS[b.buyerType][loc]}`}
         actions={<>
           <DemoBadge show={b.isDemo} />
-          {b.verificationStatus === "VERIFIED" ? <Badge tone="success"><ShieldCheck className="size-3" />{tx({ ko: "검증된 바이어", en: "Verified buyer" })}</Badge> : <Badge tone="outline">{b.verificationStatus}</Badge>}
+          {b.verificationStatus === "VERIFIED" ? <Badge tone="success"><ShieldCheck className="size-3" />{tx({ ko: "검증된 바이어", en: "Verified buyer" })}</Badge> : <Badge tone="outline">{tx({ ko: "검증 진행 전", en: "Not yet verified" })}</Badge>}
           {b.partnerStatus === "ACTIVE" && <Badge tone="primary">{tx({ ko: "협력 바이어", en: "Partner buyer" })}</Badge>}
           {actor?.role === "EXPORTER" && <MeetingRequestDialog companyId={actor.companyId!} buyerId={b.id} counterpartName={b.companyName} trigger={<Button disabled={!b.acceptingMeetings}>{tx({ ko: "미팅 요청", en: "Request meeting" })}</Button>} />}
         </>} />
@@ -43,7 +45,7 @@ export function BuyerDetailView({ id }: { id: string }) {
               <Item k={tx({ ko: "유통 지역", en: "Distribution" })} v={b.distributionCountries.map((c) => countryName(c, loc)).join(", ")} />
               <Item k={tx({ ko: "유통채널", en: "Channels" })} v={b.channels.map((c) => CHANNEL_LABELS[c][loc]).join(", ")} />
               <Item k={tx({ ko: "희망 제품군", en: "Categories" })} v={b.preferredCategories.map((c) => CATEGORY_LABELS[c][loc]).join(", ")} />
-              <Item k={tx({ ko: "희망 공급가", en: "Target unit price" })} v={`${b.priceRange.min ?? "?"} – ${b.priceRange.max ?? "?"} ${b.priceRange.currency}`} />
+              <Item k={tx({ ko: "희망 공급가", en: "Target unit price" })} v={b.priceRange.min == null && b.priceRange.max == null ? tx({ ko: "비공개 또는 미정", en: "Hidden or not set" }) : `${b.priceRange.min ?? "?"} – ${b.priceRange.max ?? "?"} ${b.priceRange.currency}`} />
               <Item k="MOQ" v={`${b.moqRange.min ?? "?"} – ${b.moqRange.max ?? "?"}`} />
               <Item k={tx({ ko: "요구 인증·서류", en: "Required certifications" })} v={b.requiredCertifications.join(", ") || "-"} />
               <Item k={tx({ ko: "필수 조건", en: "Hard requirements" })} v={[...(b.mustHave.certifications ?? []), b.mustHave.maxMoq ? `MOQ ≤ ${b.mustHave.maxMoq}` : "", b.mustHave.sampleRequired ? "sample" : ""].filter(Boolean).join(", ") || "-"} />
@@ -51,10 +53,13 @@ export function BuyerDetailView({ id }: { id: string }) {
               <Item k={tx({ ko: "취급 브랜드", en: "Brands carried" })} v={b.brandsCarried.join(", ")} />
               <Item k={tx({ ko: "미팅 가능 시간", en: "Availability" })} v={`${b.availability.map((a) => `${weekdays[a.weekday]} ${a.startHour}–${a.endHour}h`).join(", ")} (${b.timezone})`} />
               <Item k={tx({ ko: "응답 기한", en: "Response window" })} v={`${b.responseDeadlineHours}h`} />
+              <Item k={tx({ ko: "직접 매입", en: "Buys directly" })} v={b.purchasesDirectly == null ? tx({ ko: "답하지 않음", en: "Not stated" }) : b.purchasesDirectly ? tx({ ko: "예", en: "Yes" }) : `${tx({ ko: "아니요", en: "No" })}${b.orderingEntity ? ` – ${b.orderingEntity}` : ""}`} />
+              {b.importTrackRecord && <Item k={tx({ ko: "수입 실적", en: "Import record" })} v={b.importTrackRecord} />}
             </dl>
           </CardContent>
         </Card>
-        <div className="space-y-6">
+        <div className="lg:col-span-2"><DemandManager buyerId={b.id} /></div>
+        <div className="space-y-6 lg:col-start-3 lg:row-start-1 lg:row-span-2">
           {match.data && (
             <Card>
               <CardHeader className="flex-row items-center justify-between"><CardTitle>{tx({ ko: "우리 기업과의 매칭", en: "Match with us" })}</CardTitle><ScorePill score={match.data.score} eligible={match.data.eligible} coverage={match.data.coverage} /></CardHeader>
@@ -69,6 +74,7 @@ export function BuyerDetailView({ id }: { id: string }) {
               </CardContent>
             </Card>
           )}
+          <VerificationPanel subjectType="buyer" subjectId={b.id} mode={actor?.role === "ADMIN" ? "admin" : "viewer"} />
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "응답 · 참여 이력", en: "Response history" })}</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">

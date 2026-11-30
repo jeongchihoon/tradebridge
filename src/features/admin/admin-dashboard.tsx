@@ -46,6 +46,35 @@ export function AdminDashboard() {
           ); })}</tbody>
         </Table>
       </Card>
+      <Card className="mt-6" data-testid="validation-metrics">
+        <CardHeader>
+          <CardTitle>{tx({ ko: "서비스 검증 지표", en: "Service validation metrics" })}</CardTitle>
+          <p className="text-sm text-muted-foreground">{tx({ ko: "표본이 적으면 참고용입니다. 운영비는 미팅 관리에서 미팅별로 입력합니다.", en: "Small samples are indicative only. Enter ops cost per meeting in Meeting oversight." })}</p>
+        </CardHeader>
+        <Table>
+          <thead><tr><Th>{tx({ ko: "지표", en: "Metric" })}</Th><Th>{tx({ ko: "값", en: "Value" })}</Th><Th>{tx({ ko: "표본", en: "Sample" })}</Th><Th>{tx({ ko: "정의", en: "Definition" })}</Th></tr></thead>
+          <tbody>
+            {([
+              ["signupToProfileHours", tx({ ko: "가입 소요 시간", en: "Sign-up to profile" })],
+              ["requestToConfirmHours", tx({ ko: "미팅 확정 소요 시간", en: "Time to confirm" })],
+              ["requestToCompletion", tx({ ko: "신청 대비 완료율", en: "Request → completion" })],
+              ["matchSatisfaction", tx({ ko: "매칭 만족도", en: "Match satisfaction" })],
+              ["translationRating", tx({ ko: "AI 통역 평가", en: "Interpreting rating" })],
+              ["costPerMeeting", tx({ ko: "미팅당 운영 비용", en: "Ops cost per meeting" })],
+              ["rearranged", tx({ ko: "재주선 미팅", en: "Re-arranged meetings" })],
+              ["activeDemands", tx({ ko: "활성 구매 수요", en: "Active buyer demand" })],
+              ["verifiedItems", tx({ ko: "검증 완료 항목", en: "Verified items" })],
+              ["feedbackWithTranslationProblems", tx({ ko: "통역 문제 신고", en: "Interpreting problem reports" })],
+            ] as const).map(([k, label]) => {
+              const m = d.validation[k] as { value: number | null; definition: { ko: string; en: string }; numerator?: number; denominator?: number; unit?: string; sample?: number };
+              const isRate = m.numerator !== undefined;
+              const value = isRate ? pctLabel(m.value) : m.value == null ? tx({ ko: "데이터 없음", en: "No data" }) : `${m.value}${m.unit === "h" ? tx({ ko: "시간", en: "h" }) : m.unit === "USD" ? " USD" : m.unit ?? ""}`;
+              const sample = isRate ? `${m.numerator} / ${m.denominator}` : String(m.sample ?? 0);
+              return <tr key={k}><Td className="font-medium">{label}</Td><Td className="tabular-nums">{value}</Td><Td className="tabular-nums text-xs">{sample}</Td><Td className="text-xs text-muted-foreground">{tx(m.definition)}</Td></tr>;
+            })}
+          </tbody>
+        </Table>
+      </Card>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card><CardHeader><CardTitle>{tx({ ko: "미팅 상태 분포", en: "Meetings by status" })}</CardTitle></CardHeader><CardContent>
           <div className="h-56"><ResponsiveContainer><BarChart data={meetingData} layout="vertical" margin={{ left: 30 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="status" tick={{ fontSize: 10 }} width={90} /><Tooltip /><Bar dataKey="count" fill="#2563eb" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>

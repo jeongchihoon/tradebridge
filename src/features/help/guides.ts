@@ -67,7 +67,9 @@ export const GUIDES: Guide[] = [
       { title: { ko: "기본 정보", en: "Basics" }, body: { ko: "회사명(한글·영문), 브랜드명, 소재지, 설립 연도를 입력합니다. 영문명은 바이어 화면에 그대로 보입니다.", en: "Company name (Korean and English), brand, location, founding year. The English name is shown to buyers." } },
       { title: { ko: "수출 정보", en: "Export details" }, body: { ko: "이미 수출 중인 국가와 앞으로 수출하고 싶은 국가, 원하는 판매 채널(온라인·드럭스토어 등)을 고릅니다. 바이어 추천에 직접 쓰입니다.", en: "Countries you export to now, target countries and sales channels. These drive buyer recommendations." } },
       { title: { ko: "인증·생산 능력", en: "Certifications & capacity" }, body: { ko: "CGMP, ISO 22716, CPNP, FDA 등 보유 인증과 월 생산 가능 수량을 적습니다. 인증은 쉼표(,)로 여러 개 입력할 수 있습니다.", en: "Add certifications (CGMP, ISO 22716, CPNP, FDA…) and monthly capacity. Separate multiple with commas." } },
-      { title: { ko: "저장", en: "Save" }, body: { ko: "화면 아래 '저장'을 누르면 바로 반영됩니다. 언제든 다시 고칠 수 있습니다.", en: "Press Save at the bottom. You can edit any time." } },
+      { title: { ko: "매칭 추가 정보 (선택)", en: "Extra matching details (optional)" }, body: { ko: "회사 유형, MOQ 협의 여부, 샘플, 이미 독점 계약이 있는 나라, 나라별 제품 등록 상태를 고릅니다. 모르면 '미정'으로 두세요 — 추천에서 빠지지 않고 '확인 필요'로만 표시됩니다.", en: "Business type, MOQ negotiation, samples, countries under existing exclusivity, registration per country. Leave 'not decided' if unsure — you are never excluded for it." } },
+      { title: { ko: "공개 범위", en: "Who can see what" }, body: { ko: "공급 가격·판매 실적·증빙 자료를 '모든 회원', '미팅 상대에게만', '공개 안 함' 중에서 고릅니다.", en: "Choose who sees prices, track record and evidence: all members, meeting counterparts only, or nobody." } },
+      { title: { ko: "저장", en: "Save" }, body: { ko: "화면 위 '저장'을 누르면 바로 반영됩니다. 언제든 다시 고칠 수 있습니다.", en: "Press Save at the top. You can edit any time." } },
     ],
   },
   {
@@ -173,6 +175,27 @@ export const GUIDES: Guide[] = [
       { title: { ko: "Browse products", en: "Browse products" }, body: { ko: "Filter by category, price and certification. Save products with the heart icon.", en: "Filter by category, price and certification. Save products with the heart icon." }, href: "/app/marketplace", action: { ko: "Browse", en: "Browse" } },
       { title: { ko: "Answer requests", en: "Answer requests" }, body: { ko: "Brands send meeting requests with proposed times. Accept one, propose another, or decline.", en: "Brands send meeting requests with proposed times. Accept one, propose another, or decline." }, href: "/app/meetings", action: { ko: "Meetings", en: "Meetings" } },
       { title: { ko: "Join the meeting", en: "Join the meeting" }, body: { ko: "At the scheduled time press Join video meeting and turn on AI interpreting.", en: "At the scheduled time press Join video meeting and turn on AI interpreting." } },
+    ],
+  },
+  {
+    id: "demand", roles: ["BUYER"], paths: ["/app/profile"],
+    title: { ko: "Listing what you are sourcing now", en: "Listing what you are sourcing now" },
+    summary: { ko: "Your company profile stays the same; current needs change. Add each need separately so brands are matched to it.", en: "Your company profile stays the same; current needs change. Add each need separately so brands are matched to it." },
+    keywords: ["demand", "need", "sourcing", "looking", "quantity", "timing", "수요"],
+    steps: [
+      { title: { ko: "Add need", en: "Add need" }, body: { ko: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty.", en: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty." }, href: "/app/profile", action: { ko: "Open profile", en: "Open profile" } },
+      { title: { ko: "Quantity and price", en: "Quantity and price" }, body: { ko: "Choose 'Not decided' if you don't know the quantity yet. Your target price can be hidden in 'Who can see sensitive details'.", en: "Choose 'Not decided' if you don't know the quantity yet. Your target price can be hidden in 'Who can see sensitive details'." } },
+      { title: { ko: "Keep it current", en: "Keep it current" }, body: { ko: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands.", en: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands." } },
+    ],
+  },
+  {
+    id: "verification", roles: both, paths: ["/app/company", "/app/profile"],
+    title: { ko: "확인 상태와 자료 제출", en: "Verification and submitting evidence" },
+    summary: { ko: "회사가 실제로 있는지, 실제로 유통하는지를 항목별로 표시합니다. 필요한 경우에만 자료를 요청합니다.", en: "Shows item by item whether the business exists and really distributes. We only ask for evidence when needed." },
+    keywords: ["검증", "인증", "확인", "증빙", "자료", "verify", "verification", "evidence", "proof"],
+    steps: [
+      { title: { ko: "상태 읽는 법", en: "Reading the status" }, body: { ko: "'기업 직접 입력'은 회사가 적은 내용, '증빙자료 제출'은 자료를 낸 상태, '검증 완료'는 운영팀이 출처를 확인한 상태입니다. 매출·신용도는 확인 대상이 아닙니다.", en: "'Self-reported' = you entered it, 'Evidence submitted' = file/link provided, 'Verified' = our team checked the source. Revenue and credit are not verified." } },
+      { title: { ko: "자료 제출", en: "Submit evidence" }, body: { ko: "항목 옆 '자료 제출'을 눌러 링크나 파일을 올립니다. 자료는 기본적으로 운영팀만 봅니다.", en: "Press Submit next to an item to add a link or file. By default only our team sees it." } },
     ],
   },
   {

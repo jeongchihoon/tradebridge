@@ -6,15 +6,20 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, 
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput } from "@/components/shared";
-import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES } from "@/config/catalog";
+import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS } from "@/config/catalog";
+import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
+import { DemandManager } from "@/features/buyers/demand-manager";
+import { VerificationPanel } from "@/features/profiles/verification";
 import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schemas";
-import type { Buyer, BuyerType, Channel, ProductCategory } from "@/types/domain";
+import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
 
 const pick = (b: Buyer): BuyerUpdateInput => ({
   companyName: b.companyName, country: b.country, website: b.website ?? "", buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
   brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
   requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
   sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
+  purchasesDirectly: b.purchasesDirectly ?? null, orderingEntity: b.orderingEntity ?? "", purchaseTiming: b.purchaseTiming ?? null, importTrackRecord: b.importTrackRecord ?? "",
+  companyDeck: b.companyDeck ?? null, visibility: b.visibility ?? { pricing: "PUBLIC", trackRecord: "MATCHED", evidence: "PRIVATE" }, fieldOrigins: b.fieldOrigins,
 });
 const num = (v: unknown) => (v === "" || v == null ? null : Number(v));
 
@@ -35,12 +40,12 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
   const availability = useWatch({ control, name: "availability" });
   const days = tx({ ko: "일,월,화,수,목,금,토", en: "Sun,Mon,Tue,Wed,Thu,Fri,Sat" }).split(",");
   return (
+    <>
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: buyer.id }))} noValidate>
-      <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })} description={tx({ ko: "검증·협력 상태는 관리자만 변경할 수 있습니다.", en: "Verification and partner status are managed by TradeBridge admins." })}
+      <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })} description={tx({ ko: "회사 정보는 한 번만 적으면 됩니다. 지금 찾는 제품은 아래 '현재 구매 수요'에 따로 등록하세요.", en: "Fill in your company once. Add what you're sourcing right now under 'Current sourcing needs' below." })}
         actions={<>
           <DemoBadge show={buyer.isDemo} />
-          <Badge tone={buyer.verificationStatus === "VERIFIED" ? "success" : "outline"}>{buyer.verificationStatus}</Badge>
-          <Badge tone={buyer.partnerStatus === "ACTIVE" ? "primary" : "outline"}>{tx({ ko: "협력", en: "Partner" })}: {buyer.partnerStatus}</Badge>
+          <Badge tone={buyer.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[buyer.approvalStatus])}</Badge>
           <Button type="submit" disabled={!isDirty || save.isPending}>{tx({ ko: "저장", en: "Save" })}</Button>
         </>} />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -95,7 +100,33 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
             <Controller control={control} name="mustHave.sampleRequired" render={({ field }) => <label className="flex items-center gap-2 text-sm"><Switch checked={!!field.value} onCheckedChange={field.onChange} />{tx({ ko: "필수: 샘플 제공", en: "Must: samples" })}</label>} />
           </CardContent>
         </Card>
+        <Card className="lg:col-span-3" data-testid="buyer-purchasing-details">
+          <CardHeader><CardTitle>{tx({ ko: "구매 방식 (선택)", en: "How you purchase (optional)" })}</CardTitle></CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label={tx({ ko: "직접 매입하나요?", en: "Do you buy and hold stock yourself?" })} htmlFor="pd">
+              <Controller control={control} name="purchasesDirectly" render={({ field }) => <TriStateSelect id="pd" value={field.value} onChange={field.onChange} yes={{ ko: "예, 직접 매입", en: "Yes, we buy directly" }} no={{ ko: "아니요 (중개·위탁)", en: "No (agent / consignment)" }} unset={{ ko: "답하지 않음", en: "Prefer not to say" }} />} />
+            </Field>
+            <Field label={tx({ ko: "실제 발주 주체 (다를 경우)", en: "Company that places orders (if different)" })} htmlFor="oe"><Input id="oe" {...register("orderingEntity")} /></Field>
+            <Field label={tx({ ko: "구매 희망 시기", en: "When do you plan to buy?" })} htmlFor="ptm">
+              <Controller control={control} name="purchaseTiming" render={({ field }) => (
+                <Select id="ptm" value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value || null)}>
+                  <option value="">{tx({ ko: "선택 안 함", en: "Not set" })}</option>
+                  {(Object.keys(PURCHASE_TIMING_LABELS) as PurchaseTiming[]).map((k) => <option key={k} value={k}>{tx(PURCHASE_TIMING_LABELS[k])}</option>)}
+                </Select>)} />
+            </Field>
+            <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "매출·수입 실적 (선택)", en: "Revenue / import record (optional)" })} htmlFor="itr"><Textarea id="itr" rows={2} {...register("importTrackRecord")} /></Field>
+            <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "누구에게 보여줄까요?", en: "Who can see sensitive details?" })}>
+              <Controller control={control} name="visibility" render={({ field }) => <VisibilityFields buyer value={field.value} onChange={field.onChange} />} />
+            </Field>
+          </CardContent>
+        </Card>
       </div>
     </form>
+    {/* Outside the profile <form>: these have their own forms (portaled dialogs still bubble submit events in React). */}
+    <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="lg:col-span-2"><DemandManager buyerId={buyer.id} editable /></div>
+      <VerificationPanel subjectType="buyer" subjectId={buyer.id} mode="owner" />
+    </div>
+    </>
   );
 }

@@ -8,6 +8,7 @@ import type {
   ProductCategory, Reward, SampleRequest, QuotationRequest, Task, TranscriptSegment, TranslationIssue, ExtractedTradeTerm, MeetingConsent, Collections,
 } from "@/types/domain";
 import { emptySnapshot, type DataSnapshot } from "@/lib/repositories/memory";
+import { CATEGORY_LABELS, CHANNEL_LABELS } from "@/config/catalog";
 import { DEFAULT_MATCHING_WEIGHTS, DEFAULT_RESPONSE_HOURS, DEFAULT_REWARD_POLICY } from "@/config/matching";
 import { verifyTranslation } from "@/features/translation/verify";
 import { extractTradeTerms } from "@/features/translation/extract";
@@ -196,7 +197,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   data.buyers.slice(0, 6).forEach((b, i) => {
     push("buyer_demands", {
       id: did(10, i + 1), buyerId: b.id,
-      title: `${b.preferredCategories[0] ?? "SKINCARE"} sourcing for ${b.channels[0] ?? "retail"} (demo)`,
+      title: `${CATEGORY_LABELS[b.preferredCategories[0] ?? "SKINCARE"].en} for ${b.channels[0] ? CHANNEL_LABELS[b.channels[0]].en.toLowerCase() : "retail"} (demo)`,
       categories: b.preferredCategories.slice(0, 2), countries: [], channels: b.channels.slice(0, 2),
       priceRange: b.priceRange, quantity: { min: b.moqRange.min ?? null, max: b.moqRange.max ?? null }, quantityUndecided: b.moqRange.max == null,
       timing: (["NOW", "WITHIN_3M", "WITHIN_6M"] as const)[i % 3], requiredCertifications: b.requiredCertifications, notes: "",
