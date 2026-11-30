@@ -18,6 +18,7 @@ import * as admin from "@/lib/services/admin";
 import * as assistant from "@/lib/services/assistant";
 import * as auth from "@/lib/services/auth";
 import * as testing from "@/lib/services/testing";
+import * as sourcing from "@/lib/services/sourcing";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -73,6 +74,14 @@ export const ops = {
   "meetings.translateRequest": op("POST", "/api/meetings/:id/request-translation", S.requestTranslationSchema, (ctx, i) => meetings.translateRequest(ctx, i)),
   "auth.localTestLogin": op("POST", "/api/auth/local-test-login", S.localTestLoginSchema, (ctx, i) => auth.localTestLogin(ctx, i)),
   "testing.quickMeeting": op("POST", "/api/testing/quick-meeting", S.empty, (ctx) => testing.quickTestMeeting(ctx)),
+  "demands.list": op("GET", "/api/buyer-demands", z.object({ buyerId: z.string().optional() }), (ctx, i) => sourcing.listDemands(ctx, i)),
+  "demands.create": op("POST", "/api/buyer-demands", S.buyerDemandCreateSchema, (ctx, i) => sourcing.createDemand(ctx, i)),
+  "demands.update": op("PATCH", "/api/buyer-demands/:id", S.buyerDemandUpdateSchema, (ctx, i) => sourcing.updateDemand(ctx, i)),
+  "verifications.list": op("GET", "/api/verifications", S.verificationListSchema, (ctx, i) => sourcing.listVerifications(ctx, i)),
+  "verifications.upsert": op("POST", "/api/verifications", S.verificationUpsertSchema, (ctx, i) => sourcing.upsertVerification(ctx, i)),
+  "feedback.list": op("GET", "/api/meeting-feedback", z.object({ meetingId: z.string().optional() }), (ctx, i) => sourcing.listFeedback(ctx, i)),
+  "feedback.submit": op("POST", "/api/meeting-feedback", S.meetingFeedbackSchema, (ctx, i) => sourcing.submitFeedback(ctx, i)),
+  "meetings.opsCost": op("PATCH", "/api/admin/meetings/:id/ops-cost", S.meetingOpsCostSchema, (ctx, i) => sourcing.setOpsCost(ctx, i)),
   "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),

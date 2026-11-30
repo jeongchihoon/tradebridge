@@ -14,7 +14,7 @@ export async function getSettings(ctx: ServiceContext): Promise<PlatformSettings
   return { id: "global", matchingWeights: DEFAULT_MATCHING_WEIGHTS, rewardPolicy: DEFAULT_REWARD_POLICY, defaultResponseHours: DEFAULT_RESPONSE_HOURS, createdAt: t, updatedAt: t };
 }
 
-export async function updateSettings(ctx: ServiceContext, input: Pick<PlatformSettings, "matchingWeights" | "rewardPolicy" | "defaultResponseHours">) {
+export async function updateSettings(ctx: ServiceContext, input: Pick<PlatformSettings, "matchingWeights" | "rewardPolicy" | "defaultResponseHours" | "meetingGuarantee">) {
   requireRole(ctx, "ADMIN");
   const sum = Object.values(input.matchingWeights).reduce((a, b) => a + b, 0);
   if (sum <= 0) throw new AppError("VALIDATION", "At least one weight must be positive");
@@ -195,9 +195,10 @@ export interface StatValue { value: number | null; numerator?: number; denominat
 
 export async function platformStats(ctx: ServiceContext) {
   requireRole(ctx, "ADMIN");
-  const [companies, buyers, meetings, deals, samples, quotes, rewards, usage, products] = await Promise.all([
+  const [companies, buyers, meetings, deals, samples, quotes, rewards, usage, products, profiles, feedback, demands, verifications] = await Promise.all([
     ctx.repos.companies.list(), ctx.repos.buyers.list(), ctx.repos.meetings.list(), ctx.repos.deals.list(),
     ctx.repos.sample_requests.list(), ctx.repos.quotation_requests.list(), ctx.repos.rewards.list(), ctx.repos.usage_logs.list(), ctx.repos.products.list(),
+    ctx.repos.profiles.list(), ctx.repos.meeting_feedback.list(), ctx.repos.buyer_demands.list(), ctx.repos.verification_records.list(),
   ]);
   const toBuyer = meetings.filter((m) => m.requestedBy === "EXPORTER");
   const RESPONDED = ["ACCEPTED", "DECLINED", "RESCHEDULE_REQUESTED", "SCHEDULED", "IN_PROGRESS", "COMPLETED", "NO_SHOW"];
@@ -211,7 +212,31 @@ export async function platformStats(ctx: ServiceContext) {
   const confirmedOrders = deals.filter((d) => (d.orderConfirmedBy ?? []).includes("EXPORTER") && (d.orderConfirmedBy ?? []).includes("BUYER"));
   const meetingDeals = deals.filter((d) => d.meetingIds.length > 0);
   const s = (n: number, d: number, ko: string, en: string): StatValue => ({ value: pct(n, d), numerator: n, denominator: d, definition: { ko, en } });
+  const hours = (from: string, to: string) => (new Date(to).getTime() - new Date(from).getTime()) / 3_600_000;
+  const median = (xs: number[]): number | null => { if (!xs.length) return null; const v = [...xs].sort((a, b) => a - b); const k = Math.floor(v.length / 2); return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2; };
+  const avg = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const round1 = (x: number | null) => (x == null ? null : Math.round(x * 10) / 10);
+  // Sign-up → profile created (company/buyer linked to a user profile created earlier). Demo seed rows without a profile are skipped.
+  const signupHours = profiles.flatMap((p) => {
+    const sub = p.companyId ? companies.find((c) => c.id === p.companyId) : p.buyerId ? buyers.find((b) => b.id === p.buyerId) : undefined;
+    return sub && sub.createdAt >= p.createdAt ? [hours(p.createdAt, sub.createdAt)] : [];
+  });
+  const confirmHours = meetings.filter((m) => m.confirmedAt).map((m) => hours(m.createdAt, m.confirmedAt!));
+  const costed = meetings.filter((m) => m.status === "COMPLETED" && m.opsCostUsd != null);
+  const metric = (value: number | null, unit: string, sample: number, ko: string, en: string) => ({ value, unit, sample, definition: { ko, en } });
   return {
+    validation: {
+      signupToProfileHours: metric(round1(median(signupHours)), "h", signupHours.length, "가입 → 기업·바이어 프로필 생성까지 걸린 시간(중앙값)", "Median hours from sign-up to company/buyer profile"),
+      requestToConfirmHours: metric(round1(median(confirmHours)), "h", confirmHours.length, "미팅 요청 → 일정 확정까지 걸린 시간(중앙값, 확정 시각이 기록된 미팅만)", "Median hours from request to confirmation (meetings with a recorded confirmation time)"),
+      requestToCompletion: s(completed.length, meetings.length, "완료된 미팅 / 전체 미팅 요청", "Completed meetings / all meeting requests"),
+      matchSatisfaction: metric(round1(avg(feedback.map((f) => f.matchFit).filter((x): x is number => x != null))), "/5", feedback.filter((f) => f.matchFit != null).length, "미팅 후 피드백의 '상대가 잘 맞았나요' 평균(1–5)", "Average post-meeting match-fit rating (1–5)"),
+      translationRating: metric(round1(avg(feedback.map((f) => f.translationQuality).filter((x): x is number => x != null))), "/5", feedback.filter((f) => f.translationQuality != null).length, "미팅 후 피드백의 AI 통역 평가 평균(1–5)", "Average post-meeting interpreting rating (1–5)"),
+      costPerMeeting: metric(round1(avg(costed.map((m) => m.opsCostUsd!))), "USD", costed.length, "운영비가 입력된 완료 미팅의 평균 운영비", "Average ops cost of completed meetings with a recorded cost"),
+      rearranged: metric(meetings.filter((m) => m.replacementForMeetingId).length, "", meetings.length, "불발 미팅을 대신해 다시 주선된 미팅 수", "Meetings arranged as a replacement for a failed one"),
+      activeDemands: metric(demands.filter((d) => d.status === "ACTIVE").length, "", demands.length, "활성 상태인 바이어 구매 수요 수", "Active buyer demands"),
+      verifiedItems: metric(verifications.filter((v) => v.status === "VERIFIED").length, "", verifications.length, "검증 완료된 검증 항목 수 / 전체 검증 기록", "Verified items / all verification records"),
+      feedbackWithTranslationProblems: metric(feedback.filter((f) => f.translationProblems.trim()).length, "", feedback.length, "통역 문제를 적은 피드백 수", "Feedback entries reporting interpreting problems"),
+    },
     counts: {
       companies: companies.length,
       companiesPending: companies.filter((c) => c.approvalStatus === "PENDING").length,

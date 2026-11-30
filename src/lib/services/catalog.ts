@@ -2,6 +2,7 @@
 import type { Buyer, Company, Product } from "@/types/domain";
 import type { BuyerUpdateInput, CompanyUpdateInput, ProductInput } from "@/lib/validation/schemas";
 import { AppError } from "@/lib/errors";
+import { redactBuyer, redactCompany, redactProduct, viewerFor } from "./visibility";
 import { newId } from "@/lib/utils";
 import { ADMIN_RECIPIENT, audit, isAdmin, notify, ownsBuyer, ownsCompany, requireActor, requireRole, stamp, type ServiceContext } from "./context";
 
@@ -9,14 +10,16 @@ import { ADMIN_RECIPIENT, audit, isAdmin, notify, ownsBuyer, ownsCompany, requir
 export async function listCompanies(ctx: ServiceContext) {
   const a = requireActor(ctx);
   const all = await ctx.repos.companies.list();
-  return isAdmin(a) ? all : all.filter((c) => c.approvalStatus === "APPROVED" || ownsCompany(a, c.id));
+  if (isAdmin(a)) return all;
+  const w = await viewerFor(ctx, a);
+  return all.filter((c) => c.approvalStatus === "APPROVED" || ownsCompany(a, c.id)).map((c) => redactCompany(c, w));
 }
 
 export async function getCompany(ctx: ServiceContext, { id }: { id: string }) {
   const a = requireActor(ctx);
   const c = await ctx.repos.companies.get(id);
   if (!c || (!isAdmin(a) && !ownsCompany(a, id) && c.approvalStatus !== "APPROVED")) throw new AppError("NOT_FOUND", "Company not found");
-  return c;
+  return redactCompany(c, await viewerFor(ctx, a));
 }
 
 export async function updateCompany(ctx: ServiceContext, input: CompanyUpdateInput & { id: string }) {
@@ -43,14 +46,15 @@ export async function listBuyers(ctx: ServiceContext) {
   const a = requireActor(ctx);
   const all = await ctx.repos.buyers.list();
   if (isAdmin(a)) return all;
-  return all.filter((b) => b.approvalStatus === "APPROVED" || ownsBuyer(a, b.id));
+  const w = await viewerFor(ctx, a);
+  return all.filter((b) => b.approvalStatus === "APPROVED" || ownsBuyer(a, b.id)).map((b) => redactBuyer(b, w));
 }
 
 export async function getBuyer(ctx: ServiceContext, { id }: { id: string }) {
   const a = requireActor(ctx);
   const b = await ctx.repos.buyers.get(id);
   if (!b || (!isAdmin(a) && !ownsBuyer(a, id) && b.approvalStatus !== "APPROVED")) throw new AppError("NOT_FOUND", "Buyer not found");
-  return b;
+  return redactBuyer(b, await viewerFor(ctx, a));
 }
 
 export async function updateBuyer(ctx: ServiceContext, input: BuyerUpdateInput & { id: string }) {
@@ -82,18 +86,21 @@ export async function listProducts(ctx: ServiceContext, f: { companyId?: string;
   const [products, companies] = await Promise.all([ctx.repos.products.list(f.companyId ? { companyId: f.companyId } : undefined), ctx.repos.companies.list()]);
   const approved = new Set(companies.filter((c) => c.approvalStatus === "APPROVED").map((c) => c.id));
   const q = f.q?.toLowerCase().trim();
+  const w = await viewerFor(ctx, a);
+  const byId = new Map(companies.map((c) => [c.id, c]));
   return products
     .filter((p) => isAdmin(a) || ownsCompany(a, p.companyId) || (p.isPublic && approved.has(p.companyId)))
     .filter((p) => !f.category || p.category === f.category)
     .filter((p) => !q || [p.name, p.nameEn, p.brand, ...p.keyIngredients, p.category].join(" ").toLowerCase().includes(q))
-    .sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+    .sort((x, y) => y.createdAt.localeCompare(x.createdAt))
+    .map((p) => redactProduct(p, byId.get(p.companyId), w));
 }
 
 export async function getProduct(ctx: ServiceContext, { id }: { id: string }) {
   const a = requireActor(ctx);
   const p = await ctx.repos.products.get(id);
   if (!p || (!isAdmin(a) && !ownsCompany(a, p.companyId) && !p.isPublic)) throw new AppError("NOT_FOUND", "Product not found");
-  return p;
+  return redactProduct(p, (await ctx.repos.companies.get(p.companyId)) ?? undefined, await viewerFor(ctx, a));
 }
 
 export async function createProduct(ctx: ServiceContext, input: ProductInput) {

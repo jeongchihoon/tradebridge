@@ -158,7 +158,7 @@ export async function actOnMeeting(ctx: ServiceContext, input: MeetingActionInpu
     case "confirm": {
       if (!role && !admin) throw new AppError("FORBIDDEN", "Not allowed");
       assertTransition(m.status, "SCHEDULED");
-      Object.assign(patch, { status: "SCHEDULED" });
+      Object.assign(patch, { status: "SCHEDULED", confirmedAt: t });
       notifyType = "MEETING_SCHEDULED"; msg = { ko: "미팅 일정이 확정되었습니다.", en: "The meeting is scheduled." };
       break;
     }

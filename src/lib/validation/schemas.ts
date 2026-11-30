@@ -239,6 +239,12 @@ export const settingsSchema = z.object({
   matchingWeights: z.object({ category: weight, country: weight, priceMoq: weight, channel: weight, engagement: weight, certification: weight }),
   rewardPolicy: z.object({ enabled: z.boolean(), amountPerMeeting: z.number().min(0).max(10000), currency, requireBothAttendance: z.boolean(), responseGuaranteeEnabled: z.boolean() }),
   defaultResponseHours: z.number().int().min(12).max(336),
+  meetingGuarantee: z.object({
+    enabled: z.boolean(),
+    windowDays: z.number().int().min(1).max(365).nullable(),
+    maxRearrangements: z.number().int().min(0).max(20).nullable(),
+    refundPolicy: z.string().trim().max(2000),
+  }).optional(),
 });
 
 export const approvalSchema = z.object({
