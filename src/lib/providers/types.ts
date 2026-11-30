@@ -43,6 +43,11 @@ export interface AssistantProvider {
   }): Promise<AssistantAnswer>;
 }
 
+export interface ProfileExtractor {
+  readonly name: "DEMO_SAMPLE" | "OPENAI";
+  extract(input: { kind: "company" | "buyer"; url?: string; file?: import("@/types/domain").FileRef; ownerId: string }): Promise<import("@/features/profiles/extraction").ExtractionResult>;
+}
+
 export interface AuthProvider {
   readonly name: "DEMO" | "SUPABASE";
   getActor(): Promise<Actor | null>;

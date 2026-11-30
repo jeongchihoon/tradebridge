@@ -313,3 +313,10 @@ export const meetingFeedbackSchema = z.object({
 export type MeetingFeedbackInput = z.infer<typeof meetingFeedbackSchema>;
 
 export const meetingOpsCostSchema = z.object({ id, opsCostUsd: z.number().nonnegative().max(100000).nullable() });
+
+export const profileExtractSchema = z.object({
+  kind: z.enum(["company", "buyer"]),
+  url: z.string().url().max(500).optional(),
+  file: fileRef.optional(),
+}).refine((v) => !!v.url !== !!v.file, { message: "Provide either a URL or a file" });
+export type ProfileExtractInput = z.infer<typeof profileExtractSchema>;

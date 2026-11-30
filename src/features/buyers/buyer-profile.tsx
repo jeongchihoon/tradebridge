@@ -10,6 +10,7 @@ import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LAB
 import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { DemandManager } from "@/features/buyers/demand-manager";
 import { VerificationPanel } from "@/features/profiles/verification";
+import { AutofillButton } from "@/features/profiles/autofill-dialog";
 import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
 
@@ -34,7 +35,15 @@ export function BuyerProfileView() {
 function BuyerForm({ buyer }: { buyer: Buyer }) {
   const tx = useTx();
   const loc = tx({ ko: "ko", en: "en" }) as "ko" | "en";
-  const { register, control, handleSubmit, reset, setValue, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: pick(buyer) });
+  const { register, control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: pick(buyer) });
+  const applyExtracted = (values: Record<string, unknown>) => {
+    const origins = { ...(getValues("fieldOrigins") ?? {}) };
+    for (const [k, v] of Object.entries(values)) {
+      setValue(k as keyof BuyerUpdateInput, v as never, { shouldDirty: true, shouldValidate: true });
+      origins[k] = "AI_CONFIRMED";
+    }
+    setValue("fieldOrigins", origins, { shouldDirty: true });
+  };
   const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(pick(b)) });
   const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: l[loc] }));
   const availability = useWatch({ control, name: "availability" });
@@ -46,6 +55,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
         actions={<>
           <DemoBadge show={buyer.isDemo} />
           <Badge tone={buyer.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[buyer.approvalStatus])}</Badge>
+          <AutofillButton kind="buyer" current={getValues() as unknown as Record<string, unknown>} onApply={applyExtracted} />
           <Button type="submit" disabled={!isDirty || save.isPending}>{tx({ ko: "저장", en: "Save" })}</Button>
         </>} />
       <div className="grid gap-6 lg:grid-cols-3">

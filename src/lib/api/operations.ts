@@ -19,6 +19,7 @@ import * as assistant from "@/lib/services/assistant";
 import * as auth from "@/lib/services/auth";
 import * as testing from "@/lib/services/testing";
 import * as sourcing from "@/lib/services/sourcing";
+import * as profiles from "@/lib/services/profiles";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -82,6 +83,7 @@ export const ops = {
   "feedback.list": op("GET", "/api/meeting-feedback", z.object({ meetingId: z.string().optional() }), (ctx, i) => sourcing.listFeedback(ctx, i)),
   "feedback.submit": op("POST", "/api/meeting-feedback", S.meetingFeedbackSchema, (ctx, i) => sourcing.submitFeedback(ctx, i)),
   "meetings.opsCost": op("PATCH", "/api/admin/meetings/:id/ops-cost", S.meetingOpsCostSchema, (ctx, i) => sourcing.setOpsCost(ctx, i)),
+  "profiles.extract": op("POST", "/api/profile-extract", S.profileExtractSchema, (ctx, i) => profiles.extractProfile(ctx, i)),
   "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),

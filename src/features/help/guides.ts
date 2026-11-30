@@ -62,8 +62,9 @@ export const GUIDES: Guide[] = [
     id: "company", roles: ["EXPORTER"], paths: ["/app/company"],
     title: { ko: "회사 정보 입력하기", en: "Filling in company info" },
     summary: { ko: "바이어가 회사를 판단하는 첫 화면입니다. 빈칸이 적을수록 추천 점수와 응답률이 올라갑니다.", en: "Buyers judge you here first. The fewer blanks, the better your matches and replies." },
-    keywords: ["회사", "기업", "프로필", "소개", "인증", "주소", "소재지", "company", "profile", "certification"],
+    keywords: ["회사", "기업", "프로필", "소개", "인증", "주소", "소재지", "자동", "카탈로그", "pdf", "company", "profile", "certification", "autofill", "catalog"],
     steps: [
+      { title: { ko: "자료로 자동 입력 (추천)", en: "Fill from documents (recommended)" }, body: { ko: "화면 위 '자료로 자동 입력'을 눌러 카탈로그·회사소개서 PDF나 홈페이지 주소를 넣으면 AI가 채울 수 있는 칸을 찾아 줍니다. 근거 문장을 보고 맞는 항목만 고른 뒤 '저장'을 누르세요. 자료에 없는 내용은 채우지 않습니다.", en: "Press 'Fill from documents' and add a catalog/deck PDF or website. AI suggests values with the sentence it found them in; tick the right ones, then Save. Nothing is filled that the source doesn't say." } },
       { title: { ko: "기본 정보", en: "Basics" }, body: { ko: "회사명(한글·영문), 브랜드명, 소재지, 설립 연도를 입력합니다. 영문명은 바이어 화면에 그대로 보입니다.", en: "Company name (Korean and English), brand, location, founding year. The English name is shown to buyers." } },
       { title: { ko: "수출 정보", en: "Export details" }, body: { ko: "이미 수출 중인 국가와 앞으로 수출하고 싶은 국가, 원하는 판매 채널(온라인·드럭스토어 등)을 고릅니다. 바이어 추천에 직접 쓰입니다.", en: "Countries you export to now, target countries and sales channels. These drive buyer recommendations." } },
       { title: { ko: "인증·생산 능력", en: "Certifications & capacity" }, body: { ko: "CGMP, ISO 22716, CPNP, FDA 등 보유 인증과 월 생산 가능 수량을 적습니다. 인증은 쉼표(,)로 여러 개 입력할 수 있습니다.", en: "Add certifications (CGMP, ISO 22716, CPNP, FDA…) and monthly capacity. Separate multiple with commas." } },

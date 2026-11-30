@@ -12,6 +12,8 @@ import { ChipSelect, FileUpload, PageHeader, ProductImage, TagInput } from "@/co
 import { CATEGORY_LABELS, COUNTRIES } from "@/config/catalog";
 import { productInputSchema, type ProductInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { Incoterm, Product, ProductCategory } from "@/types/domain";
+import { PRODUCT_PREFILL_KEY } from "@/features/profiles/autofill-dialog";
+import type { ExtractedProduct } from "@/features/profiles/extraction";
 
 export const emptyProduct = (brand: string): ProductInput => ({
   name: "", nameEn: "", brand, category: "SKINCARE", description: "", descriptionEn: "", keyIngredients: [], fullIngredients: "", differentiators: [], volume: "",
@@ -33,9 +35,26 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
   const locale = tx({ ko: "ko", en: "en" }) as "ko" | "en";
   const router = useRouter();
   const { actor } = useSession();
-  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ProductInput>({
+  const { register, control, handleSubmit, setValue, reset, formState: { errors } } = useForm<ProductInput>({
     resolver: zodResolver(productInputSchema), defaultValues: product ? productToInput(product) : emptyProduct(brand),
   });
+  // A product found by "Fill from documents" opens this form pre-filled (as a private draft to review).
+  React.useEffect(() => {
+    if (product) return;
+    let raw: string | null = null;
+    try { raw = sessionStorage.getItem(PRODUCT_PREFILL_KEY); sessionStorage.removeItem(PRODUCT_PREFILL_KEY); } catch { return; }
+    if (!raw) return;
+    try {
+      const p = JSON.parse(raw) as ExtractedProduct;
+      const base = emptyProduct(brand);
+      reset({
+        ...base, name: p.name, nameEn: p.nameEn, category: (p.category as ProductCategory) ?? base.category,
+        keyIngredients: p.keyIngredients, differentiators: p.differentiators, volume: p.volume ?? "",
+        unitPrice: p.unitPrice, priceNegotiable: p.unitPrice == null, currency: (p.currency as ProductInput["currency"]) ?? base.currency,
+        moq: p.moq ?? base.moq, isPublic: false,
+      });
+    } catch { /* ignore malformed prefill */ }
+  }, [product, brand, reset]);
   const create = useMutate("products.create", { success: tx({ ko: "제품을 등록했습니다", en: "Product created" }), onSuccess: () => router.push("/app/products") });
   const update = useMutate("products.update", { success: tx({ ko: "제품을 수정했습니다", en: "Product updated" }), onSuccess: () => router.push("/app/products") });
   const del = useMutate("products.delete", { success: tx({ ko: "제품을 삭제했습니다", en: "Product deleted" }), onSuccess: () => router.push("/app/products") });

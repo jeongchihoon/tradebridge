@@ -1,5 +1,7 @@
 import type { AssistantProvider, NotificationProvider, RequestTranslationProvider, SummaryProvider } from "./types";
 import { guidesForPath, pick, searchGuides } from "@/features/help/guides";
+import { demoSampleExtraction } from "@/features/profiles/extraction";
+import type { ProfileExtractor } from "./types";
 import { buildRuleSummary } from "@/features/summaries/rules";
 
 export const demoRequestTranslator: RequestTranslationProvider = {
@@ -37,5 +39,13 @@ export const ruleAssistantProvider: AssistantProvider = {
       ...top.steps.map((s, i) => `${i + 1}. ${pick(s.title, locale)} — ${pick(s.body, locale)}`),
     ];
     return { source: "RULES", guideIds: list.slice(0, 3).map((g) => g.id), answer: lines.join("\n") };
+  },
+};
+
+/** DEMO: returns a fixed, clearly-labelled sample (DEMO makes no external calls). */
+export const demoProfileExtractor: ProfileExtractor = {
+  name: "DEMO_SAMPLE",
+  async extract({ kind, url, file }) {
+    return demoSampleExtraction(kind, file?.name ?? url ?? "");
   },
 };

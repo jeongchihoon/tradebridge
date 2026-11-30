@@ -1,6 +1,6 @@
 import type { Actor, NotificationType, Role } from "@/types/domain";
 import type { Repositories } from "@/lib/repositories/types";
-import type { AssistantProvider, LocalTestAuthProvider, NotificationProvider, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
+import type { AssistantProvider, LocalTestAuthProvider, NotificationProvider, ProfileExtractor, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ export interface ServiceContext {
   summarizer: SummaryProvider | null;
   /** In-app help assistant. DEMO: guide retrieval; LIVE: OpenAI grounded on the guides (null if not configured). */
   assistant?: AssistantProvider | null;
+  /** Profile auto-fill from a catalog/deck/web page. DEMO: labelled sample; LIVE: OpenAI (null if not configured). */
+  extractor?: ProfileExtractor | null;
   requestTranslator?: RequestTranslationProvider | null;
   localTestAuth?: LocalTestAuthProvider | null;
   now: () => Date;
@@ -52,7 +54,7 @@ export async function logUsage(ctx: ServiceContext, kind: import("@/types/domain
   await ctx.repos.usage_logs.insert({ id: newId(), kind, provider, actorId: ctx.actor?.userId ?? "system", meetingId: meetingId ?? null, units, ...stamp(ctx) });
 }
 
-export async function enforceDailyCap(ctx: ServiceContext, kind: "TRANSLATION_SESSION" | "SUMMARY" | "ASSISTANT", cap: number) {
+export async function enforceDailyCap(ctx: ServiceContext, kind: "TRANSLATION_SESSION" | "SUMMARY" | "ASSISTANT" | "EXTRACT", cap: number) {
   const a = requireActor(ctx);
   const since = new Date(ctx.now().getTime() - 24 * 3600_000).toISOString();
   const used = (await ctx.repos.usage_logs.list({ kind, actorId: a.userId })).filter((u) => u.createdAt >= since).length;

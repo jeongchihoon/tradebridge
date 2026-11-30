@@ -10,6 +10,7 @@ import { ChipSelect, DemoBadge, ErrorState, FileUpload, LoadingRows, PageHeader,
 import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS } from "@/config/catalog";
 import { RegistrationReadinessFields, TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { VerificationPanel } from "@/features/profiles/verification";
+import { AutofillButton } from "@/features/profiles/autofill-dialog";
 import { Select } from "@/components/ui/primitives";
 import { companyUpdateSchema, type CompanyUpdateInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { BuyerType, Channel, Company, CompanyBusinessType, ProductCategory } from "@/types/domain";
@@ -44,7 +45,15 @@ function CompanyForm({ company }: { company: Company }) {
   const tx = useTx();
   const locale = tx({ ko: "ko", en: "en" }) as "ko" | "en";
   const form = useForm<CompanyUpdateInput>({ resolver: zodResolver(companyUpdateSchema), defaultValues: pick(company) });
-  const { register, control, handleSubmit, formState: { errors, isDirty }, setValue, reset } = form;
+  const { register, control, handleSubmit, formState: { errors, isDirty }, setValue, reset, getValues } = form;
+  const applyExtracted = (values: Record<string, unknown>) => {
+    const origins = { ...(getValues("fieldOrigins") ?? {}) };
+    for (const [k, v] of Object.entries(values)) {
+      setValue(k as keyof CompanyUpdateInput, v as never, { shouldDirty: true, shouldValidate: true });
+      origins[k] = "AI_CONFIRMED";
+    }
+    setValue("fieldOrigins", origins, { shouldDirty: true });
+  };
   const save = useMutate("companies.update", { success: tx({ ko: "기업 정보를 저장했습니다", en: "Company profile saved" }), onSuccess: (c) => reset(pick(c)) });
   const countryOpts = Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: l[locale] }));
   const catalog = useWatch({ control, name: "catalogFile" });
@@ -55,7 +64,7 @@ function CompanyForm({ company }: { company: Company }) {
   return (
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }))} noValidate>
       <PageHeader title={tx({ ko: "회사 정보", en: "Company info" })} description={tx({ ko: "바이어가 가장 먼저 보는 정보입니다. 빈칸 없이 채울수록 잘 맞는 바이어가 추천됩니다.", en: "The first thing buyers see. The more complete, the better your matches." })}
-        actions={<><Badge tone={company.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[company.approvalStatus])}</Badge><DemoBadge show={company.isDemo} /><Button type="submit" disabled={save.isPending || !isDirty} data-testid="save-company">{save.isPending ? tx({ ko: "저장 중…", en: "Saving…" }) : tx({ ko: "저장", en: "Save" })}</Button></>} />
+        actions={<><Badge tone={company.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[company.approvalStatus])}</Badge><DemoBadge show={company.isDemo} /><AutofillButton kind="company" current={getValues() as unknown as Record<string, unknown>} onApply={applyExtracted} /><Button type="submit" disabled={save.isPending || !isDirty} data-testid="save-company">{save.isPending ? tx({ ko: "저장 중…", en: "Saving…" }) : tx({ ko: "저장", en: "Save" })}</Button></>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle>{tx({ ko: "기본 정보", en: "Basics" })}</CardTitle></CardHeader>
