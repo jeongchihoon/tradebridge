@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingRows, PageHeader, useFmt } from "@/components/shared";
 import type { ActionCard } from "@/features/home/next-actions";
+import { AgentPanel } from "@/features/agent/agent-panel";
 
 export function ExporterDashboard() {
   const tx = useTx();
@@ -38,6 +39,8 @@ function HomeBody({ actions, summary }: { actions: ActionCard[]; summary: { upco
           </div>
         </Card>
       )}
+
+      <AgentPanel />
 
       {rest.length > 0 && (
         <section aria-labelledby="then">

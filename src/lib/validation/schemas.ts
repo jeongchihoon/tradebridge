@@ -320,3 +320,18 @@ export const profileExtractSchema = z.object({
   file: fileRef.optional(),
 }).refine((v) => !!v.url !== !!v.file, { message: "Provide either a URL or a file" });
 export type ProfileExtractInput = z.infer<typeof profileExtractSchema>;
+
+// ─── Post-meeting agent ─────────────────────────────────────────────
+export const agentListSchema = z.object({ meetingId: id.optional() }).default({});
+export const agentRunSchema = z.object({ meetingId: id });
+export const agentActSchema = z.object({
+  id,
+  decision: z.enum(["accept", "dismiss"]),
+  edits: z.object({
+    messageEn: z.string().max(2000).optional(),
+    messageKo: z.string().max(2000).optional(),
+    unitPrice: z.number().positive().max(1_000_000).optional(),
+    quantity: z.number().int().positive().max(100_000_000).optional(),
+    slots: z.array(isoDate).max(5).optional(),
+  }).optional(),
+});

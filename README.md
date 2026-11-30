@@ -96,6 +96,7 @@ npm run dev
 | `OPENAI_TRANSCRIPTION_MODEL` | 원문 자막 모델, 기본 `gpt-realtime-whisper` | - |
 | `OPENAI_SUMMARY_MODEL` | Responses API 회의록 모델 (JSON Schema 지원 모델) | - |
 | `TRANSLATION_SESSIONS_PER_USER_PER_DAY` / `SUMMARIES_PER_USER_PER_DAY` | 비용 상한 (기본 20 / 30) | - |
+| `OPENAI_AGENT_MODEL` | 미팅 후 AI 비서(도구 호출) 모델. 비우면 회의록 모델 | - |
 | `OPENAI_ASSISTANT_MODEL` / `ASSISTANT_QUESTIONS_PER_USER_PER_DAY` | AI 도우미 모델(기본: 회의록 모델) / 일일 질문 상한(기본 60) | - |
 | `RESEND_API_KEY` / `EMAIL_FROM` | 이메일 알림 | resend.com → API Keys / 인증된 도메인 주소 |
 | `CRON_SECRET` | `/api/cron/sweep` 보호 (Vercel Cron) | 임의의 긴 난수 |
@@ -151,7 +152,7 @@ git push -u origin main
 | 구분 | 상태 |
 |---|---|
 | DEMO 전체 흐름 (§26 1–19단계) | ✅ Playwright E2E로 실제 브라우저에서 검증 (데스크톱 + 모바일 레이아웃) |
-| 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 96개 테스트 통과 |
+| 매칭·상태 전이·번역 검증·추출·서비스 흐름 | ✅ Vitest 111개 테스트 통과 |
 | lint / typecheck / build | ✅ 통과 |
 | LIVE: 키 없을 때 설정 오류 표시·503 반환 | ✅ 검증 |
 | LIVE 키 확인 (2026-11-30) | ✅ OpenAI 통역 client secret 발급(`value` 필드)·회의록 모델 JSON Schema 응답, LiveKit 서버 API, Resend 발송, Supabase 관리자 API |
@@ -167,6 +168,7 @@ git push -u origin main
 | 최소 가입 후 보완: 매칭 추가 정보(회사 유형·MOQ/샘플 협의·독점 지역·국가별 등록 상태·희망 바이어 유형·실적·공개 범위), 바이어 구매 방식 | ✅ DEMO 브라우저·자동 검사. LIVE는 2026-11-30 마이그레이션 적용·기본 저장 확인(Claude Code 기록). 실제 사용자 화면 평가는 계속 필요 |
 | 바이어 현재 구매 수요(등록일·최근 확인일·활성/종료) + 수요 기반 매칭(독점 지역=필수 불일치, 협의 가능=확인 필요, 미등록=탈락 아님) | ✅ Vitest·DEMO 브라우저. LIVE 마이그레이션·기본 서비스 확인(2026-11-30 Claude Code 기록). 실제 사용자 평가는 별도 |
 | 항목별 검증(기업 직접 입력/증빙 제출/검증 완료/추가 확인/미확인, 출처·확인일), 관리자 검증 관리, 증빙은 소유자·관리자만 | ✅ Vitest·DEMO. LIVE 마이그레이션·기본 서비스 확인(2026-11-30 Claude Code 기록). 실제 사용자 평가는 별도 |
+| 미팅 후 AI 비서(회의록 생성 직후 대화를 읽고 다음 할 일 제안: 등록 자료 보내기·견적·메시지·후속 미팅 제안은 '보내기' 확인 후 실행, 할 일·직접 하실 일(샘플 발송·없는 인증서 올리기)은 바로 등록. 주문 확정은 하지 않음) | ✅ Vitest 8개·DEMO 브라우저(제안 표시·견적 보내기)·E2E 회귀. LIVE OpenAI 도구 호출은 합성 미팅으로 확인(2026-12-01, 5개 도구 호출 모두 검증 통과). LIVE 마이그레이션 `20261201090000` 적용·실제 미팅 사용은 미확인 |
 | AI 자동 등록(카탈로그·회사소개서 PDF/이미지, 홈페이지 URL → 근거 문장과 함께 제안 → 고른 항목만 입력) | ✅ LIVE OpenAI로 공개 웹페이지 추출 확인(근거 인용·미확인 항목 비움·한영 번역 표시), SSRF 차단 확인. PDF 업로드 경로는 LIVE 미확인 |
 | 화장품 전문 통역 모드(기본): 음성 인식 → 전문 통역 지시·용어집·최근 맥락·오인식 교정 번역 → 음성 합성. 용어집은 번역에만 전달하며 음성 인식에 단어 목록으로 넣지 않음. 긴 반복 용어 목록 오인식 차단 포함 | ✅ 2026-11-30 ASR 목록 유출 수정은 production UI에서 실제 발화 33개와 오탐 제거를 확인. 2026-11-30 자막·번역음 동기화 수정은 `npm run check` 통과(기존 Vitest 95개). 통역 자막·기록을 해당 TTS가 실제 재생을 시작할 때 표시하고, 음성은 순서대로 재생하며 다음 음성은 미리 준비. 수정 후 실제 사람의 청취·전체 지연 확인은 남음 |
 | 미팅 후 피드백, 미팅별 운영비, 보장 정책 설정(값 미정 가능), 서비스 검증 지표(가입·확정 소요 시간, 완료율, 만족도, 미팅당 비용 등) | ✅ Vitest·DEMO. LIVE 마이그레이션·기본 서비스 확인(2026-11-30 Claude Code 기록). 실제 사용자 평가는 별도 |

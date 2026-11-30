@@ -33,7 +33,7 @@ export function createOpenAISummaryProvider(): SummaryProvider {
       const res = await client.responses.create({
         model: env.summaryModel,
         input: [
-          { role: "system", content: "You summarize a Korean↔English B2B cosmetics export meeting. Use ONLY facts stated in the transcript. Never invent prices, quantities, dates or agreements. Cite the [segment id]s you used in segmentIds. If something was not mentioned, use null or an empty list. Write each text in both Korean (ko) and English (en). The ORIGINAL speech (before →) is authoritative over the translation." },
+          { role: "system", content: "You summarize a Korean↔English B2B cosmetics export meeting. Use ONLY facts stated in the transcript. Never invent prices, quantities, dates or agreements. Cite the [segment id]s you used in segmentIds. If something was not mentioned, use null or an empty list. Write each text in both Korean (ko) and English (en). The ORIGINAL speech (before →) is authoritative over the translation. followUps: one short imperative action per item for its owner (ko e.g. \"전성분표 확인 후 보내기\", en e.g. \"Check and send the ingredient list\"), never a third-person report like \"The exporter said…\"." },
           { role: "user", content: transcript },
         ],
         text: { format: { type: "json_schema", name: "meeting_summary", schema: SCHEMA as unknown as Record<string, unknown>, strict: true } },

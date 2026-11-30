@@ -52,3 +52,9 @@ export interface AuthProvider {
   readonly name: "DEMO" | "SUPABASE";
   getActor(): Promise<Actor | null>;
 }
+
+/** Post-meeting agent planner: DEMO rules or OpenAI tool calls. Returns tool calls only; the service validates and runs them. */
+export interface AgentPlanner {
+  readonly name: "DEMO_RULES" | "OPENAI";
+  plan(world: import("@/features/agent/plan").AgentWorld): Promise<import("@/features/agent/plan").RawProposal[]>;
+}

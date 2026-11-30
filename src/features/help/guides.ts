@@ -156,6 +156,18 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: "assistant-followups", roles: ["EXPORTER"], paths: ["/app/dashboard", "/app/meetings/"],
+    title: { ko: "미팅 후 AI 비서", en: "Post-meeting assistant" },
+    summary: { ko: "미팅이 끝나고 회의록이 만들어지면 AI 비서가 대화 내용을 보고 다음 할 일을 준비합니다. 바이어에게 나가는 일은 '네, 보내 주세요'를 누르셔야만 보내고, 직접 하셔야 하는 일(샘플 발송 등)은 할 일로 넣어 알려 드려요.", en: "After the notes are made, the assistant reads the meeting and prepares next steps. Nothing reaches the buyer until you press 'Yes, send'; things only you can do (like shipping samples) become to-dos." },
+    keywords: ["AI 비서", "비서", "에이전트", "제안", "자동", "인증서 보내기", "견적 보내기", "후속", "assistant", "agent", "suggestion", "follow-up"],
+    steps: [
+      { title: { ko: "홈에서 확인", en: "Check Home" }, body: { ko: "홈의 'AI 비서가 준비했어요'에 카드가 나타납니다. 카드마다 왜 제안하는지(미팅에서 나온 말)가 함께 적혀 있어요.", en: "Cards appear under 'Your assistant prepared' on Home, each with the words from the meeting that triggered it." }, href: "/app/dashboard", action: { ko: "홈 열기", en: "Open Home" } },
+      { title: { ko: "보내기 · 수정 · 괜찮아요", en: "Send · Edit · No thanks" }, body: { ko: "'네, 보내 주세요'를 누르면 바이어에게 바로 보냅니다. 글이나 단가를 고치려면 '수정'을, 필요 없으면 '괜찮아요'를 누르세요.", en: "Press 'Yes, send' to send it. Use 'Edit' to change the text or price, or 'No thanks' to skip." } },
+      { title: { ko: "자료가 없을 때", en: "When a file is missing" }, body: { ko: "바이어가 요청한 인증서가 등록되어 있지 않으면 '파일을 올려 주세요' 할 일로 알려 드려요. 제품 화면의 서류에 올린 뒤 미팅 화면에서 '다시 살펴보기'를 누르면 보낼 준비를 해 드립니다.", en: "If a requested certificate isn't uploaded, you get an 'Upload the file' to-do. Upload it to the product's documents, then press 'Look again' on the meeting page." } },
+      { title: { ko: "하지 않는 일", en: "What it never does" }, body: { ko: "주문 확정이나 거래조건 합의는 하지 않습니다. 실물 샘플 발송, 계약 서명처럼 사람이 해야 하는 일은 체크리스트로만 알려 드려요.", en: "It never confirms orders or agrees terms. Physical steps like shipping samples or signing are reminders with a checklist." } },
+    ],
+  },
+  {
     id: "deals", roles: both, paths: ["/app/deals"],
     title: { ko: "견적·샘플·거래 진행하기", en: "Quotes, samples and deal progress" },
     summary: { ko: "미팅이 끝나면 거래가 자동으로 만들어집니다. 견적 요청 → 견적 전달 → 샘플 → 조건 협의 → 주문 확정 순서로 진행됩니다.", en: "A deal is created after the meeting: quote request → quote → sample → negotiation → order confirmed." },

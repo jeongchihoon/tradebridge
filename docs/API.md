@@ -90,6 +90,9 @@
 | `POST` | `/api/meetings/summary` | `summary.generate` | meetingId |
 | `PATCH` | `/api/summaries/:id` | `summary.update` | id, patch |
 | `POST` | `/api/summaries/:id/approve` | `summary.approve` | id |
+| `GET` | `/api/agent/suggestions` | `agent.list` | meetingId? (수출기업 본인 회사 것만, 바이어는 빈 목록) |
+| `POST` | `/api/agent/suggestions/:id` | `agent.act` | id, decision(accept/dismiss), edits?(messageEn, unitPrice, quantity, slots) |
+| `POST` | `/api/meetings/:meetingId/agent` | `agent.run` | meetingId (회의록이 있어야 함, '다시 살펴보기') |
 | `GET` | `/api/deals` | `deals.list` | - |
 | `GET` | `/api/deals/:id` | `deals.get` | id |
 | `POST` | `/api/deals` | `deals.create` | companyId, buyerId, productIds, title, meetingId |

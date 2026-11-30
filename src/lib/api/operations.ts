@@ -21,6 +21,7 @@ import * as testing from "@/lib/services/testing";
 import * as sourcing from "@/lib/services/sourcing";
 import * as profiles from "@/lib/services/profiles";
 import * as home from "@/lib/services/home";
+import * as agent from "@/lib/services/agent";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -86,6 +87,9 @@ export const ops = {
   "meetings.opsCost": op("PATCH", "/api/admin/meetings/:id/ops-cost", S.meetingOpsCostSchema, (ctx, i) => sourcing.setOpsCost(ctx, i)),
   "profiles.extract": op("POST", "/api/profile-extract", S.profileExtractSchema, (ctx, i) => profiles.extractProfile(ctx, i)),
   "home.actions": op("GET", "/api/home/actions", S.empty, (ctx) => home.homeActions(ctx)),
+  "agent.list": op("GET", "/api/agent/suggestions", S.agentListSchema, (ctx, i) => agent.listSuggestions(ctx, i)),
+  "agent.act": op("POST", "/api/agent/suggestions/:id", S.agentActSchema, (ctx, i) => agent.actOnSuggestion(ctx, i)),
+  "agent.run": op("POST", "/api/meetings/:meetingId/agent", S.agentRunSchema, (ctx, i) => agent.rerunAgent(ctx, i)),
   "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),

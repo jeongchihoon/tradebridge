@@ -576,6 +576,43 @@ export interface QuotationRequest {
   updatedAt: string;
 }
 
+// ─── Post-meeting AI agent ────────────────────────────────────────────
+/**
+ * What the agent can do. Internal kinds run at once (status DONE); kinds that reach the buyer
+ * wait for the exporter's OK (needsConfirm). The agent never confirms an order.
+ */
+export type AgentActionKind =
+  | "SEND_DOCUMENTS"   // share registered files (certificates, catalog, product docs) with the buyer
+  | "SEND_QUOTE"       // send a price offer built from the registered product price
+  | "SEND_MESSAGE"     // send a short message to the buyer (questions, thanks, requests)
+  | "PROPOSE_MEETING"  // propose a follow-up meeting at times that fit the buyer
+  | "CREATE_TASK"      // add a to-do for the exporter
+  | "REMIND";          // something only a person can do (ship samples, upload a missing file) — a checklist with a due date
+
+export interface AgentSuggestion {
+  id: string;
+  meetingId: string;
+  dealId?: string | null;
+  companyId: string;
+  buyerId: string;
+  kind: AgentActionKind;
+  /** Short title shown on the card, e.g. "등록된 CPNP 인증서를 보낼까요?" */
+  title: { ko: string; en: string };
+  /** Why the agent suggests it (what was said in the meeting). */
+  reason: { ko: string; en: string };
+  /** Quote from the meeting that triggered it, and transcript segment ids. */
+  evidence: { quote: string; segmentIds: string[] };
+  /** Kind-specific, server-validated values (file names, product id, price, message text, times, checklist …). */
+  payload: Record<string, unknown>;
+  needsConfirm: boolean;
+  status: "PROPOSED" | "DONE" | "DISMISSED" | "FAILED";
+  /** Plain-language result after running (e.g. "바이어에게 보냈어요"). */
+  result?: { ko: string; en: string } | null;
+  provider: "DEMO_RULES" | "OPENAI";
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type RewardStatus = "PENDING_ATTENDANCE" | "ELIGIBLE" | "APPROVED" | "PAID" | "VOID";
 
 export interface Reward {
@@ -607,7 +644,8 @@ export type NotificationType =
   | "ADMIN_APPROVAL"
   | "RESPONSE_EXPIRED"
   | "REWARD_STATUS"
-  | "SUMMARY_READY";
+  | "SUMMARY_READY"
+  | "AGENT_SUGGESTIONS";
 
 export interface Notification {
   id: string;
@@ -666,7 +704,7 @@ export interface AuditLog {
 
 export interface UsageLog {
   id: string;
-  kind: "TRANSLATION_SESSION" | "SUMMARY" | "LIVEKIT_TOKEN" | "EMAIL" | "VERIFY" | "ASSISTANT" | "EXTRACT" | "SPECIALIST_SEGMENT" | "TTS";
+  kind: "TRANSLATION_SESSION" | "SUMMARY" | "AGENT" | "LIVEKIT_TOKEN" | "EMAIL" | "VERIFY" | "ASSISTANT" | "EXTRACT" | "SPECIALIST_SEGMENT" | "TTS";
   actorId: string;
   meetingId?: string | null;
   units: number;
@@ -705,6 +743,7 @@ export interface Collections {
   buyer_demands: BuyerDemand;
   verification_records: VerificationRecord;
   meeting_feedback: MeetingFeedback;
+  agent_suggestions: AgentSuggestion;
 }
 
 export type CollectionName = keyof Collections;

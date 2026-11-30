@@ -1,6 +1,6 @@
 import type { Actor, NotificationType, Role } from "@/types/domain";
 import type { Repositories } from "@/lib/repositories/types";
-import type { AssistantProvider, LocalTestAuthProvider, NotificationProvider, ProfileExtractor, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
+import type { AgentPlanner, AssistantProvider, LocalTestAuthProvider, NotificationProvider, ProfileExtractor, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -15,6 +15,8 @@ export interface ServiceContext {
   /** Profile auto-fill from a catalog/deck/web page. DEMO: labelled sample; LIVE: OpenAI (null if not configured). */
   extractor?: ProfileExtractor | null;
   requestTranslator?: RequestTranslationProvider | null;
+  /** Post-meeting agent. DEMO: rules; LIVE: OpenAI tool calls (rules if not configured). */
+  planner?: AgentPlanner | null;
   localTestAuth?: LocalTestAuthProvider | null;
   now: () => Date;
   limits: { translationDaily: number; summaryDaily: number; assistantDaily?: number };

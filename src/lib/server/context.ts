@@ -10,6 +10,8 @@ import { createOpenAISummaryProvider } from "@/lib/openai/summary-provider";
 import { createOpenAIAssistantProvider } from "@/lib/openai/assistant-provider";
 import { createOpenAIProfileExtractor } from "@/lib/openai/profile-extractor";
 import { createRequestTranslator } from "@/lib/openai/request-translator";
+import { createOpenAIAgentPlanner } from "@/lib/openai/agent-planner";
+import { ruleAgentPlanner } from "@/lib/providers/demo";
 import { localTestAuth } from "@/lib/supabase/local-test-auth";
 
 const configured = (k: string) => integrationStatus().find((s) => s.key === k)?.configured ?? false;
@@ -43,6 +45,7 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     assistant: configured("openaiSummary") ? createOpenAIAssistantProvider() : null,
     extractor: configured("openaiSummary") ? createOpenAIProfileExtractor() : null,
     requestTranslator: env.openaiApiKey && env.assistantModel ? createRequestTranslator() : null,
+    planner: env.openaiApiKey && env.agentModel ? createOpenAIAgentPlanner() : ruleAgentPlanner,
     localTestAuth: env.localTestLoginEnabled ? localTestAuth : null,
     now: () => new Date(),
     limits: { translationDaily: env.translationDailyCap, summaryDaily: env.summaryDailyCap, assistantDaily: env.assistantDailyCap },

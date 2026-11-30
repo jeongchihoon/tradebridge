@@ -3,6 +3,7 @@ import { guidesForPath, pick, searchGuides } from "@/features/help/guides";
 import { demoSampleExtraction } from "@/features/profiles/extraction";
 import type { ProfileExtractor } from "./types";
 import { buildRuleSummary } from "@/features/summaries/rules";
+import { rulePlan } from "@/features/agent/plan";
 
 export const demoRequestTranslator: RequestTranslationProvider = {
   async translate() { return null; },
@@ -48,4 +49,10 @@ export const demoProfileExtractor: ProfileExtractor = {
   async extract({ kind, url, file }) {
     return demoSampleExtraction(kind, file?.name ?? url ?? "");
   },
+};
+
+/** DEMO / fallback agent planner: rules over the notes and transcript, no model. */
+export const ruleAgentPlanner: import("./types").AgentPlanner = {
+  name: "DEMO_RULES",
+  async plan(world) { return rulePlan(world); },
 };

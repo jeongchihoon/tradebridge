@@ -9,13 +9,17 @@ import { EmptyState, useFmt, RoleName } from "@/components/shared";
 import { TRADE_TERM_LABELS } from "@/config/catalog";
 import type { Locale, Meeting, MeetingSummary, SummaryItem, TradeTermField, TranscriptSegment, TranslationIssue } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import { AgentPanel } from "@/features/agent/agent-panel";
 
 export function PostMeetingPanels({ meeting }: { meeting: Meeting }) {
   const tx = useTx();
   const [tab, setTab] = React.useState("summary");
   const [highlight, setHighlight] = React.useState<string[]>([]);
   const jump = (ids: string[]) => { setHighlight(ids); setTab("transcript"); setTimeout(() => document.getElementById(`seg-${ids[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); };
+  const { actor } = useSession();
   return (
+    <div className="space-y-4">
+    {actor?.role === "EXPORTER" && <AgentPanel meetingId={meeting.id} showRerun />}
     <Card>
       <CardContent>
         <Tabs value={tab} onValueChange={setTab}>
@@ -32,6 +36,7 @@ export function PostMeetingPanels({ meeting }: { meeting: Meeting }) {
         </Tabs>
       </CardContent>
     </Card>
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ import { verifyTranslation, type GlossaryEntry } from "@/features/translation/ve
 import { extractTradeTerms } from "@/features/translation/extract";
 import { buildMeetingGlossary } from "@/features/glossary/build";
 import { isLikelyVocabularyDump } from "@/features/translation/specialist-vocab";
+import { runAgent } from "./agent";
 import { assertPartyOrAdmin, enforceDailyCap, logUsage, notify, partyOf, requireActor, stamp, type ServiceContext } from "./context";
 
 async function meetingFor(ctx: ServiceContext, meetingId: string, participantsOnly = false) {
@@ -165,12 +166,17 @@ export async function generateSummary(ctx: ServiceContext, { meetingId }: { meet
   const existing = (await ctx.repos.meeting_summaries.list({ meetingId }))[0];
   const record: MeetingSummary = { id: existing?.id ?? newId(), meetingId, ...draft, status: "DRAFT", approvedBy: [], ...stamp(ctx) };
   const saved = existing ? await ctx.repos.meeting_summaries.update(existing.id, record) : await ctx.repos.meeting_summaries.insert(record);
-  // Follow-up tasks from summary (deduplicated by title)
+  // Post-meeting agent first: it turns the exporter's follow-ups into suggestions/to-dos itself.
+  // If it is off or fails, fall back to plain to-dos so nothing from the notes is lost. Never blocks the notes.
+  let agentRan = false;
+  if (ctx.planner) { try { await runAgent(ctx, { meetingId: m.id }); agentRan = true; } catch { /* re-run from the meeting page */ } }
+  // Follow-up tasks from summary (deduplicated by title). Each side reads its own language.
   const deal = (await ctx.repos.deals.list({ companyId: m.companyId, buyerId: m.buyerId })).find((d) => d.stage !== "CLOSED");
   const tasks = await ctx.repos.tasks.list({ meetingId });
-  for (const f of draft.followUps) {
-    if (tasks.some((t) => t.title === f.text.en)) continue;
-    await ctx.repos.tasks.insert({ id: newId(), meetingId, dealId: deal?.id ?? null, companyId: m.companyId, buyerId: m.buyerId, title: f.text.en, ownerRole: f.owner, dueDate: f.dueDate ?? null, done: false, ...stamp(ctx) });
+  for (const f of draft.followUps.filter((x) => !(agentRan && x.owner === "EXPORTER"))) {
+    const title = f.owner === "EXPORTER" ? f.text.ko : f.text.en;
+    if (tasks.some((t) => t.title === title || t.title === f.text.en)) continue;
+    await ctx.repos.tasks.insert({ id: newId(), meetingId, dealId: deal?.id ?? null, companyId: m.companyId, buyerId: m.buyerId, title, ownerRole: f.owner, dueDate: f.dueDate ?? null, done: false, ...stamp(ctx) });
   }
   for (const r of ["EXPORTER", "BUYER"] as const) {
     await notify(ctx, { role: r, id: r === "EXPORTER" ? m.companyId : m.buyerId }, "SUMMARY_READY", { ko: "AI 회의록 초안 생성", en: "AI meeting notes drafted" }, { ko: "회의록 초안을 검토하고 승인해 주세요.", en: "Please review and approve the draft notes." }, `/app/meetings/${m.id}`);

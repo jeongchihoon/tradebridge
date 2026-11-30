@@ -36,6 +36,7 @@ export const env = {
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },
   get translationDailyCap() { return Number(process.env.TRANSLATION_SESSIONS_PER_USER_PER_DAY || 20); },
   get summaryDailyCap() { return Number(process.env.SUMMARIES_PER_USER_PER_DAY || 30); },
+  get agentModel() { return process.env.OPENAI_AGENT_MODEL || process.env.OPENAI_SUMMARY_MODEL || ""; },
   get assistantModel() { return process.env.OPENAI_ASSISTANT_MODEL || process.env.OPENAI_SUMMARY_MODEL || ""; },
   get assistantDailyCap() { return Number(process.env.ASSISTANT_QUESTIONS_PER_USER_PER_DAY || 60); },
   /** Explicit opt-in to allow the temporary test login on a hosted deployment (e.g. Vercel) for live trials. */
