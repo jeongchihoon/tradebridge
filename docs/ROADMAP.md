@@ -42,6 +42,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
 
 ## 3. 추가 개발 필요 (⬜)
+- (2026-11-30 Claude Code, 브랜치 `feature/match-ready-profiles`) 신규 지침의 최소 입력·AI 자동 등록·항목별 검증·현재 구매 수요·양방향 매칭·운영 지표는 구현됨. **LIVE DB에 마이그레이션 `20261130200000_match_ready_profiles.sql` 적용 전에는 LIVE에서 사용 불가.** 남은 것: 검증 요청 이메일 알림, 수요 재확인 리마인더(cron), 재주선 횟수 한도 자동 적용(정책 값이 정해진 뒤), 제외 범위(견적·샘플·거래) 화면 비중 조정 여부는 사용자 결정.
 2. 비밀번호 재설정, 회사 멤버 초대(`company_members`)
 3. 실시간 반영(Supabase Realtime)으로 폴링 대체
 4. 이메일 알림 수신 설정, 다이제스트

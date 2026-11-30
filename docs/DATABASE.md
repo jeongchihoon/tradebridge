@@ -1,6 +1,6 @@
 # Database (Supabase PostgreSQL)
 
-스키마: `supabase/migrations/20261130000000_init.sql` + `20261130120000_grants.sql` · 데모 카탈로그: `supabase/seed.sql` (`npm run db:seed:generate`로 생성) 또는 `npm run db:seed:live`
+스키마: `supabase/migrations/20261130000000_init.sql` + `20261130120000_grants.sql` + `20261130200000_match_ready_profiles.sql`(회사·바이어 선택 필드, 수요·검증·피드백, 미팅 확정 시각·운영비 — **LIVE 미적용**) · 데모 카탈로그: `supabase/seed.sql` (`npm run db:seed:generate`로 생성) 또는 `npm run db:seed:live`
 
 > 검증 상태(2026-11-30): 실제 Supabase 프로젝트에 `_init.sql` + `_grants.sql` 적용, 카탈로그 시드 로드, 로그인·미팅 요청 쓰기 확인. 정책별 RLS 세부 동작은 미검증.
 >
@@ -35,6 +35,9 @@
 | platform_settings | 매칭 가중치·보상 정책 (단일 행 'global') | |
 | usage_logs | API 사용량 (일일 상한 계산) | |
 | audit_logs | 관리자 감사 로그 | |
+| buyer_demands | 바이어 현재 구매 수요 (`20261130200000`) | status ACTIVE/PAUSED/CLOSED, last_confirmed_at |
+| verification_records | 항목별 검증 상태·출처·확인일·증빙 (`20261130200000`) | unique(subject_type, subject_id, item), 쓰기는 서버만 |
+| meeting_feedback | 미팅 후 피드백 (`20261130200000`) | unique(meeting_id, role), 점수 1–5 |
 
 모든 테이블: `created_at`, `updated_at`(트리거로 자동 갱신).
 
