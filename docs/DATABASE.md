@@ -1,8 +1,10 @@
 # Database (Supabase PostgreSQL)
 
-스키마: `supabase/migrations/20261130000000_init.sql` · 데모 카탈로그: `supabase/seed.sql` (`npm run db:seed:generate`로 생성)
+스키마: `supabase/migrations/20261130000000_init.sql` + `20261130120000_grants.sql` · 데모 카탈로그: `supabase/seed.sql` (`npm run db:seed:generate`로 생성) 또는 `npm run db:seed:live`
 
-> 검증 상태: PostgreSQL 파서(libpg-query)로 문법 검증만 완료. 실제 Supabase 프로젝트 적용과 RLS 동작은 키 발급 후 확인 필요.
+> 검증 상태(2026-11-30): 실제 Supabase 프로젝트에 `_init.sql` + `_grants.sql` 적용, 카탈로그 시드 로드, 로그인·미팅 요청 쓰기 확인. 정책별 RLS 세부 동작은 미검증.
+>
+> `20261130120000_grants.sql`: 최신 Supabase는 `public` 새 테이블에 권한을 자동 부여하지 않아 service_role도 `42501`이 납니다. service_role 전체, authenticated DML(RLS로 행 제한), anon 없음.
 
 ## 테이블
 
