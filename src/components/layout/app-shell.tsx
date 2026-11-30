@@ -12,14 +12,23 @@ import { cn } from "@/lib/utils";
 import { BrandMark } from "./brand-mark";
 import { LocaleSwitch } from "./locale-switch";
 import { ModeBanner } from "./mode-banner";
-import { NAV } from "./nav";
+import { NAV, ROLE_HOME } from "./nav";
 import { HelpProvider } from "@/features/help/help-panel";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { actor, ready, config } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
-  React.useEffect(() => { if (ready && !actor) router.replace("/login"); }, [ready, actor, router]);
+  const needsProfile = (actor?.role === "EXPORTER" && !actor.companyId) || (actor?.role === "BUYER" && !actor.buyerId);
+  const onboarding = pathname === "/app/onboarding";
+  const help = pathname === "/app/help" || pathname.startsWith("/app/help/");
+  React.useEffect(() => {
+    if (!ready) return;
+    if (!actor) router.replace("/login");
+    else if (needsProfile && !onboarding && !help) router.replace("/app/onboarding");
+    else if (!needsProfile && onboarding) router.replace(ROLE_HOME[actor.role]);
+  }, [ready, actor, router, needsProfile, onboarding, help]);
 
   if (!ready || !actor) {
     return (
@@ -27,6 +36,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <ModeBanner />
         <div className="p-8"><Skeleton className="h-8 w-48" /><Skeleton className="mt-4 h-64 w-full" /></div>
       </div>
+    );
+  }
+  if (needsProfile || onboarding) {
+    return (
+      <HelpProvider>
+        <div className="min-h-dvh">
+          <ModeBanner />
+          <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-10">
+            <BrandMark href="/app" />
+            <div className="flex items-center gap-2"><LocaleSwitch className="hidden sm:inline-flex" /><ProfileMenu /></div>
+          </header>
+          <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 md:px-10">
+            {needsProfile && (onboarding || help) ? children : <Skeleton className="mx-auto h-60 max-w-xl" />}
+          </main>
+        </div>
+      </HelpProvider>
     );
   }
   return (

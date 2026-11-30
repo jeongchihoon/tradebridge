@@ -26,7 +26,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
 | Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
-| 온보딩(기업/바이어 생성) | ops `companies.create`, `buyers.create` | **온보딩 화면은 아직 없음** (API만 존재) — ⬜ 참조 |
+| 온보딩(기업/바이어 생성) | `/app/onboarding`, ops `companies.create`, `buyers.create` | ✅ Supabase의 미등록 수출기업·바이어 계정으로 3단계 입력, 프로필 연결, 홈의 ‘시작하기’ 확인. 가입 확인 메일은 별도 검증 |
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
@@ -37,7 +37,6 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 ## 3. 추가 개발 필요 (⬜)
 0. **안내 영상**: 주요 흐름(제품 등록, 미팅 요청, 화상회의·통역)의 짧은 화면 녹화 영상을 사용법 센터에 추가 (Playwright 녹화로 DEMO 흐름 자동 생성 가능)
-1. **LIVE 온보딩 화면**: 가입 후 기업/바이어 프로필 생성 마법사 (API는 구현됨)
 2. 비밀번호 재설정, 회사 멤버 초대(`company_members`)
 3. 실시간 반영(Supabase Realtime)으로 폴링 대체
 4. 이메일 알림 수신 설정, 다이제스트
@@ -49,7 +48,6 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 ## 4. 개선 우선순위
 1. (P0) LIVE 나머지 스모크 테스트(§2: 실제 장치로 화상회의·통역, 가입 이메일 확인·업로드) → 발견 이슈 수정
-2. (P0) LIVE 온보딩 화면
 3. (P1) Supabase 쿼리 필터를 DB로 이동(현재 일부 목록은 서버 메모리 필터링, 2,000행 제한)
 4. (P1) 통역 지연·정확도 계측 대시보드 (`usage_logs` + 세그먼트 타이밍)
 5. (P2) 용어 사전 다국어 확장, 미팅별 사용자 정의 용어 추가 UI
