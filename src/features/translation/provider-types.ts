@@ -8,7 +8,7 @@ export interface FinalSegment { speakerRole: Role; sourceLang: Locale; sourceTex
 
 export interface TranslationEvents {
   state: (s: TranslationState, detail?: string) => void;
-  caption: (c: LiveCaption) => void;
+  caption: (c: LiveCaption | null) => void;
   segment: (s: FinalSegment) => void;
   /** Translated speech to be played LOCALLY only (never published, never re-translated). */
   audio: (track: MediaStreamTrack) => void;

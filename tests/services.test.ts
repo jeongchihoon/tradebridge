@@ -88,6 +88,14 @@ describe("end-to-end service flow (demo repositories)", () => {
     await expect(room.addSegment(ex, { meetingId: req.id, speakerRole: "EXPORTER", sourceLang: "ko", sourceText: "x", translatedText: "x", offsetMs: 0 })).rejects.toThrow(/consent/);
     for (const c of [ex, by]) await room.setConsent(c, { meetingId: req.id, transcription: true, storeTranscript: true, aiSummary: true });
 
+    const vocabularyDump = Array.from({ length: 4 }, (_, i) => `Product ${i}, Product ${i}, Product ${i}`).join(", ");
+    await expect(room.addSegment(ex, { meetingId: req.id, speakerRole: "EXPORTER", sourceLang: "ko", sourceText: vocabularyDump, translatedText: vocabularyDump, offsetMs: 1 })).rejects.toThrow(/spoken words/);
+    await w.repos.transcripts.insert({
+      id: "legacy-vocabulary-dump", meetingId: req.id, speakerRole: "EXPORTER", sourceLang: "ko", targetLang: "en",
+      sourceText: vocabularyDump, translatedText: vocabularyDump, offsetMs: 1, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+    expect((await room.listSegments(ex, { meetingId: req.id })).some((segment) => segment.id === "legacy-vocabulary-dump")).toBe(false);
+
     let issues = 0;
     for (const [i, l] of DEMO_SCENARIO.entries()) {
       const r = await room.addSegment(l.speaker === "EXPORTER" ? ex : by, { meetingId: req.id, speakerRole: l.speaker, sourceLang: l.lang, sourceText: l.source, translatedText: l.translated, offsetMs: i * 1000 });

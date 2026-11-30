@@ -2,7 +2,7 @@
 /**
  * Specialist (accuracy-first) interpreting for cosmetics B2B meetings:
  *   counterpart's ORIGINAL mic track
- *     → OpenAI realtime TRANSCRIPTION (WebRTC) primed with cosmetics/trade + meeting vocabulary
+ *     → OpenAI realtime TRANSCRIPTION (WebRTC), kept separate from the translation glossary
  *     → per-utterance translation (/api/translation/specialist/translate: interpreter instruction, glossary,
  *       recent context, mis-hearing repair, numbers kept exactly)
  *     → speech synthesis (/api/translation/specialist/speech), played LOCALLY only.
@@ -12,6 +12,7 @@
  */
 import { Emitter } from "@/features/video/types";
 import { interpretationDebug } from "@/features/video/interpretation-debug";
+import { isLikelyVocabularyDump } from "./specialist-vocab";
 import type { StartOptions, TranslationEvents, TranslationProvider } from "./provider-types";
 
 const CALLS_URL = "https://api.openai.com/v1/realtime/calls";
@@ -36,6 +37,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private requests = new AbortController();
   private speechAbort = new AbortController();
   private partial = "";
+  private discardCurrentUtterance = false;
   private queue: Promise<void> = Promise.resolve();
   private playback: Promise<void> = Promise.resolve();
   private history: { speaker: string; text: string }[] = [];
@@ -97,17 +99,32 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     switch (ev.type) {
       case "input_audio_buffer.speech_started":
         this.partial = "";
+        this.discardCurrentUtterance = false;
         this.ev.emit("state", "TRANSLATING");
         break;
       case "conversation.item.input_audio_transcription.delta":
         if (typeof ev.delta === "string" && ev.delta) {
           this.partial += ev.delta;
+          if (isLikelyVocabularyDump(this.partial)) {
+            this.discardCurrentUtterance = true;
+            this.ev.emit("caption", null);
+            return;
+          }
+          if (this.discardCurrentUtterance) return;
           this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, source: this.partial, translated: "…", final: false });
         }
         break;
       case "conversation.item.input_audio_transcription.completed": {
         const text = typeof ev.transcript === "string" ? ev.transcript.trim() : this.partial.trim();
         this.partial = "";
+        const discard = this.discardCurrentUtterance || isLikelyVocabularyDump(text);
+        this.discardCurrentUtterance = false;
+        if (discard) {
+          this.ev.emit("caption", null);
+          this.ev.emit("state", "CONNECTED");
+          interpretationDebug("translation", "discarded repeated vocabulary list", { length: text.length });
+          break;
+        }
         interpretationDebug("translation", "utterance recognized", { length: text.length });
         if (text) this.queue = this.queue.then(() => this.process(text)).catch(() => undefined);
         break;

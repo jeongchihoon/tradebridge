@@ -5,7 +5,7 @@ import { AppError } from "@/lib/errors";
 import { buildLiveContext } from "@/lib/server/context";
 import { partyOf } from "@/lib/services/context";
 import { consentState, getMeetingGlossary } from "@/lib/services/room";
-import { buildAsrPrompt, buildGlossaryText } from "@/features/translation/specialist-vocab";
+import { buildGlossaryText } from "@/features/translation/specialist-vocab";
 
 /** Same gate as the realtime translation session: signed in, participant, IN_PROGRESS, both consented. */
 export async function interpretingGate(meetingId: string) {
@@ -22,11 +22,11 @@ export async function interpretingGate(meetingId: string) {
   return { ctx, m, role, safetyId };
 }
 
-type Vocab = { names: string[]; asrPrompt: string; glossaryText: string };
+type Vocab = { names: string[]; glossaryText: string };
 const VOCAB_TTL_MS = 5 * 60_000;
 const vocabCache = new Map<string, { at: number; v: Vocab }>();
 
-/** Meeting-specific names + glossary for the recognizer prompt and the translator (cached per meeting for 5 min). */
+/** Meeting-specific names + glossary for the translator (cached per meeting for 5 min). */
 export async function meetingVocabulary(ctx: Awaited<ReturnType<typeof interpretingGate>>["ctx"], m: Awaited<ReturnType<typeof interpretingGate>>["m"]): Promise<Vocab> {
   const hit = vocabCache.get(m.id);
   if (hit && Date.now() - hit.at < VOCAB_TTL_MS) return hit.v;
@@ -43,5 +43,5 @@ async function loadVocabulary(ctx: Awaited<ReturnType<typeof interpretingGate>>[
   ]);
   const focus = m.productIds.length ? products.filter((p) => m.productIds.includes(p.id)) : products.slice(0, 12);
   const names = [company?.brandName, company?.name, company?.nameEn, buyer?.companyName, ...focus.flatMap((p) => [p.name, p.nameEn])].filter((x): x is string => !!x);
-  return { names: [...new Set(names)], asrPrompt: buildAsrPrompt(glossary, names), glossaryText: buildGlossaryText(glossary) };
+  return { names: [...new Set(names)], glossaryText: buildGlossaryText(glossary) };
 }

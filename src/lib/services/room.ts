@@ -6,6 +6,7 @@ import { newId } from "@/lib/utils";
 import { verifyTranslation, type GlossaryEntry } from "@/features/translation/verify";
 import { extractTradeTerms } from "@/features/translation/extract";
 import { buildMeetingGlossary } from "@/features/glossary/build";
+import { isLikelyVocabularyDump } from "@/features/translation/specialist-vocab";
 import { assertPartyOrAdmin, enforceDailyCap, logUsage, notify, partyOf, requireActor, stamp, type ServiceContext } from "./context";
 
 async function meetingFor(ctx: ServiceContext, meetingId: string, participantsOnly = false) {
@@ -69,11 +70,14 @@ export async function getMeetingGlossary(ctx: ServiceContext, { meetingId }: { m
 // ── Transcripts + verification ─────────────────────────────
 export async function listSegments(ctx: ServiceContext, { meetingId }: { meetingId: string }) {
   await meetingFor(ctx, meetingId);
-  return (await ctx.repos.transcripts.list({ meetingId })).sort((x, y) => x.offsetMs - y.offsetMs);
+  return (await ctx.repos.transcripts.list({ meetingId }))
+    .filter((segment) => !isLikelyVocabularyDump(segment.sourceText))
+    .sort((x, y) => x.offsetMs - y.offsetMs);
 }
 
 export async function addSegment(ctx: ServiceContext, input: SegmentInput) {
   const { m } = await meetingFor(ctx, input.meetingId, true);
+  if (isLikelyVocabularyDump(input.sourceText)) throw new AppError("VALIDATION", "Transcript must contain spoken words");
   if (m.status !== "IN_PROGRESS") throw new AppError("INVALID_TRANSITION", "Meeting is not in progress");
   const consent = await consentState(ctx, m.id);
   if (!consent.transcription) throw new AppError("FORBIDDEN", "Both participants must consent to transcription first");

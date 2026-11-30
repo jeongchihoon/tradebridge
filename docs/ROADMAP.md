@@ -37,7 +37,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
 | OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta`, 한↔영 번역음과 저장 자막. 재현된 수량·금액 오류에 대한 경고와 정상 기간·금액의 비교를 확인. ⚠️ 번역 정확도, 실제 장치 청취, 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
-| 화장품 전문 통역 | `translation/specialist-provider.ts`, `/api/translation/specialist/*` | 로컬 LIVE의 독립 Chromium 2세션·합성 음성으로 번역음 신호·재생·자막 저장·회의 종료·회의록 양측 승인 확인. 문장 번역 요청 2.8–3.3초. 종료·서비스 실패·긴 발화·용어집 경합 회귀 통과. ⚠️ 실제 사람의 청취와 전체 지연 평가는 남음 |
+| 화장품 전문 통역 | `translation/specialist-provider.ts`, `/api/translation/specialist/*` | 용어집은 번역 단계에만 전달하고 ASR에는 단어 목록을 보내지 않음. 반복 목록 오인식 차단 및 기존 transcript 조회 필터를 추가, `npm run check` Vitest 95개 통과. ⚠️ 새 LIVE 발화/배포 확인, 실제 사람의 청취와 전체 지연 평가는 남음 |
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
@@ -48,7 +48,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 3. 실시간 반영(Supabase Realtime)으로 폴링 대체
 4. 이메일 알림 수신 설정, 다이제스트
 5. 바이어 응답 보장/미팅 보장 운영 기능(실제 협력 약정 확보 후)
-6. 전문 통역(ASR → 용어집 번역 → TTS)은 구현·배포됨. 빠른 모드와 실제 두 사람의 정확도·지연 비교는 남음
+6. 전문 통역(ASR → 용어집 번역 → TTS)은 구현됨. ASR 용어목록 유출 차단은 로컬 검사 통과, 배포 후 실제 발화 확인은 남음. 빠른 모드와 두 사람의 정확도·지연 비교도 필요
 7. 회의 중 실시간 거래조건 패널 자동 하이라이트, 통역 정정 자막 상대방 동기화
 8. 산업 확장(식품·패션·생활용품): `industry` 컬럼과 카테고리 설정 분리
 9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)

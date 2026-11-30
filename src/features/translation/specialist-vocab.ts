@@ -1,7 +1,7 @@
 /**
- * Cosmetics B2B vocabulary for the specialist interpreting mode.
- * - ASR prompt: words the speech recognizer should expect (it cannot be taught otherwise).
- * - MT glossary: preferred KO↔EN renderings, merged with the meeting's own glossary.
+ * Cosmetics B2B vocabulary for the specialist translator.
+ * - Translation glossary: preferred KO↔EN renderings, merged with the meeting's own glossary.
+ * - ASR transcript guard: catches repeated vocabulary-list hallucinations without feeding the list to ASR.
  * Pure module — shared by the server routes and tests.
  */
 import type { MeetingGlossary } from "@/types/domain";
@@ -28,35 +28,15 @@ export const BASE_VOCAB: [ko: string, en: string][] = [
   ["드럭스토어", "drugstore"], ["면세점", "duty-free"], ["홈쇼핑", "TV home shopping"], ["바이어", "buyer"], ["유통사", "distributor"], ["수입사", "importer"],
 ];
 
-/** OpenAI realtime transcription rejects prompts longer than 1,024 characters (verified 2026-11-30). */
-export const ASR_PROMPT_LIMIT = 1000;
-
-/** Words most likely to be mis-heard in buyer meetings, highest priority first (KO and EN spellings). */
-export const ASR_PRIORITY = [
-  "MOQ", "FOB", "CIF", "EXW", "DDP", "OEM", "ODM", "CGMP", "CPNP", "FDA", "MoCRA", "T/T", "L/C",
-  "세럼", "serum", "앰플", "ampoule", "에센스", "토너", "toner", "크림", "선크림", "sunscreen", "클렌저", "마스크팩", "쿠션", "패드",
-  "나이아신아마이드", "niacinamide", "병풀", "센텔라", "Centella Asiatica", "시카", "cica", "마데카소사이드", "히알루론산", "hyaluronic acid",
-  "세라마이드", "ceramide", "레티놀", "retinol", "펩타이드", "판테놀", "panthenol", "어성초", "달팽이 점액", "snail mucin", "프로폴리스",
-  "올리브영", "Olive Young", "쿠팡", "아마존", "Amazon", "세포라", "Sephora", "큐텐", "Qoo10", "쇼피", "Shopee", "드럭스토어", "면세점",
-  "단가", "unit price", "공급가", "견적", "quotation", "샘플", "납기", "lead time", "선적", "독점 유통", "총판", "인코텀즈", "유통기한", "전성분",
-  "미백", "주름 개선", "진정", "보습", "저자극", "비건", "vegan", "기능성 화장품", "피부 장벽",
-];
-
-/** Recognizer hint: meeting names first, then the meeting glossary (Korean), then the priority list — within the length limit. */
-export function buildAsrPrompt(glossary: Term[], extraNames: string[], maxChars = ASR_PROMPT_LIMIT): string {
-  const words: string[] = [];
-  const add = (w: string) => { const t = w.trim(); if (t && !words.includes(t)) words.push(t); };
-  extraNames.slice(0, 20).forEach(add);
-  glossary.slice(0, 20).forEach((g) => add(g.ko));
-  ASR_PRIORITY.forEach(add);
-  BASE_VOCAB.forEach(([ko]) => add(ko));
-  let out = "";
-  for (const w of words) {
-    const next = out ? `${out}, ${w}` : w;
-    if (next.length > maxChars) break;
-    out = next;
-  }
-  return out;
+/**
+ * A long comma-separated ASR prompt was copied into live transcripts as if spoken.
+ * Discard only unusually long lists with repeated entries; normal speech is preserved.
+ */
+export function isLikelyVocabularyDump(text: string): boolean {
+  const items = text.split(/[,;\n]/).map((item) => item.trim().toLocaleLowerCase()).filter(Boolean);
+  if (items.length < 12) return false;
+  const repeated = items.length - new Set(items).size;
+  return repeated >= 3 && repeated / items.length >= 0.15;
 }
 
 /**

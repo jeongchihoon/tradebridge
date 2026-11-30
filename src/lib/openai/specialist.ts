@@ -8,10 +8,10 @@ import { AppError } from "@/lib/errors";
  *   1. realtime TRANSCRIPTION session with a cosmetics/trade vocabulary prompt (browser connects by WebRTC)
  *   2. per-utterance translation with a cosmetics B2B interpreter instruction + glossary + recent context
  *   3. speech synthesis of the translation (played locally by the listener only)
- * Verified 2026-11-30: gpt-4o-transcribe / gpt-transcribe accept `prompt` in realtime transcription
- * sessions (gpt-realtime-whisper does not); events are conversation.item.input_audio_transcription.*.
+ * The realtime transcription session receives no vocabulary prompt; the full glossary is applied only
+ * during translation so recognizer context cannot leak into the transcript. Events are conversation.item.input_audio_transcription.*.
  */
-export async function createSpecialistTranscriptionSecret(prompt: string, safetyId: string) {
+export async function createSpecialistTranscriptionSecret(safetyId: string) {
   const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json", "OpenAI-Safety-Identifier": safetyId },
@@ -21,7 +21,9 @@ export async function createSpecialistTranscriptionSecret(prompt: string, safety
         audio: {
           input: {
             // No fixed language: participants may speak Korean or English; the translator detects it.
-            transcription: { model: env.specialistTranscribeModel, prompt },
+            // Keep ASR independent from the translation glossary. A comma-separated
+            // vocabulary prompt caused the recognizer to transcribe that list as speech.
+            transcription: { model: env.specialistTranscribeModel },
             noise_reduction: { type: "near_field" },
             turn_detection: { type: "server_vad", silence_duration_ms: 650, prefix_padding_ms: 300 },
           },
