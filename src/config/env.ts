@@ -31,6 +31,9 @@ export const env = {
   get summaryDailyCap() { return Number(process.env.SUMMARIES_PER_USER_PER_DAY || 30); },
   get assistantModel() { return process.env.OPENAI_ASSISTANT_MODEL || process.env.OPENAI_SUMMARY_MODEL || ""; },
   get assistantDailyCap() { return Number(process.env.ASSISTANT_QUESTIONS_PER_USER_PER_DAY || 60); },
+  get localTestLoginEnabled() { return process.env.LOCAL_TEST_LOGIN_ENABLED === "true" && !process.env.VERCEL; },
+  get localTestPassword() { return process.env.LOCAL_TEST_LOGIN_PASSWORD ?? ""; },
+  get testAccountPassword() { return process.env.TEST_ACCOUNT_PASSWORD ?? ""; },
 };
 
 export type IntegrationKey = "supabase" | "livekit" | "openaiTranslation" | "openaiSummary" | "resend";
@@ -68,6 +71,7 @@ export interface PublicConfig {
   livekitUrl: string;
   liveReady: boolean;
   missing: string[];
+  localTestLogin?: boolean;
 }
 
 export function getPublicConfig(): PublicConfig {
@@ -80,5 +84,6 @@ export function getPublicConfig(): PublicConfig {
     livekitUrl: mode === "live" ? env.livekitUrl : "",
     liveReady: mode === "live" ? sb.configured : false,
     missing: mode === "live" ? sb.missing : [],
+    localTestLogin: mode === "live" && env.localTestLoginEnabled && !!env.localTestPassword && !!env.testAccountPassword,
   };
 }

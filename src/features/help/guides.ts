@@ -24,6 +24,17 @@ const both: Role[] = ["EXPORTER", "BUYER"];
 
 export const GUIDES: Guide[] = [
   {
+    id: "local-test-login", roles: both, paths: ["/login"],
+    title: { ko: "기업과 바이어로 실제 연결 시험하기", en: "Testing both sides of a live meeting" },
+    summary: { ko: "테스트 화면에서 두 역할로 로그인하고 같은 미팅에 입장합니다.", en: "Sign in on each side of the test screen and join the same meeting." },
+    keywords: ["로그인", "임시", "테스트", "login", "test"],
+    steps: [
+      { title: { ko: "기업으로 로그인", en: "Sign in as the exporter" }, body: { ko: "로그인 화면의 '실제 연결 테스트'에서 수출기업 임시 아이디를 고르고 안내받은 비밀번호를 입력한 뒤 '임시 계정으로 로그인'을 누릅니다.", en: "Under Live connection test, select the exporter account, enter the temporary password you received, and press Sign in with test account." } },
+      { title: { ko: "바이어로 로그인", en: "Sign in as the buyer" }, body: { ko: "Chrome 시크릿 창에서 같은 주소를 열고 바이어 임시 아이디로 로그인합니다.", en: "Open the same address in a private Chrome window and sign in with the buyer test account." } },
+      { title: { ko: "같은 미팅 확인", en: "Open the same meeting" }, body: { ko: "기업이 요청을 보내면 바이어가 '미팅 일정'에서 요청과 번역을 확인하고 수락합니다. 일정을 확정하고 양쪽에서 '화상회의 입장'을 누릅니다.", en: "Send a request as the exporter. The buyer opens Meetings, reads the translated request and accepts a time. Confirm the schedule and press Join video call on both sides." } },
+    ],
+  },
+  {
     id: "onboarding", roles: both, paths: ["/app/onboarding"],
     title: { ko: "첫 프로필 만들기", en: "Setting up your profile" },
     summary: { ko: "첫 로그인 후 회사 기본 정보와 담당자 연락처를 등록합니다.", en: "Add company and contact information after your first sign-in." },
@@ -91,7 +102,8 @@ export const GUIDES: Guide[] = [
     summary: { ko: "가능한 시간을 여러 개 보내면 바이어가 하나를 고릅니다. 바이어는 정해진 기한 안에 답해야 하며, 답이 없으면 비슷한 다른 바이어를 추천해 드립니다.", en: "Send several times; the buyer picks one. If they don't reply by the deadline, we suggest similar buyers." },
     keywords: ["미팅", "요청", "일정", "시간", "수락", "거절", "변경", "취소", "기한", "meeting", "request", "schedule", "time", "cancel"],
     steps: [
-      { title: { ko: "요청 보내기", en: "Send a request" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고, 소개할 제품과 가능한 시간(최대 5개), 짧은 인사말을 적습니다.", en: "On a buyer, press Request meeting, choose products, up to 5 times and a short note." } },
+      { title: { ko: "요청 보내기", en: "Send a request" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 소개할 제품과 가능한 시간, 요청 메시지를 적습니다. 한글 입력을 마친 뒤 '요청 보내기'를 누릅니다. 자음과 모음이 나뉘어 보이면 '한글 조합'을 눌러 내용을 확인합니다.", en: "On a buyer, press Request meeting, choose products and times, and write your message. Finish composing the message before pressing Send request. If Korean letters appear separately, press Combine Korean letters and check the result." } },
+      { title: { ko: "원문과 번역 확인", en: "Check the original and translation" }, body: { ko: "상세의 '요청 내용'에서 원문과 상대방이 읽을 번역을 확인합니다. 바이어 국가에 맞는 언어가 기본으로 선택되며 '번역 언어'에서 바꿀 수 있습니다. '번역 다시 시도'로 실패한 번역을 다시 불러옵니다.", en: "Under Request, check the original and the translation. The default follows the buyer's country. Choose Translation language to change it, or Retry translation if it fails." } },
       { title: { ko: "답 기다리기", en: "Wait for the reply" }, body: { ko: "바이어가 시간을 고르면 알림이 옵니다. 다른 시간을 제안하면 '미팅 일정'에서 수락하거나 다시 제안할 수 있습니다.", en: "You get a notification when the buyer picks a time. If they suggest another time, accept or counter under Meetings." }, href: "/app/meetings", action: { ko: "미팅 일정 보기", en: "View meetings" } },
       { title: { ko: "일정 확정", en: "Confirm" }, body: { ko: "시간이 정해지면 '일정 확정'을 누릅니다. 확정된 미팅은 '예정 미팅'에 나옵니다.", en: "Press Confirm once a time is agreed. It then shows under Upcoming meetings." } },
       { title: { ko: "처리 동의", en: "Consent" }, body: { ko: "미팅 상세에서 음성 통역·자막 저장·AI 회의록 동의를 켭니다. 양쪽 모두 동의해야 AI 통역이 켜집니다.", en: "On the meeting page, turn on consent for interpreting, transcript storage and AI minutes. Both sides must consent." } },

@@ -5,7 +5,7 @@ import type { Actor } from "@/types/domain";
 import type { ServiceContext } from "@/lib/services/context";
 import { createMemoryRepositories } from "@/lib/repositories/memory";
 import { localSnapshotStore } from "@/lib/demo/store";
-import { demoNotificationProvider, ruleAssistantProvider, ruleSummaryProvider } from "@/lib/providers/demo";
+import { demoNotificationProvider, demoRequestTranslator, ruleAssistantProvider, ruleSummaryProvider } from "@/lib/providers/demo";
 
 export interface ApiClient {
   call<N extends OpName>(name: N, input?: OpInput<N>): Promise<OpOutput<N>>;
@@ -20,7 +20,7 @@ export function createDemoClient(getActor: () => Actor | null): ApiClient {
       const parsed = def.input.safeParse(input ?? {});
       if (!parsed.success) throw new AppError("VALIDATION", "Invalid input", parsed.error.flatten());
       const ctx: ServiceContext = {
-        repos, actor: getActor(), mode: "demo", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, assistant: ruleAssistantProvider,
+        repos, actor: getActor(), mode: "demo", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, assistant: ruleAssistantProvider, requestTranslator: demoRequestTranslator,
         now: () => new Date(), limits: { translationDaily: 1000, summaryDaily: 1000 },
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

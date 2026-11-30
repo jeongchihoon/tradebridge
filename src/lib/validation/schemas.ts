@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { REQUEST_LANGUAGES } from "@/config/request-languages";
 
 const id = z.string().min(1).max(64);
 const shortText = z.string().trim().max(200);
@@ -11,6 +12,8 @@ export const channel = z.enum(["ONLINE_MARKETPLACE", "OWN_ECOMMERCE", "OFFLINE_R
 export const incoterm = z.enum(["EXW", "FOB", "CIF", "DDP", "DAP", "CFR"]);
 const role = z.enum(["EXPORTER", "BUYER", "ADMIN"]);
 const isoDate = z.string().datetime({ offset: true });
+export const requestTranslationSchema = z.object({ id, language: z.enum(Object.keys(REQUEST_LANGUAGES) as [keyof typeof REQUEST_LANGUAGES, ...(keyof typeof REQUEST_LANGUAGES)[]]).optional() });
+export const localTestLoginSchema = z.object({ account: z.enum(["1234", "5678"]), password: z.string().min(1).max(200) });
 
 /** Max upload sizes. DEMO stores files as data URLs in localStorage, so it is stricter. */
 export const UPLOAD_LIMITS = {

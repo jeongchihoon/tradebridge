@@ -4,6 +4,15 @@
  */
 import type { Actor, ExtractedTradeTerm, Notification, Role, TranscriptSegment } from "@/types/domain";
 import type { SummaryDraft } from "@/features/summaries/rules";
+import type { RequestLanguage } from "@/config/request-languages";
+
+export interface RequestTranslationProvider {
+  translate(message: string, language: RequestLanguage): Promise<string | null>;
+}
+
+export interface LocalTestAuthProvider {
+  signIn(account: "1234" | "5678", password: string): Promise<{ role: "EXPORTER" | "BUYER"; session: { access_token: string; refresh_token: string } }>;
+}
 
 export interface NotificationProvider {
   readonly name: "DEMO" | "RESEND";

@@ -1,6 +1,6 @@
 import type { Actor, NotificationType, Role } from "@/types/domain";
 import type { Repositories } from "@/lib/repositories/types";
-import type { AssistantProvider, NotificationProvider, SummaryProvider } from "@/lib/providers/types";
+import type { AssistantProvider, LocalTestAuthProvider, NotificationProvider, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ export interface ServiceContext {
   summarizer: SummaryProvider | null;
   /** In-app help assistant. DEMO: guide retrieval; LIVE: OpenAI grounded on the guides (null if not configured). */
   assistant?: AssistantProvider | null;
+  requestTranslator?: RequestTranslationProvider | null;
+  localTestAuth?: LocalTestAuthProvider | null;
   now: () => Date;
   limits: { translationDaily: number; summaryDaily: number; assistantDaily?: number };
 }

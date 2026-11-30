@@ -8,6 +8,8 @@ import { createSupabaseServiceClient, createSupabaseUserClient } from "@/lib/sup
 import { createResendProvider, noEmailProvider } from "@/lib/providers/resend";
 import { createOpenAISummaryProvider } from "@/lib/openai/summary-provider";
 import { createOpenAIAssistantProvider } from "@/lib/openai/assistant-provider";
+import { createRequestTranslator } from "@/lib/openai/request-translator";
+import { localTestAuth } from "@/lib/supabase/local-test-auth";
 
 const configured = (k: string) => integrationStatus().find((s) => s.key === k)?.configured ?? false;
 
@@ -38,6 +40,8 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     notifier: configured("resend") ? createResendProvider() : noEmailProvider,
     summarizer: configured("openaiSummary") ? createOpenAISummaryProvider() : null,
     assistant: configured("openaiSummary") ? createOpenAIAssistantProvider() : null,
+    requestTranslator: env.openaiApiKey && env.assistantModel ? createRequestTranslator() : null,
+    localTestAuth: env.localTestLoginEnabled ? localTestAuth : null,
     now: () => new Date(),
     limits: { translationDaily: env.translationDailyCap, summaryDaily: env.summaryDailyCap, assistantDaily: env.assistantDailyCap },
   };

@@ -8,6 +8,7 @@ import { DEFAULT_REWARD_POLICY } from "@/config/matching";
 import { ADMIN_RECIPIENT, assertPartyOrAdmin, audit, isAdmin, iso, notify, ownsBuyer, ownsCompany, partyOf, requireActor, stamp, type ServiceContext } from "./context";
 import { getSettings } from "./admin";
 import { ensureDealForMeeting } from "./deals";
+import { buyerRequestLanguage, type RequestLanguage } from "@/config/request-languages";
 
 const counterpartOf = (r: Role): Role => (r === "EXPORTER" ? "BUYER" : "EXPORTER");
 const recipientFor = (m: Meeting, r: Role) => ({ role: r, id: r === "EXPORTER" ? m.companyId : m.buyerId });
@@ -59,6 +60,16 @@ export async function getMeeting(ctx: ServiceContext, { id }: { id: string }) {
   if (!m) throw new AppError("NOT_FOUND", "Meeting not found");
   assertPartyOrAdmin(a, m);
   return m;
+}
+
+export async function translateRequest(ctx: ServiceContext, input: { id: string; language?: RequestLanguage }) {
+  const meeting = await getMeeting(ctx, input);
+  const buyer = await ctx.repos.buyers.get(meeting.buyerId);
+  if (!buyer) throw new AppError("NOT_FOUND", "Buyer not found");
+  const language = input.language ?? (meeting.requestedBy === "BUYER" ? "ko" : buyerRequestLanguage(buyer.country, buyer.language));
+  if (!ctx.requestTranslator) throw new AppError("NOT_CONFIGURED", "요청 내용 번역을 사용할 수 없습니다. 운영팀에 문의해 주세요.");
+  const message = await ctx.requestTranslator.translate(meeting.message, language);
+  return { message, language };
 }
 
 export async function requestMeeting(ctx: ServiceContext, input: MeetingRequestInput) {

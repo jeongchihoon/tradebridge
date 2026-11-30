@@ -1,6 +1,10 @@
-import type { AssistantProvider, NotificationProvider, SummaryProvider } from "./types";
+import type { AssistantProvider, NotificationProvider, RequestTranslationProvider, SummaryProvider } from "./types";
 import { guidesForPath, pick, searchGuides } from "@/features/help/guides";
 import { buildRuleSummary } from "@/features/summaries/rules";
+
+export const demoRequestTranslator: RequestTranslationProvider = {
+  async translate() { return null; },
+};
 
 /** DEMO: never sends real email. Records a SIMULATED delivery in notification history. */
 export const demoNotificationProvider: NotificationProvider = {

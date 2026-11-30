@@ -23,6 +23,7 @@ interface SessionValue {
   demoData?: () => DataSnapshot;
   resetDemo?: () => void;
   loginLive?: (email: string, password: string) => Promise<void>;
+  loginLocalTest?: (account: "1234" | "5678", password: string) => Promise<void>;
   signupLive?: (email: string, password: string, fullName: string, role: "EXPORTER" | "BUYER") => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -106,6 +107,15 @@ function LiveSession({ config, children }: { config: PublicConfig; children: Rea
   const need = () => { if (!supabase) throw new AppError("NOT_CONFIGURED", "Supabase is not configured"); return supabase; };
   const value: SessionValue = {
     config, client, actor, ready, refresh,
+    loginLocalTest: async (account, password) => {
+      const result = await client.call("auth.localTestLogin", { account, password });
+      // Synchronize the browser auth client as well as the server cookie, as in a normal sign-in.
+      const { error } = await need().auth.setSession(result.session);
+      if (error) throw new AppError("UNAUTHENTICATED", "임시 로그인 연결을 마치지 못했습니다. 다시 시도해 주세요.");
+      qc.clear();
+      setLocaleCookie(result.role === "BUYER" ? "en" : "ko");
+      await refresh();
+    },
     loginLive: async (email, password) => {
       const { error } = await need().auth.signInWithPassword({ email, password });
       if (error) throw new AppError("UNAUTHENTICATED", error.message);

@@ -11,6 +11,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select }
 import type { Role } from "@/types/domain";
 import { AuthFrame } from "./auth-frame";
 import { countryName } from "@/config/catalog";
+import { LocalTestLogin } from "./local-test-login";
 
 export function LoginView() {
   const t = useTranslations("auth");
@@ -84,6 +85,7 @@ export function LoginView() {
               <Button type="submit" className="w-full" disabled={busy || !s.config.liveReady}>{t("login")}</Button>
               <p className="text-center text-sm text-muted-foreground">{t("noAccount")} <Link className="text-accent hover:underline" href="/signup">{t("signup")}</Link></p>
             </form>
+            <LocalTestLogin />
           </CardContent>
         </Card>
       )}

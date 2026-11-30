@@ -6,7 +6,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
   return <input className={cn("h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-[15px] placeholder:text-muted-foreground disabled:opacity-60 aria-invalid:border-danger", className)} {...props} />;
 }
 
-export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...props }: React.ComponentPropsWithRef<"textarea">) {
   return <textarea className={cn("min-h-24 w-full rounded-md border border-input bg-card px-3 py-2 text-[15px] placeholder:text-muted-foreground aria-invalid:border-danger", className)} {...props} />;
 }
 

@@ -60,6 +60,8 @@
 | `GET` | `/api/meetings/:id` | `meetings.get` | id |
 | `POST` | `/api/assistant` | `assistant.ask` | question, page, history |
 | `POST` | `/api/meeting-requests` | `meetings.request` | companyId, buyerId, productIds, message, proposals, replacementForMeetingId |
+| `POST` | `/api/meetings/:id/request-translation` | `meetings.translateRequest` | id, language(선택). 참가자·관리자만 원문 번역 조회 |
+| `POST` | `/api/auth/local-test-login` | `auth.localTestLogin` | account, password. 명시적으로 활성화한 로컬 서버의 임시 테스트 로그인 |
 | `POST` | `/api/meetings/:id/actions` | `meetings.act` | id, action, proposalId, proposals, reason, noShowParty |
 | `GET` | `/api/meetings/:id/replacements` | `meetings.replacements` | id |
 | `GET` | `/api/meetings/:meetingId/messages` | `messages.list` | meetingId |

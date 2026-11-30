@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { makeWorld } from "./helpers";
 import * as meetings from "@/lib/services/meetings";
 import * as room from "@/lib/services/room";
@@ -8,6 +8,54 @@ import * as requests from "@/lib/services/requests";
 import * as admin from "@/lib/services/admin";
 import { DEMO_SCENARIO } from "@/lib/demo/scenario";
 import { did } from "@/lib/demo/seed";
+import { localTestLogin } from "@/lib/services/auth";
+
+describe("request message translation", () => {
+  it("translates older stored requests into the buyer country's language while keeping the original", async () => {
+    const w = makeWorld();
+    const meeting = w.store.read().meetings[0];
+    await w.repos.buyers.update(meeting.buyerId, { country: "JP", language: "en" });
+    const ctx = w.admin();
+    const translate = vi.fn().mockResolvedValue("日本語の翻訳");
+    ctx.requestTranslator = { translate };
+    const before = await w.repos.meetings.get(meeting.id);
+    const result = await meetings.translateRequest(ctx, { id: meeting.id });
+    expect(result).toEqual({ message: "日本語の翻訳", language: "ja" });
+    expect(translate).toHaveBeenCalledWith(before!.message, "ja");
+    expect(await w.repos.meetings.get(meeting.id)).toEqual(before);
+    await meetings.translateRequest(ctx, { id: meeting.id, language: "fr" });
+    expect(translate).toHaveBeenLastCalledWith(before!.message, "fr");
+  });
+
+  it("checks participation before any translation call", async () => {
+    const w = makeWorld();
+    const meeting = w.store.read().meetings[0];
+    const translate = vi.fn();
+    const ctx = w.exporter();
+    ctx.actor = { ...ctx.actor!, companyId: "another-company" };
+    ctx.requestTranslator = { translate };
+    await expect(meetings.translateRequest(ctx, { id: meeting.id })).rejects.toThrow();
+    expect(translate).not.toHaveBeenCalled();
+  });
+
+  it("returns Korean to an exporter receiving a buyer request and propagates translation failures", async () => {
+    const w = makeWorld();
+    const meeting = w.store.read().meetings[0];
+    await w.repos.meetings.update(meeting.id, { requestedBy: "BUYER" });
+    const ctx = w.admin();
+    ctx.requestTranslator = { translate: vi.fn().mockRejectedValue(new Error("Translation unavailable")) };
+    await expect(meetings.translateRequest(ctx, { id: meeting.id })).rejects.toThrow("Translation unavailable");
+    expect(ctx.requestTranslator.translate).toHaveBeenCalledWith(meeting.message, "ko");
+  });
+});
+
+describe("local test login service", () => {
+  it("rejects calls when the local authentication provider is disabled", async () => {
+    const ctx = makeWorld().exporter();
+    ctx.actor = null;
+    await expect(localTestLogin(ctx, { account: "1234", password: "test" })).rejects.toThrow("임시 로그인");
+  });
+});
 
 const productInput = {
   name: "테스트 앰플", nameEn: "Test Ampoule", brand: "HANUL LAB", category: "SKINCARE" as const, description: "desc", keyIngredients: ["Niacinamide"], differentiators: ["x"],

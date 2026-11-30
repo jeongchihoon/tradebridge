@@ -18,7 +18,7 @@ async function dispatch(req: NextRequest, method: string) {
     const def = ops[m.name];
     if (def.demoOnly) throw new AppError("FORBIDDEN", "Demo-only operation");
     const ctx = await buildLiveContext();
-    if (!ctx.actor) throw new AppError("UNAUTHENTICATED", "Sign in required");
+    if (!ctx.actor && m.name !== "auth.localTestLogin") throw new AppError("UNAUTHENTICATED", "Sign in required");
     let body: Record<string, unknown> = {};
     if (method === "GET" || method === "DELETE") {
       const raw = req.nextUrl.searchParams.get("input");

@@ -10,6 +10,7 @@ import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, P
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
 import { PENDING_RESPONSE } from "./state-machine";
+import { RequestMessage } from "./request-message";
 import type { Meeting, MeetingConsent, Role } from "@/types/domain";
 
 export function MeetingDetailView({ id }: { id: string }) {
@@ -60,7 +61,7 @@ export function MeetingDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "요청 내용", en: "Request" })}</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <p className="whitespace-pre-wrap">{m.message}</p>
+              <RequestMessage key={m.id} meeting={m} />
               <div className="space-y-1">{meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block text-xs text-accent hover:underline">{p.nameEn}</Link>)}</div>
               <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested" })}: {f.dt(m.createdAt)} · <RoleName role={m.requestedBy} /></p>
               {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
