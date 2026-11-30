@@ -29,6 +29,13 @@ describe("profile extraction sanitizer", () => {
     expect(by.website).toBeUndefined();
   });
 
+  it("keeps a translation only when its counterpart was quoted", () => {
+    const orphan = sanitizeExtraction("company", { values: { descriptionEn: "Cream brand" }, evidence: { descriptionEn: TRANSLATION_EVIDENCE } }, meta);
+    expect(orphan.fields).toHaveLength(0);
+    const fromEn = sanitizeExtraction("company", { values: { description: "크림 브랜드", descriptionEn: "Cream brand" }, evidence: { description: TRANSLATION_EVIDENCE, descriptionEn: "Cream brand" } }, meta);
+    expect(fromEn.fields.find((f) => f.field === "description")?.translated).toBe(true);
+  });
+
   it("allows a translation only for translation fields, not as a fake quote", () => {
     const r = sanitizeExtraction("company", {
       values: { description: "병풀 크림", descriptionEn: "Centella cream", salesTrackRecord: "Sold 1M units" },

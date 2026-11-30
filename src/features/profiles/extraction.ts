@@ -19,8 +19,9 @@ export const BUYER_FIELDS = [
 export type CompanyField = (typeof COMPANY_FIELDS)[number];
 export type BuyerField = (typeof BUYER_FIELDS)[number];
 
-/** Fields whose value is a translation of another extracted field (allowed without a direct quote). */
-export const TRANSLATED_FIELDS = new Set(["descriptionEn", "nameEn"]);
+/** Korean/English field pairs: one side may be an AI translation of the other (which needs a quote). */
+export const TRANSLATION_PAIRS: Record<string, string> = { description: "descriptionEn", descriptionEn: "description", name: "nameEn", nameEn: "name" };
+export const TRANSLATED_FIELDS = new Set(Object.keys(TRANSLATION_PAIRS));
 export const TRANSLATION_EVIDENCE = "TRANSLATION";
 
 export interface ExtractedField { field: string; value: unknown; evidence: string; translated: boolean }
@@ -80,12 +81,15 @@ export function sanitizeExtraction(
 ): ExtractionResult {
   const allowed: readonly string[] = kind === "company" ? COMPANY_FIELDS : BUYER_FIELDS;
   const fields: ExtractedField[] = [];
+  const quoted = (f: string) => { const e = str(raw.evidence?.[f], 240); return !!e && e.toUpperCase() !== TRANSLATION_EVIDENCE && normalize(f, raw.values?.[f]) != null; };
   for (const f of allowed) {
     const value = normalize(f, raw.values?.[f]);
     if (value == null) continue;
     const ev = str(raw.evidence?.[f], 240) ?? "";
-    const translated = TRANSLATED_FIELDS.has(f) && ev.toUpperCase() === TRANSLATION_EVIDENCE;
-    if (!ev || (ev.toUpperCase() === TRANSLATION_EVIDENCE && !TRANSLATED_FIELDS.has(f))) continue; // no quote → unknown
+    const isTranslation = ev.toUpperCase() === TRANSLATION_EVIDENCE;
+    // A translation is only kept when its counterpart field was found with a real quote.
+    const translated = isTranslation && TRANSLATED_FIELDS.has(f) && allowed.includes(TRANSLATION_PAIRS[f]) && quoted(TRANSLATION_PAIRS[f]);
+    if (!ev || (isTranslation && !translated)) continue; // no quote → unknown
     fields.push({ field: f, value, evidence: translated ? "" : ev, translated });
   }
   const products: ExtractedProduct[] = kind === "company"

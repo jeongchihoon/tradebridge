@@ -46,7 +46,9 @@ function instructions(kind: ExtractKind) {
     "For every non-empty value, put a short exact quote (≤ 120 chars) from the source in evidence[field].",
     `Allowed product categories: ${Object.keys(CATEGORY_LABELS).join(", ")}. Channels: ${Object.keys(CHANNEL_LABELS).join(", ")}. Countries: ISO-3166 alpha-2 codes.`,
     kind === "company" ? `businessType one of ${Object.keys(COMPANY_BUSINESS_TYPE_LABELS).join(", ")}.` : `buyerType one of ${Object.keys(BUYER_TYPE_LABELS).join(", ")}.`,
-    `Translation: if the description is only in Korean, also fill descriptionEn with a faithful English translation and set evidence.descriptionEn to "${TRANSLATION_EVIDENCE}" (same for nameEn). Do not translate anything that is not in the source.`,
+    kind === "company"
+      ? `Language pairs: description and name must be Korean; descriptionEn and nameEn must be English. Put source text in the field of its language with a quote. If the source has only one language, fill the other field with a faithful translation and set its evidence to "${TRANSLATION_EVIDENCE}". Never put English text in description/name or Korean text in descriptionEn/nameEn. Do not translate anything that is not in the source.`
+      : "Write description in the source language (English preferred).",
     kind === "company" ? "List products only when named in the source; leave price/moq null unless stated." : "Return an empty products array.",
     "Use notes for short warnings (e.g. 'catalog is image-only, text could not be read').",
   ].join("\n");
