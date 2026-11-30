@@ -164,3 +164,35 @@ describe("end-to-end service flow (demo repositories)", () => {
     await expect(admin.platformStats(w.exporter())).rejects.toThrow(/role/);
   });
 });
+
+
+describe("meeting glossary initialization", () => {
+  it("shares the first glossary when two listeners initialize it concurrently", async () => {
+    const w = makeWorld();
+    const meeting = w.store.read().meetings[0];
+    for (const existing of await w.repos.meeting_glossaries.list({ meetingId: meeting.id })) await w.repos.meeting_glossaries.remove(existing.id);
+    const insert = w.repos.meeting_glossaries.insert.bind(w.repos.meeting_glossaries);
+    let claimed = false;
+    vi.spyOn(w.repos.meeting_glossaries, "insert").mockImplementation(async (record) => {
+      if (claimed) throw new Error("Unique meeting glossary constraint");
+      claimed = true;
+      return insert(record);
+    });
+    const results = await Promise.all([
+      room.getMeetingGlossary(w.admin(), { meetingId: meeting.id }),
+      room.getMeetingGlossary(w.admin(), { meetingId: meeting.id }),
+    ]);
+    expect(results[0]).toEqual(results[1]);
+    expect(w.repos.meeting_glossaries.insert).toHaveBeenCalledTimes(2);
+    expect(await w.repos.meeting_glossaries.list({ meetingId: meeting.id })).toHaveLength(1);
+  });
+
+  it("propagates an insertion failure when no other listener created a glossary", async () => {
+    const w = makeWorld();
+    const meeting = w.store.read().meetings[0];
+    for (const existing of await w.repos.meeting_glossaries.list({ meetingId: meeting.id })) await w.repos.meeting_glossaries.remove(existing.id);
+    const error = new Error("Database unavailable");
+    vi.spyOn(w.repos.meeting_glossaries, "insert").mockRejectedValue(error);
+    await expect(room.getMeetingGlossary(w.admin(), { meetingId: meeting.id })).rejects.toBe(error);
+  });
+});

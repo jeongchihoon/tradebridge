@@ -18,7 +18,7 @@
 - ✅ 알림 센터(읽음 저장, 이메일 SIMULATED 표시)
 - ✅ 관리자: 운영 지표(분자/분모/정의), 승인·검증·협력 상태, 제품 숨김/삭제, 수동 추천 연결, 미팅 관리, 보상 승인·지급 기록, 용어 사전 CRUD, 가중치·보상 정책, 연동 상태, 감사 로그
 - ✅ LIVE 모드 키 미설정 시: 배너 + `503 NOT_CONFIGURED`, 가짜 데이터 미사용, 비밀 키 클라이언트 번들 미포함
-- ✅ 테스트: Vitest 59개, Playwright E2E 6개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃, 안내 영상과 자막), lint·typecheck·build
+- ✅ 테스트: Vitest 96개, Playwright E2E 6개(전체 흐름, 초기화, 모바일/데스크톱 레이아웃, 안내 영상과 자막), lint·typecheck·build
 - ✅ 요청 메시지의 국가별 기본 번역과 언어 선택, 원문 보존. LIVE 일본어·프랑스어 번역 확인
 - ✅ 로컬 임시 두 역할 로그인과 실제 Supabase 쿠키 세션. 무인증·비당사자 번역 차단 확인
 - ⚠️ 한글 입력 조합 보존·수동 조합 복구는 E2E 확인. 실제 OS 입력기 자모 분리 원인은 추가 확인
@@ -37,17 +37,18 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
 | OpenAI 실시간 통역 | `features/translation/openai-provider.ts`, `/api/translation/session` | ✅ WebRTC `delta`, 한↔영 번역음과 저장 자막. 재현된 수량·금액 오류에 대한 경고와 정상 기간·금액의 비교를 확인. ⚠️ 번역 정확도, 실제 장치 청취, 다양한 환경의 지연 확인은 [수동 확인 절차](LIVE-INTERPRETATION.md) 참조 |
+| 화장품 전문 통역 | `translation/specialist-provider.ts`, `/api/translation/specialist/*` | 독립 Chromium 2세션의 LIVE 합성 음성으로 번역음 신호·재생·자막 저장·회의 종료·회의록 양측 승인 확인. 문장 번역 요청 2.8–3.3초. 종료·서비스 실패·긴 발화·용어집 경합 회귀 통과. ⚠️ 실제 사람의 청취와 전체 지연 평가는 남음 |
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
 
 ## 3. 추가 개발 필요 (⬜)
-- (2026-11-30 Claude Code, 브랜치 `feature/match-ready-profiles`) 신규 지침의 최소 입력·AI 자동 등록·항목별 검증·현재 구매 수요·양방향 매칭·운영 지표는 구현됨. **LIVE DB에 마이그레이션 `20261130200000_match_ready_profiles.sql` 적용 전에는 LIVE에서 사용 불가.** 남은 것: 검증 요청 이메일 알림, 수요 재확인 리마인더(cron), 재주선 횟수 한도 자동 적용(정책 값이 정해진 뒤), 제외 범위(견적·샘플·거래) 화면 비중 조정 여부는 사용자 결정.
+- (2026-11-30 Claude Code, 브랜치 `feature/match-ready-profiles`) 신규 지침의 최소 입력·AI 자동 등록·항목별 검증·현재 구매 수요·양방향 매칭·운영 지표는 구현됨. **2026-11-30 Claude Code 기록상 LIVE 마이그레이션 적용·기본 서비스 확인 및 배포됨.** 남은 것: 검증 요청 이메일 알림, 수요 재확인 리마인더(cron), 재주선 횟수 한도 자동 적용(정책 값이 정해진 뒤), 제외 범위(견적·샘플·거래) 화면 비중 조정 여부는 사용자 결정.
 2. 비밀번호 재설정, 회사 멤버 초대(`company_members`)
 3. 실시간 반영(Supabase Realtime)으로 폴링 대체
 4. 이메일 알림 수신 설정, 다이제스트
 5. 바이어 응답 보장/미팅 보장 운영 기능(실제 협력 약정 확보 후)
-6. ASR → 용어 인지 MT → 검증 → TTS 대안 파이프라인 및 A/B 지연·정확도 비교
+6. 전문 통역(ASR → 용어집 번역 → TTS)은 구현·배포됨. 빠른 모드와 실제 두 사람의 정확도·지연 비교는 남음
 7. 회의 중 실시간 거래조건 패널 자동 하이라이트, 통역 정정 자막 상대방 동기화
 8. 산업 확장(식품·패션·생활용품): `industry` 컬럼과 카테고리 설정 분리
 9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)

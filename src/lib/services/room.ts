@@ -54,8 +54,16 @@ export async function getMeetingGlossary(ctx: ServiceContext, { meetingId }: { m
   if (stored) return stored.terms;
   const [base, company, products] = await Promise.all([ctx.repos.glossary_terms.list(), ctx.repos.companies.get(m.companyId), ctx.repos.products.list({ companyId: m.companyId })]);
   const terms = buildMeetingGlossary(base, company, products.filter((p) => m.productIds.includes(p.id)));
-  await ctx.repos.meeting_glossaries.insert({ id: newId(), meetingId, terms, ...stamp(ctx) });
-  return terms;
+  try {
+    await ctx.repos.meeting_glossaries.insert({ id: newId(), meetingId, terms, ...stamp(ctx) });
+    return terms;
+  } catch (error) {
+    // Both listeners may initialize interpretation at once. The unique meeting_id
+    // constraint chooses the snapshot; use that winner instead of failing a session.
+    const winner = (await ctx.repos.meeting_glossaries.list({ meetingId }))[0];
+    if (winner) return winner.terms;
+    throw error;
+  }
 }
 
 // ── Transcripts + verification ─────────────────────────────
