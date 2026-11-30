@@ -26,7 +26,13 @@ export async function listMessages(ctx: ServiceContext, { meetingId }: { meeting
 }
 export async function sendMessage(ctx: ServiceContext, { meetingId, body }: { meetingId: string; body: string }) {
   const { a, m } = await meetingFor(ctx, meetingId, true);
-  return ctx.repos.meeting_messages.insert({ id: newId(), meetingId: m.id, senderRole: a.role, senderName: a.name, body, ...stamp(ctx) });
+  const saved = await ctx.repos.meeting_messages.insert({ id: newId(), meetingId: m.id, senderRole: a.role, senderName: a.name, body, ...stamp(ctx) });
+  // Outside the live call nobody is watching the chat: tell the other side (in-call chat stays quiet).
+  if (m.status !== "IN_PROGRESS") {
+    const to = a.role === "EXPORTER" ? { role: "BUYER" as const, id: m.buyerId } : { role: "EXPORTER" as const, id: m.companyId };
+    await notify(ctx, to, "DEAL_STAGE_CHANGED", { ko: "새 메시지", en: "New message" }, { ko: body.slice(0, 300), en: body.slice(0, 300) }, `/app/meetings/${m.id}`);
+  }
+  return saved;
 }
 
 // ── Consent ─────────────────────────────────────────────────

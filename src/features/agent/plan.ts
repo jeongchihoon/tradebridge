@@ -30,6 +30,8 @@ export interface AgentWorld {
   summary: MeetingSummary;
   terms: ExtractedTradeTerm[];
   segments: TranscriptSegment[];
+  /** Another meeting with this buyer is already requested/scheduled (a new request would be refused). */
+  hasOpenMeeting?: boolean;
 }
 
 /** One tool call from a planner. Args follow the tool schemas below. */
@@ -97,6 +99,7 @@ export function worldBrief(w: AgentWorld): string {
   lines.push(`EXPORTER: ${w.company.brandName} (${w.company.nameEn}). Certifications on profile: ${w.company.certifications.join(", ") || "none"}. Samples: ${w.company.sampleAvailable === false ? "not offered" : "offered"}.`);
   lines.push(`BUYER: ${w.buyer.companyName} (${w.buyer.country}, ${w.buyer.buyerType}). Language: ${w.buyer.language}. Accepting meetings: ${w.buyer.acceptingMeetings}.`);
   lines.push(`DEAL STAGE: ${w.deal?.stage ?? "none"}.`);
+  lines.push(`ANOTHER MEETING WITH THIS BUYER ALREADY REQUESTED/SCHEDULED: ${w.hasOpenMeeting ? "yes (do not propose a new one)" : "no"}.`);
   lines.push("PRODUCTS (id | name | price | MOQ | lead time | sample | certifications):");
   for (const p of w.products) {
     lines.push(`- ${p.id} | ${p.nameEn}${meetingProducts.includes(p) ? " [discussed]" : ""} | ${p.unitPrice != null ? `${p.unitPrice} ${p.currency}` : "no price set"}${p.priceNegotiable ? " (negotiable)" : ""} | MOQ ${p.moq} | ${p.leadTimeDays} days | ${p.sampleAvailable ? "sample ok" : "no sample"} | ${p.certifications.join(", ") || "-"} | incoterms ${p.tradeTerms.incoterms.join("/") || "-"}`);
@@ -133,7 +136,7 @@ const tool = (name: string, description: string, properties: Record<string, unkn
 
 export const AGENT_TOOLS = [
   tool("send_documents", "Share registered files (certificates, catalog, test reports, product documents) with the buyer. Use only keys from REGISTERED FILES. List documents the buyer asked for that are NOT registered in `missing` (the exporter will be reminded to upload them).",
-    { doc_keys: { type: "array", items: str }, missing: { type: "array", items: str, description: "Requested documents not in REGISTERED FILES, e.g. 'CPNP certificate'." }, message_en: str, message_ko: str },
+    { doc_keys: { type: "array", items: str }, missing: { type: "array", items: str, description: "Short names of requested documents not in REGISTERED FILES, e.g. 'CPNP', 'MSDS', 'COA', 'INCI' (no product names)." }, message_en: str, message_ko: str },
     ["doc_keys", "missing", "message_en", "message_ko"]),
   tool("send_quote", "Send a price offer for one product. unit_price null = use the registered price. Use only product ids from PRODUCTS.",
     { product_id: str, quantity: { type: ["integer", "null"] }, unit_price: { type: ["number", "null"] }, incoterm: { type: ["string", "null"], enum: ["EXW", "FOB", "CIF", "DDP", "DAP", "CFR", null] }, destination: { type: ["string", "null"] }, message_en: str, message_ko: str },
@@ -177,6 +180,12 @@ function base(w: AgentWorld, args: Record<string, unknown>) {
   };
 }
 
+/** "CPNP certificate/document for Cica Cream" → "CPNP". Unknown names are trimmed, not guessed. */
+export function shortDocName(raw: string): string {
+  for (const d of DOC_WORDS) if (d.re.test(raw)) return d.label === "catalog" ? "카탈로그" : d.label;
+  return raw.replace(/\s*(certificate|document|file|for .*)$/gi, "").trim().slice(0, 40) || raw.slice(0, 40);
+}
+
 /** Turns one tool call into zero or more suggestions, keeping only real files/products and sane values. */
 export function validateProposal(raw: RawProposal, w: AgentWorld): SuggestionDraft[] {
   const a = raw.args ?? {};
@@ -192,10 +201,11 @@ export function validateProposal(raw: RawProposal, w: AgentWorld): SuggestionDra
         out.push(make("SEND_DOCUMENTS", { ko: `등록된 ${names} 파일을 바이어에게 보낼까요?`, en: `Send ${names} to the buyer?` },
           { docKeys: docs.map((d) => d.key), fileNames: docs.map((d) => d.fileName), messageEn: s(a.message_en), messageKo: s(a.message_ko) }));
       }
-      const missing = arr(a.missing).slice(0, 5);
+      const missing = [...new Set(arr(a.missing).map(shortDocName))].slice(0, 5);
       if (missing.length) {
-        out.push(make("REMIND", { ko: `${missing.join(", ")} 파일을 올려 주세요`, en: `Upload ${missing.join(", ")}` },
-          { checklist: [`${missing.join(", ")} 파일 준비`, "우리 회사 > 제품 > 서류에 올리기", "올리시면 AI 비서가 바로 바이어에게 보내 드려요"], missing, dueDate: due(w.now, 3) }));
+        const names = missing.join("·");
+        out.push(make("REMIND", { ko: `${names} 파일을 올려 주세요`, en: `Upload ${missing.join(", ")}` },
+          { checklist: [`${names} 파일 준비`, "우리 회사 > 제품 > 서류에 올리기", "올리시면 AI 비서가 바로 바이어에게 보내 드려요"], missing, dueDate: due(w.now, 3) }));
       }
       return out;
     }
@@ -220,7 +230,7 @@ export function validateProposal(raw: RawProposal, w: AgentWorld): SuggestionDra
       return [make("SEND_MESSAGE", { ko: s(a.title_ko, 120) || "바이어에게 메시지를 보낼까요?", en: s(a.title_en, 120) || "Send a message to the buyer?" }, { messageEn: en, messageKo: s(a.message_ko) })];
     }
     case "propose_meeting": {
-      if (!w.buyer.acceptingMeetings) return [];
+      if (!w.buyer.acceptingMeetings || w.hasOpenMeeting) return [];
       const slots = meetingSlots(w.buyer, w.now);
       if (!slots.length) return [];
       const durationMin = [30, 45, 60].includes(Number(a.duration_min)) ? Number(a.duration_min) : 30;

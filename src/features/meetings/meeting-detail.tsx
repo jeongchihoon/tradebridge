@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
+import { MeetingMessagesCard } from "./messages-card";
 import { FEEDBACK_STATUSES, MeetingFeedbackCard } from "./feedback-card";
 import { PENDING_RESPONSE } from "./state-machine";
 import { RequestMessage } from "./request-message";
@@ -56,6 +57,7 @@ export function MeetingDetailView({ id }: { id: string }) {
               {m.declineReason && <p className="text-xs text-muted-foreground">{tx({ ko: "사유", en: "Reason" })}: {m.declineReason}</p>}
             </CardContent>
           </Card>
+          {m.status === "COMPLETED" && <MeetingMessagesCard meeting={m} />}
           {(m.status === "IN_PROGRESS" || m.status === "COMPLETED") && <PostMeetingPanels meeting={m} />}
           {myRole && FEEDBACK_STATUSES.includes(m.status) && <MeetingFeedbackCard m={m} myRole={myRole} />}
         </div>

@@ -6,6 +6,7 @@
  */
 import type { AgentSuggestion, QuotationRequest } from "@/types/domain";
 import { AppError } from "@/lib/errors";
+import { TERMINAL_STATUSES } from "@/features/meetings/state-machine";
 import { newId } from "@/lib/utils";
 import { collectDocs, dedupe, validateProposal, type AgentWorld, type Bi } from "@/features/agent/plan";
 import { audit, isAdmin, logUsage, notify, ownsCompany, requireActor, requireRole, stamp, type ServiceContext } from "./context";
@@ -13,7 +14,7 @@ import { advanceDeal, ensureDealForMeeting } from "./deals";
 import { requestMeeting } from "./meetings";
 import { respondQuote } from "./requests";
 
-async function buildWorld(ctx: ServiceContext, meetingId: string): Promise<AgentWorld | null> {
+export async function buildWorld(ctx: ServiceContext, meetingId: string): Promise<AgentWorld | null> {
   const meeting = await ctx.repos.meetings.get(meetingId);
   if (!meeting) throw new AppError("NOT_FOUND", "Meeting not found");
   const summary = (await ctx.repos.meeting_summaries.list({ meetingId }))[0];
@@ -27,10 +28,12 @@ async function buildWorld(ctx: ServiceContext, meetingId: string): Promise<Agent
     ctx.repos.deals.list({ companyId: meeting.companyId, buyerId: meeting.buyerId }),
   ]);
   if (!company || !buyer) return null;
+  const others = await ctx.repos.meetings.list({ companyId: meeting.companyId, buyerId: meeting.buyerId });
   return {
     now: ctx.now(), meeting, company, buyer, deal: deals.find((d) => d.stage !== "CLOSED") ?? null, products,
     docs: collectDocs(company, products), quotes, samples, tasks, summary, terms,
     segments: segments.sort((x, y) => x.offsetMs - y.offsetMs),
+    hasOpenMeeting: others.some((x) => x.id !== meeting.id && !TERMINAL_STATUSES.includes(x.status) && x.status !== "IN_PROGRESS"),
   };
 }
 
@@ -114,7 +117,10 @@ export async function actOnSuggestion(ctx: ServiceContext, input: { id: string; 
     return ctx.repos.agent_suggestions.update(s.id, { status: "DONE", payload, result });
   } catch (e) {
     const msg = e instanceof AppError ? e.message : "failed";
-    await ctx.repos.agent_suggestions.update(s.id, { status: "FAILED", payload, result: { ko: `보내지 못했어요: ${msg}`, en: `Could not send: ${msg}` } });
+    const ko = e instanceof AppError && e.code === "CONFLICT" && s.kind === "PROPOSE_MEETING"
+      ? "이 바이어와 이미 잡혀 있거나 요청한 미팅이 있어요. 그 미팅을 먼저 마치거나 취소해 주세요."
+      : `보내지 못했어요: ${msg}`;
+    await ctx.repos.agent_suggestions.update(s.id, { status: "FAILED", payload, result: { ko, en: `Could not send: ${msg}` } });
     throw e;
   }
 }

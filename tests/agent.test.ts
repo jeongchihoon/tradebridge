@@ -4,7 +4,7 @@ import * as agent from "@/lib/services/agent";
 import * as catalog from "@/lib/services/catalog";
 import * as room from "@/lib/services/room";
 import { ruleAgentPlanner } from "@/lib/providers/demo";
-import { collectDocs, dedupe, meetingSlots, validateProposal, type AgentWorld } from "@/features/agent/plan";
+import { collectDocs, dedupe, meetingSlots, shortDocName, validateProposal, type AgentWorld } from "@/features/agent/plan";
 import type { MeetingSummary, TranscriptSegment } from "@/types/domain";
 
 const cert = { name: "CPNP_certificate.pdf", size: 1000, mimeType: "application/pdf", url: "storage/cpnp.pdf" };
@@ -123,6 +123,13 @@ describe("post-meeting agent", () => {
     expect(exporterTasks.every((t) => /[가-힣]/.test(t))).toBe(true);
     expect((await w.repos.notifications.list({ recipientRole: "EXPORTER", type: "AGENT_SUGGESTIONS" })).length).toBe(1);
   });
+
+  it("a buyer reply after the meeting reaches the exporter as a notification", async () => {
+    const { w, m } = await finishedMeeting();
+    await room.sendMessage(w.buyer(), { meetingId: m.id, body: "Address: 100 Example St, Toronto" });
+    const n = await w.repos.notifications.list({ recipientRole: "EXPORTER", recipientId: m.companyId });
+    expect(n.some((x) => x.title.ko === "새 메시지" && x.link === `/app/meetings/${m.id}`)).toBe(true);
+  });
 });
 
 describe("agent validation (pure)", () => {
@@ -142,6 +149,22 @@ describe("agent validation (pure)", () => {
     expect(q.payload).toMatchObject({ unitPrice: null, priceSource: "MISSING" });
     const d = validateProposal({ tool: "create_task", args: { title_ko: "전성분표 확인하기" } }, world);
     expect(dedupe(d, [], ["전성분표 확인하기"])).toEqual([]);
+  });
+
+  it("keeps document reminders short and skips a new meeting when one is already open", async () => {
+    const { w, ex, m, product } = await finishedMeeting();
+    const s = w.store.read();
+    const company = s.companies.find((c) => c.id === ex.actor!.companyId)!;
+    const products = s.products.filter((p) => p.companyId === company.id);
+    const world: AgentWorld = {
+      now: NOW, meeting: { ...m, productIds: [product.id] }, company, buyer: s.buyers.find((b) => b.id === m.buyerId)!, deal: null, products,
+      docs: collectDocs(company, products), quotes: [], samples: [], tasks: [], summary: s.meeting_summaries[0], terms: [], segments: [],
+    };
+    expect(shortDocName("CPNP certificate/document for Cica Barrier Cream")).toBe("CPNP");
+    const [r] = validateProposal({ tool: "send_documents", args: { doc_keys: [], missing: ["MSDS for Cica Barrier Cream", "CPNP certificate"] } }, world);
+    expect(r.title.ko).toBe("MSDS·CPNP 파일을 올려 주세요");
+    expect(validateProposal({ tool: "propose_meeting", args: { duration_min: 30 } }, world)).toHaveLength(1);
+    expect(validateProposal({ tool: "propose_meeting", args: { duration_min: 30 } }, { ...world, hasOpenMeeting: true })).toEqual([]);
   });
 
   it("proposes meeting times inside the buyer's hours and Korean business hours, 2+ days ahead", () => {
