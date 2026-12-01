@@ -11,12 +11,14 @@
  * voice follows; speech generation never holds up the next utterance's translation.
  * Phantoms: fillers / invented "subtitle credit" lines and echoes of the counterpart device's own translated
  * voice (picked up by their mic) are dropped before translation.
- * The spoken language is detected per utterance, so either side may speak Korean or English.
+ * The recognizer listens for the other person's language only (their role's language), so noise never turns
+ * into invented sentences in the other language. Long translations are spoken sentence by sentence
+ * (same voice), which starts the voice sooner and keeps it steady.
  * Same TranslationProvider interface as the other providers (one instance = counterpart → me).
  */
 import { Emitter } from "@/features/video/types";
 import { interpretationDebug } from "@/features/video/interpretation-debug";
-import { isEchoOf, isLikelyPhantom, isLikelyVocabularyDump } from "./specialist-vocab";
+import { isEchoOf, isLikelyPhantom, isLikelyVocabularyDump, speechParts } from "./specialist-vocab";
 import type { StartOptions, TranslationEvents, TranslationProvider } from "./provider-types";
 
 const CALLS_URL = "https://api.openai.com/v1/realtime/calls";
@@ -101,7 +103,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     const signal = this.abort.signal;
     this.ev.emit("state", this.retries ? "RECONNECTING" : "CONNECTING");
     try {
-      const res = await fetch("/api/translation/specialist/session", { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId }) });
+      const res = await fetch("/api/translation/specialist/session", { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId, language: o.sourceLang }) });
       const json = await res.json().catch(() => null);
       interpretationDebug("translation", "specialist session", { status: res.status });
       if (!res.ok) throw new Error(json?.error?.message ?? `Interpretation session failed (${res.status})`);
@@ -173,6 +175,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
         const pending = this.translate(text);
         const spokenAt = this.spokenAt || Date.now();
+        this.spokenAt = 0;
         this.queue = this.queue.then(() => this.process(text, pending, spokenAt)).catch(() => undefined);
         break;
       }
@@ -254,11 +257,14 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       const seq = ++this.captionSeq;
       this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: first.sourceLang, source: text, translated: first.translation, final: true });
       if (!this.stopped && first.sourceLang !== o.targetLang && first.translation) {
-        const stream = this.startSpeech(first.translation, o.targetLang);
-        this.playback = this.playback.then(() => this.playSpeech(stream, seq)).catch(() => {
-          if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
-          interpretationDebug("translation", "specialist speech failed");
-        });
+        // All sentences are requested at once; they play one after another.
+        for (const part of speechParts(first.translation)) {
+          const stream = this.startSpeech(part, o.targetLang);
+          this.playback = this.playback.then(() => this.playSpeech(stream, seq)).catch(() => {
+            if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
+            interpretationDebug("translation", "specialist speech failed");
+          });
+        }
       }
       let out: Full;
       try { out = await pending.full; } catch { out = { ...first, correctedSource: text }; }

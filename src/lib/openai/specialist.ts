@@ -13,7 +13,12 @@ import { asrPromptFor, scrubUntranslated } from "@/features/translation/speciali
  * context sentence (OPENAI_SPECIALIST_ASR_PROMPT=context, default), which measurably helps in noise; the
  * glossary itself is applied only during translation. Events are conversation.item.input_audio_transcription.*.
  */
-export async function createSpecialistTranscriptionSecret(safetyId: string) {
+/**
+ * `language`: what the other person speaks (their role's language). Fixing it stops the recognizer from
+ * "hearing" invented Korean in an English speaker's noise (2026-12-01: "마침 좋은 시간에 연결된 것 같습니다",
+ * "Okay" → "오케이" from a buyer who spoke only English).
+ */
+export async function createSpecialistTranscriptionSecret(safetyId: string, language: "ko" | "en") {
   const asrPrompt = asrPromptFor(env.specialistAsrPrompt);
   const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
@@ -23,10 +28,9 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
         type: "transcription",
         audio: {
           input: {
-            // No fixed language: participants may speak Korean or English; the translator detects it.
             // Keep ASR independent from the translation glossary. A comma-separated
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
-            transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
+            transcription: { model: env.specialistTranscribeModel, language, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
             noise_reduction: { type: "near_field" },
             // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause
             // (a fixed 0.5 s pause cut "가격은 …" / "I know your …" in half in the 2026-12-01 meeting).
@@ -119,6 +123,12 @@ export async function translateUtterance(
   return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
 }
 
+/** Same voice and style for every sentence so the interpreter never sounds like a different person. */
+const VOICE_STYLE = {
+  ko: "자연스러운 한국어 비즈니스 대화처럼, 사람이 말하듯 편안하고 따뜻한 톤으로 말해 주세요. 기계처럼 끊지 말고 문장을 자연스럽게 이어서 말하고, 숫자와 제품명은 또렷하게 발음하세요.",
+  en: "Speak like a friendly, natural business interpreter in a real conversation: warm, relaxed, smooth pacing, not robotic. Pronounce numbers and product names clearly.",
+} as const;
+
 /** Raw 24 kHz 16-bit mono PCM, streamed as it is generated so playback can start on the first chunk. */
 export async function synthesizeSpeech(text: string, lang: "ko" | "en") {
   const res = await fetch("https://api.openai.com/v1/audio/speech", {
@@ -126,7 +136,7 @@ export async function synthesizeSpeech(text: string, lang: "ko" | "en") {
     headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: env.ttsModel, voice: env.ttsVoice, input: text.slice(0, 1500), response_format: "pcm",
-      instructions: lang === "ko" ? "차분하고 또렷한 비즈니스 통역사 말투로, 숫자와 제품명을 정확하게 읽어 주세요." : "Speak clearly and calmly like a professional business interpreter; pronounce numbers and product names precisely.",
+      instructions: VOICE_STYLE[lang],
     }),
   });
   if (!res.ok || !res.body) throw new AppError("UPSTREAM", `Speech synthesis failed (${res.status})`);

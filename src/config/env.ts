@@ -30,7 +30,8 @@ export const env = {
   get specialistAsrPrompt() { return process.env.OPENAI_SPECIALIST_ASR_PROMPT || "context"; },
   get specialistModel() { return process.env.OPENAI_SPECIALIST_MODEL || "gpt-5.4-mini"; },
   get ttsModel() { return process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts"; },
-  get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "alloy"; },
+  /** marin (default) or cedar sound most natural; alloy sounded robotic in meetings. */
+  get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "marin"; },
   get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },

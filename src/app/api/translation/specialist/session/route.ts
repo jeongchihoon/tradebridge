@@ -10,10 +10,10 @@ export const dynamic = "force-dynamic";
 /** Short-lived client secret for a realtime TRANSCRIPTION session (specialist mode). */
 export async function POST(req: Request) {
   return handle(async () => {
-    const { meetingId } = z.object({ meetingId: z.string().min(1) }).parse(await req.json().catch(() => ({})));
+    const { meetingId, language } = z.object({ meetingId: z.string().min(1), language: z.enum(["ko", "en"]).default("en") }).parse(await req.json().catch(() => ({})));
     const { ctx, m, safetyId } = await interpretingGate(meetingId);
     await enforceDailyCap(ctx, "TRANSLATION_SESSION", env.translationDailyCap);
-    const secret = await createSpecialistTranscriptionSecret(safetyId);
+    const secret = await createSpecialistTranscriptionSecret(safetyId, language);
     await logUsage(ctx, "TRANSLATION_SESSION", "OPENAI", m.id);
     return secret;
   });

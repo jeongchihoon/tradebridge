@@ -137,3 +137,18 @@ export function isEchoOf(text: string, recent: string[]): boolean {
   }
   return false;
 }
+
+/**
+ * Splits a translation into sentences for speech (each one its own request, same voice). Short pieces are
+ * joined so the voice does not pause after every few words. Long text in one request drifted in voice.
+ */
+export function speechParts(text: string, min = 30): string[] {
+  const parts = text.split(/(?<=[.!?。？！])\s+/).map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const p of parts) {
+    if (out.length && out[out.length - 1].length < min) out[out.length - 1] += ` ${p}`;
+    else out.push(p);
+  }
+  if (out.length > 1 && out[out.length - 1].length < min) out[out.length - 2] += ` ${out.pop()}`;
+  return out.length ? out : [text];
+}

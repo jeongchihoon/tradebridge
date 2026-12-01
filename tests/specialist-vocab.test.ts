@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf } from "@/features/translation/specialist-vocab";
+import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf, speechParts } from "@/features/translation/specialist-vocab";
 
 const glossary = [
   { ko: "병풀", en: "Centella Asiatica", aliases: ["시카"], category: "INGREDIENT" as const, avoid: ["disease grass"] },
@@ -64,5 +64,18 @@ describe("lone breath words", () => {
   it("drops a lone 'You' but keeps real sentences", () => {
     expect(isLikelyPhantom("You")).toBe(true);
     expect(isLikelyPhantom("You can ship it.")).toBe(false);
+  });
+});
+
+describe("speech parts", () => {
+  it("speaks long translations sentence by sentence, joining short ones", () => {
+    const t = "When we export, the minimum order quantity is 1,000 units. So 100 units would be difficult. OK? Please match at least 1,000 units so we can ship.";
+    expect(speechParts(t)).toEqual([
+      "When we export, the minimum order quantity is 1,000 units.",
+      "So 100 units would be difficult.",
+      "OK? Please match at least 1,000 units so we can ship.",
+    ]);
+    expect(speechParts("Yes, hello.")).toEqual(["Yes, hello."]);
+    expect(speechParts("네. 좋습니다.")).toEqual(["네. 좋습니다."]);
   });
 });
