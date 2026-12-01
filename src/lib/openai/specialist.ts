@@ -14,11 +14,12 @@ import { asrPromptFor, scrubUntranslated } from "@/features/translation/speciali
  * glossary itself is applied only during translation. Events are conversation.item.input_audio_transcription.*.
  */
 /**
- * `language`: what the other person speaks (their role's language). Fixing it stops the recognizer from
- * "hearing" invented Korean in an English speaker's noise (2026-12-01: "마침 좋은 시간에 연결된 것 같습니다",
- * "Okay" → "오케이" from a buyer who spoke only English).
+ * The recognizer detects the language itself. Forcing it (tried 2026-12-01) made it rewrite the OTHER person's
+ * voice leaking into this mic as an invented sentence in the forced language ("We're looking for your product"
+ * → "이 제품의 주요 성분은 무엇인가요?"). Lines in the wrong language for this speaker are dropped on the
+ * client instead (`isOtherLanguage`), which removes that leak and keeps what the person really said.
  */
-export async function createSpecialistTranscriptionSecret(safetyId: string, language: "ko" | "en") {
+export async function createSpecialistTranscriptionSecret(safetyId: string) {
   const asrPrompt = asrPromptFor(env.specialistAsrPrompt);
   const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
@@ -30,7 +31,7 @@ export async function createSpecialistTranscriptionSecret(safetyId: string, lang
           input: {
             // Keep ASR independent from the translation glossary. A comma-separated
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
-            transcription: { model: env.specialistTranscribeModel, language, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
+            transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
             noise_reduction: { type: "near_field" },
             // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause
             // (a fixed 0.5 s pause cut "가격은 …" / "I know your …" in half in the 2026-12-01 meeting).

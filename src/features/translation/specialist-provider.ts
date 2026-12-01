@@ -11,14 +11,13 @@
  * voice follows; speech generation never holds up the next utterance's translation.
  * Phantoms: fillers / invented "subtitle credit" lines and echoes of the counterpart device's own translated
  * voice (picked up by their mic) are dropped before translation.
- * The recognizer listens for the other person's language only (their role's language), so noise never turns
- * into invented sentences in the other language. Long translations are spoken sentence by sentence
- * (same voice), which starts the voice sooner and keeps it steady.
+ * Lines in the wrong language for this speaker (the other person's voice leaking into this mic, or a guess) are
+ * dropped. Long translations are spoken in short pieces (same voice), which starts the voice sooner.
  * Same TranslationProvider interface as the other providers (one instance = counterpart → me).
  */
 import { Emitter } from "@/features/video/types";
 import { interpretationDebug } from "@/features/video/interpretation-debug";
-import { isEchoOf, isLikelyPhantom, isLikelyVocabularyDump, speechParts } from "./specialist-vocab";
+import { isEchoOf, isLikelyPhantom, isLikelyVocabularyDump, isOtherLanguage, speechParts } from "./specialist-vocab";
 import type { StartOptions, TranslationEvents, TranslationProvider } from "./provider-types";
 
 const CALLS_URL = "https://api.openai.com/v1/realtime/calls";
@@ -113,7 +112,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     const signal = this.abort.signal;
     this.ev.emit("state", this.retries ? "RECONNECTING" : "CONNECTING");
     try {
-      const res = await fetch("/api/translation/specialist/session", { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId, language: o.sourceLang }) });
+      const res = await fetch("/api/translation/specialist/session", { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId }) });
       const json = await res.json().catch(() => null);
       interpretationDebug("translation", "specialist session", { status: res.status });
       if (!res.ok) throw new Error(json?.error?.message ?? `Interpretation session failed (${res.status})`);
@@ -162,7 +161,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
           if (this.discardCurrentUtterance) return;
           // Show what is being heard right away (translation follows when the speaker pauses).
           const heard = this.partial.trim();
-          if (heard.length >= 2 && !isLikelyPhantom(heard) && !this.isEcho(heard) && this.opts) {
+          if (heard.length >= 2 && !isLikelyPhantom(heard) && !this.isEcho(heard) && this.opts && !isOtherLanguage(heard, this.opts.sourceLang)) {
             this.captionSeq++;
             this.ev.emit("caption", { speakerRole: this.opts.speakerRole, sourceLang: this.opts.sourceLang, source: heard, translated: "", final: false });
           }
@@ -171,7 +170,8 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       case "conversation.item.input_audio_transcription.completed": {
         const text = typeof ev.transcript === "string" ? ev.transcript.trim() : this.partial.trim();
         this.partial = "";
-        const discard = this.discardCurrentUtterance || isLikelyVocabularyDump(text) || isLikelyPhantom(text) || this.isEcho(text);
+        const discard = this.discardCurrentUtterance || isLikelyVocabularyDump(text) || isLikelyPhantom(text) || this.isEcho(text)
+          || (!!this.opts && isOtherLanguage(text, this.opts.sourceLang));
         this.discardCurrentUtterance = false;
         if (discard) {
           this.ev.emit("caption", null);

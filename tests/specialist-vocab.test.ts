@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf, speechParts } from "@/features/translation/specialist-vocab";
+import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf, speechParts, isOtherLanguage } from "@/features/translation/specialist-vocab";
 
 const glossary = [
   { ko: "병풀", en: "Centella Asiatica", aliases: ["시카"], category: "INGREDIENT" as const, avoid: ["disease grass"] },
@@ -24,7 +24,7 @@ describe("specialist vocabulary", () => {
 
 describe("recognizer context hint", () => {
   it("is one plain sentence, not a word list, and can be switched off", () => {
-    expect(asrPromptFor(undefined)).toBe(ASR_CONTEXT_PROMPT);
+    expect(asrPromptFor(undefined)).toBeUndefined();
     expect(asrPromptFor("context")).toBe(ASR_CONTEXT_PROMPT);
     expect(asrPromptFor("none")).toBeUndefined();
     expect(ASR_CONTEXT_PROMPT.split(",").length).toBeLessThanOrEqual(4);
@@ -77,5 +77,23 @@ describe("speech parts", () => {
     ]);
     expect(speechParts("Yes, hello.")).toEqual(["Yes, hello."]);
     expect(speechParts("네. 좋습니다.")).toEqual(["네. 좋습니다."]);
+  });
+});
+
+describe("wrong-language lines (other person's voice leaking in)", () => {
+  it("drops lines that are not in this speaker's language (real lines from 2026-12-01)", () => {
+    // Buyer (English) track: the recognizer produced Korean nobody said.
+    expect(isOtherLanguage("마침 좋은 시간에 연결된 것 같습니다.", "en")).toBe(true);
+    expect(isOtherLanguage("오케이", "en")).toBe(true);
+    // Exporter (Korean) track: the buyer's English leaked into the exporter's mic.
+    expect(isOtherLanguage("We're looking for your product.", "ko")).toBe(true);
+  });
+  it("keeps real speech, including Korean with trade abbreviations and brand names", () => {
+    expect(isOtherLanguage("최소 주문 수량이 천 개입니다.", "ko")).toBe(false);
+    expect(isOtherLanguage("MOQ는 1,000개이고 FOB 부산 기준입니다.", "ko")).toBe(false);
+    expect(isOtherLanguage("닥터지 토너가 Olive Young에서 제일 잘 나가요.", "ko")).toBe(false);
+    expect(isOtherLanguage("Can you send me 100 soothing toners?", "en")).toBe(false);
+    expect(isOtherLanguage("Is Dr.G 토너 available?", "en")).toBe(false);
+    expect(isOtherLanguage("네", "ko")).toBe(false);
   });
 });

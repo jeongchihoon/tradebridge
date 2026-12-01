@@ -81,9 +81,27 @@ export function buildGlossaryText(glossary: Term[], maxLines = 160): string {
 export const ASR_CONTEXT_PROMPT =
   "This is a business meeting between a Korean cosmetics brand and an overseas buyer. They speak Korean or English about skincare products, ingredients, prices, MOQ and shipping terms.";
 
-/** OPENAI_SPECIALIST_ASR_PROMPT: "context" (default) sends the sentence above; "none" sends no hint. */
+/**
+ * OPENAI_SPECIALIST_ASR_PROMPT: "none" (default) sends no hint; "context" sends the sentence above.
+ * Default changed 2026-12-01: in real meetings the hint made the recognizer invent whole cosmetics sentences
+ * during silence ("이 보습 크림은 천연 성분으로 만들어졌습니다"). A wrong word is fixable in translation;
+ * an invented sentence is not.
+ */
 export function asrPromptFor(mode: string | undefined): string | undefined {
-  return mode === "none" ? undefined : ASR_CONTEXT_PROMPT;
+  return mode === "context" ? ASR_CONTEXT_PROMPT : undefined;
+}
+
+/**
+ * True when a recognized line is clearly in the other language than this speaker uses (Korean exporter ↔
+ * English buyer). Such a line is the other person's voice leaking into this mic, or the recognizer guessing;
+ * either way it was not said by this speaker. Mixed lines (Korean with MOQ, FOB, brand names) are kept.
+ */
+export function isOtherLanguage(text: string, expected: "ko" | "en"): boolean {
+  const hangul = (text.match(/[\uAC00-\uD7A3\u3130-\u318F]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (hangul + latin < 2) return false;
+  const koShare = hangul / (hangul + latin / 2.5); // ~2.5 Latin letters ≈ one Hangul syllable
+  return expected === "en" ? koShare > 0.5 : koShare < 0.2;
 }
 
 /**
