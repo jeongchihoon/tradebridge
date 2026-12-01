@@ -1,12 +1,13 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { CalendarCheck, CalendarX, Check, Clock, Plus, ShieldCheck, Trash2, Video, X } from "lucide-react";
+import { CalendarCheck, CalendarX, Check, ChevronDown, Clock, Plus, ShieldCheck, Trash2, UserX, Video, X } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea } from "@/components/ui/primitives";
-import { Dialog, DialogContent, DialogTrigger, Switch } from "@/components/ui/overlay";
+import { countryName } from "@/config/catalog";
+import { Dialog, DialogContent, DialogTrigger, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
+import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
 import { MeetingMessagesCard } from "./messages-card";
@@ -30,54 +31,124 @@ export function MeetingDetailView({ id }: { id: string }) {
   const buyer = buyers.data?.find((b) => b.id === m.buyerId);
   const myRole: Role | null = actor!.role === "ADMIN" ? null : actor!.role;
   const counterpart = myRole === "EXPORTER" ? buyer?.companyName : myRole === "BUYER" ? company?.brandName : `${company?.brandName} × ${buyer?.companyName}`;
-  const lastProposer = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
-  const iAmReceiver = !!myRole && myRole !== lastProposer && PENDING_RESPONSE.includes(m.status);
   const meetingProducts = (products.data ?? []).filter((p) => m.productIds.includes(p.id));
+  const pending = PENDING_RESPONSE.includes(m.status) || m.status === "ACCEPTED";
+  const after = m.status === "IN_PROGRESS" || m.status === "COMPLETED";
+  const when = m.scheduledAt ?? m.proposals.at(-1)?.startsAt;
 
   return (
-    <div>
-      <PageHeader title={counterpart ?? "…"}
-        actions={<><DemoBadge show={m.isDemo} /><MeetingStatusBadge status={m.status} /><Actions m={m} myRole={myRole} /></>} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader><CardTitle>{tx({ ko: "일정", en: "Schedule" })}</CardTitle></CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              {m.scheduledAt && <p className="flex items-center gap-2 font-medium"><CalendarCheck className="size-4 text-success" />{f.dt(m.scheduledAt)} · {tx({ ko: `${m.durationMin}분`, en: `${m.durationMin} min`, ja: `${m.durationMin}分` })} {m.status === "ACCEPTED" && <Badge tone="warning">{tx({ ko: "확정 대기", en: "Awaiting confirmation" })}</Badge>}</p>}
-              {PENDING_RESPONSE.includes(m.status) && <p className="flex items-center gap-2 text-xs text-warning"><Clock className="size-3.5" />{tx({ ko: "응답 기한", en: "Respond by" })} {f.dt(m.respondBy)}</p>}
-              <ul className="divide-y rounded-md border">
-                {m.proposals.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span>{f.dt(p.startsAt)} · {tx({ ko: `${p.durationMin}분`, en: `${p.durationMin} min`, ja: `${p.durationMin}分` })} <span className="text-xs text-muted-foreground">(<RoleName role={p.proposedBy} />{tx({ ko: " 제안", en: " proposed", ja: "が提案" })})</span></span>
-                    {iAmReceiver && p.proposedBy === lastProposer && <AcceptButton m={m} proposalId={p.id} startsAt={p.startsAt} />}
-                    {m.scheduledAt === p.startsAt && !PENDING_RESPONSE.includes(m.status) && <Badge tone="success">{tx({ ko: "선택됨", en: "Selected" })}</Badge>}
-                  </li>
-                ))}
-              </ul>
-              {m.declineReason && <p className="text-xs text-muted-foreground">{tx({ ko: "사유", en: "Reason" })}: {m.declineReason}</p>}
-            </CardContent>
-          </Card>
-          {m.status === "COMPLETED" && <MeetingMessagesCard meeting={m} />}
-          {(m.status === "IN_PROGRESS" || m.status === "COMPLETED") && <PostMeetingPanels meeting={m} />}
-          {myRole && FEEDBACK_STATUSES.includes(m.status) && <MeetingFeedbackCard m={m} myRole={myRole} />}
+    <div className="mx-auto max-w-6xl">
+      {/* Who, when, state — and the one thing to do now */}
+      <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="truncate text-[22px] font-semibold tracking-tight">{counterpart ?? "…"}</h1>
+            <MeetingStatusBadge status={m.status} /><DemoBadge show={m.isDemo} />
+          </div>
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+            <CalendarCheck className="size-4" aria-hidden />
+            <span className="whitespace-nowrap">{when ? f.dt(when) : "-"}{m.scheduledAt ? "" : ` (${tx({ ko: "제안", en: "proposed", ja: "候補" })})`}</span>
+            <span className="whitespace-nowrap">· {tx({ ko: `${m.durationMin}분`, en: `${m.durationMin} min`, ja: `${m.durationMin}分` })}</span>
+            {meetingProducts.length > 0 && <span className="truncate">· {meetingProducts.map((p) => p.nameEn).join(", ")}</span>}
+          </p>
         </div>
-        <div className="space-y-6">
-          <Card>
-            <CardHeader><CardTitle>{tx({ ko: "요청 내용", en: "Request" })}</CardTitle></CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <RequestMessage key={m.id} meeting={m} />
-              <div className="space-y-1">{meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block text-xs text-accent hover:underline">{p.nameEn}</Link>)}</div>
-              <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested", ja: "依頼日時" })}: {f.dt(m.createdAt)} · <RoleName role={m.requestedBy} /></p>
-              {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
-                <p className="text-xs">{tx({ ko: "참석", en: "Attendance" })}: <RoleName role="EXPORTER" /> {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"} · <RoleName role="BUYER" /> {m.attendance.buyer == null ? tx({ ko: "미확인", en: "unconfirmed" }) : m.attendance.buyer ? "✓" : "✗"}</p>
-              )}
-            </CardContent>
+        <div className="flex shrink-0 flex-wrap items-center gap-2"><Actions m={m} myRole={myRole} /></div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          {pending && <TimesCard m={m} myRole={myRole} />}
+          {after ? (
+            <Tabs defaultValue="notes">
+              <TabsList className="mb-4">
+                <TabsTrigger value="notes">{tx({ ko: "회의록", en: "Notes" })}</TabsTrigger>
+                {m.status === "COMPLETED" && <TabsTrigger value="messages">{tx({ ko: "메시지", en: "Messages" })}</TabsTrigger>}
+                <TabsTrigger value="request">{tx({ ko: "요청 내용", en: "Request" })}</TabsTrigger>
+                {myRole && FEEDBACK_STATUSES.includes(m.status) && <TabsTrigger value="feedback">{tx({ ko: "미팅 평가", en: "Feedback" })}</TabsTrigger>}
+              </TabsList>
+              <TabsContent value="notes"><PostMeetingPanels meeting={m} /></TabsContent>
+              {m.status === "COMPLETED" && <TabsContent value="messages"><MeetingMessagesCard meeting={m} /></TabsContent>}
+              <TabsContent value="request"><RequestCard m={m} /></TabsContent>
+              {myRole && FEEDBACK_STATUSES.includes(m.status) && <TabsContent value="feedback"><MeetingFeedbackCard m={m} myRole={myRole} /></TabsContent>}
+            </Tabs>
+          ) : (
+            <>
+              <RequestCard m={m} />
+              {myRole && FEEDBACK_STATUSES.includes(m.status) && <MeetingFeedbackCard m={m} myRole={myRole} />}
+            </>
+          )}
+        </div>
+
+        <aside className="space-y-6">
+          <Card className="divide-y">
+            <Info label={tx({ ko: "상대", en: "With" })}>{counterpart ?? "-"}</Info>
+            {myRole === "EXPORTER" && buyer && <Info label={tx({ ko: "국가", en: "Country" })}>{countryName(buyer.country, f.locale)}</Info>}
+            <Info label={tx({ ko: "일시", en: "When" })}>{when ? f.dt(when) : "-"}</Info>
+            <Info label={tx({ ko: "길이", en: "Length", ja: "所要時間" })}>{tx({ ko: `${m.durationMin}분`, en: `${m.durationMin} min`, ja: `${m.durationMin}分` })}</Info>
+            {meetingProducts.length > 0 && (
+              <Info label={tx({ ko: "제품", en: "Products" })}>
+                {meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block truncate text-accent hover:underline">{p.nameEn}</Link>)}
+              </Info>
+            )}
+            <Info label={tx({ ko: "요청", en: "Requested", ja: "依頼日時" })}><span>{f.dt(m.createdAt)}</span><span className="block text-muted-foreground"><RoleName role={m.requestedBy} /></span></Info>
+            {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
+              <Info label={tx({ ko: "참석", en: "Attendance" })}>
+                <span className="block"><RoleName role="EXPORTER" /> {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"}</span>
+                <span className="block"><RoleName role="BUYER" /> {m.attendance.buyer == null ? tx({ ko: "미확인", en: "unconfirmed" }) : m.attendance.buyer ? "✓" : "✗"}</span>
+              </Info>
+            )}
+            {m.declineReason && <Info label={tx({ ko: "사유", en: "Reason" })}>{m.declineReason}</Info>}
           </Card>
           {myRole && ["ACCEPTED", "SCHEDULED", "IN_PROGRESS", "COMPLETED"].includes(m.status) && <ConsentCard m={m} myRole={myRole} />}
           {(m.status === "EXPIRED" || m.status === "DECLINED") && (actor!.role === "ADMIN" || myRole === "EXPORTER") && <Replacements m={m} />}
-        </div>
+        </aside>
       </div>
     </div>
+  );
+}
+
+function Info({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3 px-4 py-3 text-sm">
+      <span className="w-16 shrink-0 text-muted-foreground">{label}</span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+/** Proposed times; the receiver picks one here. */
+function TimesCard({ m, myRole }: { m: Meeting; myRole: Role | null }) {
+  const tx = useTx();
+  const f = useFmt();
+  const lastProposer = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
+  const iAmReceiver = !!myRole && myRole !== lastProposer && PENDING_RESPONSE.includes(m.status);
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
+        <h2 className="text-[15px] font-semibold">{iAmReceiver ? tx({ ko: "시간을 골라 주세요", en: "Pick a time", ja: "時間を選んでください" }) : tx({ ko: "제안한 시간", en: "Proposed times", ja: "候補の日時" })}</h2>
+        {PENDING_RESPONSE.includes(m.status) && <span className="flex items-center gap-1.5 text-sm text-warning"><Clock className="size-4" />{tx({ ko: "응답 기한", en: "Respond by" })} {f.dt(m.respondBy)}</span>}
+      </div>
+      <ul className="divide-y">
+        {m.proposals.map((p) => (
+          <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3">
+            <span className="text-[15px]">{f.dt(p.startsAt)} <span className="text-sm text-muted-foreground">· {tx({ ko: `${p.durationMin}분`, en: `${p.durationMin} min`, ja: `${p.durationMin}分` })} · <RoleName role={p.proposedBy} />{tx({ ko: " 제안", en: " proposed", ja: "が提案" })}</span></span>
+            {iAmReceiver && p.proposedBy === lastProposer && <AcceptButton m={m} proposalId={p.id} startsAt={p.startsAt} />}
+            {m.scheduledAt === p.startsAt && !PENDING_RESPONSE.includes(m.status) && <Badge tone="success">{tx({ ko: "선택됨", en: "Selected" })}</Badge>}
+          </li>
+        ))}
+      </ul>
+      {m.status === "ACCEPTED" && <p className="border-t bg-warning-soft px-5 py-2.5 text-sm text-warning">{tx({ ko: "일정 확정을 기다리고 있어요", en: "Waiting for the schedule to be confirmed", ja: "日程の確定を待っています" })}</p>}
+    </Card>
+  );
+}
+
+function RequestCard({ m }: { m: Meeting }) {
+  const tx = useTx();
+  return (
+    <Card className="overflow-hidden">
+      <h2 className="border-b px-5 py-3.5 text-[15px] font-semibold">{tx({ ko: "요청 내용", en: "Request" })}</h2>
+      <div className="px-5 py-4 text-[15px]"><RequestMessage key={m.id} meeting={m} /></div>
+    </Card>
   );
 }
 
@@ -95,22 +166,22 @@ function Actions({ m, myRole }: { m: Meeting; myRole: Role | null }) {
   const lastProposer = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
   const receiver = !!myRole && myRole !== lastProposer && PENDING_RESPONSE.includes(m.status);
   const scheduledPast = m.scheduledAt ? new Date(m.scheduledAt).getTime() + m.durationMin * 60_000 < now : false;
+  const canCancel = ["REQUESTED", "RESCHEDULE_REQUESTED", "ACCEPTED", "SCHEDULED"].includes(m.status) && (myRole === lastProposer || ["ACCEPTED", "SCHEDULED"].includes(m.status) || !myRole);
+  // Order: quiet actions first, the one main action last (rightmost).
   return (
     <>
-      {receiver && <ReasonDialog label={tx({ ko: "거절", en: "Decline" })} icon={<X />} onSubmit={(reason) => act.mutate({ id: m.id, action: "decline", reason })} />}
-      {myRole && (receiver || ["ACCEPTED", "SCHEDULED"].includes(m.status)) && <ProposeDialog m={m} />}
-      {m.status === "ACCEPTED" && <Button size="sm" onClick={() => act.mutate({ id: m.id, action: "confirm" })} data-testid="confirm-schedule"><CalendarCheck />{tx({ ko: "일정 확정", en: "Confirm schedule" })}</Button>}
-      {myRole && (m.status === "SCHEDULED" || m.status === "IN_PROGRESS") && <Button size="sm" asChild data-testid="join-room"><Link href={`/app/meetings/${m.id}/room`}><Video />{tx({ ko: "화상회의 입장", en: "Join video call" })}</Link></Button>}
-      {m.status === "IN_PROGRESS" && <Button size="sm" variant="outline" onClick={() => act.mutate({ id: m.id, action: "complete" })}>{tx({ ko: "미팅 완료 처리", en: "Mark completed" })}</Button>}
+      {canCancel && <ReasonDialog label={tx({ ko: "미팅 취소", en: "Cancel meeting" })} icon={<CalendarX />} variant="ghost" onSubmit={(reason) => act.mutate({ id: m.id, action: "cancel", reason })} />}
       {m.status === "SCHEDULED" && (scheduledPast || !myRole) && (
-        <Button size="sm" variant="outline" onClick={() => {
+        <Button size="sm" variant="ghost" onClick={() => {
           const party = myRole ? (myRole === "EXPORTER" ? "BUYER" : "EXPORTER") : (window.prompt("No-show party: EXPORTER or BUYER", "BUYER")?.toUpperCase() as "EXPORTER" | "BUYER" | undefined);
           if (party === "EXPORTER" || party === "BUYER") act.mutate({ id: m.id, action: "noShow", noShowParty: party });
-        }}>{tx({ ko: "노쇼 보고", en: "Report no-show" })}</Button>
+        }}><UserX />{tx({ ko: "노쇼 보고", en: "Report no-show" })}</Button>
       )}
-      {["REQUESTED", "RESCHEDULE_REQUESTED", "ACCEPTED", "SCHEDULED"].includes(m.status) && (myRole === lastProposer || ["ACCEPTED", "SCHEDULED"].includes(m.status) || !myRole) && (
-        <ReasonDialog label={tx({ ko: "미팅 취소", en: "Cancel meeting" })} icon={<CalendarX />} variant="ghost" onSubmit={(reason) => act.mutate({ id: m.id, action: "cancel", reason })} />
-      )}
+      {receiver && <ReasonDialog label={tx({ ko: "거절", en: "Decline" })} icon={<X />} onSubmit={(reason) => act.mutate({ id: m.id, action: "decline", reason })} />}
+      {myRole && (receiver || ["ACCEPTED", "SCHEDULED"].includes(m.status)) && <ProposeDialog m={m} />}
+      {m.status === "IN_PROGRESS" && <Button size="sm" variant="outline" onClick={() => act.mutate({ id: m.id, action: "complete" })}>{tx({ ko: "미팅 완료 처리", en: "Mark completed" })}</Button>}
+      {m.status === "ACCEPTED" && <Button onClick={() => act.mutate({ id: m.id, action: "confirm" })} data-testid="confirm-schedule"><CalendarCheck />{tx({ ko: "일정 확정", en: "Confirm schedule" })}</Button>}
+      {myRole && (m.status === "SCHEDULED" || m.status === "IN_PROGRESS") && <Button asChild data-testid="join-room"><Link href={`/app/meetings/${m.id}/room`}><Video />{tx({ ko: "화상회의 입장", en: "Join video call" })}</Link></Button>}
     </>
   );
 }
@@ -163,28 +234,56 @@ export function ConsentCard({ m, myRole }: { m: Meeting; myRole: Role }) {
   return <ConsentForm key={mine?.updatedAt ?? "none"} m={m} mine={mine} other={other} onSave={(v) => set.mutate({ meetingId: m.id, ...v })} onSimulate={config.mode === "demo" ? () => sim.mutate({ meetingId: m.id }) : undefined} />;
 }
 
+/**
+ * Consent for AI interpreting, stored captions and AI notes. Needed because meeting audio is processed by an
+ * external AI service and captions are kept. One tap agrees to all three; "항목별로 고르기" sets them one by one.
+ */
 function ConsentForm({ mine, other, onSave, onSimulate }: { m: Meeting; mine?: MeetingConsent; other?: MeetingConsent; onSave: (v: { transcription: boolean; storeTranscript: boolean; aiSummary: boolean }) => void; onSimulate?: () => void }) {
   const tx = useTx();
   const [v, setV] = React.useState({ transcription: mine?.transcription ?? false, storeTranscript: mine?.storeTranscript ?? false, aiSummary: mine?.aiSummary ?? false });
+  const [detail, setDetail] = React.useState(false);
   const items = [
     { k: "transcription" as const, l: tx({ ko: "음성 인식·자막·AI 통역 처리", en: "Speech recognition, subtitles & AI interpretation" }) },
     { k: "storeTranscript" as const, l: tx({ ko: "자막(텍스트) 저장", en: "Store transcript text" }) },
     { k: "aiSummary" as const, l: tx({ ko: "AI 회의록 생성", en: "Generate AI meeting notes" }) },
   ];
+  const all = (c?: MeetingConsent) => !!c && c.transcription && c.storeTranscript && c.aiSummary;
+  const some = (c?: MeetingConsent) => !!c && (c.transcription || c.storeTranscript || c.aiSummary);
+  const state = (c?: MeetingConsent) => (all(c) ? tx({ ko: "동의함", en: "Agreed", ja: "同意済み" }) : some(c) ? tx({ ko: "일부 동의", en: "Partly", ja: "一部同意" }) : tx({ ko: "아직", en: "Not yet", ja: "未回答" }));
   return (
-    <Card data-testid="consent-card">
-      <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="size-4" />{tx({ ko: "회의 처리 동의", en: "Processing consent" })}</CardTitle></CardHeader>
-      <CardContent className="space-y-3 text-sm">
-        <p className="text-xs text-muted-foreground">{tx({ ko: "양측이 모두 동의해야 통역·자막·회의록이 활성화됩니다. 음성·영상 녹화 파일은 저장하지 않습니다.", en: "Interpretation, transcripts and notes require BOTH parties' consent. Audio/video recordings are never stored." })}</p>
-        {items.map((i) => <label key={i.k} className="flex items-center justify-between gap-2"><span>{i.l}</span><Switch checked={v[i.k]} onCheckedChange={(c) => setV({ ...v, [i.k]: c })} aria-label={i.l} /></label>)}
-        <Button size="sm" className="w-full" onClick={() => onSave(v)} data-testid="save-consent">{tx({ ko: "동의 저장", en: "Save consent" })}</Button>
-        <div className="rounded-md bg-muted p-2 text-xs">
-          {tx({ ko: "상대방", en: "Other party" })}: {other ? items.map((i) => `${other[i.k] ? "✓" : "✗"}`).join(" ") : tx({ ko: "아직 응답 없음", en: "not answered yet" })}
-          {other?.userId === "demo-simulated-counterpart" && <Badge tone="demo" className="ml-1">SIMULATED</Badge>}
+    <Card data-testid="consent-card" className="overflow-hidden">
+      <div className="flex items-center gap-2 border-b px-4 py-3">
+        <ShieldCheck className="size-4 text-primary" aria-hidden />
+        <h2 className="flex-1 text-[15px] font-semibold">{tx({ ko: "AI 통역 동의", en: "AI interpreting consent", ja: "AI通訳への同意" })}</h2>
+      </div>
+      <div className="space-y-3 px-4 py-3 text-sm">
+        <div className="grid grid-cols-2 gap-2">
+          <Status label={tx({ ko: "나", en: "Me", ja: "自分" })} ok={all(mine)} text={state(mine)} />
+          <Status label={tx({ ko: "상대방", en: "Other party" })} ok={all(other)} text={state(other)} demo={other?.userId === "demo-simulated-counterpart"} />
         </div>
-        {onSimulate && !other && <Button size="sm" variant="outline" className="w-full" onClick={onSimulate} data-testid="simulate-consent">{tx({ ko: "DEMO: 상대방 동의 시뮬레이션", en: "DEMO: simulate counterpart consent" })}</Button>}
-      </CardContent>
+        {!all(mine) && !detail && <p className="text-muted-foreground">{tx({ ko: "양쪽이 동의해야 AI 통역·자막·회의록을 쓸 수 있어요. 녹음·녹화 파일은 저장하지 않아요.", en: "Both sides must agree to use AI interpreting, captions and notes. No audio or video recordings are kept.", ja: "AI通訳・字幕・議事録の利用には双方の同意が必要です。録音・録画は保存しません。" })}</p>}
+        {detail && items.map((i) => <label key={i.k} className="flex items-center justify-between gap-2"><span>{i.l}</span><Switch checked={v[i.k]} onCheckedChange={(c) => setV({ ...v, [i.k]: c })} aria-label={i.l} /></label>)}
+        {(!all(mine) || detail) && (
+          <Button className="w-full" onClick={() => { onSave(detail ? v : { transcription: true, storeTranscript: true, aiSummary: true }); setDetail(false); }} data-testid="save-consent">
+            {detail ? tx({ ko: "저장", en: "Save" }) : tx({ ko: "동의하기", en: "Agree", ja: "同意する" })}
+          </Button>
+        )}
+        <button type="button" onClick={() => setDetail(!detail)} aria-expanded={detail} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          {all(mine) && !detail ? tx({ ko: "동의 바꾸기", en: "Change", ja: "変更する" }) : tx({ ko: "항목별로 고르기", en: "Choose per item", ja: "項目ごとに選ぶ" })}
+          <ChevronDown className={detail ? "size-4 rotate-180" : "size-4"} aria-hidden />
+        </button>
+        {onSimulate && !other && <Button size="sm" variant="outline" className="w-full" onClick={onSimulate} data-testid="simulate-consent" data-demo-mark>{tx({ ko: "DEMO: 상대방 동의 시뮬레이션", en: "DEMO: simulate counterpart consent" })}</Button>}
+      </div>
     </Card>
+  );
+}
+
+function Status({ label, ok, text, demo }: { label: string; ok: boolean; text: string; demo?: boolean }) {
+  return (
+    <div className={ok ? "rounded-lg bg-success-soft px-3 py-2" : "rounded-lg bg-muted px-3 py-2"}>
+      <p className="text-xs text-muted-foreground">{label}{demo && <Badge tone="demo" className="ml-1" data-demo-mark>SIMULATED</Badge>}</p>
+      <p className={ok ? "flex items-center gap-1 font-medium text-success" : "font-medium"}>{ok && <Check className="size-4" aria-hidden />}{text}</p>
+    </div>
   );
 }
 

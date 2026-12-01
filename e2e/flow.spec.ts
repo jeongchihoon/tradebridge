@@ -59,7 +59,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
   await page.goto(`${meetingUrl}/room?demoSpeed=6`);
   for (const s of await page.getByTestId("consent-card").getByRole("switch").all()) await s.click();
   await page.getByTestId("save-consent").click();
-  await expect(page.getByText("상대방: ✓ ✓ ✓")).toBeVisible();
+  await expect(page.getByTestId("consent-card").getByText("동의함", { exact: true })).toHaveCount(2);
   // camera preview works with the fake device
   await expect.poll(() => page.evaluate(() => !!document.querySelector("video")?.srcObject)).toBe(true);
   await page.getByTestId("enter-room").click();

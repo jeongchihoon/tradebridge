@@ -6,7 +6,7 @@
    "img": "/guides/tours/request-meeting/en-1.jpg",
    "box": {
     "x": 266,
-    "y": 270,
+    "y": 245,
     "w": 326.65625,
     "h": 310.25
    }
@@ -24,7 +24,7 @@
    "img": "/guides/tours/request-meeting/en-3.jpg",
    "box": {
     "x": 403,
-    "y": 620.53125,
+    "y": 458.53125,
     "w": 474,
     "h": 144
    }

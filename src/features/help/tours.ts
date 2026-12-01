@@ -48,7 +48,7 @@ export const TOURS: TourDef[] = [
       { ko: "받은 요청을 열어요", en: "Open the request", ja: "届いた依頼を開きます" },
       { ko: "되는 시간에 '수락'", en: "Press 'Accept' on a time", ja: "都合の良い時間で「承諾」" },
       { ko: "'일정 확정'을 누르세요", en: "Press 'Confirm schedule'", ja: "「日程を確定」を押します" },
-      { ko: "통역 동의를 켜고 저장", en: "Turn on consent and save", ja: "通訳への同意をオンにして保存" },
+      { ko: "'동의하기'를 누르세요", en: "Press 'Agree'", ja: "「同意する」を押します" },
     ],
   },
   {

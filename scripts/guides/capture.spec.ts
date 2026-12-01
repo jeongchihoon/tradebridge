@@ -23,7 +23,8 @@ class Recorder {
     if (!def.locales.includes(this.loc)) return;
     let box: Box = null;
     if (target) {
-      await target.scrollIntoViewIfNeeded();
+      // Center it so sticky headers never cover the button.
+      await target.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" }));
       await this.page.waitForTimeout(250);
       const b = await target.boundingBox();
       if (b) box = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), w: b.width + pad * 2, h: b.height + pad * 2 };

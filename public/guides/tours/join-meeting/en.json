@@ -15,7 +15,7 @@
    "img": "/guides/tours/join-meeting/en-2.jpg",
    "box": {
     "x": 845.328125,
-    "y": 391.25,
+    "y": 248.25,
     "w": 408.65625,
     "h": 60
    }
@@ -24,7 +24,7 @@
    "img": "/guides/tours/join-meeting/en-3.jpg",
    "box": {
     "x": 497.609375,
-    "y": 710,
+    "y": 702,
     "w": 193.828125,
     "h": 52
    }
@@ -33,7 +33,7 @@
    "img": "/guides/tours/join-meeting/en-4.jpg",
    "box": {
     "x": 258,
-    "y": 593,
+    "y": 585,
     "w": 604,
     "h": 92
    }
@@ -42,7 +42,7 @@
    "img": "/guides/tours/join-meeting/en-5.jpg",
    "box": {
     "x": 900,
-    "y": 577,
+    "y": 569,
     "w": 361,
     "h": 107.328125
    }

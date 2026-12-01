@@ -23,7 +23,7 @@ export function PostMeetingPanels({ meeting }: { meeting: Meeting }) {
     <Card>
       <CardContent>
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="flex-wrap">
+          <TabsList className="max-w-full overflow-x-auto">
             <TabsTrigger value="summary">{tx({ ko: "AI 회의록", en: "AI notes" })}</TabsTrigger>
             <TabsTrigger value="transcript">{tx({ ko: "원문·번역 자막", en: "Transcript" })}</TabsTrigger>
             <TabsTrigger value="terms">{tx({ ko: "거래조건", en: "Trade terms" })}</TabsTrigger>
@@ -61,9 +61,9 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Badge tone={s.status === "APPROVED" ? "success" : "warning"}>{s.status === "APPROVED" ? tx({ ko: "양측 승인 완료", en: "Approved by both" }) : tx({ ko: "초안", en: "Draft" })}</Badge>
-          <Badge tone="outline">{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반 (DEMO)", en: "Rule-based (DEMO)" })}</Badge>
+          <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반 (DEMO)", en: "Rule-based (DEMO)" })}</Badge>
           <span className="flex gap-1 text-xs text-muted-foreground">
-            {tx({ ko: "승인", en: "Approved by" })}
+            {tx({ ko: "승인", en: "Approved by" })}:
             {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role, i) => <React.Fragment key={role}>{i > 0 && " · "}<RoleName role={role} /></React.Fragment>)}
           </span>
         </div>
