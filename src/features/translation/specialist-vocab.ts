@@ -99,6 +99,8 @@ export function asrPromptFor(mode: string | undefined): string | undefined {
 export function isOtherLanguage(text: string, expected: "ko" | "en"): boolean {
   const hangul = (text.match(/[\uAC00-\uD7A3\u3130-\u318F]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  const cjk = (text.match(/[\u3040-\u30FF\u4E00-\u9FFF]/g) ?? []).length; // Chinese/Japanese (e.g. "嗯.")
+  if (cjk > hangul + latin) return true;
   if (hangul + latin < 2) return false;
   const koShare = hangul / (hangul + latin / 2.5); // ~2.5 Latin letters ≈ one Hangul syllable
   return expected === "en" ? koShare > 0.5 : koShare < 0.2;
@@ -135,25 +137,30 @@ export function isLikelyPhantom(text: string): boolean {
   return PHANTOM_PATTERNS.some((r) => r.test(t));
 }
 
-const words = (s: string) => s.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+/** Character pairs of a text (letters/digits only), for spacing-tolerant similarity. */
+function bigrams(s: string): Map<string, number> {
+  const t = s.toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const m = new Map<string, number>();
+  for (let i = 0; i < t.length - 1; i++) m.set(t.slice(i, i + 2), (m.get(t.slice(i, i + 2)) ?? 0) + 1);
+  return m;
+}
+const size = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+function shared(a: Map<string, number>, b: Map<string, number>) {
+  let n = 0;
+  for (const [k, v] of a) n += Math.min(v, b.get(k) ?? 0);
+  return n;
+}
+
 /**
- * The counterpart's microphone can pick up the translated voice their device just played (speakers, two devices
- * in one room). That audio comes back to us as "their" speech. Treat it as an echo when it matches something we
- * recently produced as a translation.
+ * True only when `text` is (part of) a translated voice our side just played, coming back through the other
+ * person's microphone: nearly every character pair of it appears in one played line. Ordinary answers that reuse
+ * some words of the question are NOT echoes (an earlier word-overlap rule dropped real answers, 2026-12-01).
  */
 export function isEchoOf(text: string, recent: string[]): boolean {
-  const a = words(text);
-  if (!a.length) return false;
-  const joined = a.join("");
-  for (const r of recent) {
-    const b = words(r);
-    if (!b.length) continue;
-    if (joined.length >= 4 && b.join("").includes(joined)) return true;
-    const set = new Set(b);
-    const hit = a.filter((w) => set.has(w)).length;
-    if (a.length >= 3 && hit / a.length >= 0.6) return true;
-  }
-  return false;
+  const a = bigrams(text);
+  const n = size(a);
+  if (n < 8) return false; // too short to tell; never drop a short reply
+  return recent.some((r) => shared(a, bigrams(r)) / n >= 0.85);
 }
 
 /**
@@ -189,15 +196,8 @@ export function speechParts(text: string, min = 30, max = 90): string[] {
 export function keepRepair(heard: string, corrected: string): string {
   const c = corrected.trim();
   if (!c) return heard;
-  const pairs = (s: string) => {
-    const t = s.toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-    const m = new Map<string, number>();
-    for (let i = 0; i < t.length - 1; i++) m.set(t.slice(i, i + 2), (m.get(t.slice(i, i + 2)) ?? 0) + 1);
-    return { m, n: Math.max(0, t.length - 1) };
-  };
-  const a = pairs(heard), b = pairs(c);
-  if (a.n < 2 || b.n < 2) return c;
-  let common = 0;
-  for (const [k, v] of a.m) common += Math.min(v, b.m.get(k) ?? 0);
-  return (2 * common) / (a.n + b.n) >= 0.5 ? c : heard;
+  const a = bigrams(heard), b = bigrams(c);
+  const na = size(a), nb = size(b);
+  if (na < 2 || nb < 2) return c;
+  return (2 * shared(a, b)) / (na + nb) >= 0.5 ? c : heard;
 }

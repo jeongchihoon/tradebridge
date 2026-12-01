@@ -32,7 +32,9 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
             // Keep ASR independent from the translation glossary. A comma-separated
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
             transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
-            noise_reduction: { type: "near_field" },
+            // far_field = laptop / room microphones (OpenAI docs); near_field is for headsets and cut quiet
+            // laptop speech. The sender's browser already removes noise and echo (WebRTC).
+            noise_reduction: { type: "far_field" },
             // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause
             // (a fixed 0.5 s pause cut "가격은 …" / "I know your …" in half in the 2026-12-01 meeting).
             turn_detection: { type: "semantic_vad", eagerness: "high" },

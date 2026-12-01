@@ -184,8 +184,6 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         if (!text) { this.setActivity(this.inFlight ? "translating" : "idle"); break; }
         this.inFlight++;
         this.setActivity("translating");
-        // Tell the other side what we heard from their mic, so they can ignore it if it is their own voice coming back.
-        this.ev.emit("heard", text);
         // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
         const pending = this.translate(text);
         const spokenAt = this.spokenAt || Date.now();
@@ -193,6 +191,12 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         this.queue = this.queue.then(() => this.process(text, pending, spokenAt)).catch(() => undefined);
         break;
       }
+      case "conversation.item.input_audio_transcription.failed":
+        // Speech was detected but could not be turned into text: say so instead of silently losing it.
+        interpretationDebug("translation", "transcription failed");
+        this.ev.emit("state", "ERROR", "말을 알아듣지 못했어요. 한 번 더 말해 주세요.");
+        this.setActivity(this.inFlight ? "translating" : "idle");
+        break;
       case "error":
         this.ev.emit("state", "ERROR", `${ev.error?.code ?? ""} ${ev.error?.message ?? ""}`.trim());
         break;

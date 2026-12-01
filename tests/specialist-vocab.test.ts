@@ -108,3 +108,19 @@ describe("original-text repair limits", () => {
     expect(keepRepair("네 안녕하세요", "이 크림은 항노화 효과가 있고 주름을 줄여줍니다.")).toBe("네 안녕하세요");
   });
 });
+
+describe("echo rule keeps real answers (missed buyer lines, 2026-12-01)", () => {
+  const played = ["Could you let us know what product you would like to import?"];
+  it("keeps answers that reuse the question's words", () => {
+    expect(isEchoOf("I would like to import your toner products.", played)).toBe(false);
+    expect(isEchoOf("I'd like to import toner and essence.", played)).toBe(false);
+    expect(isEchoOf("Yes, I want to know your products.", played)).toBe(false);
+  });
+  it("still drops the played voice coming back", () => {
+    expect(isEchoOf("what product you would like to import", played)).toBe(true);
+  });
+  it("drops Chinese/Japanese filler on a Korean or English speaker", () => {
+    expect(isOtherLanguage("嗯.", "ko")).toBe(true);
+    expect(isOtherLanguage("嗯.", "en")).toBe(true);
+  });
+});

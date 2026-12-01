@@ -29,7 +29,7 @@ export class LiveKitVideoProvider implements VideoConferenceProvider {
     // Tile renders the subscribed MediaStreamTrack directly. LiveKit adaptiveStream needs
     // RemoteVideoTrack.attach(element) to observe the rendered size; without that observer
     // it can keep the remote face on a low-resolution layer. Keep the direct track path crisp.
-    const room = new Room({ adaptiveStream: false, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true } });
+    const room = new Room({ adaptiveStream: false, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     this.room = room;
     room
       .on(RoomEvent.ConnectionStateChanged, (s) => {

@@ -257,7 +257,6 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       // Tell the speaker their words are being heard / translated (LIVE: they only see it from us).
       if (config.mode === "live") void videoP.current?.sendData({ type: "activity", role, state: a }).catch(() => undefined);
     });
-    tp.on("heard", (text) => { void videoP.current?.sendData({ type: "echo-ref", text: text.slice(0, 600) }).catch(() => undefined); });
     tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); } });
     const saveSegment = async (s: FinalSegment) => {
       if (!persistRef.current) {
@@ -299,6 +298,15 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     setActivity({});
   }, []);
   React.useEffect(() => () => { void transP.current?.stop(); }, []);
+
+  // LIVE: the interpreter turns itself on as soon as the other person's microphone is connected (both have
+  // consented), once per visit. Turning it off afterwards is respected.
+  const autoStarted = React.useRef(false);
+  React.useEffect(() => {
+    if (config.mode !== "live" || autoStarted.current || tOn || !bothConsented || !remote?.audioTrack) return;
+    autoStarted.current = true;
+    void startTranslation();
+  }, [config.mode, tOn, bothConsented, remote?.audioTrack, startTranslation]);
 
   const end = async () => {
     if (!window.confirm(tx({ ko: "미팅을 종료하고 완료 처리할까요?", en: "End the meeting and mark it completed?" }))) return;

@@ -16,8 +16,6 @@ export interface TranslationEvents {
   state: (s: TranslationState, detail?: string) => void;
   caption: (c: LiveCaption | null) => void;
   segment: (s: FinalSegment) => void;
-  /** Text just recognized from the counterpart's mic (shared so they can drop their own voice coming back). */
-  heard: (text: string) => void;
   /** Translated speech to be played LOCALLY only (never published, never re-translated). */
   audio: (track: MediaStreamTrack) => void;
 }
