@@ -11,6 +11,7 @@ export function LocalTestLogin() {
   const session = useSession();
   const [account, setAccount] = useState<"1234" | "5678">("1234");
   const [password, setPassword] = useState("");
+  const [destination, setDestination] = useState<"home" | "meeting">("home");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!session.config.localTestLogin) return null;
@@ -20,12 +21,14 @@ export function LocalTestLogin() {
     setError("");
     try {
       await session.loginLocalTest?.(account, password);
-      // Both test accounts land in the same scheduled test meeting so two people can meet immediately.
+      // Home = use the app like a normal user. Meeting = both test accounts land in the same test meeting room.
       let target = "/app";
-      try {
-        const { meetingId } = await session.client.call("testing.quickMeeting", {});
-        target = `/app/meetings/${meetingId}/room`;
-      } catch { /* fall back to Home if the quick meeting is unavailable */ }
+      if (destination === "meeting") {
+        try {
+          const { meetingId } = await session.client.call("testing.quickMeeting", {});
+          target = `/app/meetings/${meetingId}/room`;
+        } catch { /* fall back to Home if the quick meeting is unavailable */ }
+      }
       // Recreate the browser auth client from the newly issued server cookie.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A new Supabase cookie needs a fresh browser auth client.
       window.location.assign(target);
@@ -36,7 +39,7 @@ export function LocalTestLogin() {
   return (
     <section className="mt-6 border-t pt-5">
       <h2 className="text-lg font-semibold">{tx({ ko: "실제 연결 테스트", en: "Live connection test" })}</h2>
-      <p className="mt-1 text-[15px] text-muted-foreground">{tx({ ko: "기업과 바이어가 각자 로그인하면 같은 테스트 회의 방으로 바로 들어갑니다. 같은 컴퓨터라면 두 번째 역할은 시크릿 창에서 열어 주세요.", en: "When the company and the buyer each sign in, both go straight into the same test meeting room. On one computer, open the second role in a private window." })}</p>
+      <p className="mt-1 text-[15px] text-muted-foreground">{tx({ ko: "임시 계정으로 실제 서비스를 써 볼 수 있습니다. '홈'은 일반 사용자처럼 쓰기, '테스트 회의 방'은 기업과 바이어가 같은 방으로 바로 들어가기입니다. 같은 컴퓨터라면 두 번째 역할은 시크릿 창에서 열어 주세요.", en: "Try the live service with a test account. 'Home' uses it like a normal user; 'Test meeting room' takes the company and the buyer straight into the same room. On one computer, open the second role in a private window." })}</p>
       <form onSubmit={submit} className="mt-4 space-y-4">
         <Field label={tx({ ko: "임시 아이디", en: "Temporary account" })} htmlFor="test-account">
           <Select id="test-account" value={account} disabled={!mounted || busy} onChange={(event) => setAccount(event.target.value as "1234" | "5678")}>
@@ -46,6 +49,12 @@ export function LocalTestLogin() {
         </Field>
         <Field label={tx({ ko: "임시 비밀번호", en: "Temporary password" })} htmlFor="test-password">
           <Input id="test-password" disabled={!mounted || busy} required type="password" autoComplete="off" value={password} onChange={(event) => setPassword(event.target.value)} />
+        </Field>
+        <Field label={tx({ ko: "로그인 후 갈 곳", en: "After sign-in" })} htmlFor="test-destination">
+          <Select id="test-destination" data-testid="test-destination" value={destination} disabled={!mounted || busy} onChange={(event) => setDestination(event.target.value as "home" | "meeting")}>
+            <option value="home">{tx({ ko: "홈 — 일반 사용자처럼 쓰기", en: "Home — use it like a normal user" })}</option>
+            <option value="meeting">{tx({ ko: "테스트 회의 방 — 바로 미팅하기", en: "Test meeting room — meet right away" })}</option>
+          </Select>
         </Field>
         {error && <p role="alert" className="text-[15px] text-danger">{error}</p>}
         <Button type="submit" className="w-full" disabled={!mounted || busy}>{busy ? tx({ ko: "로그인 중…", en: "Signing in…" }) : tx({ ko: "임시 계정으로 로그인", en: "Sign in with test account" })}</Button>

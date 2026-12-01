@@ -26,12 +26,12 @@ export const GUIDES: Guide[] = [
   {
     id: "local-test-login", roles: both, paths: ["/login"],
     title: { ko: "기업과 바이어로 실제 연결 시험하기", en: "Testing both sides of a live meeting" },
-    summary: { ko: "테스트 화면에서 두 역할로 로그인하고 같은 미팅에 입장합니다.", en: "Sign in on each side of the test screen and join the same meeting." },
+    summary: { ko: "임시 계정으로 로그인해 일반 사용자처럼 쓰거나, 두 역할이 같은 테스트 회의 방에 바로 들어갑니다.", en: "Sign in with a test account to use the service normally, or put both roles straight into the same test meeting room." },
     keywords: ["로그인", "임시", "테스트", "login", "test"],
     steps: [
       { title: { ko: "기업으로 로그인", en: "Sign in as the exporter" }, body: { ko: "로그인 화면의 '실제 연결 테스트'에서 수출기업 임시 아이디를 고르고 안내받은 비밀번호를 입력한 뒤 '임시 계정으로 로그인'을 누릅니다.", en: "Under Live connection test, select the exporter account, enter the temporary password you received, and press Sign in with test account." } },
       { title: { ko: "바이어로 로그인", en: "Sign in as the buyer" }, body: { ko: "Chrome 시크릿 창에서 같은 주소를 열고 바이어 임시 아이디로 로그인합니다.", en: "Open the same address in a private Chrome window and sign in with the buyer test account." } },
-      { title: { ko: "같은 미팅 확인", en: "Open the same meeting" }, body: { ko: "기업이 요청을 보내면 바이어가 '미팅 일정'에서 요청과 번역을 확인하고 수락합니다. 일정을 확정하고 양쪽에서 '화상회의 입장'을 누릅니다.", en: "Send a request as the exporter. The buyer opens Meetings, reads the translated request and accepts a time. Confirm the schedule and press Join video call on both sides." } },
+      { title: { ko: "갈 곳 고르기", en: "Choose where to go" }, body: { ko: "'로그인 후 갈 곳'에서 '홈'을 고르면 일반 사용자처럼 서비스를 씁니다. '테스트 회의 방'을 고르면 기업과 바이어가 같은 회의 방으로 바로 들어갑니다.", en: "Under 'After sign-in', choose Home to use the service like a normal user, or Test meeting room to put the company and the buyer straight into the same room." } },
     ],
   },
   {
