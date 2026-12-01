@@ -168,7 +168,9 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const [listenLang, setListenLang] = React.useState<Locale>(myLang);
   const [caption, setCaption] = React.useState<LiveCaption | null>(null);
   const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
-  const [origVol, setOrigVol] = React.useState(0.25);
+  // Other person's own voice: full while there is no interpreter; muted when the interpreter turns on
+  // (hearing both at once is confusing and the extra sound leaks into mics). The slider can bring it back.
+  const [origVol, setOrigVol] = React.useState(1);
   const [transVol, setTransVol] = React.useState(1);
   const [elapsed, setElapsed] = React.useState(0);
   const videoP = React.useRef<VideoConferenceProvider | null>(null);
@@ -227,6 +229,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       return;
     }
     setTOn(true);
+    setOrigVol(0);
     // ?demoSpeed=4 plays the scripted scenario faster (presentations, E2E tests).
     const speed = Math.min(8, Math.max(0.5, Number(new URLSearchParams(window.location.search).get("demoSpeed")) || 1));
     const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed)
@@ -276,6 +279,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     await provider?.stop();
     if (transAudio.current) transAudio.current.srcObject = null;
     setTOn(false);
+    setOrigVol(1);
     setTState("DISABLED");
     setCaption(null);
   }, []);
