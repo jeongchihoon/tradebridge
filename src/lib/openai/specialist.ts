@@ -60,34 +60,43 @@ const SCHEMA = {
   properties: { source_language: { type: "string", enum: ["ko", "en"] }, corrected_source: { type: "string" }, translation: { type: "string" } },
 } as const;
 
-export async function translateUtterance(input: { text: string; targetLang: "ko" | "en"; glossary: string; names: string[]; history: { speaker: string; text: string }[] }) {
-  const client = new OpenAI({ apiKey: env.openaiApiKey });
+let client: OpenAI | null = null;
+const openai = () => (client ??= new OpenAI({ apiKey: env.openaiApiKey }));
+
+export async function translateUtterance(input: { meetingId: string; text: string; targetLang: "ko" | "en"; glossary: string; names: string[]; history: { speaker: string; text: string }[] }) {
+  // The long part that is the same for every sentence of a meeting goes first so OpenAI's prompt cache can
+  // reuse it (faster first token); only the short changing part follows.
+  const meeting = [
+    SYSTEM,
+    input.names.length ? `This meeting's companies/brands/products: ${input.names.join(", ")}` : "",
+    `Glossary (Korean = English):\n${input.glossary}`,
+  ].filter(Boolean).join("\n\n");
   const user = [
     `Listener's language: ${input.targetLang === "ko" ? "Korean (ko)" : "English (en)"}`,
-    input.names.length ? `This meeting's companies/brands/products: ${input.names.join(", ")}` : "",
     input.history.length ? `Recent conversation (oldest first):\n${input.history.map((h) => `- ${h.speaker}: ${h.text}`).join("\n")}` : "",
-    `Glossary (Korean = English):\n${input.glossary}`,
     `Utterance transcript:\n${input.text}`,
   ].filter(Boolean).join("\n\n");
-  const res = await client.responses.create({
+  const res = await openai().responses.create({
     model: env.specialistModel,
+    prompt_cache_key: `interp-${input.meetingId}`,
     ...(env.specialistModel.startsWith("gpt-5") || env.specialistModel.startsWith("gpt-6") ? { reasoning: { effort: env.specialistModel.startsWith("gpt-5") ? "none" : "low" } } : {}),
-    input: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
+    input: [{ role: "system", content: meeting }, { role: "user", content: user }],
     text: { format: { type: "json_schema", name: "interpretation", schema: SCHEMA as unknown as Record<string, unknown>, strict: true } },
   } as OpenAI.Responses.ResponseCreateParamsNonStreaming);
   const out = JSON.parse(res.output_text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
   return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
 }
 
+/** Raw 24 kHz 16-bit mono PCM, streamed as it is generated so playback can start on the first chunk. */
 export async function synthesizeSpeech(text: string, lang: "ko" | "en") {
   const res = await fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: env.ttsModel, voice: env.ttsVoice, input: text.slice(0, 1500), response_format: "mp3",
+      model: env.ttsModel, voice: env.ttsVoice, input: text.slice(0, 1500), response_format: "pcm",
       instructions: lang === "ko" ? "차분하고 또렷한 비즈니스 통역사 말투로, 숫자와 제품명을 정확하게 읽어 주세요." : "Speak clearly and calmly like a professional business interpreter; pronounce numbers and product names precisely.",
     }),
   });
-  if (!res.ok) throw new AppError("UPSTREAM", `Speech synthesis failed (${res.status})`);
-  return res.arrayBuffer();
+  if (!res.ok || !res.body) throw new AppError("UPSTREAM", `Speech synthesis failed (${res.status})`);
+  return res.body;
 }

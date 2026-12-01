@@ -26,6 +26,18 @@ const HISTORY = 4;
 const REQUEST_TIMEOUT_MS = 15000;
 const STOP_TIMEOUT_MS = 12000;
 const ECHO_WINDOW_MS = 30000;
+const SPEECH_TIMEOUT_MS = 30000;
+/** OpenAI speech "pcm" format: 24 kHz, 16-bit little-endian, mono. */
+const PCM_RATE = 24000;
+
+type SpeechStream = { chunks: Float32Array[]; done: boolean; failed: boolean; wake: (() => void) | null };
+
+function pcm16ToFloat(bytes: Uint8Array): Float32Array {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const out = new Float32Array(bytes.byteLength / 2);
+  for (let i = 0; i < out.length; i++) out[i] = view.getInt16(i * 2, true) / 32768;
+  return out;
+}
 
 export class SpecialistInterpretingProvider implements TranslationProvider {
   readonly kind = "PIPELINE_ASR_MT_TTS" as const;
@@ -45,7 +57,9 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private discardCurrentUtterance = false;
   private queue: Promise<void> = Promise.resolve();
   private playback: Promise<void> = Promise.resolve();
-  private playingSource: AudioBufferSourceNode | null = null;
+  /** Scheduled pieces of translated speech (streamed PCM). */
+  private sources = new Set<AudioBufferSourceNode>();
+  private ended = new Set<() => void>();
   private history: { speaker: string; text: string }[] = [];
   private audioCtx: AudioContext | null = null;
   private dest: MediaStreamAudioDestinationNode | null = null;
@@ -116,7 +130,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       case "input_audio_buffer.speech_started":
         this.partial = "";
         this.discardCurrentUtterance = false;
-        if (!this.playingSource) this.ev.emit("caption", null);
+        if (!this.sources.size) this.ev.emit("caption", null);
         this.ev.emit("state", "TRANSLATING");
         break;
       case "conversation.item.input_audio_transcription.delta":
@@ -148,7 +162,12 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
           break;
         }
         interpretationDebug("translation", "utterance recognized", { length: text.length });
-        if (text) this.queue = this.queue.then(() => this.process(text)).catch(() => undefined);
+        if (!text) break;
+        // Tell the other side what we heard from their mic, so they can ignore it if it is their own voice coming back.
+        this.ev.emit("heard", text);
+        // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
+        const pending = this.translate(text);
+        this.queue = this.queue.then(() => this.process(text, pending)).catch(() => undefined);
         break;
       }
       case "error":
@@ -158,35 +177,46 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     }
   }
 
-  /** Keep translated captions, saved transcript and speech in the same playback order. */
-  private async process(text: string) {
+  private async translate(text: string) {
+    const o = this.opts!;
+    const t0 = performance.now();
+    this.requests.signal.throwIfAborted();
+    const res = await fetch("/api/translation/specialist/translate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.any([this.requests.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+      body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: this.history.slice(-HISTORY) }),
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(json?.error?.message ?? `Translation failed (${res.status})`);
+    interpretationDebug("translation", "utterance translated", { ms: Math.round(performance.now() - t0) });
+    return json as { sourceLang: "ko" | "en"; correctedSource: string; translation: string };
+  }
+
+  /** Emit captions, saved transcript and speech in speaking order. */
+  private async process(text: string, pending: Promise<{ sourceLang: "ko" | "en"; correctedSource: string; translation: string }>) {
     const o = this.opts;
     if (!o || this.closed) return;
-    const t0 = performance.now();
     const slow = setTimeout(() => this.ev.emit("state", "DELAYED"), DELAY_THRESHOLD_MS);
     try {
-      this.requests.signal.throwIfAborted();
-      const res = await fetch("/api/translation/specialist/translate", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.any([this.requests.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-        body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: this.history.slice(-HISTORY) }),
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(json?.error?.message ?? `Translation failed (${res.status})`);
+      const out = await pending;
       if (this.closed) return;
-      const out = json as { sourceLang: "ko" | "en"; correctedSource: string; translation: string };
-      interpretationDebug("translation", "utterance translated", { ms: Math.round(performance.now() - t0), sourceLang: out.sourceLang });
-      this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: (out.correctedSource || text).slice(-600) });
+      const source = out.correctedSource || text;
+      // Our own voice (or the translation we played) coming back through the other side's mic: not new speech.
+      if (this.isEcho(source) || (out.translation && this.isEcho(out.translation))) {
+        interpretationDebug("translation", "discarded echo after translation");
+        this.ev.emit("state", "CONNECTED");
+        if (!this.sources.size) this.ev.emit("caption", null);
+        return;
+      }
+      this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: source.slice(-600) });
       if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
       this.ev.emit("state", "CONNECTED");
-      // Caption and transcript immediately; the voice follows in order without blocking the next utterance.
       const seq = ++this.captionSeq;
-      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source: out.correctedSource || text, translated: out.translation, final: true });
-      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: out.correctedSource || text, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
+      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source, translated: out.translation, final: true });
+      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: source, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
       if (!this.stopped && out.sourceLang !== o.targetLang && out.translation) {
-        const ready = this.prepareSpeech(out.translation, o.targetLang);
-        ready.catch(() => undefined);
-        this.playback = this.playback.then(async () => this.playSpeech(await ready, seq)).catch(() => {
+        const stream = this.startSpeech(out.translation, o.targetLang);
+        this.playback = this.playback.then(() => this.playSpeech(stream, seq)).catch(() => {
           if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
           interpretationDebug("translation", "specialist speech failed");
         });
@@ -202,32 +232,81 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     }
   }
 
-  private async prepareSpeech(text: string, lang: "ko" | "en") {
-    const o = this.opts;
-    if (!o || this.stopped || !this.audioCtx) throw new Error("Speech is unavailable");
-    const res = await fetch("/api/translation/specialist/speech", { signal: AbortSignal.any([this.speechAbort.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId, text, lang }) });
-    if (this.stopped) throw new Error("Speech was stopped");
-    if (!res.ok) throw new Error("Speech synthesis unavailable");
-    return this.audioCtx.decodeAudioData(await res.arrayBuffer());
+  /** Starts fetching speech right away; PCM arrives in pieces while earlier speech may still be playing. */
+  private startSpeech(text: string, lang: "ko" | "en"): SpeechStream {
+    const s: SpeechStream = { chunks: [], done: false, failed: false, wake: null };
+    const kick = () => { const w = s.wake; s.wake = null; w?.(); };
+    const o = this.opts!;
+    void (async () => {
+      try {
+        const res = await fetch("/api/translation/specialist/speech", { signal: AbortSignal.any([this.speechAbort.signal, AbortSignal.timeout(SPEECH_TIMEOUT_MS)]), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meetingId: o.meetingId, text, lang }) });
+        if (!res.ok || !res.body) throw new Error("Speech synthesis unavailable");
+        const reader = res.body.getReader();
+        let carry: Uint8Array | null = null;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          let bytes = value;
+          if (carry) { const m = new Uint8Array(carry.length + bytes.length); m.set(carry); m.set(bytes, carry.length); bytes = m; carry = null; }
+          const even = bytes.length - (bytes.length % 2);
+          if (even < bytes.length) carry = bytes.slice(even);
+          if (!even) continue;
+          s.chunks.push(pcm16ToFloat(bytes.subarray(0, even)));
+          kick();
+        }
+      } catch {
+        s.failed = true;
+      } finally {
+        s.done = true;
+        kick();
+      }
+    })();
+    return s;
   }
 
-  private async playSpeech(buffer: AudioBuffer, seq: number) {
-    if (this.stopped || !this.audioCtx || !this.dest) return;
-    await new Promise<void>((resolve) => {
-      const src = this.audioCtx!.createBufferSource();
-      src.buffer = buffer;
-      src.connect(this.dest!);
-      this.playingSource = src;
-      src.onended = () => {
-        if (this.playingSource === src) {
-          this.playingSource = null;
-          // Clear the overlay only if nothing newer is showing.
-          if (this.captionSeq === seq) this.ev.emit("caption", null);
-        }
-        resolve();
-      };
-      src.start();
+  /** Plays a speech stream from its first piece; resolves when the last piece has finished. */
+  private async playSpeech(s: SpeechStream, seq: number) {
+    const ctx = this.audioCtx;
+    if (this.stopped || !ctx || !this.dest) return;
+    let at = 0;
+    let played = false;
+    let last: AudioBufferSourceNode | null = null;
+    let next = 0;
+    for (;;) {
+      // Group small network pieces (~0.1 s) to avoid clicks between them.
+      const ready = s.chunks.slice(next);
+      const samples = ready.reduce((n, c) => n + c.length, 0);
+      if (samples && (samples >= PCM_RATE / 10 || s.done)) {
+        next = s.chunks.length;
+        const buf = ctx.createBuffer(1, samples, PCM_RATE);
+        const ch = buf.getChannelData(0);
+        let off = 0;
+        for (const c of ready) { ch.set(c, off); off += c.length; }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(this.dest);
+        at = Math.max(at, ctx.currentTime + 0.03);
+        src.start(at);
+        at += buf.duration;
+        this.sources.add(src);
+        src.onended = () => { this.sources.delete(src); this.ended.forEach((f) => f()); };
+        last = src;
+        played = true;
+      }
+      if (this.stopped) return;
+      if (s.done && next >= s.chunks.length) break;
+      await new Promise<void>((r) => { s.wake = r; });
+    }
+    if (s.failed && !played) throw new Error("Speech failed");
+    // Wait for the last piece to finish (stop() releases this wait too).
+    const tail = last;
+    if (tail) await new Promise<void>((r) => {
+      const check = () => { if (!this.sources.has(tail) || this.stopped) { this.ended.delete(check); r(); } };
+      this.ended.add(check);
+      check();
     });
+    // Clear the overlay only if nothing newer is showing.
+    if (!this.stopped && this.captionSeq === seq) this.ev.emit("caption", null);
   }
 
   private async retry(reason: string) {
@@ -255,8 +334,9 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     this.abort.abort();
     this.teardownPeer();
     this.speechAbort.abort();
-    try { this.playingSource?.stop(); } catch { /* already ended */ }
-    this.playingSource = null;
+    for (const src of this.sources) { try { src.stop(); } catch { /* already ended */ } }
+    this.sources.clear();
+    [...this.ended].forEach((f) => f());
     // Drain recognized utterances before clearing listeners. If the service stalls,
     // abort outstanding requests and let each queued utterance emit its original text.
     const deadline = setTimeout(() => this.requests.abort(), STOP_TIMEOUT_MS);

@@ -186,7 +186,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       vp.on("state", (s, d) => setVState({ s, d })),
       vp.on("participants", setParticipants),
       vp.on("data", (msg) => {
-        if (msg.type === "played-translation") { transP.current?.addEchoReference?.(msg.text); return; }
+        if (msg.type === "echo-ref") { transP.current?.addEchoReference?.(msg.text); return; }
         if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries();
       }),
     ];
@@ -241,6 +241,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     if (transP.current !== tp) return;
     tp.on("state", setTState);
     tp.on("caption", (c) => setCaption(c));
+    tp.on("heard", (text) => { void videoP.current?.sendData({ type: "echo-ref", text: text.slice(0, 600) }).catch(() => undefined); });
     tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); } });
     const saveSegment = async (s: FinalSegment) => {
       if (!persistRef.current) {
@@ -260,7 +261,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       }
     };
     tp.on("segment", (s) => {
-      if (s.translatedText && s.translatedText !== s.sourceText) void videoP.current?.sendData({ type: "played-translation", text: s.translatedText.slice(0, 600) }).catch(() => undefined);
+      if (s.translatedText && s.translatedText !== s.sourceText) void videoP.current?.sendData({ type: "echo-ref", text: s.translatedText.slice(0, 600) }).catch(() => undefined);
       const pending = pendingSegments.current;
       const save = saveSegment(s);
       pending.add(save);

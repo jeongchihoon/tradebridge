@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { handle } from "@/lib/server/http";
-import { enforceDailyCap, logUsage } from "@/lib/services/context";
-import { interpretingGate, meetingVocabulary } from "@/lib/server/interpreting";
+import { interpretingCap, interpretingGate, logUsageLater, meetingVocabulary } from "@/lib/server/interpreting";
 import { translateUtterance } from "@/lib/openai/specialist";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +16,9 @@ export async function POST(req: Request) {
       history: z.array(z.object({ speaker: z.string().max(40), text: z.string().max(600) })).max(6).default([]),
     }).parse(await req.json().catch(() => ({})));
     const { ctx, m } = await interpretingGate(input.meetingId);
-    await enforceDailyCap(ctx, "SPECIALIST_SEGMENT", DAILY_SEGMENTS);
-    const vocab = await meetingVocabulary(ctx, m);
-    const out = await translateUtterance({ text: input.text, targetLang: input.targetLang, glossary: vocab.glossaryText, names: vocab.names, history: input.history });
-    await logUsage(ctx, "SPECIALIST_SEGMENT", "OPENAI", m.id);
+    const [, vocab] = await Promise.all([interpretingCap(ctx, "SPECIALIST_SEGMENT", DAILY_SEGMENTS), meetingVocabulary(ctx, m)]);
+    const out = await translateUtterance({ meetingId: m.id, text: input.text, targetLang: input.targetLang, glossary: vocab.glossaryText, names: vocab.names, history: input.history });
+    logUsageLater(ctx, "SPECIALIST_SEGMENT", m.id);
     return out;
   });
 }

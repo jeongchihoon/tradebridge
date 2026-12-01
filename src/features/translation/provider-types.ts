@@ -10,6 +10,8 @@ export interface TranslationEvents {
   state: (s: TranslationState, detail?: string) => void;
   caption: (c: LiveCaption | null) => void;
   segment: (s: FinalSegment) => void;
+  /** Text just recognized from the counterpart's mic (shared so they can drop their own voice coming back). */
+  heard: (text: string) => void;
   /** Translated speech to be played LOCALLY only (never published, never re-translated). */
   audio: (track: MediaStreamTrack) => void;
 }
@@ -34,6 +36,6 @@ export interface TranslationProvider {
   start(opts: StartOptions): Promise<void>;
   stop(): Promise<void>;
   on<K extends keyof TranslationEvents>(event: K, cb: TranslationEvents[K]): () => void;
-  /** Translated speech the counterpart's device played; if it comes back through their mic it is not new speech. */
+  /** Text from the other side (what their device played or recognized); if it comes back through their mic it is not new speech. */
   addEchoReference?(text: string): void;
 }

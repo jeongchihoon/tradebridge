@@ -19,12 +19,15 @@ class Peer {
 }
 
 class Audio {
+  static started = 0;
+  currentTime = 0;
+  createBuffer(_ch: number, length: number, rate: number) { return { duration: length / rate, getChannelData: () => new Float32Array(length) }; }
   async resume() {}
   async close() {}
   createMediaStreamDestination() { return { stream: { getAudioTracks: () => [{}] } }; }
   async decodeAudioData() { return {}; }
   createBufferSource() {
-    const source = { buffer: null, connect() {}, onended: null as (() => void) | null, start() { queueMicrotask(() => source.onended?.()); } };
+    const source = { buffer: null, connect() {}, onended: null as (() => void) | null, start() { Audio.started++; queueMicrotask(() => source.onended?.()); } };
     return source;
   }
 }
@@ -114,7 +117,8 @@ describe("specialist interpreting reliability", () => {
     await stopping;
     expect(segment.mock.calls.map(([s]) => s.sourceText)).toEqual(["첫 번째 발언입니다.", "두 번째 발언입니다."]);
     expect(segment.mock.calls.every(([s]) => s.translatedText === "")).toBe(true);
-    expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/translate"))).toHaveLength(1);
+    // Sentences are translated as soon as they are recognized (overlapping), but still saved in speaking order.
+    expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/translate"))).toHaveLength(2);
   });
 
   it("continues with the next utterance after a failed translation", async () => {
@@ -143,6 +147,33 @@ describe("specialist interpreting reliability", () => {
     const second = calls.filter(([url]) => url.endsWith("/translate"))[1];
     const input = JSON.parse(second[1].body as string);
     expect(input.history[0].text.length).toBeLessThanOrEqual(600);
+    await provider.stop();
+  });
+
+  it("starts the translated voice from streamed audio", async () => {
+    Audio.started = 0;
+    const { provider, fetcher } = setup(undefined, async () => new Response(new Uint8Array(4800 * 2)));
+    await provider.start(options);
+    recognize();
+    await settle(); await vi.advanceTimersByTimeAsync(10); await settle();
+    expect(fetcher.mock.calls.some(([url]) => url.endsWith("/speech"))).toBe(true);
+    expect(Audio.started).toBeGreaterThan(0);
+    await provider.stop();
+  });
+
+  it("ignores our own words coming back through the other side's microphone", async () => {
+    const { provider, fetcher } = setup();
+    const segment = vi.fn();
+    provider.on("segment", segment);
+    await provider.start(options);
+    provider.addEchoReference("We can ship the serum by the end of March.");
+    recognize("we can ship the serum by the end of March");
+    await settle();
+    expect(segment).not.toHaveBeenCalled();
+    expect(fetcher.mock.calls.some(([url]) => url.endsWith("/translate"))).toBe(false);
+    recognize();
+    await settle();
+    expect(segment).toHaveBeenCalledOnce();
     await provider.stop();
   });
 });
