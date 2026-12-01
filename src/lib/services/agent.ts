@@ -13,6 +13,8 @@ import { audit, isAdmin, logUsage, notify, ownsCompany, requireActor, requireRol
 import { advanceDeal, ensureDealForMeeting } from "./deals";
 import { requestMeeting } from "./meetings";
 import { respondQuote } from "./requests";
+import { translateFor } from "./message-translation";
+import { hasHangul } from "@/features/meetings/message-lang";
 
 export async function buildWorld(ctx: ServiceContext, meetingId: string): Promise<AgentWorld | null> {
   const meeting = await ctx.repos.meetings.get(meetingId);
@@ -128,7 +130,10 @@ export async function actOnSuggestion(ctx: ServiceContext, input: { id: string; 
 function clean(e: SuggestionEdits | undefined): Record<string, unknown> {
   if (!e) return {};
   const out: Record<string, unknown> = {};
-  if (typeof e.messageEn === "string" && e.messageEn.trim()) out.messageEn = e.messageEn.trim().slice(0, 2000);
+  if (typeof e.messageEn === "string" && e.messageEn.trim()) {
+    out.messageEn = e.messageEn.trim().slice(0, 2000);
+    out.messageKo = ""; // the prepared Korean no longer matches; translate the edited text instead
+  }
   if (typeof e.messageKo === "string") out.messageKo = e.messageKo.trim().slice(0, 2000);
   if (typeof e.unitPrice === "number" && e.unitPrice > 0) { out.unitPrice = e.unitPrice; out.priceSource = "USER"; }
   if (typeof e.quantity === "number" && e.quantity > 0) out.quantity = Math.round(e.quantity);
@@ -136,16 +141,27 @@ function clean(e: SuggestionEdits | undefined): Record<string, unknown> {
   return out;
 }
 
-async function postToBuyer(ctx: ServiceContext, s: AgentSuggestion, body: string, title: Bi, link?: string) {
+async function postToBuyer(ctx: ServiceContext, s: AgentSuggestion, body: string, title: Bi, link?: string, ko?: string) {
   const a = requireActor(ctx);
-  if (body) await ctx.repos.meeting_messages.insert({ id: newId(), meetingId: s.meetingId, senderRole: "EXPORTER", senderName: a.name, body, ...stamp(ctx) });
-  await notify(ctx, { role: "BUYER", id: s.buyerId }, "DEAL_STAGE_CHANGED", title, { ko: body, en: body }, link ?? `/app/meetings/${s.meetingId}`);
+  if (body) {
+    // The buyer reads `body`; the exporter reads the Korean version (prepared by the assistant, or translated).
+    const translation = hasHangul(body)
+      ? await translateFor(ctx, s, "BUYER", body)
+      : ko?.trim() ? { lang: "ko", text: ko.trim() } : await translateFor(ctx, s, "EXPORTER", body);
+    await ctx.repos.meeting_messages.insert({ id: newId(), meetingId: s.meetingId, senderRole: "EXPORTER", senderName: a.name, body, translation, ...stamp(ctx) });
+    const forBuyer = translation && translation.lang !== "ko" ? translation.text : body;
+    await notify(ctx, { role: "BUYER", id: s.buyerId }, "DEAL_STAGE_CHANGED", title, { ko: forBuyer, en: forBuyer }, link ?? `/app/meetings/${s.meetingId}`);
+    return;
+  }
+  await notify(ctx, { role: "BUYER", id: s.buyerId }, "DEAL_STAGE_CHANGED", title, { ko: title.en, en: title.en }, link ?? `/app/meetings/${s.meetingId}`);
 }
 
 async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string, unknown>): Promise<Bi> {
   const meeting = await ctx.repos.meetings.get(s.meetingId);
   if (!meeting) throw new AppError("NOT_FOUND", "Meeting not found");
   const msg = String(p.messageEn ?? "");
+  const msgKo = String(p.messageKo ?? "").trim();
+  const withKo = (extraKo: string) => (msgKo ? `${msgKo}${extraKo ? `\n\n${extraKo}` : ""}` : undefined);
   switch (s.kind) {
     case "SEND_DOCUMENTS": {
       const [company, products] = await Promise.all([ctx.repos.companies.get(s.companyId), ctx.repos.products.list({ companyId: s.companyId })]);
@@ -156,7 +172,7 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
       const have = new Set(deal.files.map((f) => f.url));
       await ctx.repos.deals.update(deal.id, { files: [...deal.files, ...docs.map((d) => d.file).filter((f) => !have.has(f.url))] });
       await ctx.repos.deal_activities.insert({ id: newId(), dealId: deal.id, actorRole: "EXPORTER", actorName: ctx.actor?.name ?? "", type: "FILE", body: `Shared with buyer: ${docs.map((d) => d.fileName).join(", ")}`, fromStage: null, toStage: null, ...stamp(ctx) });
-      await postToBuyer(ctx, s, `${msg}\n\nFiles: ${docs.map((d) => d.fileName).join(", ")}`.trim(), { ko: "새 자료가 도착했어요", en: "New documents shared" }, `/app/deals/${deal.id}`);
+      await postToBuyer(ctx, s, `${msg}\n\nFiles: ${docs.map((d) => d.fileName).join(", ")}`.trim(), { ko: "새 자료가 도착했어요", en: "New documents shared" }, `/app/deals/${deal.id}`, withKo(`파일: ${docs.map((d) => d.fileName).join(", ")}`));
       return { ko: "바이어에게 자료를 보냈어요", en: "Files sent to the buyer" };
     }
     case "SEND_QUOTE": {
@@ -178,15 +194,16 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
         };
         await ctx.repos.quotation_requests.insert(q);
         await advanceDeal(ctx, deal.id, "QUOTE_SENT", `Quote sent: ${unitPrice} ${product.currency}/unit × ${q.quantity}`);
-        await postToBuyer(ctx, s, `${msg}\n\n${product.nameEn}: ${unitPrice} ${product.currency}/unit × ${q.quantity.toLocaleString("en-US")} (${q.incoterm} ${q.destination}), lead time ${product.leadTimeDays} days.`.trim(), { ko: "견적이 도착했어요", en: "Quotation received" }, `/app/deals/${deal.id}`);
+        await postToBuyer(ctx, s, `${msg}\n\n${product.nameEn}: ${unitPrice} ${product.currency}/unit × ${q.quantity.toLocaleString("en-US")} (${q.incoterm} ${q.destination}), lead time ${product.leadTimeDays} days.`.trim(), { ko: "견적이 도착했어요", en: "Quotation received" }, `/app/deals/${deal.id}`,
+          withKo(`${product.name}: 개당 ${unitPrice} ${product.currency} × ${q.quantity.toLocaleString("ko-KR")}개 (${q.incoterm} ${q.destination}), 납기 ${product.leadTimeDays}일`));
         return { ko: "바이어에게 견적을 보냈어요", en: "Quote sent to the buyer" };
       }
-      if (msg) await postToBuyer(ctx, s, msg, { ko: "견적이 도착했어요", en: "Quotation received" });
+      if (msg) await postToBuyer(ctx, s, msg, { ko: "견적이 도착했어요", en: "Quotation received" }, undefined, withKo(""));
       return { ko: "바이어에게 견적을 보냈어요", en: "Quote sent to the buyer" };
     }
     case "SEND_MESSAGE": {
       if (!msg) throw new AppError("VALIDATION", "Message is empty");
-      await postToBuyer(ctx, s, msg, { ko: "새 메시지", en: "New message" });
+      await postToBuyer(ctx, s, msg, { ko: "새 메시지", en: "New message" }, undefined, withKo(""));
       return { ko: "바이어에게 메시지를 보냈어요", en: "Message sent to the buyer" };
     }
     case "PROPOSE_MEETING": {

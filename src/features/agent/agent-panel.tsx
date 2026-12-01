@@ -118,7 +118,7 @@ function AskCard({ s }: { s: AgentSuggestion }) {
         )}
         {editing ? (
           <div>
-            <Label htmlFor={`${idBase}-msg`}>{tx({ ko: "바이어에게 보낼 글 (영어)", en: "Message to the buyer" })}</Label>
+            <Label htmlFor={`${idBase}-msg`}>{tx({ ko: "바이어에게 보낼 글 (한국어로 고치셔도 번역해서 보내요)", en: "Message to the buyer" })}</Label>
             <Textarea id={`${idBase}-msg`} rows={4} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} />
           </div>
         ) : messageEn ? (

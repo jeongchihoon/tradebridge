@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingRows, RoleName, useFmt } from "@/components/shared";
 import type { Meeting } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import type { MeetingMessage } from "@/types/domain";
+import { pickVersion } from "./message-lang";
 
 export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
   const tx = useTx();
@@ -32,18 +34,42 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
           {list.slice(-20).map((m) => (
             <li key={m.id} className={cn("rounded-lg p-3 text-[15px]", m.senderRole === actor?.role ? "bg-primary-soft/50" : "bg-muted/60")}>
               <p className="text-sm text-muted-foreground"><RoleName role={m.senderRole} /> · {m.senderName} · {f.dt(m.createdAt)}</p>
-              <p className="mt-1 whitespace-pre-line">{m.body}</p>
+              <MessageText m={m} mine={m.senderRole === actor?.role} />
             </li>
           ))}
         </ul>
         {canWrite && (
           <form className="space-y-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (body.trim()) send.mutate({ meetingId: meeting.id, body }, { onSuccess: () => setBody("") }); }}>
             <label htmlFor={`reply-${meeting.id}`} className="text-sm font-medium">{tx({ ko: "답장 쓰기", en: "Write a reply" })}</label>
-            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "영어로 쓰시면 바이어가 바로 읽을 수 있어요." : "Write your message"} />
+            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰시면 바이어의 언어로 번역해서 보내 드려요." : "Write in your language — we translate it for the exporter."} />
             <Button type="submit" disabled={!body.trim() || send.isPending}>{tx({ ko: "보내기", en: "Send" })}</Button>
           </form>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function MessageText({ m, mine }: { m: MeetingMessage; mine: boolean }) {
+  const tx = useTx();
+  const { actor } = useSession();
+  const [showOther, setShowOther] = React.useState(false);
+  const v = pickVersion(m, actor?.role ?? "ADMIN");
+  return (
+    <div className="mt-1">
+      <p className="whitespace-pre-line">{v.text}</p>
+      {v.other && (
+        <>
+          <button type="button" className="mt-1 text-sm font-medium text-accent" aria-expanded={showOther} onClick={() => setShowOther(!showOther)}>
+            {showOther
+              ? tx({ ko: "접기", en: "Hide" })
+              : mine && !v.translated
+                ? tx({ ko: "상대에게 보이는 번역 보기", en: "See what they read" })
+                : tx({ ko: "원문 보기 (AI 번역됨)", en: "Show original (AI translated)" })}
+          </button>
+          {showOther && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{v.other}</p>}
+        </>
+      )}
+    </div>
   );
 }

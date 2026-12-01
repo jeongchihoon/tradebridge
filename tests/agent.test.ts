@@ -92,6 +92,10 @@ describe("post-meeting agent", () => {
     expect(docs.status).toBe("DONE");
     const deal = (await w.repos.deals.list({ companyId: m.companyId, buyerId: m.buyerId })).find((d) => d.stage !== "CLOSED")!;
     expect(deal.files.map((f) => f.name)).toContain("CPNP_certificate.pdf");
+    // The buyer reads English; the exporter reads the Korean the assistant prepared.
+    const sent = (await w.repos.meeting_messages.list({ meetingId: m.id })).find((x) => x.body.includes("CPNP_certificate.pdf"))!;
+    expect(sent.translation).toMatchObject({ lang: "ko" });
+    expect(sent.translation!.text).toMatch(/파일: CPNP_certificate\.pdf/);
     const quote = await agent.actOnSuggestion(ex, { id: out.find((s) => s.kind === "SEND_QUOTE")!.id, decision: "accept", edits: { unitPrice: 3.8 } });
     expect(quote.status).toBe("DONE");
     const q = (await w.repos.quotation_requests.list({ companyId: m.companyId })).find((x) => x.status === "QUOTED")!;

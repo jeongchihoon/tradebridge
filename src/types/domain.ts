@@ -358,7 +358,10 @@ export interface MeetingMessage {
   meetingId: string;
   senderRole: Role;
   senderName: string;
+  /** What the sender wrote (original language). */
   body: string;
+  /** The same message in the recipient's language, made when sent; null when not needed or not available. */
+  translation?: { lang: string; text: string } | null;
   createdAt: string;
   updatedAt: string;
 }

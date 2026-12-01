@@ -8,6 +8,7 @@ import { extractTradeTerms } from "@/features/translation/extract";
 import { buildMeetingGlossary } from "@/features/glossary/build";
 import { isLikelyVocabularyDump } from "@/features/translation/specialist-vocab";
 import { runAgent } from "./agent";
+import { translateFor } from "./message-translation";
 import { assertPartyOrAdmin, enforceDailyCap, logUsage, notify, partyOf, requireActor, stamp, type ServiceContext } from "./context";
 
 async function meetingFor(ctx: ServiceContext, meetingId: string, participantsOnly = false) {
@@ -26,11 +27,14 @@ export async function listMessages(ctx: ServiceContext, { meetingId }: { meeting
 }
 export async function sendMessage(ctx: ServiceContext, { meetingId, body }: { meetingId: string; body: string }) {
   const { a, m } = await meetingFor(ctx, meetingId, true);
-  const saved = await ctx.repos.meeting_messages.insert({ id: newId(), meetingId: m.id, senderRole: a.role, senderName: a.name, body, ...stamp(ctx) });
+  const to = a.role === "EXPORTER" ? { role: "BUYER" as const, id: m.buyerId } : { role: "EXPORTER" as const, id: m.companyId };
+  // Written in Korean → the buyer gets their language; written in English → the exporter gets Korean.
+  const translation = await translateFor(ctx, m, to.role, body);
+  const saved = await ctx.repos.meeting_messages.insert({ id: newId(), meetingId: m.id, senderRole: a.role, senderName: a.name, body, translation, ...stamp(ctx) });
   // Outside the live call nobody is watching the chat: tell the other side (in-call chat stays quiet).
   if (m.status !== "IN_PROGRESS") {
-    const to = a.role === "EXPORTER" ? { role: "BUYER" as const, id: m.buyerId } : { role: "EXPORTER" as const, id: m.companyId };
-    await notify(ctx, to, "DEAL_STAGE_CHANGED", { ko: "새 메시지", en: "New message" }, { ko: body.slice(0, 300), en: body.slice(0, 300) }, `/app/meetings/${m.id}`);
+    const text = (translation?.text ?? body).slice(0, 300);
+    await notify(ctx, to, "DEAL_STAGE_CHANGED", { ko: "새 메시지", en: "New message" }, { ko: text, en: text }, `/app/meetings/${m.id}`);
   }
   return saved;
 }
