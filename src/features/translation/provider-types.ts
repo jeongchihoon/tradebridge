@@ -34,4 +34,6 @@ export interface TranslationProvider {
   start(opts: StartOptions): Promise<void>;
   stop(): Promise<void>;
   on<K extends keyof TranslationEvents>(event: K, cb: TranslationEvents[K]): () => void;
+  /** Translated speech the counterpart's device played; if it comes back through their mic it is not new speech. */
+  addEchoReference?(text: string): void;
 }

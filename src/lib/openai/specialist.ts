@@ -28,7 +28,8 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
             transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
             noise_reduction: { type: "near_field" },
-            turn_detection: { type: "server_vad", silence_duration_ms: 650, prefix_padding_ms: 300 },
+            // threshold 0.6: room noise and faint speaker sound no longer open an "utterance"; 500 ms pause = faster turn end.
+            turn_detection: { type: "server_vad", threshold: 0.6, silence_duration_ms: 500, prefix_padding_ms: 300 },
           },
         },
       },

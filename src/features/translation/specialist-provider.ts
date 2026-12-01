@@ -7,12 +7,16 @@
  *       recent context, mis-hearing repair, numbers kept exactly)
  *     → speech synthesis (/api/translation/specialist/speech), played LOCALLY only.
  * Slower than gpt-realtime-translate (translation starts after the speaker pauses) but domain-accurate.
+ * Speed: the recognized text shows while it is being heard, the translation shows as soon as it arrives, and the
+ * voice follows; speech generation never holds up the next utterance's translation.
+ * Phantoms: fillers / invented "subtitle credit" lines and echoes of the counterpart device's own translated
+ * voice (picked up by their mic) are dropped before translation.
  * The spoken language is detected per utterance, so either side may speak Korean or English.
  * Same TranslationProvider interface as the other providers (one instance = counterpart → me).
  */
 import { Emitter } from "@/features/video/types";
 import { interpretationDebug } from "@/features/video/interpretation-debug";
-import { isLikelyVocabularyDump } from "./specialist-vocab";
+import { isEchoOf, isLikelyPhantom, isLikelyVocabularyDump } from "./specialist-vocab";
 import type { StartOptions, TranslationEvents, TranslationProvider } from "./provider-types";
 
 const CALLS_URL = "https://api.openai.com/v1/realtime/calls";
@@ -21,6 +25,7 @@ const DELAY_THRESHOLD_MS = 6000;
 const HISTORY = 4;
 const REQUEST_TIMEOUT_MS = 15000;
 const STOP_TIMEOUT_MS = 12000;
+const ECHO_WINDOW_MS = 30000;
 
 export class SpecialistInterpretingProvider implements TranslationProvider {
   readonly kind = "PIPELINE_ASR_MT_TTS" as const;
@@ -44,6 +49,17 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private history: { speaker: string; text: string }[] = [];
   private audioCtx: AudioContext | null = null;
   private dest: MediaStreamAudioDestinationNode | null = null;
+  private echoRefs: { text: string; at: number }[] = [];
+  private captionSeq = 0;
+
+  addEchoReference(text: string) {
+    const now = Date.now();
+    this.echoRefs = [...this.echoRefs.filter((r) => now - r.at < ECHO_WINDOW_MS), { text, at: now }].slice(-12);
+  }
+  private isEcho(text: string) {
+    const now = Date.now();
+    return isEchoOf(text, this.echoRefs.filter((r) => now - r.at < ECHO_WINDOW_MS).map((r) => r.text));
+  }
 
   on<K extends keyof TranslationEvents>(e: K, cb: TranslationEvents[K]) { return this.ev.on(e, cb); }
 
@@ -112,17 +128,23 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
             return;
           }
           if (this.discardCurrentUtterance) return;
+          // Show what is being heard right away (translation follows when the speaker pauses).
+          const heard = this.partial.trim();
+          if (heard.length >= 2 && !isLikelyPhantom(heard) && !this.isEcho(heard) && this.opts) {
+            this.captionSeq++;
+            this.ev.emit("caption", { speakerRole: this.opts.speakerRole, sourceLang: this.opts.sourceLang, source: heard, translated: "", final: false });
+          }
         }
         break;
       case "conversation.item.input_audio_transcription.completed": {
         const text = typeof ev.transcript === "string" ? ev.transcript.trim() : this.partial.trim();
         this.partial = "";
-        const discard = this.discardCurrentUtterance || isLikelyVocabularyDump(text);
+        const discard = this.discardCurrentUtterance || isLikelyVocabularyDump(text) || isLikelyPhantom(text) || this.isEcho(text);
         this.discardCurrentUtterance = false;
         if (discard) {
           this.ev.emit("caption", null);
           this.ev.emit("state", "CONNECTED");
-          interpretationDebug("translation", "discarded repeated vocabulary list", { length: text.length });
+          interpretationDebug("translation", "discarded non-speech or echo", { length: text.length });
           break;
         }
         interpretationDebug("translation", "utterance recognized", { length: text.length });
@@ -157,29 +179,17 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: (out.correctedSource || text).slice(-600) });
       if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
       this.ev.emit("state", "CONNECTED");
-      let announced = false;
-      const announce = () => {
-        if (announced) return;
-        announced = true;
-        this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source: out.correctedSource || text, translated: out.translation, final: true });
-        this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: out.correctedSource || text, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
-      };
+      // Caption and transcript immediately; the voice follows in order without blocking the next utterance.
+      const seq = ++this.captionSeq;
+      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source: out.correctedSource || text, translated: out.translation, final: true });
+      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: out.correctedSource || text, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
       if (!this.stopped && out.sourceLang !== o.targetLang && out.translation) {
-        try {
-          const buffer = await this.prepareSpeech(out.translation, o.targetLang);
-          const play = this.playback.then(() => this.playSpeech(buffer, announce)).catch(() => {
-            announce();
-            if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
-            interpretationDebug("translation", "specialist speech failed");
-          });
-          this.playback = play;
-        } catch {
-          announce();
-          if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 준비하지 못했습니다. 자막과 원음을 확인해 주세요.");
+        const ready = this.prepareSpeech(out.translation, o.targetLang);
+        ready.catch(() => undefined);
+        this.playback = this.playback.then(async () => this.playSpeech(await ready, seq)).catch(() => {
+          if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
           interpretationDebug("translation", "specialist speech failed");
-        }
-      } else {
-        announce();
+        });
       }
     } catch {
       interpretationDebug("translation", "utterance failed");
@@ -201,8 +211,8 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     return this.audioCtx.decodeAudioData(await res.arrayBuffer());
   }
 
-  private async playSpeech(buffer: AudioBuffer, onPlaybackStart: () => void) {
-    if (this.stopped || !this.audioCtx || !this.dest) { onPlaybackStart(); return; }
+  private async playSpeech(buffer: AudioBuffer, seq: number) {
+    if (this.stopped || !this.audioCtx || !this.dest) return;
     await new Promise<void>((resolve) => {
       const src = this.audioCtx!.createBufferSource();
       src.buffer = buffer;
@@ -211,12 +221,12 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       src.onended = () => {
         if (this.playingSource === src) {
           this.playingSource = null;
-          this.ev.emit("caption", null);
+          // Clear the overlay only if nothing newer is showing.
+          if (this.captionSeq === seq) this.ev.emit("caption", null);
         }
         resolve();
       };
       src.start();
-      onPlaybackStart();
     });
   }
 

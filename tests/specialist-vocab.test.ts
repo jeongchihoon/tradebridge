@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated } from "@/features/translation/specialist-vocab";
+import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf } from "@/features/translation/specialist-vocab";
 
 const glossary = [
   { ko: "병풀", en: "Centella Asiatica", aliases: ["시카"], category: "INGREDIENT" as const, avoid: ["disease grass"] },
@@ -39,5 +39,23 @@ describe("untranslated Korean guard", () => {
     expect(scrubUntranslated("We sell 한울랩 products.", "en", ["한울랩", "HANUL LAB"])).toBe("We sell 한울랩 products.");
     expect(scrubUntranslated("세럼을 좋아합니다", "ko")).toBe("세럼을 좋아합니다");
     expect(scrubUntranslated("MOQ is 1,500 units at USD 3.20.", "en")).toBe("MOQ is 1,500 units at USD 3.20.");
+  });
+});
+
+describe("phantom and echo guards", () => {
+  it("drops fillers, invented subtitle credits and the context hint", () => {
+    for (const t of ["음...", "  ", "Uh.", "시청해 주셔서 감사합니다.", "Thank you for watching!", "MBC 뉴스 김철수입니다.", "This is a business meeting between a Korean cosmetics brand and an overseas buyer."]) {
+      expect(isLikelyPhantom(t), t).toBe(true);
+    }
+  });
+  it("keeps real short replies and normal speech", () => {
+    for (const t of ["네", "Yes.", "감사합니다.", "세럼 MOQ는 1,000개입니다.", "Can you ship FOB Busan?"]) expect(isLikelyPhantom(t), t).toBe(false);
+  });
+  it("recognizes the counterpart device's translated voice coming back", () => {
+    const played = ["The MOQ for the serum is 1,000 units."];
+    expect(isEchoOf("the MOQ for the serum is 1000 units", played)).toBe(true);
+    expect(isEchoOf("serum is 1,000 units", played)).toBe(true);
+    expect(isEchoOf("Can we lower the MOQ to 500?", played)).toBe(false);
+    expect(isEchoOf("네", [])).toBe(false);
   });
 });

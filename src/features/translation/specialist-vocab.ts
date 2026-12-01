@@ -96,3 +96,42 @@ export function scrubUntranslated(translation: string, targetLang: "ko" | "en", 
   const keep = names.filter((n) => /[\uAC00-\uD7A3]/.test(n));
   return translation.replace(/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3][\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3\w]*/g, (m) => (keep.some((n) => n.includes(m) || m.includes(n)) ? m : "[?]"));
 }
+
+/**
+ * Text the recognizer produces when nobody is really speaking: fillers, the context hint itself,
+ * and the well-known "subtitle credit" phrases speech models invent from silence or noise.
+ * Ordinary short replies ("네", "Yes", "감사합니다") are kept.
+ */
+const PHANTOM_PATTERNS = [
+  /thank(s| you)( so much)? for watching/i, /please (like and )?subscribe/i, /see you (in the )?next (video|time)/i,
+  /시청해\s*주셔서\s*감사/, /구독(과|,|\s)*좋아요/, /(MBC|KBS|SBS|YTN)\s*뉴스/, /자막\s*(제공|by|:)/i, /subtitles? by/i,
+  /korean cosmetics brand and an overseas buyer/i, /business meeting between a korean/i,
+];
+export function isLikelyPhantom(text: string): boolean {
+  const t = text.trim();
+  const core = t.replace(/[\s.,!?…~·'"()[\]\-]/g, "");
+  if (!core) return true;
+  if (/^(음+|어+|아+|으+|흠+|응+|uh+|um+|hm+|mm+|ah+|oh+|eh+)+$/i.test(core)) return true;
+  return PHANTOM_PATTERNS.some((r) => r.test(t));
+}
+
+const words = (s: string) => s.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+/**
+ * The counterpart's microphone can pick up the translated voice their device just played (speakers, two devices
+ * in one room). That audio comes back to us as "their" speech. Treat it as an echo when it matches something we
+ * recently produced as a translation.
+ */
+export function isEchoOf(text: string, recent: string[]): boolean {
+  const a = words(text);
+  if (!a.length) return false;
+  const joined = a.join("");
+  for (const r of recent) {
+    const b = words(r);
+    if (!b.length) continue;
+    if (joined.length >= 4 && b.join("").includes(joined)) return true;
+    const set = new Set(b);
+    const hit = a.filter((w) => set.has(w)).length;
+    if (a.length >= 3 && hit / a.length >= 0.6) return true;
+  }
+  return false;
+}

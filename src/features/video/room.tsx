@@ -185,7 +185,10 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     const offs = [
       vp.on("state", (s, d) => setVState({ s, d })),
       vp.on("participants", setParticipants),
-      vp.on("data", (msg) => { if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries(); }),
+      vp.on("data", (msg) => {
+        if (msg.type === "played-translation") { transP.current?.addEchoReference?.(msg.text); return; }
+        if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries();
+      }),
     ];
     let active = true;
     vp.connect({ meetingId: meeting.id, role: myRole, name: actor!.name, micDeviceId: devices.mic, cameraDeviceId: devices.cam, micEnabled: devices.micOn, cameraEnabled: devices.camOn }).catch(() => {
@@ -257,6 +260,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       }
     };
     tp.on("segment", (s) => {
+      if (s.translatedText && s.translatedText !== s.sourceText) void videoP.current?.sendData({ type: "played-translation", text: s.translatedText.slice(0, 600) }).catch(() => undefined);
       const pending = pendingSegments.current;
       const save = saveSegment(s);
       pending.add(save);
