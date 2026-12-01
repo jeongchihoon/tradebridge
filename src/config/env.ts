@@ -29,9 +29,13 @@ export const env = {
   /** "none" (default): no hint; "context": one cosmetics-meeting sentence (made the recognizer invent product sentences in silence, 2026-12-01). */
   get specialistAsrPrompt() { return process.env.OPENAI_SPECIALIST_ASR_PROMPT || "none"; },
   get specialistModel() { return process.env.OPENAI_SPECIALIST_MODEL || "gpt-5.4-mini"; },
-  get ttsModel() { return process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts"; },
-  /** marin (default) or cedar sound most natural; alloy sounded robotic in meetings. */
-  get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "marin"; },
+  /**
+   * tts-1 (default): the same voice on every request. gpt-4o-mini-tts sounded slightly different on each request
+   * (widely reported; no seed), which is wrong for a formal meeting where every sentence is its own request.
+   */
+  get ttsModel() { return process.env.OPENAI_TTS_MODEL || "tts-1"; },
+  /** nova (default, female) or onyx (male) with tts-1; marin/cedar only work with gpt-4o-mini-tts. */
+  get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "nova"; },
   get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },

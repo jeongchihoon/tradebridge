@@ -185,7 +185,12 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         this.inFlight++;
         this.setActivity("translating");
         // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
-        const pending = this.translate(text);
+        // Context for the translator: what was just heard, including sentences still being translated
+        // (a trailing piece like "Serum, like that." needs the sentence right before it).
+        const context = this.history.slice(-HISTORY);
+        this.history.push({ speaker: this.opts?.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: text.slice(-600) });
+        if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
+        const pending = this.translate(text, context);
         const spokenAt = this.spokenAt || Date.now();
         this.spokenAt = 0;
         this.queue = this.queue.then(() => this.process(text, pending, spokenAt)).catch(() => undefined);
@@ -208,7 +213,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
    * Sends one sentence for translation. The server streams two lines: the translation first (`first`), then
    * the repaired original (`full`). Captions and voice start on `first`; the transcript is saved on `full`.
    */
-  private translate(text: string): Pending {
+  private translate(text: string, context: { speaker: string; text: string }[]): Pending {
     const o = this.opts!;
     const t0 = performance.now();
     let resolveFirst!: (v: First) => void;
@@ -218,7 +223,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       const res = await fetch("/api/translation/specialist/translate", {
         method: "POST", headers: { "Content-Type": "application/json" },
         signal: AbortSignal.any([this.requests.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-        body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: this.history.slice(-HISTORY) }),
+        body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: context }),
       });
       if (!res.ok) {
         const json = await res.json().catch(() => null);
@@ -294,8 +299,6 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       if (this.closed) return;
       const source = out.correctedSource || text;
       if (this.isEcho(source)) { interpretationDebug("translation", "discarded echo after translation"); return; }
-      this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: source.slice(-600) });
-      if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
       this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: source, translatedText: out.translation, offsetMs });
     } catch {
       interpretationDebug("translation", "utterance failed");

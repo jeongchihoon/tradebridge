@@ -178,6 +178,26 @@ describe("specialist interpreting reliability", () => {
   });
 });
 
+describe("translator context", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("RTCPeerConnection", Peer);
+    vi.stubGlobal("AudioContext", Audio);
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("sends the previous sentence even while it is still being translated", async () => {
+    // Real case 2026-12-01: "Serum liked dat." was translated without "...toners or cream essence." before it.
+    const { provider, fetcher } = setup(() => new Promise(() => undefined));
+    await provider.start(options);
+    recognize("저희는 토너나 크림, 에센스를 팔고 있습니다.");
+    recognize("세럼 같은 거요.");
+    await settle();
+    const bodies = fetcher.mock.calls.filter(([url]) => url.endsWith("/translate")).map(([, init]) => JSON.parse(String(init!.body)));
+    expect(bodies[1].history.map((h: { text: string }) => h.text)).toEqual(["저희는 토너나 크림, 에센스를 팔고 있습니다."]);
+  });
+});
+
 describe("conversation order", () => {
   it("orders both sides by the server's save time, not each device's own timer", async () => {
     const { bySpokenOrder } = await import("@/features/translation/segment-order");

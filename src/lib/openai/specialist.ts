@@ -35,9 +35,10 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
             // far_field = laptop / room microphones (OpenAI docs); near_field is for headsets and cut quiet
             // laptop speech. The sender's browser already removes noise and echo (WebRTC).
             noise_reduction: { type: "far_field" },
-            // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause
-            // (a fixed 0.5 s pause cut "가격은 …" / "I know your …" in half in the 2026-12-01 meeting).
-            turn_detection: { type: "semantic_vad", eagerness: "high" },
+            // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause.
+            // "high" still cut a trailing list ("…toners or cream essence. | Serum, like that."); OpenAI's VAD
+            // guide: high = cut as early as possible, medium/low = more room to keep talking.
+            turn_detection: { type: "semantic_vad", eagerness: "medium" },
           },
         },
       },
@@ -58,6 +59,8 @@ The input is a live speech-recognition transcript of ONE utterance and may conta
 3) Translate into the listener's language as a skilled business interpreter would: natural, polite, concise.
    - Into English: use the glossary's standard industry terms (e.g. 병풀 추출물 → Centella Asiatica extract, 단가 → unit price).
    - Into Korean: write product types, ingredients, claims and sales channels with the Korean terms Korean cosmetics professionals use (e.g. cleansing balm → 클렌징 밤, lotion → 로션, bakuchiol → 바쿠치올, online marketplace → 온라인 마켓플레이스). Do not leave such English words untranslated. Keep abbreviations (MOQ, FOB, CPNP, SKU) and this meeting's brand and product names as written.
+4) Speak AS the speaker, in the first person, like a real interpreter. Never report speech ("they say…", "~라고 합니다", "~다고 합니다").
+5) The utterance may be only a trailing piece of the speaker's previous sentence (extra list items, "like that", "and so on", "등등이요"), because speech recognition splits at pauses. Read it together with the recent conversation and translate it as that continuation (e.g. after "…toners or cream, essence." the piece "Serum, like that." → "세럼 같은 거요."). Never turn such a piece into a new statement or opinion, and repair sound-alike mishearings in it ("liked dat" → "like that").
 Hard rules: keep every number, quantity, unit, price, currency, date, Incoterm and certification exactly; never add facts, opinions or politeness that changes meaning.
 The translation must be written entirely in the listener's language: never copy words in the other language's script into it, except brand and product names and abbreviations; an unrepairable word becomes [?].
 If the utterance is already in the listener's language, the translation is the corrected text unchanged.
@@ -139,7 +142,8 @@ export async function synthesizeSpeech(text: string, lang: "ko" | "en") {
     headers: { Authorization: `Bearer ${env.openaiApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: env.ttsModel, voice: env.ttsVoice, input: text.slice(0, 1500), response_format: "pcm",
-      instructions: VOICE_STYLE[lang],
+      // Style instructions only exist on the gpt-*-tts models.
+      ...(env.ttsModel.startsWith("gpt-") ? { instructions: VOICE_STYLE[lang] } : {}),
     }),
   });
   if (!res.ok || !res.body) throw new AppError("UPSTREAM", `Speech synthesis failed (${res.status})`);
