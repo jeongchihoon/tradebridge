@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { REQUEST_LANGUAGES } from "@/config/request-languages";
+import { COLLECTIONS } from "@/lib/repositories/types";
 
 const id = z.string().min(1).max(64);
 const shortText = z.string().trim().max(200);
@@ -265,6 +266,8 @@ export const messageSchema = z.object({ meetingId: id, body: z.string().trim().m
 export const idSchema = z.object({ id });
 export const meetingIdSchema = z.object({ meetingId: id });
 export const empty = z.object({}).default({});
+/** Admin data export: one table by name. */
+export const exportTableSchema = z.object({ table: z.enum(COLLECTIONS as [ (typeof COLLECTIONS)[number], ...(typeof COLLECTIONS)[number][] ]) });
 
 export const assistantAskSchema = z.object({
   question: z.string().trim().min(1).max(500),

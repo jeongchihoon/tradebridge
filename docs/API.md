@@ -123,6 +123,8 @@
 | `POST` | `/api/admin/approvals` | `admin.approval` | targetType, id, approvalStatus, verificationStatus, partnerStatus, note |
 | `GET` | `/api/admin/stats` | `admin.stats` | - |
 | `GET` | `/api/admin/audit` | `admin.audit` | - |
+| `GET` | `/api/admin/export` | `admin.exportSummary` | - (관리자 전용, 표별 행 수) |
+| `GET` | `/api/admin/export/:table` | `admin.exportTable` | `table` (관리자 전용, 감사 기록 `data.export`) |
 | `POST` | `/api/admin/sweep` | `admin.sweep` | - |
 | `POST` | `/api/demo/consent` | `demo.simulateCounterpartConsent` | meetingId | DEMO only
 

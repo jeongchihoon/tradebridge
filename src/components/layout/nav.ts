@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ShieldCheck, BarChart3, BookOpenText, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, PlugZap, ScrollText, Settings2, Store, UserRound, Wand2 } from "lucide-react";
+import { Download, ShieldCheck, BarChart3, BookOpenText, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, PlugZap, ScrollText, Settings2, Store, UserRound, Wand2 } from "lucide-react";
 import type { Role } from "@/types/domain";
 
 export interface NavItem { href: string; key: string; icon: LucideIcon; /** Other paths that belong to this menu item (highlighted as active). */ also?: string[] }
@@ -41,6 +41,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { href: "/app/admin/settings", key: "settings", icon: Settings2 },
       { href: "/app/admin/integrations", key: "integrations", icon: PlugZap },
       { href: "/app/admin/audit", key: "audit", icon: ScrollText },
+      { href: "/app/admin/export", key: "dataExport", icon: Download },
     ] },
   ],
 };

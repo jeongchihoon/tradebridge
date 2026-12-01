@@ -15,6 +15,7 @@ import * as room from "@/lib/services/room";
 import * as deals from "@/lib/services/deals";
 import * as requests from "@/lib/services/requests";
 import * as admin from "@/lib/services/admin";
+import * as dataExport from "@/lib/services/data-export";
 import * as assistant from "@/lib/services/assistant";
 import * as auth from "@/lib/services/auth";
 import * as testing from "@/lib/services/testing";
@@ -148,6 +149,8 @@ export const ops = {
   "admin.approval": op("POST", "/api/admin/approvals", S.approvalSchema, (ctx, i) => admin.setApproval(ctx, i)),
   "admin.stats": op("GET", "/api/admin/stats", S.empty, (ctx) => admin.platformStats(ctx)),
   "admin.audit": op("GET", "/api/admin/audit", S.empty, (ctx) => admin.listAudit(ctx)),
+  "admin.exportSummary": op("GET", "/api/admin/export", S.empty, (ctx) => dataExport.exportSummary(ctx)),
+  "admin.exportTable": op("GET", "/api/admin/export/:table", S.exportTableSchema, (ctx, i) => dataExport.exportTable(ctx, i)),
   "admin.sweep": op("POST", "/api/admin/sweep", S.empty, async (ctx) => { requireActor(ctx); return meetings.sweepMeetings(ctx); }),
 
   /** DEMO ONLY: record the simulated counterpart's consent. Rejected in LIVE. */

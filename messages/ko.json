@@ -9,7 +9,7 @@
     "dashboard": "홈", "company": "회사 정보", "products": "제품", "buyers": "바이어 찾기", "marketplace": "제품 둘러보기", "favorites": "관심 제품",
     "profile": "내 회사 정보", "meetings": "미팅 일정", "deals": "거래 진행", "rewards": "미팅 보상", "notifications": "알림",
     "admin": "운영 대시보드", "approvals": "승인·검증", "adminMeetings": "미팅 관리", "adminMatches": "수동 매칭", "adminRewards": "보상 관리", "glossary": "전문 용어 사전",
-    "accountSettings": "설정", "settings": "플랫폼 설정", "integrations": "API 연동 상태", "audit": "감사 로그", "searchPlaceholder": "제품, 바이어, 미팅 검색", "workspace": "메뉴", "operations": "운영", "help": "사용법·도움말", "support": "도움", "verifications": "검증 관리", "ourCompany": "우리 회사"
+    "accountSettings": "설정", "settings": "플랫폼 설정", "integrations": "API 연동 상태", "dataExport": "데이터 내보내기", "audit": "감사 로그", "searchPlaceholder": "제품, 바이어, 미팅 검색", "workspace": "메뉴", "operations": "운영", "help": "사용법·도움말", "support": "도움", "verifications": "검증 관리", "ourCompany": "우리 회사"
   },
   "roles": { "EXPORTER": "수출기업", "BUYER": "해외 바이어", "ADMIN": "관리자" },
   "banner": {

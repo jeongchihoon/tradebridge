@@ -204,3 +204,28 @@ describe("meeting glossary initialization", () => {
     await expect(room.getMeetingGlossary(w.admin(), { meetingId: meeting.id })).rejects.toBe(error);
   });
 });
+
+describe("admin data export", () => {
+  it("is refused to exporters and buyers before any data is read", async () => {
+    const { exportSummary, exportTable } = await import("@/lib/services/data-export");
+    const w = makeWorld();
+    for (const ctx of [w.exporter(), w.buyer()]) {
+      await expect(exportSummary(ctx)).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(exportTable(ctx, { table: "profiles" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    expect((await w.repos.audit_logs.list()).filter((x) => x.action === "data.export")).toHaveLength(0);
+  });
+
+  it("gives admins every table and records each download in the audit log", async () => {
+    const { exportSummary, exportTable } = await import("@/lib/services/data-export");
+    const w = makeWorld();
+    const ctx = w.admin();
+    const summary = await exportSummary(ctx);
+    expect(summary.find((s) => s.table === "companies")!.rows).toBeGreaterThan(0);
+    const r = await exportTable(ctx, { table: "companies" });
+    expect(r.rows.length).toBe(summary.find((s) => s.table === "companies")!.rows);
+    const logs = (await w.repos.audit_logs.list()).filter((x) => x.action === "data.export");
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ actorRole: "ADMIN", targetId: "companies" });
+  });
+});
