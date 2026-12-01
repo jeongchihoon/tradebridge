@@ -1,25 +1,29 @@
 "use client";
 /**
- * "AI 비서가 준비했어요": what the post-meeting agent prepared.
- * Things that reach the buyer wait for one tap ("보내기"); the exporter can edit the text or price first.
- * Things it already did (to-dos, reminders) are listed below in one line each.
+ * "AI 비서가 준비했어요": what the post-meeting agent prepared, as a compact list.
+ * Each item is one line with its main button; tap the line to see exactly what goes out and edit it.
+ * Things already done (to-dos, reminders) fold into one "처리함" line.
  */
 import * as React from "react";
-import { CheckCircle2, RefreshCw, Sparkles } from "lucide-react";
+import { CheckCircle2, ChevronDown, FileText, MessageSquare, Receipt, RefreshCw, Sparkles, CalendarPlus, ListTodo, BellRing } from "lucide-react";
 import { useMutate, useOp, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, Input, Label, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingRows, useFmt, useNow } from "@/components/shared";
-import type { AgentSuggestion } from "@/types/domain";
-import { AGENT_KIND_LABELS } from "./plan";
+import type { AgentActionKind, AgentSuggestion } from "@/types/domain";
+import { cn } from "@/lib/utils";
 
 const RECENT_MS = 3 * 86400_000;
+const KIND_ICON: Record<AgentActionKind, React.ComponentType<{ className?: string }>> = {
+  SEND_DOCUMENTS: FileText, SEND_QUOTE: Receipt, SEND_MESSAGE: MessageSquare, PROPOSE_MEETING: CalendarPlus, CREATE_TASK: ListTodo, REMIND: BellRing,
+};
 
 export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: string; showRerun?: boolean }) {
   const tx = useTx();
   const q = useOp("agent.list", meetingId ? { meetingId } : {}, { refetchInterval: 30_000 });
   const rerun = useMutate("agent.run", { success: tx({ ko: "미팅 내용을 다시 살펴봤어요", en: "Looked at the meeting again" }) });
   const nowValue = useNow(60_000);
+  const [showDone, setShowDone] = React.useState(false);
   if (q.isLoading) return <LoadingRows rows={2} />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const all = q.data ?? [];
@@ -28,11 +32,12 @@ export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: strin
   const done = all.filter((s) => s.status === "DONE" && (meetingId || now - new Date(s.updatedAt).getTime() < RECENT_MS)).slice(0, 6);
   if (!asks.length && !done.length && !showRerun) return null;
   return (
-    <section aria-labelledby="agent-title" className="space-y-3" data-testid="agent-panel">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="agent-title" className="flex items-center gap-2 text-[15px] font-semibold text-muted-foreground">
+    <Card className="overflow-hidden" data-testid="agent-panel">
+      <div className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
+        <h2 id="agent-title" className="flex items-center gap-2 text-[15px] font-semibold">
           <Sparkles className="size-4 text-primary" aria-hidden />
           {tx({ ko: "AI 비서가 준비했어요", en: "Your assistant prepared" })}
+          {asks.length > 0 && <Badge tone="primary">{asks.length}</Badge>}
         </h2>
         {showRerun && meetingId && (
           <Button variant="ghost" size="sm" onClick={() => rerun.mutate({ meetingId })} disabled={rerun.isPending}>
@@ -40,38 +45,41 @@ export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: strin
           </Button>
         )}
       </div>
-      {asks.map((s) => <AskCard key={s.id} s={s} />)}
-      {!asks.length && showRerun && !done.length && (
-        <Card className="p-5 text-[15px] text-muted-foreground">{tx({ ko: "회의록이 만들어지면 미팅 내용을 보고 다음 할 일을 준비해 드려요.", en: "Once the notes are ready, we'll prepare the next steps from the meeting." })}</Card>
+      {asks.length > 0 && <ul className="divide-y">{asks.map((s) => <AskRow key={s.id} s={s} />)}</ul>}
+      {!asks.length && !done.length && (
+        <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "회의록이 만들어지면 다음 할 일을 준비해 드려요.", en: "Next steps appear once the notes are ready." })}</p>
       )}
       {done.length > 0 && (
-        <Card className="divide-y overflow-hidden">
-          {done.map((s) => (
-            <div key={s.id} className="flex items-start gap-3 px-5 py-3">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-              <div className="min-w-0 flex-1">
-                {/* Sent items lead with what happened ("견적을 보냈어요"); to-dos lead with the task. */}
-                <p className="text-[15px]">{s.needsConfirm && s.result ? tx(s.result) : tx(s.title)}</p>
-                <p className="text-sm text-muted-foreground">{s.needsConfirm ? tx(AGENT_KIND_LABELS[s.kind]) : s.result ? tx(s.result) : tx(AGENT_KIND_LABELS[s.kind])}</p>
-                {((s.payload as { checklist?: string[] }).checklist ?? []).length > 0 && (
-                  <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
-                    {((s.payload as { checklist?: string[] }).checklist ?? []).map((c) => <li key={c}>{c}</li>)}
-                  </ul>
-                )}
-              </div>
-            </div>
-          ))}
-        </Card>
+        <div className="border-t">
+          <button type="button" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}
+            className="flex w-full items-center gap-2 px-5 py-3 text-left text-sm text-muted-foreground hover:bg-muted/50">
+            <CheckCircle2 className="size-4 text-success" aria-hidden />
+            <span className="flex-1">{tx({ ko: `처리함 ${done.length}건`, en: `${done.length} done`, ja: `処理済み ${done.length}件` })}</span>
+            <ChevronDown className={cn("size-4 transition-transform", showDone && "rotate-180")} aria-hidden />
+          </button>
+          {showDone && (
+            <ul className="space-y-2 px-5 pb-4">
+              {done.map((s) => (
+                <li key={s.id} className="text-sm">
+                  <p className="font-medium">{s.needsConfirm && s.result ? tx(s.result) : tx(s.title)}</p>
+                  {((s.payload as { checklist?: string[] }).checklist ?? []).length > 0 && (
+                    <ul className="mt-0.5 list-disc pl-5 text-muted-foreground">{((s.payload as { checklist?: string[] }).checklist ?? []).map((c) => <li key={c}>{c}</li>)}</ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-    </section>
+    </Card>
   );
 }
 
-function AskCard({ s }: { s: AgentSuggestion }) {
+function AskRow({ s }: { s: AgentSuggestion }) {
   const tx = useTx();
   const f = useFmt();
   const p = s.payload as Record<string, unknown>;
-  const [editing, setEditing] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const [messageEn, setMessageEn] = React.useState(String(p.messageEn ?? ""));
   const [unitPrice, setUnitPrice] = React.useState(p.unitPrice != null ? String(p.unitPrice) : "");
   const [quantity, setQuantity] = React.useState(p.quantity != null ? String(p.quantity) : "");
@@ -85,59 +93,53 @@ function AskCard({ s }: { s: AgentSuggestion }) {
       ...(s.kind === "SEND_QUOTE" ? { unitPrice: Number(unitPrice) || undefined, quantity: Number(quantity) || undefined } : {}),
     },
   });
+  const Icon = KIND_ICON[s.kind] ?? Sparkles;
   const idBase = `agent-${s.id}`;
+  const summary = s.kind === "SEND_DOCUMENTS" ? ((p.fileNames as string[]) ?? []).join(", ")
+    : s.kind === "SEND_QUOTE" ? `${tx({ ko: String(p.productName), en: String(p.productNameEn) })} · ${priceMissing ? tx({ ko: "단가 필요", en: "price needed" }) : `${unitPrice} ${String(p.currency)}`} × ${Number(quantity || 0).toLocaleString()}`
+      : s.kind === "PROPOSE_MEETING" ? ((p.slots as string[]) ?? []).slice(0, 2).map((t) => f.dt(t)).join(" / ")
+        : tx(s.reason);
   return (
-    <Card className="p-5 sm:p-6" data-testid="agent-suggestion">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="outline">{tx(AGENT_KIND_LABELS[s.kind])}</Badge>
-        {s.status === "FAILED" && <Badge tone="danger">{tx({ ko: "보내지 못함", en: "Not sent" })}</Badge>}
+    <li data-testid="agent-suggestion">
+      <div className="flex items-center gap-4 px-5 py-3.5">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-4 text-left">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary"><Icon className="size-[18px]" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate text-[15px] font-medium">{tx(s.title)}</span>
+              {s.status === "FAILED" && <Badge tone="danger">{tx({ ko: "보내지 못함", en: "Not sent" })}</Badge>}
+            </span>
+            <span className="block truncate text-sm text-muted-foreground">{summary}</span>
+          </span>
+          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
+        </button>
+        <Button size="sm" onClick={send} disabled={act.isPending || priceMissing} data-testid="agent-accept">
+          {s.kind === "PROPOSE_MEETING" ? tx({ ko: "제안하기", en: "Propose" }) : tx({ ko: "보내기", en: "Send" })}
+        </Button>
       </div>
-      <h3 className="mt-2 text-[18px] font-semibold leading-snug tracking-tight">{tx(s.title)}</h3>
-      {s.reason.ko && <p className="mt-1 text-[15px] text-foreground/80">{tx(s.reason)}</p>}
-      {s.evidence.quote && <p className="mt-1 text-sm text-muted-foreground">“{s.evidence.quote}”</p>}
-      {s.status === "FAILED" && s.result && <p className="mt-2 text-sm text-danger">{tx(s.result)}</p>}
-
-      {/* What exactly will go out */}
-      <div className="mt-4 space-y-2 rounded-lg bg-muted/50 p-4 text-[15px]">
-        {s.kind === "SEND_DOCUMENTS" && <p><span className="text-muted-foreground">{tx({ ko: "보낼 파일", en: "Files" })}: </span>{((p.fileNames as string[]) ?? []).join(", ")}</p>}
-        {s.kind === "SEND_QUOTE" && (
-          editing ? (
+      {open && (
+        <div className="space-y-3 bg-muted/40 px-5 py-4 text-[15px]">
+          {s.status === "FAILED" && s.result && <p className="text-sm text-danger">{tx(s.result)}</p>}
+          {s.kind === "SEND_QUOTE" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div><Label htmlFor={`${idBase}-price`}>{tx({ ko: `단가 (${String(p.currency)})`, en: `Unit price (${String(p.currency)})` })}</Label><Input id={`${idBase}-price`} inputMode="decimal" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} /></div>
               <div><Label htmlFor={`${idBase}-qty`}>{tx({ ko: "수량", en: "Quantity" })}</Label><Input id={`${idBase}-qty`} inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
             </div>
-          ) : (
-            <p>
-              {tx({ ko: String(p.productName), en: String(p.productNameEn) })} · {priceMissing ? <span className="text-danger">{tx({ ko: "단가를 정해 주세요", en: "Set a unit price" })}</span> : `${unitPrice} ${String(p.currency)}`} × {Number(quantity || 0).toLocaleString()} · {String(p.incoterm)} {String(p.destination ?? "")}
-              {p.priceSource === "PRODUCT" && <span className="block text-sm text-muted-foreground">{tx({ ko: "등록하신 제품 단가로 채웠어요", en: "Filled from your registered price" })}</span>}
-            </p>
-          )
-        )}
-        {s.kind === "PROPOSE_MEETING" && (
-          <p><span className="text-muted-foreground">{tx({ ko: "제안할 시간", en: "Times" })}: </span>{((p.slots as string[]) ?? []).map((t) => f.dt(t)).join(" / ")}</p>
-        )}
-        {editing ? (
-          <div>
-            <Label htmlFor={`${idBase}-msg`}>{tx({ ko: "바이어에게 보낼 글 (한국어로 고치셔도 번역해서 보내요)", en: "Message to the buyer" })}</Label>
-            <Textarea id={`${idBase}-msg`} rows={4} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} />
+          )}
+          {s.kind === "PROPOSE_MEETING" && <p className="text-sm">{((p.slots as string[]) ?? []).map((t) => f.dt(t)).join(" / ")}</p>}
+          {(messageEn || s.kind === "SEND_MESSAGE") && (
+            <div>
+              <Label htmlFor={`${idBase}-msg`}>{tx({ ko: "바이어에게 보낼 글", en: "Message to the buyer" })}</Label>
+              <Textarea id={`${idBase}-msg`} rows={4} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} />
+              {p.messageKo ? <p className="mt-1 text-sm text-muted-foreground">{tx({ ko: `(뜻) ${String(p.messageKo)}`, en: "" })}</p> : null}
+            </div>
+          )}
+          {s.evidence.quote && <p className="text-sm text-muted-foreground">“{s.evidence.quote}”</p>}
+          <div className="flex justify-end">
+            <Button variant="ghost" size="sm" onClick={() => dismiss.mutate({ id: s.id, decision: "dismiss" })} disabled={dismiss.isPending}>{tx({ ko: "안 보낼래요", en: "Don't send" })}</Button>
           </div>
-        ) : messageEn ? (
-          <div>
-            <p className="whitespace-pre-line">{messageEn}</p>
-            {p.messageKo ? <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{tx({ ko: `(뜻) ${String(p.messageKo)}`, en: "" })}</p> : null}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button onClick={send} disabled={act.isPending || priceMissing} data-testid="agent-accept">
-          {s.kind === "PROPOSE_MEETING" ? tx({ ko: "네, 제안해 주세요", en: "Yes, propose" }) : tx({ ko: "네, 보내 주세요", en: "Yes, send" })}
-        </Button>
-        <Button variant="outline" onClick={() => setEditing(!editing)}>{editing ? tx({ ko: "수정 끝", en: "Done editing" }) : tx({ ko: "수정", en: "Edit" })}</Button>
-        <Button variant="ghost" onClick={() => dismiss.mutate({ id: s.id, decision: "dismiss" })} disabled={dismiss.isPending}>{tx({ ko: "괜찮아요", en: "No thanks" })}</Button>
-      </div>
-      {priceMissing && !editing && <p className="mt-2 text-sm text-muted-foreground">{tx({ ko: "'수정'을 눌러 단가를 넣으면 보낼 수 있어요.", en: "Tap 'Edit' to add a price." })}</p>}
-    </Card>
+        </div>
+      )}
+    </li>
   );
 }
-

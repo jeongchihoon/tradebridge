@@ -19,7 +19,6 @@ const BUYER_SCREENS = [
   "src/features/dashboard/buyer-dashboard.tsx",
   "src/features/deals/deal-board.tsx",
   "src/features/deals/deal-detail.tsx",
-  "src/features/help/getting-started.tsx",
   "src/features/help/help-center.tsx",
   "src/features/help/help-panel.tsx",
   "src/features/marketplace/marketplace.tsx",
@@ -38,6 +37,7 @@ const BUYER_SCREENS = [
   "src/features/profiles/match-fields.tsx",
   "src/features/profiles/verification.tsx",
   "src/features/rewards/rewards-view.tsx",
+  "src/features/settings/settings-view.tsx",
   "src/features/video/room.tsx",
 ];
 

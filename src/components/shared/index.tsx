@@ -2,9 +2,6 @@
 import * as React from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
-import { useHelp } from "@/features/help/help-panel";
-import { guidesForPath } from "@/features/help/guides";
 import { AlertCircle, CheckCircle2, CircleDashed, HelpCircle, Inbox, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useSession, useTx } from "@/components/providers/app-providers";
@@ -16,31 +13,16 @@ import { DEAL_STAGE_LABELS, MEETING_STATUS_LABELS } from "@/config/catalog";
 import type { DealStage, FileRef, MatchReason, MeetingStatus } from "@/types/domain";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 
-export function PageHeader({ title, description, actions, help = true }: { title: string; description?: string; actions?: React.ReactNode; help?: boolean }) {
+/** Page title row: title, an optional one-line subtitle (data such as "brand · product", not instructions), actions. */
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-muted-foreground">{description}</p>}
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="truncate text-[22px] font-semibold leading-tight tracking-tight">{title}</h1>
+        {description && <p className="mt-1 truncate text-sm text-muted-foreground">{description}</p>}
       </div>
-      {(actions || help) && <div className="flex flex-wrap gap-2">{help && <PageHelpButton />}{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
-  );
-}
-
-/** Opens the help panel on this page's guide(s). Hidden when no guide covers the page. */
-function PageHelpButton() {
-  const tx = useTx();
-  const { actor } = useSession();
-  const path = usePathname();
-  const help = useHelp();
-  if (!actor) return null;
-  const guides = guidesForPath(path, actor.role);
-  if (guides.length === 0) return null;
-  return (
-    <Button variant="ghost" onClick={() => help.open(guides.length === 1 ? { guideId: guides[0].id } : undefined)} className="text-accent">
-      <HelpCircle />{tx({ ko: "이 화면 사용법", en: "How this page works" })}
-    </Button>
   );
 }
 
@@ -81,9 +63,9 @@ export function QueryState<T>({ q, empty, children }: { q: { isLoading: boolean;
 
 export function StatCard({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between text-sm text-muted-foreground"><span>{label}</span>{Icon && <Icon className="size-[18px]" />}</div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums leading-tight lg:text-[28px]">{value}</p>
+    <Card className="p-4">
+      <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground"><span className="truncate">{label}</span>{Icon && <Icon className="size-[18px] shrink-0" />}</div>
+      <p className="mt-1.5 truncate text-[22px] font-semibold tabular-nums leading-tight">{value}</p>
       {hint && <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p>}
     </Card>
   );

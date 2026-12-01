@@ -1,3 +1,3 @@
-import { HelpCenter } from "@/features/help/help-center";
-export const metadata = { title: "Help" };
-export default function Page() { return <HelpCenter />; }
+import { redirect } from "next/navigation";
+// How-to lives in Settings now (kept off the working screens).
+export default function Page() { redirect("/app/settings"); }

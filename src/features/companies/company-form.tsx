@@ -63,7 +63,7 @@ function CompanyForm({ company }: { company: Company }) {
 
   return (
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }))} noValidate>
-      <PageHeader title={tx({ ko: "회사 정보", en: "Company info" })} description={tx({ ko: "바이어가 가장 먼저 보는 정보입니다. 빈칸 없이 채울수록 잘 맞는 바이어가 추천됩니다.", en: "The first thing buyers see. The more complete, the better your matches." })}
+      <PageHeader title={tx({ ko: "회사 정보", en: "Company info" })}
         actions={<><Badge tone={company.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[company.approvalStatus])}</Badge><DemoBadge show={company.isDemo} /><AutofillButton kind="company" current={getValues() as unknown as Record<string, unknown>} onApply={applyExtracted} /><Button type="submit" disabled={save.isPending || !isDirty} data-testid="save-company">{save.isPending ? tx({ ko: "저장 중…", en: "Saving…" }) : tx({ ko: "저장", en: "Save" })}</Button></>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

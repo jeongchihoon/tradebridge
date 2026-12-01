@@ -43,7 +43,7 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: { ko: "회사 기본 정보", en: "Company details" }, body: { ko: "회사명과 화면에 나온 필수 항목을 입력한 뒤 '다음'을 누릅니다.", en: "Enter your company name and the other required details, then press Continue." } },
       { title: { ko: "제품 정보", en: "Product information" }, body: { ko: "판매하거나 찾는 제품을 고르고 '다음'을 누릅니다. 아직 정하지 않았다면 그대로 넘어갈 수 있습니다. 앞 화면으로 돌아가려면 '이전'을 누릅니다.", en: "Choose the products you sell or source and press Continue. You can skip this if you are unsure. Press Back to return to the previous step." } },
-      { title: { ko: "담당자 연락처", en: "Contact details" }, body: { ko: "이름과 업무용 이메일을 확인하고 '저장하고 홈으로'를 누릅니다. 홈의 '시작하기'에서 다음 할 일을 확인합니다.", en: "Check your name and work email, then press Save and go to Home. Follow the Getting started checklist on Home." } },
+      { title: { ko: "담당자 연락처", en: "Contact details" }, body: { ko: "이름과 업무용 이메일을 확인하고 '저장하고 홈으로'를 누릅니다. 다음 할 일은 홈의 '할 일'에 나옵니다.", en: "Check your name and work email, then press Save and go to Home. Your next steps appear under To do on Home." } },
     ],
   },
   {

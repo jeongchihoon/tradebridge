@@ -59,12 +59,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <ModeBanner />
       <div className="flex">
-        <aside className={cn("fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r bg-card transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
+        <aside className={cn("fixed inset-y-0 left-0 z-40 w-60 shrink-0 border-r bg-card transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
           <Sidebar onClose={() => setOpen(false)} />
         </aside>
         {open && <div className="fixed inset-0 z-30 bg-black/25 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/90 px-3 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-card/90 px-3 backdrop-blur md:px-6">
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></Button>
             <GlobalSearch />
             <div className="ml-auto flex items-center gap-2">
@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <ProfileMenu />
             </div>
           </header>
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-8 md:px-10">{children}</main>
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 md:px-8">{children}</main>
         </div>
       </div>
     </div>
@@ -90,7 +90,7 @@ function Sidebar({ onClose }: { onClose: () => void }) {
   const groups = NAV[actor!.role];
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center justify-between px-5">
+      <div className="flex h-14 items-center justify-between px-4">
         <BrandMark href="/app" />
         <Button variant="ghost" size="icon" className="md:hidden" onClick={onClose} aria-label="Close menu"><X /></Button>
       </div>
@@ -103,8 +103,8 @@ function Sidebar({ onClose }: { onClose: () => void }) {
                 const active = item.href === "/app/admin" ? pathname === item.href : under(item.href) || (item.also ?? []).some(under);
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px]", active ? "bg-primary-soft font-semibold text-primary" : "text-foreground hover:bg-muted")}>
-                      <item.icon className="size-5" aria-hidden />{t(item.key)}
+                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]", active ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                      <item.icon className={cn("size-[18px]", active && "text-primary")} aria-hidden />{t(item.key)}
                     </Link>
                   </li>
                 );
@@ -113,9 +113,12 @@ function Sidebar({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </nav>
-      <div className="border-t px-5 py-4 text-sm text-muted-foreground">
-        <p className="text-[15px] font-medium text-foreground">{actor!.name}</p>
-        <p>{tr(actor!.role)}</p>
+      <div className="flex items-center gap-3 border-t px-4 py-3">
+        <Avatar name={actor!.name} />
+        <div className="min-w-0 text-sm">
+          <p className="truncate font-medium">{actor!.name}</p>
+          <p className="truncate text-muted-foreground">{tr(actor!.role)}</p>
+        </div>
       </div>
     </div>
   );

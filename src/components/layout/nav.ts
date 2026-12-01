@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ShieldCheck, BarChart3, BookOpenText, CircleHelp, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, PlugZap, ScrollText, Settings2, Store, UserRound, Wand2 } from "lucide-react";
+import { ShieldCheck, BarChart3, BookOpenText, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, PlugZap, ScrollText, Settings2, Store, UserRound, Wand2 } from "lucide-react";
 import type { Role } from "@/types/domain";
 
 export interface NavItem { href: string; key: string; icon: LucideIcon; /** Other paths that belong to this menu item (highlighted as active). */ also?: string[] }
@@ -14,7 +14,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { href: "/app/meetings", key: "meetings", icon: CalendarDays },
       { href: "/app/company", key: "ourCompany", icon: Building2, also: ["/app/products"] },
     ] },
-    { key: "support", items: [{ href: "/app/help", key: "help", icon: CircleHelp }] },
+    { key: "support", items: [{ href: "/app/settings", key: "accountSettings", icon: Settings2, also: ["/app/help"] }] },
   ],
   BUYER: [
     { key: "workspace", items: [
@@ -26,7 +26,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { href: "/app/rewards", key: "rewards", icon: Gift },
       { href: "/app/profile", key: "profile", icon: UserRound },
     ] },
-    { key: "support", items: [{ href: "/app/help", key: "help", icon: CircleHelp }] },
+    { key: "support", items: [{ href: "/app/settings", key: "accountSettings", icon: Settings2, also: ["/app/help"] }] },
   ],
   ADMIN: [
     { key: "operations", items: [

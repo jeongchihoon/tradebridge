@@ -37,7 +37,7 @@ export function MeetingListView() {
   );
   return (
     <div>
-      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} description={tx({ ko: `요청한 미팅과 확정된 미팅을 모두 볼 수 있습니다. 시간은 내 지역(${f.tz}) 기준입니다.`, en: `All your requested and scheduled meetings. Times are in your time zone (${f.tz}).`, ja: `依頼中と確定済みの商談をすべて確認できます。時間はお客様のタイムゾーン（${f.tz}）で表示されます。` })} />
+      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} />
       {q.isLoading ? <LoadingRows /> : (
         <Tabs defaultValue={needsMe.length ? "action" : "upcoming"}>
           <TabsList>

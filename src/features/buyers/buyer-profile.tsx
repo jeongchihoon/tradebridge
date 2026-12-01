@@ -51,7 +51,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
   return (
     <>
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: buyer.id }))} noValidate>
-      <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })} description={tx({ ko: "회사 정보는 한 번만 적으면 됩니다. 지금 찾는 제품은 아래 '현재 구매 수요'에 따로 등록하세요.", en: "Fill in your company once. Add what you're sourcing right now under 'Current sourcing needs' below." })}
+      <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })}
         actions={<>
           <DemoBadge show={buyer.isDemo} />
           <Badge tone={buyer.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[buyer.approvalStatus])}</Badge>

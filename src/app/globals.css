@@ -3,13 +3,13 @@
 /* Design tokens. Brand colors mirror src/config/brand.ts */
 :root {
   /* Calm, conventional system look (Apple / Google style): neutral greys, one blue accent. */
-  --background: #f5f5f7;
+  --background: #f6f7f9;
   --foreground: #1d1d1f;
   --card: #ffffff;
   --card-foreground: #1d1d1f;
   --muted: #f2f2f4;
   --muted-foreground: #5f6368;
-  --border: #e3e3e8;
+  --border: #e5e7eb;
   --input: #c7c7cc;
   --ring: #0066cc;
   --primary: #0066cc;

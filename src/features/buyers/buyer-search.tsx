@@ -44,7 +44,7 @@ export function BuyerSearchView() {
 
   return (
     <div>
-      <PageHeader title={tx({ ko: "바이어 찾기", en: "Find buyers" })} description={tx({ ko: "우리 제품과 잘 맞는 바이어가 위에 나옵니다. 점수 옆의 이유를 보고 미팅을 요청하세요.", en: "Best-fitting buyers come first. Check the reasons next to the score, then request a meeting." })}
+      <PageHeader title={tx({ ko: "바이어 찾기", en: "Find buyers" })}
         actions={<div className="flex rounded-md border bg-card p-0.5">
           <Button variant={view === "cards" ? "secondary" : "ghost"} size="sm" onClick={() => setView("cards")} aria-pressed={view === "cards"}><LayoutGrid />{tx({ ko: "카드", en: "Cards" })}</Button>
           <Button variant={view === "table" ? "secondary" : "ghost"} size="sm" onClick={() => setView("table")} aria-pressed={view === "table"}><List />{tx({ ko: "테이블", en: "Table" })}</Button>

@@ -19,7 +19,7 @@ export const useHelp = () => React.useContext(HelpCtx);
 
 interface Msg { role: "user" | "assistant"; text: string; guides?: { id: string; title: string }[] }
 
-/** App-wide help: a "도움말" button (always visible) opening a side panel with page guides + an AI helper. */
+/** Help side panel (page guides + AI helper). Opened from Settings → 사용법; no floating button on screens. */
 export function HelpProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setOpen] = React.useState(false);
   const [tab, setTab] = React.useState<Tab>("guide");
@@ -33,7 +33,6 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
   return (
     <HelpCtx.Provider value={value}>
       {children}
-      <HelpLauncher onOpen={() => open()} />
       <D.Root open={isOpen} onOpenChange={setOpen}>
         <D.Portal>
           <D.Overlay className="fixed inset-0 z-50 bg-black/20" />
@@ -43,16 +42,6 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
         </D.Portal>
       </D.Root>
     </HelpCtx.Provider>
-  );
-}
-
-function HelpLauncher({ onOpen }: { onOpen: () => void }) {
-  const tx = useTx();
-  return (
-    <button type="button" onClick={onOpen} data-testid="help-launcher"
-      className="fixed bottom-5 right-5 z-40 inline-flex h-12 items-center gap-2 rounded-full border bg-card px-5 text-[15px] font-medium text-foreground shadow-lg hover:bg-muted">
-      <CircleHelp className="size-5 text-primary" aria-hidden />{tx({ ko: "도움말", en: "Help" })}
-    </button>
   );
 }
 
@@ -90,7 +79,7 @@ function HelpPanelBody({ tab, setTab, guideId, setGuideId }: { tab: Tab; setTab:
       </div>
       <div className="border-t px-5 py-3">
         <D.Close asChild>
-          <Link href="/app/help" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent hover:underline"><BookOpen className="size-4" />{tx({ ko: "전체 사용법 보기", en: "All guides" })}</Link>
+          <Link href="/app/settings" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent hover:underline"><BookOpen className="size-4" />{tx({ ko: "전체 사용법 보기", en: "All guides" })}</Link>
         </D.Close>
       </div>
     </>

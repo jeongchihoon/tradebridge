@@ -36,7 +36,7 @@ export function MeetingDetailView({ id }: { id: string }) {
 
   return (
     <div>
-      <PageHeader title={counterpart ?? "…"} description={tx({ ko: `미팅 상세 · 시간은 내 지역(${f.tz}) 기준입니다.`, en: `Meeting details · times in your time zone (${f.tz}).`, ja: `商談の詳細 · 時間はお客様のタイムゾーン（${f.tz}）で表示されます。` })}
+      <PageHeader title={counterpart ?? "…"}
         actions={<><DemoBadge show={m.isDemo} /><MeetingStatusBadge status={m.status} /><Actions m={m} myRole={myRole} /></>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

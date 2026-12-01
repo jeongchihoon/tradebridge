@@ -28,7 +28,7 @@ export function DealBoardView() {
   const canMove = actor!.role !== "ADMIN";
   return (
     <div>
-      <PageHeader title={tx({ ko: "거래 진행", en: "Deals" })} description={tx({ ko: "바이어별로 견적·샘플·주문까지 어디쯤 왔는지 보여줍니다. 주문 확정은 양쪽이 모두 확인해야 기록됩니다.", en: "Where each deal stands, from quote to sample to order. An order is recorded only when both sides confirm." })}
+      <PageHeader title={tx({ ko: "거래 진행", en: "Deals" })}
         actions={<div className="flex rounded-md border bg-card p-0.5">
           <Button size="sm" variant={view === "board" ? "secondary" : "ghost"} onClick={() => setView("board")}><Columns3 />{tx({ ko: "칸반", en: "Kanban", ja: "カンバン" })}</Button>
           <Button size="sm" variant={view === "list" ? "secondary" : "ghost"} onClick={() => setView("list")}><List />{tx({ ko: "리스트", en: "List" })}</Button>

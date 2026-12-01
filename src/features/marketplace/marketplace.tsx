@@ -33,8 +33,7 @@ export function MarketplaceView({ favoritesOnly = false }: { favoritesOnly?: boo
     .sort((a, b) => sort === "price" ? (a.unitPrice ?? Infinity) - (b.unitPrice ?? Infinity) : sort === "moq" ? a.moq - b.moq : b.createdAt.localeCompare(a.createdAt));
   return (
     <div>
-      <PageHeader title={favoritesOnly ? tx({ ko: "관심 제품", en: "Saved products" }) : tx({ ko: "한국 브랜드 · 제품 탐색", en: "Korean brands & products" })}
-        description={tx({ ko: "공급가, MOQ, 성분, 인증을 동일한 형식으로 비교하세요.", en: "Compare price, MOQ, ingredients and certifications in one format." })} />
+      <PageHeader title={favoritesOnly ? tx({ ko: "관심 제품", en: "Saved products" }) : tx({ ko: "한국 브랜드 · 제품 탐색", en: "Korean brands & products" })} />
       <Card className="mb-4 p-3">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-8">
           <SearchInput value={q} onChange={setQ} placeholder={tx({ ko: "제품·브랜드·성분", en: "Product, brand, ingredient" })} />

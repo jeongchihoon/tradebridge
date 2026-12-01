@@ -152,6 +152,7 @@ export const JA: Record<string, string> = {
   "Check the meeting minutes": "議事録を確認してください",
   "Check the minutes and send a quote or sample.": "議事録を確認して、見積やサンプルを送ります。",
   "Check your name and work email, then press Save and go to Home. Follow the Getting started checklist on Home.": "お名前と勤務先メールアドレスを確認し、「保存してホームへ」を押します。その後はホームの「はじめに」に沿って進めてください。",
+  "Check your name and work email, then press Save and go to Home. Your next steps appear under To do on Home.": "お名前と勤務先メールアドレスを確認し、「保存してホームへ」を押します。次にやることはホームの「タスク」に表示されます。",
   "Choose 'Not decided' if you don't know the quantity yet. Your target price can be hidden in 'Who can see sensitive details'.": "数量が未定の場合は「未定」を選んでください。希望価格は「詳細情報の公開範囲」で非公開にできます。",
   "Choose a business type": "業態を選択",
   "Choose a country": "国を選択",

@@ -13,7 +13,7 @@ export function BuyerRewardsView() {
   const sum = (s: string[]) => (q.data ?? []).filter((r) => s.includes(r.status)).reduce((a, r) => a + r.amount, 0);
   return (
     <div>
-      <PageHeader title={tx({ ko: "미팅 참여 보상", en: "Meeting rewards" })} description={tx({ ko: "보상은 실제 참석 확인 후 관리자 승인을 거쳐 수동으로 지급됩니다. 플랫폼은 송금을 직접 처리하지 않습니다.", en: "Rewards are paid manually after attendance is confirmed and an admin approves. The platform does not move money." })} />
+      <PageHeader title={tx({ ko: "미팅 참여 보상", en: "Meeting rewards" })} />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <StatCard label={tx({ ko: "지급 예정", en: "Pending" })} value={f.money(sum(["PENDING_ATTENDANCE", "ELIGIBLE", "APPROVED"]), "USD")} />
         <StatCard label={tx({ ko: "지급 완료", en: "Paid" })} value={f.money(sum(["PAID"]), "USD")} />
