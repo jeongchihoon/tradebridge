@@ -30,7 +30,8 @@ export class DemoScenarioTranslationProvider implements TranslationProvider {
     for (const line of this.lines) {
       const typeMs = Math.min(1800, 30 * line.source.length) / this.speed;
       const at = t;
-      this.later(() => this.ev.emit("state", "TRANSLATING"), at);
+      this.later(() => { this.ev.emit("state", "TRANSLATING"); this.ev.emit("activity", line.speaker, "speaking"); }, at);
+      this.later(() => this.ev.emit("activity", line.speaker, "translating"), at + typeMs * 0.8);
       // stream source then translation as deltas
       const steps = 6;
       for (let i = 1; i <= steps; i++) {
@@ -43,6 +44,8 @@ export class DemoScenarioTranslationProvider implements TranslationProvider {
       }
       this.later(() => {
         this.ev.emit("caption", { speakerRole: line.speaker, sourceLang: line.lang, source: line.source, translated: line.translated, final: true });
+        this.ev.emit("activity", line.speaker, "idle");
+        this.ev.emit("subtitle", { speakerRole: line.speaker, text: line.translated });
         this.ev.emit("segment", { speakerRole: line.speaker, sourceLang: line.lang, sourceText: line.source, translatedText: line.translated, offsetMs: Date.now() - this.startedAt });
         this.speak(line);
         this.ev.emit("state", "CONNECTED");

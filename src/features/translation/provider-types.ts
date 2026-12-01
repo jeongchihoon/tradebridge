@@ -6,7 +6,13 @@ export interface LiveCaption { speakerRole: Role; sourceLang: Locale; source: st
 
 export interface FinalSegment { speakerRole: Role; sourceLang: Locale; sourceText: string; translatedText: string; offsetMs: number }
 
+/** What is happening with one speaker's voice: talking now, finished and being translated, or nothing. */
+export type SpeakerActivity = "idle" | "speaking" | "translating";
+
 export interface TranslationEvents {
+  activity: (speakerRole: Role, a: SpeakerActivity) => void;
+  /** The piece of translation being spoken right now (on-video subtitle follows the voice). */
+  subtitle: (s: { speakerRole: Role; text: string }) => void;
   state: (s: TranslationState, detail?: string) => void;
   caption: (c: LiveCaption | null) => void;
   segment: (s: FinalSegment) => void;

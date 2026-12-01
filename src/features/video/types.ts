@@ -26,7 +26,9 @@ export type RoomDataMessage =
   | { type: "segment"; segmentId: string }
   | { type: "translation-state"; role: Role; state: string }
   /** Text my device played (translation) or recognized from the other mic; the other side ignores it if it comes back. */
-  | { type: "echo-ref"; text: string };
+  | { type: "echo-ref"; text: string }
+  /** The other side's interpreter is hearing me speak / translating what I said (shown under my own video). */
+  | { type: "activity"; role: Role; state: "idle" | "speaking" | "translating" };
 
 export interface VideoEvents {
   state: (s: VideoState, detail?: string) => void;

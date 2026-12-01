@@ -49,6 +49,7 @@ export class OpenAIRealtimeTranslationProvider implements TranslationProvider {
       (source, translated) => {
         interpretationDebug("translation", "segment finalized", { sourceLength: source.length, translatedLength: translated.length, quietMs: SEGMENT_QUIET_MS, sinceLastDeltaMs: this.lastDeltaAt === null ? null : Math.round(performance.now() - this.lastDeltaAt) });
         this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, source, translated, final: true });
+        this.ev.emit("subtitle", { speakerRole: o.speakerRole, text: translated || source });
         if (source) this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, sourceText: source, translatedText: translated, offsetMs: Date.now() - this.startedAt });
       },
     );

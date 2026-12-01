@@ -125,8 +125,8 @@ export async function translateUtterance(
 
 /** Same voice and style for every sentence so the interpreter never sounds like a different person. */
 const VOICE_STYLE = {
-  ko: "자연스러운 한국어 비즈니스 대화처럼, 사람이 말하듯 편안하고 따뜻한 톤으로 말해 주세요. 기계처럼 끊지 말고 문장을 자연스럽게 이어서 말하고, 숫자와 제품명은 또렷하게 발음하세요.",
-  en: "Speak like a friendly, natural business interpreter in a real conversation: warm, relaxed, smooth pacing, not robotic. Pronounce numbers and product names clearly.",
+  ko: "자연스러운 한국어 비즈니스 대화처럼, 사람이 말하듯 편안하고 따뜻한 톤으로 말해 주세요. 처음부터 끝까지 같은 목소리, 같은 보통 속도를 유지하고 빨라지지 마세요. 숫자와 제품명은 또렷하게 발음하세요.",
+  en: "Speak like a friendly, natural business interpreter in a real conversation: warm and relaxed, not robotic. Keep the same voice and the same moderate pace from start to end; never speed up. Pronounce numbers and product names clearly.",
 } as const;
 
 /** Raw 24 kHz 16-bit mono PCM, streamed as it is generated so playback can start on the first chunk. */

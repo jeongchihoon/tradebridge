@@ -72,6 +72,16 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private dest: MediaStreamAudioDestinationNode | null = null;
   private echoRefs: { text: string; at: number }[] = [];
   private captionSeq = 0;
+  /** Sentences recognized but not yet translated (drives the "translating" label). */
+  private inFlight = 0;
+
+  private setActivity(a: "idle" | "speaking" | "translating") {
+    if (this.opts) this.ev.emit("activity", this.opts.speakerRole, a);
+  }
+  private doneOne() {
+    this.inFlight = Math.max(0, this.inFlight - 1);
+    if (!this.inFlight) this.setActivity("idle");
+  }
 
   addEchoReference(text: string) {
     const now = Date.now();
@@ -139,6 +149,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         this.discardCurrentUtterance = false;
         this.spokenAt = Date.now();
         this.ev.emit("state", "TRANSLATING");
+        this.setActivity("speaking");
         break;
       case "conversation.item.input_audio_transcription.delta":
         if (typeof ev.delta === "string" && ev.delta) {
@@ -165,11 +176,14 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         if (discard) {
           this.ev.emit("caption", null);
           this.ev.emit("state", "CONNECTED");
+          this.setActivity(this.inFlight ? "translating" : "idle");
           interpretationDebug("translation", "discarded non-speech or echo", { length: text.length });
           break;
         }
         interpretationDebug("translation", "utterance recognized", { length: text.length });
-        if (!text) break;
+        if (!text) { this.setActivity(this.inFlight ? "translating" : "idle"); break; }
+        this.inFlight++;
+        this.setActivity("translating");
         // Tell the other side what we heard from their mic, so they can ignore it if it is their own voice coming back.
         this.ev.emit("heard", text);
         // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
@@ -245,7 +259,8 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     const offsetMs = Math.max(0, Math.round(spokenAt - (o.clockBase ?? this.startedAt)));
     const slow = setTimeout(() => this.ev.emit("state", "DELAYED"), DELAY_THRESHOLD_MS);
     try {
-      const first = await pending.first;
+      let first: First;
+      try { first = await pending.first; } finally { this.doneOne(); }
       if (this.closed) return;
       // Our own voice (or the translation we played) coming back through the other side's mic: not new speech.
       if (first.translation && this.isEcho(first.translation)) {
@@ -257,14 +272,18 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       const seq = ++this.captionSeq;
       this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: first.sourceLang, source: text, translated: first.translation, final: true });
       if (!this.stopped && first.sourceLang !== o.targetLang && first.translation) {
-        // All sentences are requested at once; they play one after another.
+        // All pieces are requested at once; they play one after another, each shown as the subtitle.
         for (const part of speechParts(first.translation)) {
           const stream = this.startSpeech(part, o.targetLang);
-          this.playback = this.playback.then(() => this.playSpeech(stream, seq)).catch(() => {
+          const show = () => this.ev.emit("subtitle", { speakerRole: o.speakerRole, text: part });
+          this.playback = this.playback.then(() => this.playSpeech(stream, seq, show)).catch(() => {
+            show();
             if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
             interpretationDebug("translation", "specialist speech failed");
           });
         }
+      } else {
+        this.ev.emit("subtitle", { speakerRole: o.speakerRole, text: first.translation || text });
       }
       let out: Full;
       try { out = await pending.full; } catch { out = { ...first, correctedSource: text }; }
@@ -278,6 +297,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       interpretationDebug("translation", "utterance failed");
       // Keep the meeting going: show what was heard even if translation failed.
       this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, source: text, translated: "", final: true });
+      this.ev.emit("subtitle", { speakerRole: o.speakerRole, text });
       this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, sourceText: text, translatedText: "", offsetMs });
       if (!this.stopped) this.ev.emit("state", "ERROR", "통역하지 못한 발언은 원문으로 보관합니다. 원음을 확인해 주세요.");
     } finally {
@@ -318,7 +338,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   }
 
   /** Plays a speech stream from its first piece; resolves when the last piece has finished. */
-  private async playSpeech(s: SpeechStream, seq: number) {
+  private async playSpeech(s: SpeechStream, seq: number, onStart?: () => void) {
     const ctx = this.audioCtx;
     if (this.stopped || !ctx || !this.dest) return;
     let at = 0;
@@ -344,6 +364,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         this.sources.add(src);
         src.onended = () => { this.sources.delete(src); this.ended.forEach((f) => f()); };
         last = src;
+        if (!played) onStart?.();
         played = true;
       }
       if (this.stopped) return;

@@ -139,13 +139,23 @@ export function isEchoOf(text: string, recent: string[]): boolean {
 }
 
 /**
- * Splits a translation into sentences for speech (each one its own request, same voice). Short pieces are
- * joined so the voice does not pause after every few words. Long text in one request drifted in voice.
+ * Splits a translation into short pieces for speech and on-screen subtitles (each piece its own request,
+ * same voice). Sentences first; a sentence longer than `max` is cut again at a comma. Very short pieces
+ * are joined so the voice does not stop after every few words. One long request drifted in voice and sped up.
  */
-export function speechParts(text: string, min = 30): string[] {
-  const parts = text.split(/(?<=[.!?。？！])\s+/).map((p) => p.trim()).filter(Boolean);
+export function speechParts(text: string, min = 30, max = 90): string[] {
+  const sentences = text.split(/(?<=[.!?。？！])\s+/).map((p) => p.trim()).filter(Boolean);
+  const pieces: string[] = [];
+  for (const s of sentences) {
+    if (s.length <= max) { pieces.push(s); continue; }
+    let cur = "";
+    for (const c of s.split(/(?<=[,，、])\s+/)) {
+      if (cur && (cur + " " + c).length > max) { pieces.push(cur); cur = c; } else cur = cur ? `${cur} ${c}` : c;
+    }
+    if (cur) pieces.push(cur);
+  }
   const out: string[] = [];
-  for (const p of parts) {
+  for (const p of pieces) {
     if (out.length && out[out.length - 1].length < min) out[out.length - 1] += ` ${p}`;
     else out.push(p);
   }

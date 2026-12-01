@@ -11,12 +11,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overla
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingRows, useFmt, RoleName } from "@/components/shared";
 import { ConsentCard } from "@/features/meetings/meeting-detail";
-import { SegmentRow, TermsPanel } from "@/features/meetings/post-meeting";
+import { TermsPanel } from "@/features/meetings/post-meeting";
 import type { Locale, Meeting, Role, TranscriptSegment, TranslationIssue } from "@/types/domain";
 import type { RoomParticipant, VideoConferenceProvider, VideoState } from "./types";
 import { DemoVideoProvider } from "./demo-provider";
 import { LiveKitVideoProvider } from "./livekit-provider";
-import type { FinalSegment, LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
+import type { FinalSegment, LiveCaption, SpeakerActivity, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
 import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
 import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
 import { bySpokenOrder } from "@/features/translation/segment-order";
@@ -168,10 +168,11 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   // The language I want to hear. Defaults to my role's language; either side may change it (e.g. a Korean-speaking buyer).
   const [listenLang, setListenLang] = React.useState<Locale>(myLang);
   const [caption, setCaption] = React.useState<LiveCaption | null>(null);
-  // On-video subtitle: the latest finished sentence only, kept until a newer one arrives (or 10 s of quiet),
-  // so it never blinks while the next sentence is being heard. In-progress text shows in the side panel.
-  const [overlay, setOverlay] = React.useState<LiveCaption | null>(null);
-  const overlayTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // On-video subtitle: the piece of translation being spoken right now (two lines at most), kept on screen
+  // until the next piece replaces it. The full text is in the side panel.
+  const [overlay, setOverlay] = React.useState<{ speakerRole: Role; text: string } | null>(null);
+  // "Speaking" / "Translating" under each person's video. Mine comes from the other side's interpreter.
+  const [activity, setActivity] = React.useState<Partial<Record<Role, SpeakerActivity>>>({});
   const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
   // Other person's own voice: full while there is no interpreter; muted when the interpreter turns on
   // (hearing both at once is confusing and the extra sound leaks into mics). The slider can bring it back.
@@ -194,6 +195,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       vp.on("participants", setParticipants),
       vp.on("data", (msg) => {
         if (msg.type === "echo-ref") { transP.current?.addEchoReference?.(msg.text); return; }
+        if (msg.type === "activity") { if (msg.role === myRole) setActivity((a) => ({ ...a, [msg.role]: msg.state })); return; }
         if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries();
       }),
     ];
@@ -248,12 +250,12 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     }
     if (transP.current !== tp) return;
     tp.on("state", setTState);
-    tp.on("caption", (c) => {
-      setCaption(c);
-      if (!c?.final) return;
-      setOverlay(c);
-      if (overlayTimer.current) clearTimeout(overlayTimer.current);
-      overlayTimer.current = setTimeout(() => setOverlay(null), 10_000);
+    tp.on("caption", (c) => setCaption(c));
+    tp.on("subtitle", (s) => setOverlay(s));
+    tp.on("activity", (role, a) => {
+      setActivity((prev) => ({ ...prev, [role]: a }));
+      // Tell the speaker their words are being heard / translated (LIVE: they only see it from us).
+      if (config.mode === "live") void videoP.current?.sendData({ type: "activity", role, state: a }).catch(() => undefined);
     });
     tp.on("heard", (text) => { void videoP.current?.sendData({ type: "echo-ref", text: text.slice(0, 600) }).catch(() => undefined); });
     tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); } });
@@ -294,6 +296,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     setTState("DISABLED");
     setCaption(null);
     setOverlay(null);
+    setActivity({});
   }, []);
   React.useEffect(() => () => { void transP.current?.stop(); }, []);
 
@@ -320,13 +323,17 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative flex min-h-[320px] flex-1 flex-col gap-2 p-3">
           <div className="grid flex-1 gap-2 md:grid-cols-2">
-            <Tile p={remote} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 — 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
-            <Tile p={local} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
+            <Tile p={remote} status={activity[partnerRole]} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 — 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
+            <Tile p={local} status={activity[myRole]} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
           </div>
-          {subs && overlay && (
-            <div className="pointer-events-none absolute inset-x-6 bottom-6 rounded-md bg-black/75 px-4 py-2 text-center" aria-live="polite" data-testid="live-caption">
-              <p className="text-xs text-white/70"><RoleName role={overlay.speakerRole} /> · {overlay.source}</p>
-              <p className="text-base font-medium">{overlay.translated || overlay.source}</p>
+          {/* Subtitle strip under the videos (never over faces): two lines at most, stays until the next piece. */}
+          {subs && (
+            <div className="flex h-[3.6rem] shrink-0 items-center justify-center px-4" aria-live="polite">
+              {overlay && (
+                <p className="line-clamp-2 max-w-3xl text-center text-[17px] leading-snug font-medium" data-testid="live-caption">
+                  <span className="mr-2 text-xs font-normal text-white/60"><RoleName role={overlay.speakerRole} /></span>{overlay.text}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -369,7 +376,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   );
 }
 
-function Tile({ p, label, mirror, simulatedLabel, waiting }: { p?: RoomParticipant; label: string; mirror?: boolean; simulatedLabel?: string; waiting?: string }) {
+function Tile({ p, label, mirror, simulatedLabel, waiting, status }: { p?: RoomParticipant; label: string; mirror?: boolean; simulatedLabel?: string; waiting?: string; status?: SpeakerActivity }) {
+  const tx = useTx();
   const ref = React.useRef<HTMLVideoElement>(null);
   const track = p?.screenTrack ?? p?.videoTrack ?? null;
   React.useEffect(() => { if (ref.current) ref.current.srcObject = track ? new MediaStream([track]) : null; }, [track]);
@@ -382,7 +390,12 @@ function Tile({ p, label, mirror, simulatedLabel, waiting }: { p?: RoomParticipa
           {!p && <span className="text-xs">{waiting}</span>}
         </div>
       )}
-      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/60 px-2 py-0.5 text-xs">{p && !p.micEnabled && <MicOff className="size-3" />}{label}</span>
+      <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-xs">
+        {p && !p.micEnabled && <MicOff className="size-3" />}{label}
+        {status === "speaking" && <span className="flex items-center gap-1 text-emerald-300" data-testid="tile-speaking"><Mic className="size-3" />{tx({ ko: "말하는 중", en: "Speaking", ja: "話しています" })}</span>}
+        {status === "translating" && <span className="flex items-center gap-1 text-sky-300" data-testid="tile-translating"><Languages className="size-3" />{tx({ ko: "번역 중…", en: "Translating…", ja: "翻訳中…" })}</span>}
+      </span>
+      {status === "speaking" && <span className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-emerald-400/80" aria-hidden />}
     </div>
   );
 }
@@ -421,8 +434,13 @@ function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Me
       </TabsList>
       <TabsContent ref={scrollRef} value="subs" className="mt-0 min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3" data-testid="subtitle-panel">
         {all.length === 0 && !caption && <p className="p-4 text-center text-xs text-muted-foreground">{tx({ ko: "AI 통역을 켜면 원문과 번역 자막이 표시됩니다.", en: "Turn on the AI interpreter to see original and translated subtitles." })}</p>}
-        {all.map((s) => <SegmentRow key={s.seg.id} seg={s.seg} issues={s.issues} />)}
-        {caption && !caption.final && <div className="rounded-md border border-dashed p-3 text-sm"><p className="text-muted-foreground">{caption.source}</p><p className="font-medium">{caption.translated}<span className="animate-pulse">▍</span></p></div>}
+        {all.map((s) => <LiveBubble key={s.seg.id} seg={s.seg} issues={s.issues} mine={s.seg.speakerRole === actor!.role} />)}
+        {caption && !caption.final && (
+          <div className="mr-8 rounded-2xl rounded-tl-sm border border-dashed bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+            <p className="mb-0.5 text-[11px]"><RoleName role={caption.speakerRole} /> · {tx({ ko: "듣는 중", en: "Listening", ja: "聞き取り中" })}</p>
+            <p className="line-clamp-2">{caption.source}</p>
+          </div>
+        )}
       </TabsContent>
       <TabsContent value="terms" className="mt-0 min-h-0 flex-1 overflow-y-auto px-3 pb-3"><TermsPanel meetingId={meeting.id} compact /></TabsContent>
       <TabsContent value="docs" className="mt-0 min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3 text-sm">
@@ -459,5 +477,38 @@ function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Me
         <Textarea rows={12} value={memo} onChange={(e) => { setMemo(e.target.value); try { window.localStorage.setItem(memoKey, e.target.value); } catch { /* storage full */ } }} placeholder={tx({ ko: "나만 보는 미팅 메모 (이 브라우저에만 저장)", en: "Private notes (saved in this browser only)" })} />
       </TabsContent>
     </Tabs>
+  );
+}
+
+/**
+ * One subtitle line in the side panel, as a chat bubble: the other person on the left, me on the right.
+ * The text in MY language is the big line (their translation, or my own words); the other language is a
+ * small line under it. Long lines are folded to four lines with "more".
+ */
+function LiveBubble({ seg, issues, mine }: { seg: TranscriptSegment; issues: TranslationIssue[]; mine: boolean }) {
+  const tx = useTx();
+  const [open, setOpen] = React.useState(false);
+  const main = mine ? seg.sourceText : (seg.correctedText || seg.translatedText || seg.sourceText);
+  const other = mine ? (seg.correctedText || seg.translatedText) : seg.sourceText;
+  const long = main.length > 160;
+  const live = issues.filter((i) => i.status !== "DISMISSED");
+  const mmss = `${Math.floor(seg.offsetMs / 60000)}:${String(Math.floor(seg.offsetMs / 1000) % 60).padStart(2, "0")}`;
+  return (
+    <div className={cn("flex flex-col", mine ? "items-end pl-8" : "items-start pr-8")} data-testid="segment">
+      <p className="mb-0.5 px-1 text-[11px] text-muted-foreground"><RoleName role={seg.speakerRole} /> · {mmss}</p>
+      <div className={cn("max-w-full rounded-2xl px-3 py-2", mine ? "rounded-tr-sm bg-primary-soft" : "rounded-tl-sm bg-muted", live.length > 0 && "ring-1 ring-danger/50")}>
+        <p className={cn("whitespace-pre-wrap text-[15px] leading-snug", !open && long && "line-clamp-4")}>{main}</p>
+        {other && other !== main && <p className={cn("mt-1 text-xs text-muted-foreground", !open && "line-clamp-1")}>{other}</p>}
+        {(long || (other && other.length > 60)) && (
+          <button type="button" onClick={() => setOpen(!open)} className="mt-1 text-xs font-medium text-primary">{open ? tx({ ko: "접기", en: "Less", ja: "閉じる" }) : tx({ ko: "더보기", en: "More", ja: "もっと見る" })}</button>
+        )}
+        {live.map((i) => (
+          <p key={i.id} className="mt-1.5 rounded bg-danger-soft px-2 py-1 text-xs text-danger" data-testid="issue">
+            <span className="block font-medium">{tx(i.message)}</span>
+            <span className="block text-danger/80">{i.sourceValue} → {i.translatedValue}{i.suggestion ? ` (${tx({ ko: "제안", en: "Suggest", ja: "提案" })}: ${i.suggestion})` : ""}</span>
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }
