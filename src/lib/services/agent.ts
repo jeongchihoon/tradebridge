@@ -4,6 +4,7 @@
  * actions backed by real files/products, runs internal ones at once (to-dos, reminders) and asks the
  * exporter before anything reaches the buyer. It never confirms orders or agrees terms.
  */
+import { bySpokenOrder } from "@/features/translation/segment-order";
 import type { AgentSuggestion, QuotationRequest } from "@/types/domain";
 import { AppError } from "@/lib/errors";
 import { TERMINAL_STATUSES } from "@/features/meetings/state-machine";
@@ -34,7 +35,7 @@ export async function buildWorld(ctx: ServiceContext, meetingId: string): Promis
   return {
     now: ctx.now(), meeting, company, buyer, deal: deals.find((d) => d.stage !== "CLOSED") ?? null, products,
     docs: collectDocs(company, products), quotes, samples, tasks, summary, terms,
-    segments: segments.sort((x, y) => x.offsetMs - y.offsetMs),
+    segments: segments.sort(bySpokenOrder),
     hasOpenMeeting: others.some((x) => x.id !== meeting.id && !TERMINAL_STATUSES.includes(x.status) && x.status !== "IN_PROGRESS"),
   };
 }

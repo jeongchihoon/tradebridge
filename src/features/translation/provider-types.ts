@@ -24,6 +24,8 @@ export interface StartOptions {
   sourceLang: Locale;
   targetLang: Locale;
   speakerRole: Role;
+  /** Meeting start (ms since epoch): offsets count from here so both sides share one timeline. */
+  clockBase?: number;
 }
 
 /**

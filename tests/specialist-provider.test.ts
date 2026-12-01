@@ -177,3 +177,16 @@ describe("specialist interpreting reliability", () => {
     await provider.stop();
   });
 });
+
+describe("conversation order", () => {
+  it("orders both sides by the server's save time, not each device's own timer", async () => {
+    const { bySpokenOrder } = await import("@/features/translation/segment-order");
+    // Real case 2026-12-01: the buyer's question was saved first but had a smaller offset on a later-started timer.
+    const rows = [
+      { id: "answer", createdAt: "2026-12-01T12:28:48Z", offsetMs: 303960 },
+      { id: "question", createdAt: "2026-12-01T12:28:22Z", offsetMs: 168177 },
+      { id: "perfect", createdAt: "2026-12-01T12:29:10Z", offsetMs: 216864 },
+    ];
+    expect(rows.sort(bySpokenOrder).map((r) => r.id)).toEqual(["question", "answer", "perfect"]);
+  });
+});

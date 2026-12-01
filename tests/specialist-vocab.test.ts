@@ -59,3 +59,10 @@ describe("phantom and echo guards", () => {
     expect(isEchoOf("네", [])).toBe(false);
   });
 });
+
+describe("lone breath words", () => {
+  it("drops a lone 'You' but keeps real sentences", () => {
+    expect(isLikelyPhantom("You")).toBe(true);
+    expect(isLikelyPhantom("You can ship it.")).toBe(false);
+  });
+});

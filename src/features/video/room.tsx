@@ -19,6 +19,7 @@ import { LiveKitVideoProvider } from "./livekit-provider";
 import type { FinalSegment, LiveCaption, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
 import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
 import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
+import { bySpokenOrder } from "@/features/translation/segment-order";
 import { SpecialistInterpretingProvider } from "@/features/translation/specialist-provider";
 import { interpretationDebug } from "./interpretation-debug";
 import { cn } from "@/lib/utils";
@@ -167,6 +168,10 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   // The language I want to hear. Defaults to my role's language; either side may change it (e.g. a Korean-speaking buyer).
   const [listenLang, setListenLang] = React.useState<Locale>(myLang);
   const [caption, setCaption] = React.useState<LiveCaption | null>(null);
+  // On-video subtitle: the latest finished sentence only, kept until a newer one arrives (or 10 s of quiet),
+  // so it never blinks while the next sentence is being heard. In-progress text shows in the side panel.
+  const [overlay, setOverlay] = React.useState<LiveCaption | null>(null);
+  const overlayTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [segments, setSegments] = React.useState<{ seg: TranscriptSegment; issues: TranslationIssue[] }[]>([]);
   // Other person's own voice: full while there is no interpreter; muted when the interpreter turns on
   // (hearing both at once is confusing and the extra sound leaks into mics). The slider can bring it back.
@@ -243,7 +248,13 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     }
     if (transP.current !== tp) return;
     tp.on("state", setTState);
-    tp.on("caption", (c) => setCaption(c));
+    tp.on("caption", (c) => {
+      setCaption(c);
+      if (!c?.final) return;
+      setOverlay(c);
+      if (overlayTimer.current) clearTimeout(overlayTimer.current);
+      overlayTimer.current = setTimeout(() => setOverlay(null), 10_000);
+    });
     tp.on("heard", (text) => { void videoP.current?.sendData({ type: "echo-ref", text: text.slice(0, 600) }).catch(() => undefined); });
     tp.on("audio", (track) => { if (transAudio.current) { transAudio.current.srcObject = new MediaStream([track]); } });
     const saveSegment = async (s: FinalSegment) => {
@@ -270,8 +281,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       pending.add(save);
       void save.finally(() => pending.delete(save));
     });
-    await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: config.mode === "demo" ? myLang : listenLang, speakerRole: partnerRole });
-  }, [bothConsented, config.mode, myLang, listenLang, tMode, transVol, client, meeting.id, remote?.audioTrack, partnerRole, qc, tx]);
+    await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: config.mode === "demo" ? myLang : listenLang, speakerRole: partnerRole, clockBase: meeting.startedAt ? new Date(meeting.startedAt).getTime() : undefined });
+  }, [bothConsented, config.mode, myLang, listenLang, tMode, transVol, client, meeting.id, meeting.startedAt, remote?.audioTrack, partnerRole, qc, tx]);
 
   const stopTranslation = React.useCallback(async () => {
     const provider = transP.current;
@@ -282,6 +293,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     setOrigVol(1);
     setTState("DISABLED");
     setCaption(null);
+    setOverlay(null);
   }, []);
   React.useEffect(() => () => { void transP.current?.stop(); }, []);
 
@@ -311,10 +323,10 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
             <Tile p={remote} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 — 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
             <Tile p={local} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
           </div>
-          {subs && caption && (
+          {subs && overlay && (
             <div className="pointer-events-none absolute inset-x-6 bottom-6 rounded-md bg-black/75 px-4 py-2 text-center" aria-live="polite" data-testid="live-caption">
-              <p className="text-xs text-white/70"><RoleName role={caption.speakerRole} /> · {caption.source}</p>
-              <p className="text-base font-medium">{caption.translated || "…"}</p>
+              <p className="text-xs text-white/70"><RoleName role={overlay.speakerRole} /> · {overlay.source}</p>
+              <p className="text-base font-medium">{overlay.translated || overlay.source}</p>
             </div>
           )}
         </div>
@@ -392,7 +404,7 @@ function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Me
     const map = new Map<string, { seg: TranscriptSegment; issues: TranslationIssue[] }>();
     for (const s of stored.data ?? []) map.set(s.id, { seg: s, issues: (storedIssues.data ?? []).filter((i) => i.segmentId === s.id) });
     for (const s of segments) map.set(s.seg.id, s);
-    return [...map.values()].sort((a, b) => a.seg.offsetMs - b.seg.offsetMs || a.seg.createdAt.localeCompare(b.seg.createdAt));
+    return [...map.values()].sort((a, b) => bySpokenOrder(a.seg, b.seg));
   }, [stored.data, storedIssues.data, segments]);
   React.useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight; }, [all.length, caption?.translated]);
   const issueCount = all.reduce((a, s) => a + s.issues.length, 0);

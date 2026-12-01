@@ -1,4 +1,5 @@
 /** In-meeting data: chat, consent, transcripts, verification issues, trade terms, summaries. */
+import { bySpokenOrder } from "@/features/translation/segment-order";
 import type { MeetingSummary, TranscriptSegment } from "@/types/domain";
 import type { SegmentInput } from "@/lib/validation/schemas";
 import { AppError } from "@/lib/errors";
@@ -83,7 +84,7 @@ export async function listSegments(ctx: ServiceContext, { meetingId }: { meeting
   await meetingFor(ctx, meetingId);
   return (await ctx.repos.transcripts.list({ meetingId }))
     .filter((segment) => !isLikelyVocabularyDump(segment.sourceText))
-    .sort((x, y) => x.offsetMs - y.offsetMs);
+    .sort(bySpokenOrder);
 }
 
 export async function addSegment(ctx: ServiceContext, input: SegmentInput) {

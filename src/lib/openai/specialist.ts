@@ -28,8 +28,9 @@ export async function createSpecialistTranscriptionSecret(safetyId: string) {
             // vocabulary prompt caused the recognizer to transcribe that list as speech.
             transcription: { model: env.specialistTranscribeModel, ...(asrPrompt ? { prompt: asrPrompt } : {}) },
             noise_reduction: { type: "near_field" },
-            // threshold 0.6: room noise and faint speaker sound no longer open an "utterance"; 500 ms pause = faster turn end.
-            turn_detection: { type: "server_vad", threshold: 0.6, silence_duration_ms: 500, prefix_padding_ms: 300 },
+            // Semantic turn detection: a sentence ends when the thought is finished, not at every short pause
+            // (a fixed 0.5 s pause cut "가격은 …" / "I know your …" in half in the 2026-12-01 meeting).
+            turn_detection: { type: "semantic_vad", eagerness: "high" },
           },
         },
       },
@@ -53,17 +54,34 @@ The input is a live speech-recognition transcript of ONE utterance and may conta
 Hard rules: keep every number, quantity, unit, price, currency, date, Incoterm and certification exactly; never add facts, opinions or politeness that changes meaning.
 The translation must be written entirely in the listener's language: never copy words in the other language's script into it, except brand and product names and abbreviations; an unrepairable word becomes [?].
 If the utterance is already in the listener's language, the translation is the corrected text unchanged.
-Return JSON only.`;
+Return JSON only, fields in this order: source_language, translation, corrected_source.`;
 
 const SCHEMA = {
-  type: "object", additionalProperties: false, required: ["source_language", "corrected_source", "translation"],
-  properties: { source_language: { type: "string", enum: ["ko", "en"] }, corrected_source: { type: "string" }, translation: { type: "string" } },
+  type: "object", additionalProperties: false, required: ["source_language", "translation", "corrected_source"],
+  // translation before corrected_source: the listener's text is streamed out the moment it is complete.
+  properties: { source_language: { type: "string", enum: ["ko", "en"] }, translation: { type: "string" }, corrected_source: { type: "string" } },
 } as const;
 
 let client: OpenAI | null = null;
 const openai = () => (client ??= new OpenAI({ apiKey: env.openaiApiKey }));
 
-export async function translateUtterance(input: { meetingId: string; text: string; targetLang: "ko" | "en"; glossary: string; names: string[]; history: { speaker: string; text: string }[] }) {
+type Interpretation = { sourceLang: "ko" | "en"; correctedSource: string; translation: string };
+
+/** Closed JSON string value of `key` in a partial JSON text, or null while it is still being written. */
+function completedField(json: string, key: string): string | null {
+  const m = new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(json);
+  if (!m) return null;
+  try { return JSON.parse(`"${m[1]}"`) as string; } catch { return null; }
+}
+
+/**
+ * Translates one utterance. `onTranslation` fires as soon as the listener's text is complete (streamed),
+ * before the repaired original is written, so captions and voice can start earlier.
+ */
+export async function translateUtterance(
+  input: { meetingId: string; text: string; targetLang: "ko" | "en"; glossary: string; names: string[]; history: { speaker: string; text: string }[] },
+  onTranslation?: (first: { sourceLang: "ko" | "en"; translation: string }) => void,
+): Promise<Interpretation> {
   // The long part that is the same for every sentence of a meeting goes first so OpenAI's prompt cache can
   // reuse it (faster first token); only the short changing part follows.
   const meeting = [
@@ -76,14 +94,28 @@ export async function translateUtterance(input: { meetingId: string; text: strin
     input.history.length ? `Recent conversation (oldest first):\n${input.history.map((h) => `- ${h.speaker}: ${h.text}`).join("\n")}` : "",
     `Utterance transcript:\n${input.text}`,
   ].filter(Boolean).join("\n\n");
-  const res = await openai().responses.create({
+  const stream = await openai().responses.create({
     model: env.specialistModel,
     prompt_cache_key: `interp-${input.meetingId}`,
     ...(env.specialistModel.startsWith("gpt-5") || env.specialistModel.startsWith("gpt-6") ? { reasoning: { effort: env.specialistModel.startsWith("gpt-5") ? "none" : "low" } } : {}),
     input: [{ role: "system", content: meeting }, { role: "user", content: user }],
     text: { format: { type: "json_schema", name: "interpretation", schema: SCHEMA as unknown as Record<string, unknown>, strict: true } },
-  } as OpenAI.Responses.ResponseCreateParamsNonStreaming);
-  const out = JSON.parse(res.output_text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
+    stream: true,
+  } as OpenAI.Responses.ResponseCreateParamsStreaming);
+  let text = "";
+  let sent = false;
+  for await (const ev of stream) {
+    if (ev.type !== "response.output_text.delta") continue;
+    text += ev.delta;
+    if (sent || !onTranslation) continue;
+    const lang = completedField(text, "source_language");
+    const tr = completedField(text, "translation");
+    if ((lang === "ko" || lang === "en") && tr != null) {
+      sent = true;
+      onTranslation({ sourceLang: lang, translation: scrubUntranslated(tr.trim(), input.targetLang, input.names) });
+    }
+  }
+  const out = JSON.parse(text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
   return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
 }
 

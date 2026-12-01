@@ -112,6 +112,8 @@ export function isLikelyPhantom(text: string): boolean {
   const core = t.replace(/[\s.,!?…~·'"()[\]\-]/g, "");
   if (!core) return true;
   if (/^(음+|어+|아+|으+|흠+|응+|uh+|um+|hm+|mm+|ah+|oh+|eh+)+$/i.test(core)) return true;
+  // A lone "You" / "Bye" is the recognizer's typical output for a breath or a click (seen 2026-12-01).
+  if (/^(you|bye|the|so|and)$/i.test(core)) return true;
   return PHANTOM_PATTERNS.some((r) => r.test(t));
 }
 

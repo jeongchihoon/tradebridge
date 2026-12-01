@@ -30,6 +30,10 @@ const SPEECH_TIMEOUT_MS = 30000;
 /** OpenAI speech "pcm" format: 24 kHz, 16-bit little-endian, mono. */
 const PCM_RATE = 24000;
 
+type First = { sourceLang: "ko" | "en"; translation: string };
+type Full = First & { correctedSource: string };
+type Pending = { first: Promise<First>; full: Promise<Full> };
+
 type SpeechStream = { chunks: Float32Array[]; done: boolean; failed: boolean; wake: (() => void) | null };
 
 function pcm16ToFloat(bytes: Uint8Array): Float32Array {
@@ -59,6 +63,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
   private playback: Promise<void> = Promise.resolve();
   /** Scheduled pieces of translated speech (streamed PCM). */
   private sources = new Set<AudioBufferSourceNode>();
+  private spokenAt = 0;
   private ended = new Set<() => void>();
   private history: { speaker: string; text: string }[] = [];
   private audioCtx: AudioContext | null = null;
@@ -130,7 +135,7 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
       case "input_audio_buffer.speech_started":
         this.partial = "";
         this.discardCurrentUtterance = false;
-        if (!this.sources.size) this.ev.emit("caption", null);
+        this.spokenAt = Date.now();
         this.ev.emit("state", "TRANSLATING");
         break;
       case "conversation.item.input_audio_transcription.delta":
@@ -167,7 +172,8 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
         this.ev.emit("heard", text);
         // Translate at once (sentences overlap); captions, transcript and voice still come out in speaking order.
         const pending = this.translate(text);
-        this.queue = this.queue.then(() => this.process(text, pending)).catch(() => undefined);
+        const spokenAt = this.spokenAt || Date.now();
+        this.queue = this.queue.then(() => this.process(text, pending, spokenAt)).catch(() => undefined);
         break;
       }
       case "error":
@@ -177,55 +183,96 @@ export class SpecialistInterpretingProvider implements TranslationProvider {
     }
   }
 
-  private async translate(text: string) {
+  /**
+   * Sends one sentence for translation. The server streams two lines: the translation first (`first`), then
+   * the repaired original (`full`). Captions and voice start on `first`; the transcript is saved on `full`.
+   */
+  private translate(text: string): Pending {
     const o = this.opts!;
     const t0 = performance.now();
-    this.requests.signal.throwIfAborted();
-    const res = await fetch("/api/translation/specialist/translate", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.any([this.requests.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-      body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: this.history.slice(-HISTORY) }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(json?.error?.message ?? `Translation failed (${res.status})`);
-    interpretationDebug("translation", "utterance translated", { ms: Math.round(performance.now() - t0) });
-    return json as { sourceLang: "ko" | "en"; correctedSource: string; translation: string };
+    let resolveFirst!: (v: First) => void;
+    const first = new Promise<First>((r) => { resolveFirst = r; });
+    const full = (async () => {
+      this.requests.signal.throwIfAborted();
+      const res = await fetch("/api/translation/specialist/translate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.any([this.requests.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+        body: JSON.stringify({ meetingId: o.meetingId, text, targetLang: o.targetLang, history: this.history.slice(-HISTORY) }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message ?? `Translation failed (${res.status})`);
+      }
+      let result: Full | null = null;
+      const onLine = (line: string) => {
+        if (!line.trim()) return;
+        const v = JSON.parse(line) as Partial<Full> & { error?: { message?: string } };
+        if (v.error) throw new Error(v.error.message ?? "Translation failed");
+        if (typeof v.translation === "string" && v.sourceLang) {
+          resolveFirst({ sourceLang: v.sourceLang, translation: v.translation });
+          if (typeof v.correctedSource === "string") result = v as Full;
+        }
+      };
+      const reader = res.body?.getReader();
+      if (reader) {
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) { onLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
+        }
+        onLine(buf);
+      }
+      if (!result) throw new Error("Translation incomplete");
+      interpretationDebug("translation", "utterance translated", { ms: Math.round(performance.now() - t0) });
+      return result as Full;
+    })();
+    // If the request fails before the first line, `first` settles through `full`.
+    full.then((v) => resolveFirst(v), () => undefined);
+    return { first: Promise.race([first, full]), full };
   }
 
-  /** Emit captions, saved transcript and speech in speaking order. */
-  private async process(text: string, pending: Promise<{ sourceLang: "ko" | "en"; correctedSource: string; translation: string }>) {
+  /** Emit captions, voice and saved transcript in speaking order. */
+  private async process(text: string, pending: Pending, spokenAt: number) {
     const o = this.opts;
     if (!o || this.closed) return;
+    const offsetMs = Math.max(0, Math.round(spokenAt - (o.clockBase ?? this.startedAt)));
     const slow = setTimeout(() => this.ev.emit("state", "DELAYED"), DELAY_THRESHOLD_MS);
     try {
-      const out = await pending;
+      const first = await pending.first;
       if (this.closed) return;
-      const source = out.correctedSource || text;
       // Our own voice (or the translation we played) coming back through the other side's mic: not new speech.
-      if (this.isEcho(source) || (out.translation && this.isEcho(out.translation))) {
+      if (first.translation && this.isEcho(first.translation)) {
         interpretationDebug("translation", "discarded echo after translation");
         this.ev.emit("state", "CONNECTED");
-        if (!this.sources.size) this.ev.emit("caption", null);
         return;
       }
-      this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: source.slice(-600) });
-      if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
       this.ev.emit("state", "CONNECTED");
       const seq = ++this.captionSeq;
-      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, source, translated: out.translation, final: true });
-      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: source, translatedText: out.translation, offsetMs: Date.now() - this.startedAt });
-      if (!this.stopped && out.sourceLang !== o.targetLang && out.translation) {
-        const stream = this.startSpeech(out.translation, o.targetLang);
+      this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: first.sourceLang, source: text, translated: first.translation, final: true });
+      if (!this.stopped && first.sourceLang !== o.targetLang && first.translation) {
+        const stream = this.startSpeech(first.translation, o.targetLang);
         this.playback = this.playback.then(() => this.playSpeech(stream, seq)).catch(() => {
           if (!this.stopped) this.ev.emit("state", "ERROR", "번역 음성을 재생하지 못했습니다. 자막과 원음을 확인해 주세요.");
           interpretationDebug("translation", "specialist speech failed");
         });
       }
+      let out: Full;
+      try { out = await pending.full; } catch { out = { ...first, correctedSource: text }; }
+      if (this.closed) return;
+      const source = out.correctedSource || text;
+      if (this.isEcho(source)) { interpretationDebug("translation", "discarded echo after translation"); return; }
+      this.history.push({ speaker: o.speakerRole === "EXPORTER" ? "exporter" : "buyer", text: source.slice(-600) });
+      if (this.history.length > HISTORY * 2) this.history.splice(0, this.history.length - HISTORY);
+      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: out.sourceLang, sourceText: source, translatedText: out.translation, offsetMs });
     } catch {
       interpretationDebug("translation", "utterance failed");
       // Keep the meeting going: show what was heard even if translation failed.
       this.ev.emit("caption", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, source: text, translated: "", final: true });
-      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, sourceText: text, translatedText: "", offsetMs: Date.now() - this.startedAt });
+      this.ev.emit("segment", { speakerRole: o.speakerRole, sourceLang: o.sourceLang, sourceText: text, translatedText: "", offsetMs });
       if (!this.stopped) this.ev.emit("state", "ERROR", "통역하지 못한 발언은 원문으로 보관합니다. 원음을 확인해 주세요.");
     } finally {
       clearTimeout(slow);
