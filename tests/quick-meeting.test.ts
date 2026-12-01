@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quickTestMeeting, TEST_PAIR } from "@/lib/services/testing";
+import { endTestMeeting, quickTestMeeting, TEST_PAIR } from "@/lib/services/testing";
 import type { LocalTestAuthProvider } from "@/lib/providers/types";
 import { makeWorld } from "./helpers";
 
@@ -47,14 +47,22 @@ describe("quick test meeting", () => {
     await expect(quickTestMeeting({ ...w.as(other.id), localTestAuth: stubAuth })).rejects.toThrow(/테스트 계정/);
   });
 
-  it("starts a clean meeting on request; the other account then joins that one", async () => {
+  it("logging out closes the test meeting, so the next login starts a clean one", async () => {
     const w = world();
     const first = await quickTestMeeting({ ...w.exporter(), localTestAuth: stubAuth });
     await w.repos.meetings.update(first.meetingId, { status: "IN_PROGRESS" });
-    const fresh = await quickTestMeeting({ ...w.exporter(), localTestAuth: stubAuth }, { fresh: true });
-    expect(fresh.created).toBe(true);
-    expect(fresh.meetingId).not.toBe(first.meetingId);
-    expect((await w.repos.meetings.get(first.meetingId))?.status).toBe("COMPLETED");
-    expect(await quickTestMeeting({ ...w.buyer(), localTestAuth: stubAuth })).toEqual({ meetingId: fresh.meetingId, created: false });
+    expect(await endTestMeeting({ ...w.buyer(), localTestAuth: stubAuth })).toEqual({ closed: 1 });
+    expect((await w.repos.meetings.get(first.meetingId))?.status).toBe("COMPLETED"); // kept, not deleted
+    const next = await quickTestMeeting({ ...w.exporter(), localTestAuth: stubAuth });
+    expect(next.created).toBe(true);
+    expect(next.meetingId).not.toBe(first.meetingId);
+    expect(await quickTestMeeting({ ...w.buyer(), localTestAuth: stubAuth })).toEqual({ meetingId: next.meetingId, created: false });
+  });
+
+  it("only test accounts on a test-login server can close test meetings", async () => {
+    const w = world();
+    await expect(endTestMeeting(w.exporter())).rejects.toThrow(/임시 로그인/);
+    const other = w.store.read().profiles.find((p) => p.role === "EXPORTER" && p.companyId !== TEST_PAIR.companyId);
+    if (other) await expect(endTestMeeting({ ...w.as(other.id), localTestAuth: stubAuth })).rejects.toThrow(/테스트 계정/);
   });
 });

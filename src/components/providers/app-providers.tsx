@@ -1,4 +1,5 @@
 "use client";
+import { isTestPairActor } from "@/lib/testing-pair";
 import * as React from "react";
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import { toast, Toaster } from "sonner";
@@ -133,7 +134,11 @@ function LiveSession({ config, children }: { config: PublicConfig; children: Rea
       const { error } = await need().auth.signUp({ email, password, options: { data: { full_name: fullName, role }, emailRedirectTo: `${window.location.origin}/login` } });
       if (error) throw new AppError("VALIDATION", error.message);
     },
-    logout: async () => { await supabase?.auth.signOut(); setActor(null); qc.clear(); },
+    logout: async () => {
+      // Test accounts only: close the open test meeting so the next login starts clean (see endTestMeeting).
+      if (isTestPairActor(actor)) await client.call("testing.endMeeting", {}).catch(() => undefined);
+      await supabase?.auth.signOut(); setActor(null); qc.clear();
+    },
   };
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

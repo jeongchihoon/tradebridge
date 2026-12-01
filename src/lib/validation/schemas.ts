@@ -266,8 +266,6 @@ export const messageSchema = z.object({ meetingId: id, body: z.string().trim().m
 export const idSchema = z.object({ id });
 export const meetingIdSchema = z.object({ meetingId: id });
 export const empty = z.object({}).default({});
-/** fresh: close the current test meeting and start a clean one (no earlier subtitles). */
-export const quickMeetingSchema = z.object({ fresh: z.boolean().optional() }).default({});
 /** Admin data export: one table by name. */
 export const exportTableSchema = z.object({ table: z.enum(COLLECTIONS as [ (typeof COLLECTIONS)[number], ...(typeof COLLECTIONS)[number][] ]) });
 
