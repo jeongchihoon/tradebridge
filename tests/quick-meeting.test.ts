@@ -46,4 +46,15 @@ describe("quick test meeting", () => {
     if (!other) return;
     await expect(quickTestMeeting({ ...w.as(other.id), localTestAuth: stubAuth })).rejects.toThrow(/테스트 계정/);
   });
+
+  it("starts a clean meeting on request; the other account then joins that one", async () => {
+    const w = world();
+    const first = await quickTestMeeting({ ...w.exporter(), localTestAuth: stubAuth });
+    await w.repos.meetings.update(first.meetingId, { status: "IN_PROGRESS" });
+    const fresh = await quickTestMeeting({ ...w.exporter(), localTestAuth: stubAuth }, { fresh: true });
+    expect(fresh.created).toBe(true);
+    expect(fresh.meetingId).not.toBe(first.meetingId);
+    expect((await w.repos.meetings.get(first.meetingId))?.status).toBe("COMPLETED");
+    expect(await quickTestMeeting({ ...w.buyer(), localTestAuth: stubAuth })).toEqual({ meetingId: fresh.meetingId, created: false });
+  });
 });

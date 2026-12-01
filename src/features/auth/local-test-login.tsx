@@ -11,7 +11,7 @@ export function LocalTestLogin() {
   const session = useSession();
   const [account, setAccount] = useState<"1234" | "5678">("1234");
   const [password, setPassword] = useState("");
-  const [destination, setDestination] = useState<"home" | "meeting">("home");
+  const [destination, setDestination] = useState<"home" | "meeting" | "fresh">("home");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!session.config.localTestLogin) return null;
@@ -23,9 +23,9 @@ export function LocalTestLogin() {
       await session.loginLocalTest?.(account, password);
       // Home = use the app like a normal user. Meeting = both test accounts land in the same test meeting room.
       let target = "/app";
-      if (destination === "meeting") {
+      if (destination !== "home") {
         try {
-          const { meetingId } = await session.client.call("testing.quickMeeting", {});
+          const { meetingId } = await session.client.call("testing.quickMeeting", { fresh: destination === "fresh" });
           target = `/app/meetings/${meetingId}/room`;
         } catch { /* fall back to Home if the quick meeting is unavailable */ }
       }
@@ -51,9 +51,10 @@ export function LocalTestLogin() {
           <Input id="test-password" disabled={!mounted || busy} required type="password" autoComplete="off" value={password} onChange={(event) => setPassword(event.target.value)} />
         </Field>
         <Field label={tx({ ko: "로그인 후 갈 곳", en: "After sign-in" })} htmlFor="test-destination">
-          <Select id="test-destination" data-testid="test-destination" value={destination} disabled={!mounted || busy} onChange={(event) => setDestination(event.target.value as "home" | "meeting")}>
+          <Select id="test-destination" data-testid="test-destination" value={destination} disabled={!mounted || busy} onChange={(event) => setDestination(event.target.value as "home" | "meeting" | "fresh")}>
             <option value="home">{tx({ ko: "홈 — 일반 사용자처럼 쓰기", en: "Home — use it like a normal user" })}</option>
             <option value="meeting">{tx({ ko: "테스트 회의 방 — 바로 미팅하기", en: "Test meeting room — meet right away" })}</option>
+            <option value="fresh">{tx({ ko: "테스트 회의 방 — 새 회의로 시작 (이전 자막 없음)", en: "Test meeting room — start a new meeting (no earlier subtitles)", ja: "テスト商談ルーム — 新しい商談を開始（以前の字幕なし）" })}</option>
           </Select>
         </Field>
         {error && <p role="alert" className="text-[15px] text-danger">{error}</p>}

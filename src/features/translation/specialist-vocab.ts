@@ -180,3 +180,24 @@ export function speechParts(text: string, min = 30, max = 90): string[] {
   if (out.length > 1 && out[out.length - 1].length < min) out[out.length - 2] += ` ${out.pop()}`;
   return out.length ? out : [text];
 }
+
+/**
+ * The translator may repair mis-heard words in the original, but never rewrite it. If its "corrected" original
+ * shares too little with what was actually heard, the heard text is kept (a rewritten line would put words in
+ * someone's mouth). Character-pair overlap, so spacing and small spelling repairs still pass.
+ */
+export function keepRepair(heard: string, corrected: string): string {
+  const c = corrected.trim();
+  if (!c) return heard;
+  const pairs = (s: string) => {
+    const t = s.toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const m = new Map<string, number>();
+    for (let i = 0; i < t.length - 1; i++) m.set(t.slice(i, i + 2), (m.get(t.slice(i, i + 2)) ?? 0) + 1);
+    return { m, n: Math.max(0, t.length - 1) };
+  };
+  const a = pairs(heard), b = pairs(c);
+  if (a.n < 2 || b.n < 2) return c;
+  let common = 0;
+  for (const [k, v] of a.m) common += Math.min(v, b.m.get(k) ?? 0);
+  return (2 * common) / (a.n + b.n) >= 0.5 ? c : heard;
+}

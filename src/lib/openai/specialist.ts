@@ -2,7 +2,7 @@ import "server-only";
 import OpenAI from "openai";
 import { env } from "@/config/env";
 import { AppError } from "@/lib/errors";
-import { asrPromptFor, scrubUntranslated } from "@/features/translation/specialist-vocab";
+import { asrPromptFor, keepRepair, scrubUntranslated } from "@/features/translation/specialist-vocab";
 
 /**
  * Specialist (accuracy-first) interpreting pipeline, server side:
@@ -121,7 +121,7 @@ export async function translateUtterance(
     }
   }
   const out = JSON.parse(text) as { source_language: "ko" | "en"; corrected_source: string; translation: string };
-  return { sourceLang: out.source_language, correctedSource: out.corrected_source.trim(), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
+  return { sourceLang: out.source_language, correctedSource: keepRepair(input.text, out.corrected_source), translation: scrubUntranslated(out.translation.trim(), input.targetLang, input.names) };
 }
 
 /** Same voice and style for every sentence so the interpreter never sounds like a different person. */

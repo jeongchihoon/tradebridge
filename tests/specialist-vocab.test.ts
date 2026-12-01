@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf, speechParts, isOtherLanguage } from "@/features/translation/specialist-vocab";
+import { ASR_CONTEXT_PROMPT, asrPromptFor, BASE_VOCAB, buildGlossaryText, isLikelyVocabularyDump, scrubUntranslated, isLikelyPhantom, isEchoOf, speechParts, isOtherLanguage, keepRepair } from "@/features/translation/specialist-vocab";
 
 const glossary = [
   { ko: "병풀", en: "Centella Asiatica", aliases: ["시카"], category: "INGREDIENT" as const, avoid: ["disease grass"] },
@@ -95,5 +95,16 @@ describe("wrong-language lines (other person's voice leaking in)", () => {
     expect(isOtherLanguage("Can you send me 100 soothing toners?", "en")).toBe(false);
     expect(isOtherLanguage("Is Dr.G 토너 available?", "en")).toBe(false);
     expect(isOtherLanguage("네", "ko")).toBe(false);
+  });
+});
+
+describe("original-text repair limits", () => {
+  it("accepts word repairs", () => {
+    expect(keepRepair("때럼 MOQ는 천 개입니다", "세럼 MOQ는 천 개입니다")).toBe("세럼 MOQ는 천 개입니다");
+    expect(keepRepair("나이어마이디 10% 세럼이요", "나이아신아마이드 10% 세럼이요")).toBe("나이아신아마이드 10% 세럼이요");
+  });
+  it("refuses a rewritten sentence and keeps what was heard", () => {
+    expect(keepRepair("음 네 그", "이 보습 크림은 천연 성분으로 만들어졌습니다.")).toBe("음 네 그");
+    expect(keepRepair("네 안녕하세요", "이 크림은 항노화 효과가 있고 주름을 줄여줍니다.")).toBe("네 안녕하세요");
   });
 });
