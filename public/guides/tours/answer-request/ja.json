@@ -1,0 +1,42 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/answer-request/ja-1.jpg",
+   "box": {
+    "x": 267,
+    "y": 223.140625,
+    "w": 986,
+    "h": 62
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/ja-2.jpg",
+   "box": {
+    "x": 726.65625,
+    "y": 235.25,
+    "w": 160,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/ja-3.jpg",
+   "box": {
+    "x": 952.40625,
+    "y": 74,
+    "w": 132,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/ja-4.jpg",
+   "box": {
+    "x": 953.65625,
+    "y": 629.765625,
+    "w": 279.34375,
+    "h": 48
+   }
+  }
+ ]
+}

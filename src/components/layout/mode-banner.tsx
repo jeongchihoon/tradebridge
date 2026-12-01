@@ -8,7 +8,7 @@ export function ModeBanner() {
   const { config } = useSession();
   if (config.mode === "demo") {
     return (
-      <div className="flex items-start gap-2 border-b border-warning/30 bg-warning-soft px-4 py-1.5 text-xs text-warning" role="status">
+      <div className="flex items-start gap-2 border-b border-warning/30 bg-warning-soft px-4 py-1.5 text-xs text-warning" role="status" data-demo-mark>
         <FlaskConical className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         <span>{t("demo")}</span>
       </div>

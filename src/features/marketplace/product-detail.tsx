@@ -111,7 +111,7 @@ function QuoteDialog({ product }: { product: Product }) {
   const m = useMutate("quotes.create", { success: tx({ ko: "견적을 요청했습니다", en: "Quotation requested" }), onSuccess: () => setOpen(false) });
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline"><Send />{tx({ ko: "견적 요청", en: "Request quote" })}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline" data-testid="open-quote"><Send />{tx({ ko: "견적 요청", en: "Request quote" })}</Button></DialogTrigger>
       <DialogContent title={tx({ ko: "견적 요청", en: "Request a quotation" })} description={product.nameEn}>
         <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); m.mutate({ productId: product.id, quantity: form.quantity, targetPrice: form.targetPrice ? Number(form.targetPrice) : null, currency: form.currency, incoterm: form.incoterm, destination: form.destination, note: form.note }); }}>
           <Field label={tx({ ko: "수량", en: "Quantity" })} htmlFor="qq"><Input id="qq" type="number" min={1} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })} /></Field>

@@ -1,0 +1,42 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/request-meeting/en-1.jpg",
+   "box": {
+    "x": 266,
+    "y": 270,
+    "w": 326.65625,
+    "h": 310.25
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/en-2.jpg",
+   "box": {
+    "x": 759.828125,
+    "y": 375.75,
+    "w": 146.5,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/en-3.jpg",
+   "box": {
+    "x": 403,
+    "y": 620.53125,
+    "w": 474,
+    "h": 144
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/en-4.jpg",
+   "box": {
+    "x": 740.5625,
+    "y": 688.53125,
+    "w": 136.4375,
+    "h": 52
+   }
+  }
+ ]
+}

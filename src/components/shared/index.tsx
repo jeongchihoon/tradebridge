@@ -88,7 +88,7 @@ export function DealStageBadge({ stage }: { stage: DealStage }) {
 export function DemoBadge({ show = true }: { show?: boolean }) {
   const { config } = useSession();
   if (!show || config.mode !== "demo") return null;
-  return <Badge tone="demo" title="Fictional demo data">DEMO</Badge>;
+  return <Badge tone="demo" title="Fictional demo data" data-demo-mark>DEMO</Badge>;
 }
 
 const REASON_ICON = { match: CheckCircle2, partial: CircleDashed, mismatch: XCircle, missing: HelpCircle, check: AlertCircle };

@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></Button>
             <GlobalSearch />
             <div className="ml-auto flex items-center gap-2">
-              {config.mode === "demo" && <Badge tone="demo" className="hidden sm:inline-flex">DEMO</Badge>}
+              {config.mode === "demo" && <Badge tone="demo" className="hidden sm:inline-flex" data-demo-mark>DEMO</Badge>}
               <LocaleSwitch className="hidden sm:inline-flex" />
               <NotificationBell />
               <ProfileMenu />

@@ -1,0 +1,42 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/answer-request/en-1.jpg",
+   "box": {
+    "x": 267,
+    "y": 223.140625,
+    "w": 986,
+    "h": 62
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/en-2.jpg",
+   "box": {
+    "x": 718.703125,
+    "y": 235.25,
+    "w": 167.953125,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/en-3.jpg",
+   "box": {
+    "x": 916.96875,
+    "y": 74,
+    "w": 177.328125,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/answer-request/en-4.jpg",
+   "box": {
+    "x": 953.65625,
+    "y": 665.765625,
+    "w": 279.34375,
+    "h": 48
+   }
+  }
+ ]
+}

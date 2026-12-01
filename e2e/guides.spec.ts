@@ -1,22 +1,18 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { IDS, loginAs } from "./helpers";
+import { TOURS } from "../src/features/help/tours";
 
-test("guide videos load with Korean and English captions", async ({ page }) => {
-  await loginAs(page, "EXPORTER", IDS.exporter);
-  for (const id of ["product", "request", "meeting-room", "after-meeting"]) {
-    await page.goto(`/app/help/${id}`);
-    const video = page.locator("video");
-    await expect(video).toBeVisible();
-    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThan(0);
-    const duration = await video.evaluate((element: HTMLVideoElement) => element.duration);
-    expect(duration, id).toBeGreaterThanOrEqual(30);
-    expect(duration, id).toBeLessThanOrEqual(90);
-    await video.evaluate((element: HTMLVideoElement) => {
-      for (const track of Array.from(element.textTracks)) track.mode = "hidden";
-    });
-    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => Array.from(element.textTracks, (track) => ({ language: track.language, loaded: (track.cues?.length ?? 0) > 0 })))).toEqual([
-      { language: "ko", loaded: true },
-      { language: "en", loaded: true },
-    ]);
+test("how-to tours have a frame per caption and play in Settings", async ({ page }) => {
+  for (const t of TOURS) for (const loc of t.locales) {
+    const m = JSON.parse(readFileSync(`public/guides/tours/${t.id}/${loc}.json`, "utf8")) as { steps: unknown[] };
+    expect(m.steps.length, `${t.id} ${loc}`).toBe(t.steps.length);
   }
+  await loginAs(page, "EXPORTER", IDS.exporter);
+  await page.goto("/app/settings");
+  const tours = page.getByRole("region", { name: "제품 등록하기" });
+  await expect(tours.locator("img").first()).toHaveJSProperty("complete", true);
+  expect(await tours.locator("img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(1000);
+  await page.goto("/app/help/product");
+  await expect(page.getByRole("region", { name: "제품 등록하기" })).toBeVisible();
 });

@@ -1,20 +1,22 @@
 "use client";
 /**
  * Settings: the one place for how-to material (kept off the working screens) and account basics.
- * How-to is visual first: short silent clips that play on their own like GIFs; text steps only on tap.
+ * How-to is visual first: captured tours that play on their own like GIFs; text steps only on tap.
  */
-import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, LogOut, MessageCircleQuestion, PlayCircle } from "lucide-react";
+import { ChevronRight, LogOut, MessageCircleQuestion } from "lucide-react";
 import { useSession, useTx } from "@/components/providers/app-providers";
 import { Avatar, Card } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { useHelp } from "@/features/help/help-panel";
-import { guidesFor, pick, type Guide } from "@/features/help/guides";
+import { guidesFor, pick } from "@/features/help/guides";
+import { toursFor, type TourDef } from "@/features/help/tours";
+import { TourPlayer } from "@/features/help/tour-player";
+import { localize } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 
 type Tab = "help" | "account";
@@ -44,16 +46,16 @@ function HowTo() {
   const locale = useLocale();
   const { actor } = useSession();
   const help = useHelp();
-  const guides = guidesFor(actor!.role).filter((g) => g.id !== "local-test-login");
-  const clips = guides.filter((g) => g.video);
-  const rest = guides.filter((g) => !g.video);
+  const clips = toursFor(actor!.role);
+  const shown = new Set(clips.map((t) => t.guideId));
+  const rest = guidesFor(actor!.role).filter((g) => g.id !== "local-test-login" && !shown.has(g.id));
   return (
     <div className="space-y-8">
       {clips.length > 0 && (
         <section>
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{tx({ ko: "보면서 따라 하기", en: "Watch and follow", ja: "見ながら操作" })}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            {clips.map((g) => <Clip key={g.id} guide={g} />)}
+            {clips.map((t) => <Clip key={t.id} tour={t} />)}
           </div>
         </section>
       )}
@@ -76,34 +78,16 @@ function HowTo() {
   );
 }
 
-/** A silent walkthrough that loops like a GIF, captions on. Tap opens the full guide. */
-function Clip({ guide }: { guide: Guide }) {
+/** A captured tour that plays like a GIF. Tap the title to open the full guide. */
+function Clip({ tour }: { tour: TourDef }) {
   const locale = useLocale();
-  const ref = React.useRef<HTMLVideoElement>(null);
-  const base = guide.video!.replace(/\.webm$/, "");
-  const capLang = locale === "ko" ? "ko" : "en";
-  React.useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const show = () => { for (const t of Array.from(v.textTracks)) t.mode = t.language === capLang ? "showing" : "disabled"; };
-    show();
-    v.textTracks.addEventListener?.("addtrack", show);
-    return () => v.textTracks.removeEventListener?.("addtrack", show);
-  }, [capLang]);
   return (
-    <Link href={`/app/help/${guide.id}`} className="group overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
-      <div className="relative aspect-[8/5] bg-muted">
-        <video ref={ref} className="size-full object-cover" autoPlay muted loop playsInline preload="metadata" aria-label={pick(guide.title, locale)}>
-          <source src={guide.video} type="video/webm" />
-          <track kind="captions" src={`${base}.${capLang}.vtt`} srcLang={capLang} label={capLang} default />
-        </video>
-      </div>
-      <div className="flex items-center gap-2 px-4 py-3">
-        <PlayCircle className="size-4 text-primary" aria-hidden />
-        <span className="flex-1 text-[15px] font-medium">{pick(guide.title, locale)}</span>
-        <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </div>
-    </Link>
+    <div className="overflow-hidden rounded-xl">
+      <TourPlayer tourId={tour.id} />
+      <Link href={`/app/help/${tour.guideId}`} className="mt-2 flex items-center gap-1 px-1 text-[15px] font-medium hover:text-primary">
+        {localize(tour.title, locale)}<ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+      </Link>
+    </div>
   );
 }
 

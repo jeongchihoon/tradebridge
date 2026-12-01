@@ -1,0 +1,33 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/after-meeting/en-1.jpg",
+   "box": {
+    "x": 505.0625,
+    "y": 374,
+    "w": 176.53125,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/en-2.jpg",
+   "box": {
+    "x": 293,
+    "y": 0,
+    "w": 600.65625,
+    "h": 1848
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/en-3.jpg",
+   "box": {
+    "x": 638.90625,
+    "y": 27.5,
+    "w": 116.71875,
+    "h": 48
+   }
+  }
+ ]
+}

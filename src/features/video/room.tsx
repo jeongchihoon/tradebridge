@@ -83,7 +83,7 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div>
         <h1 className="mb-3 text-xl font-semibold">{tx({ ko: "입장 전 카메라·마이크 확인", en: "Check camera & microphone" })}</h1>
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-900">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-900" data-testid="camera-preview">
           <video ref={videoRef} autoPlay playsInline muted className={cn("size-full -scale-x-100 object-cover", !sel.camOn && "invisible")} />
           {(!stream || !sel.camOn) && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-white/85">
@@ -105,7 +105,7 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
           <Select aria-label="microphone" value={sel.mic ?? ""} onChange={(e) => setSel({ ...sel, mic: e.target.value || undefined })}><option value="">{tx({ ko: "기본 마이크", en: "Default microphone" })}</option>{mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
           <Select aria-label="camera device" value={sel.cam ?? ""} onChange={(e) => setSel({ ...sel, cam: e.target.value || undefined })}><option value="">{tx({ ko: "기본 카메라", en: "Default camera" })}</option>{cams.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
         </div>
-        {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning">{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
+        {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning" data-demo-mark>{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
       </div>
       <div className="space-y-4">
         <ConsentCard m={meeting} myRole={actor!.role} />
@@ -290,10 +290,10 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     <div className="-mx-4 -my-6 flex min-h-[calc(100dvh-5.5rem)] flex-col bg-slate-950 text-white md:-mx-8 lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2 text-xs">
         <span className="font-medium">{partnerName ?? "…"}</span>
-        <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state">{tx(VIDEO_STATE_LABEL[vState.s])}</Badge>
+        <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state" data-demo-mark={vState.s === "LOCAL_ONLY" ? "" : undefined}>{tx(VIDEO_STATE_LABEL[vState.s])}</Badge>
         <Badge tone={TSTATE_TONE[tState]} data-testid="translation-state"><Languages className="size-3" />AI {tx(TRANSLATION_STATE_LABEL[tState])}</Badge>
         {(tState === "ERROR" || tState === "DISCONNECTED") && <span>{tx({ ko: "통역을 껐다가 다시 켜 주세요.", en: "Turn the interpreter off and then on again." })}</span>}
-        {config.mode === "demo" && tOn && <Badge tone="demo">{tx({ ko: "시나리오 재생 (실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
+        {config.mode === "demo" && tOn && <Badge tone="demo" data-demo-mark>{tx({ ko: "시나리오 재생 (실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
         <span className="ml-auto tabular-nums">{mmss}</span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -357,7 +357,7 @@ function Tile({ p, label, mirror, simulatedLabel, waiting }: { p?: RoomParticipa
       {track && p?.cameraEnabled !== false ? <video ref={ref} autoPlay playsInline muted className={cn("size-full object-cover", mirror && !p?.screenTrack && "-scale-x-100")} /> : (
         <div className="flex flex-col items-center gap-2 text-white/70">
           <span className="flex size-16 items-center justify-center rounded-full bg-slate-700 text-xl font-semibold">{label.slice(0, 1)}</span>
-          {p?.simulated && <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] text-amber-200">{simulatedLabel}</span>}
+          {p?.simulated && <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] text-amber-200" data-demo-mark>{simulatedLabel}</span>}
           {!p && <span className="text-xs">{waiting}</span>}
         </div>
       )}

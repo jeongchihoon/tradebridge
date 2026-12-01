@@ -1,0 +1,51 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/add-product/en-1.jpg",
+   "box": {
+    "x": 1097.6875,
+    "y": 139.25,
+    "w": 156.3125,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/add-product/en-2.jpg",
+   "box": {
+    "x": 287,
+    "y": 228.25,
+    "w": 304.328125,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/add-product/en-3.jpg",
+   "box": {
+    "x": 267,
+    "y": 399.5,
+    "w": 986,
+    "h": 406
+   }
+  },
+  {
+   "img": "/guides/tours/add-product/en-4.jpg",
+   "box": {
+    "x": 1176.578125,
+    "y": 74,
+    "w": 77.421875,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/add-product/en-5.jpg",
+   "box": {
+    "x": 266,
+    "y": 299.890625,
+    "w": 988,
+    "h": 77
+   }
+  }
+ ]
+}

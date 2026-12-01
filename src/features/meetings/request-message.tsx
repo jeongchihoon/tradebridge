@@ -31,7 +31,7 @@ export function RequestMessage({ meeting }: { meeting: Meeting }) {
         <p className="text-sm text-muted-foreground">{sender ? tx({ ko: "상대방이 확인할 수 있는 번역", en: "Translation available to the recipient" }) : tx({ ko: "자동 번역", en: "Automatic translation" })}</p>
         <p className="whitespace-pre-wrap" lang={q.data.language} dir={q.data.language === "ar" ? "rtl" : undefined} data-testid="request-translated">{q.data.message}</p>
       </div>}
-      {q.isSuccess && q.data.message === null && <p className="text-muted-foreground">{tx({ ko: "DEMO에서는 원문으로 확인합니다. 실제 서비스에서는 선택한 언어로 자동 번역됩니다.", en: "DEMO shows the original. The live service translates into the selected language." })}</p>}
+      {q.isSuccess && q.data.message === null && <p className="text-muted-foreground" data-demo-mark>{tx({ ko: "DEMO에서는 원문으로 확인합니다. 실제 서비스에서는 선택한 언어로 자동 번역됩니다.", en: "DEMO shows the original. The live service translates into the selected language." })}</p>}
       {!sender && <details open={!q.data?.message}>
         <summary className="cursor-pointer py-2 text-muted-foreground">{tx({ ko: "원문 보기", en: "View original" })}</summary>
         <p className="whitespace-pre-wrap" data-testid="request-original">{meeting.message}</p>

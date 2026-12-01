@@ -1,0 +1,33 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/after-meeting/ko-1.jpg",
+   "box": {
+    "x": 515.25,
+    "y": 374,
+    "w": 156.140625,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/ko-2.jpg",
+   "box": {
+    "x": 293,
+    "y": 0,
+    "w": 600.65625,
+    "h": 1628
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/ko-3.jpg",
+   "box": {
+    "x": 614.265625,
+    "y": 27.5,
+    "w": 86.078125,
+    "h": 48
+   }
+  }
+ ]
+}

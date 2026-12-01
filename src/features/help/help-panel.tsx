@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { guideById, guidesForPath, pick, type Guide } from "./guides";
 import { isUiLocale } from "@/i18n/locales";
+import { tourForGuide } from "./tours";
+import { TourPlayer } from "./tour-player";
 
 type Tab = "ask" | "guide";
 interface HelpState { open: (opts?: { guideId?: string; tab?: Tab }) => void }
@@ -110,21 +112,13 @@ function GuideList({ guides, onPick, onAsk }: { guides: Guide[]; onPick: (id: st
 export function GuideView({ guide, compact }: { guide: Guide; compact?: boolean }) {
   const tx = useTx();
   const locale = useLocale();
-  const videoPath = guide.video?.replace(/\.webm$/, "");
+  const { actor } = useSession();
+  const tour = tourForGuide(guide.id, actor?.role);
   return (
     <article>
       <h2 className={cn("font-semibold tracking-tight", compact ? "text-lg" : "text-[22px]")}>{pick(guide.title, locale)}</h2>
       <p className="mt-2 text-[15px] text-muted-foreground">{pick(guide.summary, locale)}</p>
-      {videoPath && (
-        <figure className="mt-5 space-y-2">
-          <video aria-label={pick(guide.title, locale)} controls playsInline preload="metadata" className="aspect-[8/5] w-full rounded-lg bg-muted">
-            <source src={guide.video} type="video/webm" />
-            <track kind="captions" src={`${videoPath}.ko.vtt`} srcLang="ko" label="한국어" default={locale === "ko"} />
-            <track kind="captions" src={`${videoPath}.en.vtt`} srcLang="en" label="English" default={locale !== "ko"} />
-          </video>
-          <figcaption className="text-sm text-muted-foreground">{tx({ ko: "예시 화면으로 녹화한 영상입니다. 소리 없이 자막으로 안내합니다.", en: "This recording uses a sample account and is silent. Turn on captions for instructions." })}</figcaption>
-        </figure>
-      )}
+      {tour && <TourPlayer tourId={tour.id} className="mt-5" />}
       <ol className="mt-5 space-y-4">
         {guide.steps.map((s, i) => (
           <li key={i} className="flex gap-3">

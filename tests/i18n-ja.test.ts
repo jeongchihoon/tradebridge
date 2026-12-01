@@ -38,6 +38,7 @@ const BUYER_SCREENS = [
   "src/features/profiles/verification.tsx",
   "src/features/rewards/rewards-view.tsx",
   "src/features/settings/settings-view.tsx",
+  "src/features/help/tour-player.tsx",
   "src/features/video/room.tsx",
 ];
 

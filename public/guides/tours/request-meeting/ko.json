@@ -1,0 +1,42 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/request-meeting/ko-1.jpg",
+   "box": {
+    "x": 266,
+    "y": 270,
+    "w": 326.65625,
+    "h": 310.25
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/ko-2.jpg",
+   "box": {
+    "x": 818.578125,
+    "y": 375.75,
+    "w": 87.75,
+    "h": 48
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/ko-3.jpg",
+   "box": {
+    "x": 403,
+    "y": 580.390625,
+    "w": 474,
+    "h": 144
+   }
+  },
+  {
+   "img": "/guides/tours/request-meeting/ko-4.jpg",
+   "box": {
+    "x": 764.703125,
+    "y": 689.390625,
+    "w": 112.296875,
+    "h": 52
+   }
+  }
+ ]
+}

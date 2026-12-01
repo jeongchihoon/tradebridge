@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "guides:capture": "playwright test -c playwright.guides.config.ts",
     "db:seed:generate": "tsx scripts/generate-seed-sql.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "db:seed:live": "tsx --env-file=.env.local scripts/seed-live.ts"

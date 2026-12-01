@@ -1,0 +1,33 @@
+{
+ "width": 1280,
+ "height": 800,
+ "steps": [
+  {
+   "img": "/guides/tours/after-meeting/ja-1.jpg",
+   "box": {
+    "x": 513.328125,
+    "y": 374,
+    "w": 160,
+    "h": 52
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/ja-2.jpg",
+   "box": {
+    "x": 293,
+    "y": 0,
+    "w": 600.65625,
+    "h": 1848
+   }
+  },
+  {
+   "img": "/guides/tours/after-meeting/ja-3.jpg",
+   "box": {
+    "x": 609.1875,
+    "y": 27.75,
+    "w": 90,
+    "h": 48
+   }
+  }
+ ]
+}
