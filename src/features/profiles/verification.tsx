@@ -88,7 +88,7 @@ function VerificationDialog({ subjectType, subjectId, item, record, admin, onClo
               <Field label={tx({ ko: "내부 메모", en: "Internal note" })} htmlFor="vnote"><Textarea id="vnote" rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
             </>
           )}
-          {!admin && <p className="text-sm text-muted-foreground">{tx({ ko: `저장하면 '${ownerStatus === "EVIDENCE_SUBMITTED" ? "증빙자료 제출" : "기업 직접 입력"}' 상태가 됩니다. '검증 완료'는 운영팀 확인 후 바뀝니다.`, en: `Saving sets '${ownerStatus === "EVIDENCE_SUBMITTED" ? "Evidence submitted" : "Self-reported"}'. 'Verified' is set by our team after review.` })}</p>}
+          {!admin && <p className="text-sm text-muted-foreground">{tx({ ko: `저장하면 '${ownerStatus === "EVIDENCE_SUBMITTED" ? "증빙자료 제출" : "기업 직접 입력"}' 상태가 됩니다. '검증 완료'는 운영팀 확인 후 바뀝니다.`, en: `Saving sets '${ownerStatus === "EVIDENCE_SUBMITTED" ? "Evidence submitted" : "Self-reported"}'. 'Verified' is set by our team after review.`, ja: `保存すると「${ownerStatus === "EVIDENCE_SUBMITTED" ? "資料提出済み" : "自己申告"}」になります。「確認済み」は運営チームの確認後に変わります。` })}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>{tx({ ko: "취소", en: "Cancel" })}</Button>
             <Button type="submit" disabled={save.isPending}>{tx({ ko: "저장", en: "Save" })}</Button>

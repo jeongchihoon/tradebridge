@@ -3,7 +3,8 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import { toast, Toaster } from "sonner";
 import { useLocale } from "next-intl";
-import type { Actor, Locale, Profile } from "@/types/domain";
+import type { Actor, Profile, Role } from "@/types/domain";
+import { localize, type Localized, type UiLocale } from "@/i18n/locales";
 import type { PublicConfig } from "@/config/env";
 import { createDemoClient, createLiveClient, type ApiClient } from "@/lib/api/client";
 import type { OpInput, OpName, OpOutput } from "@/lib/api/operations";
@@ -31,8 +32,14 @@ interface SessionValue {
 
 const SessionCtx = React.createContext<SessionValue | null>(null);
 
-export function setLocaleCookie(l: Locale) {
+export function setLocaleCookie(l: UiLocale) {
   document.cookie = `NEXT_LOCALE=${l}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/** Exporters and admins work in Korean. Buyers read English, or keep Japanese if they chose it. */
+function localeAfterLogin(role: Role): UiLocale {
+  if (role !== "BUYER") return "ko";
+  return typeof document !== "undefined" && document.documentElement.lang === "ja" ? "ja" : "en";
 }
 
 function profileToActor(p: Profile): Actor {
@@ -68,7 +75,7 @@ function DemoSession({ config, children }: { config: PublicConfig; children: Rea
     config, client, actor, ready,
     loginDemo: (profileId) => {
       const p = localSnapshotStore.read().profiles.find((x) => x.id === profileId);
-      if (p) setLocaleCookie(p.role === "BUYER" ? "en" : "ko");
+      if (p) setLocaleCookie(localeAfterLogin(p.role));
       qc.clear();
       setDemoSession(profileId);
     },
@@ -113,7 +120,7 @@ function LiveSession({ config, children }: { config: PublicConfig; children: Rea
       const { error } = await need().auth.setSession(result.session);
       if (error) throw new AppError("UNAUTHENTICATED", "임시 로그인 연결을 마치지 못했습니다. 다시 시도해 주세요.");
       qc.clear();
-      setLocaleCookie(result.role === "BUYER" ? "en" : "ko");
+      setLocaleCookie(localeAfterLogin(result.role));
       await refresh();
     },
     loginLive: async (email, password) => {
@@ -174,8 +181,8 @@ export function useMutate<N extends OpName>(name: N, opts?: { success?: string; 
   });
 }
 
-/** Inline bilingual copy helper: tx({ ko: "...", en: "..." }). */
+/** Inline copy helper: tx({ ko: "...", en: "..." }). Japanese screens use `ja` if given, else the dictionary (i18n/ja.ts). */
 export function useTx() {
-  const locale = useLocale() as Locale;
-  return React.useCallback((l: { ko: string; en: string }) => l[locale] ?? l.en, [locale]);
+  const locale = useLocale();
+  return React.useCallback((l: Localized) => localize(l, locale), [locale]);
 }

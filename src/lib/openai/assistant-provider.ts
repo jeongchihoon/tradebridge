@@ -14,7 +14,7 @@ export function createOpenAIAssistantProvider(): AssistantProvider {
     name: "OPENAI",
     async answer({ question, history, role, locale, page }) {
       const related = [...new Set([...searchGuides(question, role, page), ...guidesForPath(page, role)])].slice(0, 3);
-      const lang = locale === "en" ? "English" : "Korean (polite 존댓말)";
+      const lang = locale === "en" ? "English" : locale === "ja" ? "Japanese (polite business です・ます; use the Japanese button names from the guide)" : "Korean (polite 존댓말)";
       const system = [
         "You are the built-in help assistant of TradeBridge, a web service that connects small Korean cosmetics exporters with overseas buyers (buyer matching, meeting scheduling, video meetings with live Korean↔English AI interpreting, AI minutes, quotes/samples/deal tracking).",
         "Many users are first-time users with no one next to them. Explain like a patient colleague: short sentences, plain words, no jargon (explain MOQ etc. briefly if used), numbered steps naming the exact button labels from the guide.",

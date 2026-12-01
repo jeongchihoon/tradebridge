@@ -38,7 +38,7 @@ export interface AssistantProvider {
     question: string;
     history: { role: "user" | "assistant"; text: string }[];
     role: Role;
-    locale: "ko" | "en";
+    locale: "ko" | "en" | "ja";
     page: string;
   }): Promise<AssistantAnswer>;
 }

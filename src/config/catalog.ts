@@ -1,7 +1,8 @@
 import type {
   BuyerType, Channel, CompanyBusinessType, DealStage, GlossaryCategory, MeetingStatus, ProductCategory, PurchaseTiming, ReadinessStatus,
-  RewardStatus, TradeTermField, Locale, VerificationItem, VerificationState, Visibility,
+  RewardStatus, TradeTermField, VerificationItem, VerificationState, Visibility,
 } from "@/types/domain";
+import { localize } from "@/i18n/locales";
 
 type L = { ko: string; en: string };
 
@@ -176,5 +177,5 @@ export const COUNTRIES: Record<string, L> = {
 
 export const CERTIFICATIONS = ["CGMP", "ISO 22716", "ISO 9001", "CPNP", "MoCRA", "FDA Registered", "Halal", "Vegan", "EWG Verified", "Cruelty-free", "PIF", "COA", "MSDS"];
 
-export const label = (l: L, locale: Locale) => l[locale] ?? l.en;
-export const countryName = (code: string, locale: Locale) => COUNTRIES[code]?.[locale] ?? code;
+export const label = (l: L, locale: string) => localize(l, locale);
+export const countryName = (code: string, locale: string) => (COUNTRIES[code] ? localize(COUNTRIES[code], locale) : code);

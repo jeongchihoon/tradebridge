@@ -12,7 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { FileUpload } from "@/components/shared";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
-import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, countryName } from "@/config/catalog";
+import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, countryName, label } from "@/config/catalog";
 import type { FileRef } from "@/types/domain";
 import type { ExtractedProduct, ExtractionResult, ExtractKind } from "./extraction";
 
@@ -29,16 +29,18 @@ const FIELD_LABELS: Record<string, { ko: string; en: string }> = {
   preferredCategories: { ko: "희망 제품군", en: "Categories" }, purchasesDirectly: { ko: "직접 매입", en: "Buys directly" }, importTrackRecord: { ko: "수입 실적", en: "Import record" },
 };
 
-function show(field: string, v: unknown, loc: "ko" | "en"): string {
+function show(field: string, v: unknown, loc: string): string {
   if (Array.isArray(v)) {
     return v.map((x: string) =>
       field.toLowerCase().includes("countr") ? countryName(x, loc)
-        : field.toLowerCase().includes("categor") ? CATEGORY_LABELS[x as keyof typeof CATEGORY_LABELS]?.[loc] ?? x
-          : field.toLowerCase().includes("channel") ? CHANNEL_LABELS[x as keyof typeof CHANNEL_LABELS]?.[loc] ?? x : x).join(", ");
+        : field.toLowerCase().includes("categor") ? (CATEGORY_LABELS[x as keyof typeof CATEGORY_LABELS] ? label(CATEGORY_LABELS[x as keyof typeof CATEGORY_LABELS], loc) : x)
+          : field.toLowerCase().includes("channel") ? (CHANNEL_LABELS[x as keyof typeof CHANNEL_LABELS] ? label(CHANNEL_LABELS[x as keyof typeof CHANNEL_LABELS], loc) : x) : x).join(", ");
   }
-  if (typeof v === "boolean") return v ? (loc === "ko" ? "예" : "Yes") : (loc === "ko" ? "아니요" : "No");
-  if (field === "businessType") return COMPANY_BUSINESS_TYPE_LABELS[v as keyof typeof COMPANY_BUSINESS_TYPE_LABELS]?.[loc] ?? String(v);
-  if (field === "buyerType") return BUYER_TYPE_LABELS[v as keyof typeof BUYER_TYPE_LABELS]?.[loc] ?? String(v);
+  if (typeof v === "boolean") return label(v ? { ko: "예", en: "Yes" } : { ko: "아니요", en: "No" }, loc);
+  const bt = COMPANY_BUSINESS_TYPE_LABELS[v as keyof typeof COMPANY_BUSINESS_TYPE_LABELS];
+  if (field === "businessType") return bt ? label(bt, loc) : String(v);
+  const by = BUYER_TYPE_LABELS[v as keyof typeof BUYER_TYPE_LABELS];
+  if (field === "buyerType") return by ? label(by, loc) : String(v);
   return String(v ?? "");
 }
 const isEmpty = (v: unknown) => v == null || v === "" || (Array.isArray(v) && v.length === 0);
@@ -56,7 +58,7 @@ export function AutofillButton({ kind, current, onApply }: { kind: ExtractKind; 
 
 function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind; current: Record<string, unknown>; onApply: (values: Record<string, unknown>) => void; onClose: () => void }) {
   const tx = useTx();
-  const loc = tx({ ko: "ko", en: "en" }) as "ko" | "en";
+  const loc = tx({ ko: "ko", en: "en", ja: "ja" });
   const { client } = useSession();
   const router = useRouter();
   const [url, setUrl] = React.useState("");
@@ -134,7 +136,7 @@ function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={() => setResult(null)}>{tx({ ko: "다른 자료로", en: "Try another" })}</Button>
-              <Button type="button" disabled={picked.size === 0} onClick={apply} data-testid="autofill-apply">{tx({ ko: `고른 ${picked.size}개 입력란에 넣기`, en: `Put ${picked.size} into the form` })}</Button>
+              <Button type="button" disabled={picked.size === 0} onClick={apply} data-testid="autofill-apply">{tx({ ko: `고른 ${picked.size}개 입력란에 넣기`, en: `Put ${picked.size} into the form`, ja: `選んだ${picked.size}項目をフォームに入力` })}</Button>
             </div>
           </div>
         )}

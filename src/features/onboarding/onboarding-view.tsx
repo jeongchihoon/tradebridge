@@ -78,7 +78,7 @@ function ProfileWizard() {
       <Card>
         <CardContent className="space-y-6 p-5 sm:p-8">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground" aria-live="polite">{tx({ ko: `3단계 중 ${step + 1}단계`, en: `Step ${step + 1} of 3` })}</p>
+            <p className="text-sm font-medium text-muted-foreground" aria-live="polite">{tx({ ko: `3단계 중 ${step + 1}단계`, en: `Step ${step + 1} of 3`, ja: `ステップ ${step + 1} / 3` })}</p>
             <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full rounded-full bg-primary" style={{ width: `${(step + 1) * 100 / 3}%` }} /></div>
           </div>
           <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight">{title}</h2>

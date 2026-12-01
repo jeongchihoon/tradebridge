@@ -4,6 +4,7 @@
  * Pure data + pure functions (no React) so it can be unit-tested and sent to the model.
  */
 import type { Role } from "@/types/domain";
+import { localize } from "@/i18n/locales";
 
 export type L = { ko: string; en: string };
 export interface GuideStep { title: L; body: L; href?: string; action?: L }
@@ -257,7 +258,7 @@ export const GUIDES: Guide[] = [
   },
 ];
 
-export const pick = (l: L, locale: string) => (locale === "en" ? l.en : l.ko);
+export const pick = (l: L, locale: string) => localize(l, locale);
 export const guidesFor = (role: Role) => GUIDES.filter((g) => g.roles.includes(role) || role === "ADMIN");
 export const guideById = (id: string) => GUIDES.find((g) => g.id === id);
 

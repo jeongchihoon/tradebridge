@@ -2,7 +2,7 @@
 /** Small, reusable inputs for the optional match-ready profile details (select-first, with "undecided" options). */
 import { useTx } from "@/components/providers/app-providers";
 import { Field, Select } from "@/components/ui/primitives";
-import { COUNTRIES, READINESS_LABELS, VISIBILITY_LABELS } from "@/config/catalog";
+import { READINESS_LABELS, VISIBILITY_LABELS, countryName } from "@/config/catalog";
 import type { CountryReadiness, ReadinessStatus, Visibility, VisibilitySettings } from "@/types/domain";
 
 /** Yes / No / Not decided (null). */
@@ -46,14 +46,14 @@ export function VisibilityFields({ value, onChange, buyer }: { value: Visibility
 /** One status row per target country. Countries not listed stay "not provided". */
 export function RegistrationReadinessFields({ countries, value, onChange }: { countries: string[]; value: CountryReadiness[] | undefined; onChange: (v: CountryReadiness[]) => void }) {
   const tx = useTx();
-  const locale = tx({ ko: "ko", en: "en" }) as "ko" | "en";
+  const locale = tx({ ko: "ko", en: "en", ja: "ja" });
   if (countries.length === 0) return <p className="text-sm text-muted-foreground">{tx({ ko: "희망 수출 국가를 먼저 고르면 나라별로 표시됩니다.", en: "Pick target countries first; each will be listed here." })}</p>;
   const get = (c: string) => value?.find((x) => x.country === c)?.status ?? "UNKNOWN";
   const set = (c: string, status: ReadinessStatus) => onChange([...(value ?? []).filter((x) => x.country !== c), { country: c, status }]);
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {countries.map((c) => (
-        <Field key={c} label={COUNTRIES[c]?.[locale] ?? c} htmlFor={`reg-${c}`}>
+        <Field key={c} label={countryName(c, locale)} htmlFor={`reg-${c}`}>
           <Select id={`reg-${c}`} value={get(c)} onChange={(e) => set(c, e.target.value as ReadinessStatus)}>
             {(Object.keys(READINESS_LABELS) as ReadinessStatus[]).map((k) => <option key={k} value={k}>{tx(READINESS_LABELS[k])}</option>)}
           </Select>

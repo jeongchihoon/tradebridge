@@ -28,7 +28,7 @@ export function MeetingListView() {
         <tr key={m.id} className="hover:bg-muted/40" data-testid="meeting-row">
           <Td><Link href={`/app/meetings/${m.id}`} className="font-medium hover:underline">{name(m) ?? "…"}</Link> <DemoBadge show={m.isDemo} /></Td>
           <Td><MeetingStatusBadge status={m.status} /></Td>
-          <Td className="whitespace-nowrap">{m.scheduledAt ? f.dt(m.scheduledAt) : tx({ ko: `제안 ${m.proposals.length}개`, en: `${m.proposals.length} proposed` })}</Td>
+          <Td className="whitespace-nowrap">{m.scheduledAt ? f.dt(m.scheduledAt) : tx({ ko: `제안 ${m.proposals.length}개`, en: `${m.proposals.length} proposed`, ja: `候補 ${m.proposals.length}件` })}</Td>
           <Td className="whitespace-nowrap text-xs">{PENDING_RESPONSE.includes(m.status) ? f.dt(m.respondBy) : "-"}</Td>
           <Td className="text-sm"><RoleName role={m.requestedBy} /></Td>
         </tr>
@@ -37,7 +37,7 @@ export function MeetingListView() {
   );
   return (
     <div>
-      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} description={tx({ ko: `요청한 미팅과 확정된 미팅을 모두 볼 수 있습니다. 시간은 내 지역(${f.tz}) 기준입니다.`, en: `All your requested and scheduled meetings. Times are in your time zone (${f.tz}).` })} />
+      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} description={tx({ ko: `요청한 미팅과 확정된 미팅을 모두 볼 수 있습니다. 시간은 내 지역(${f.tz}) 기준입니다.`, en: `All your requested and scheduled meetings. Times are in your time zone (${f.tz}).`, ja: `依頼中と確定済みの商談をすべて確認できます。時間はお客様のタイムゾーン（${f.tz}）で表示されます。` })} />
       {q.isLoading ? <LoadingRows /> : (
         <Tabs defaultValue={needsMe.length ? "action" : "upcoming"}>
           <TabsList>

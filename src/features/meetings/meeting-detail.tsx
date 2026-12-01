@@ -36,19 +36,19 @@ export function MeetingDetailView({ id }: { id: string }) {
 
   return (
     <div>
-      <PageHeader title={counterpart ?? "…"} description={tx({ ko: `미팅 상세 · 시간은 내 지역(${f.tz}) 기준입니다.`, en: `Meeting details · times in your time zone (${f.tz}).` })}
+      <PageHeader title={counterpart ?? "…"} description={tx({ ko: `미팅 상세 · 시간은 내 지역(${f.tz}) 기준입니다.`, en: `Meeting details · times in your time zone (${f.tz}).`, ja: `商談の詳細 · 時間はお客様のタイムゾーン（${f.tz}）で表示されます。` })}
         actions={<><DemoBadge show={m.isDemo} /><MeetingStatusBadge status={m.status} /><Actions m={m} myRole={myRole} /></>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "일정", en: "Schedule" })}</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
-              {m.scheduledAt && <p className="flex items-center gap-2 font-medium"><CalendarCheck className="size-4 text-success" />{f.dt(m.scheduledAt)} · {m.durationMin} min {m.status === "ACCEPTED" && <Badge tone="warning">{tx({ ko: "확정 대기", en: "Awaiting confirmation" })}</Badge>}</p>}
+              {m.scheduledAt && <p className="flex items-center gap-2 font-medium"><CalendarCheck className="size-4 text-success" />{f.dt(m.scheduledAt)} · {tx({ ko: `${m.durationMin}분`, en: `${m.durationMin} min`, ja: `${m.durationMin}分` })} {m.status === "ACCEPTED" && <Badge tone="warning">{tx({ ko: "확정 대기", en: "Awaiting confirmation" })}</Badge>}</p>}
               {PENDING_RESPONSE.includes(m.status) && <p className="flex items-center gap-2 text-xs text-warning"><Clock className="size-3.5" />{tx({ ko: "응답 기한", en: "Respond by" })} {f.dt(m.respondBy)}</p>}
               <ul className="divide-y rounded-md border">
                 {m.proposals.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span>{f.dt(p.startsAt)} · {p.durationMin} min <span className="text-xs text-muted-foreground">(<RoleName role={p.proposedBy} /> {tx({ ko: "제안", en: "proposed" })})</span></span>
+                    <span>{f.dt(p.startsAt)} · {tx({ ko: `${p.durationMin}분`, en: `${p.durationMin} min`, ja: `${p.durationMin}分` })} <span className="text-xs text-muted-foreground">(<RoleName role={p.proposedBy} />{tx({ ko: " 제안", en: " proposed", ja: "が提案" })})</span></span>
                     {iAmReceiver && p.proposedBy === lastProposer && <AcceptButton m={m} proposalId={p.id} startsAt={p.startsAt} />}
                     {m.scheduledAt === p.startsAt && !PENDING_RESPONSE.includes(m.status) && <Badge tone="success">{tx({ ko: "선택됨", en: "Selected" })}</Badge>}
                   </li>
@@ -67,9 +67,9 @@ export function MeetingDetailView({ id }: { id: string }) {
             <CardContent className="space-y-3 text-sm">
               <RequestMessage key={m.id} meeting={m} />
               <div className="space-y-1">{meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block text-xs text-accent hover:underline">{p.nameEn}</Link>)}</div>
-              <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested" })}: {f.dt(m.createdAt)} · <RoleName role={m.requestedBy} /></p>
+              <p className="text-xs text-muted-foreground">{tx({ ko: "요청", en: "Requested", ja: "依頼日時" })}: {f.dt(m.createdAt)} · <RoleName role={m.requestedBy} /></p>
               {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
-                <p className="text-xs">{tx({ ko: "참석", en: "Attendance" })}: EXPORTER {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"} · BUYER {m.attendance.buyer == null ? tx({ ko: "미확인", en: "unconfirmed" }) : m.attendance.buyer ? "✓" : "✗"}</p>
+                <p className="text-xs">{tx({ ko: "참석", en: "Attendance" })}: <RoleName role="EXPORTER" /> {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"} · <RoleName role="BUYER" /> {m.attendance.buyer == null ? tx({ ko: "미확인", en: "unconfirmed" }) : m.attendance.buyer ? "✓" : "✗"}</p>
               )}
             </CardContent>
           </Card>

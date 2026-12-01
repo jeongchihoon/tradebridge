@@ -73,7 +73,7 @@ function Checklist({ steps }: { steps: Step[] }) {
           <h2 className="text-[19px] font-semibold tracking-tight">{tx({ ko: "시작하기", en: "Getting started" })}</h2>
           <p className="mt-0.5 text-[15px] text-muted-foreground">{tx({ ko: "위에서부터 하나씩 하면 됩니다. 언제든 오른쪽 아래 '도움말'을 눌러 물어보세요.", en: "Go top to bottom. Press Help at the bottom right any time." })}</p>
         </div>
-        <p className="text-sm font-medium text-muted-foreground">{tx({ ko: `${steps.length}단계 중 ${doneCount}단계 완료`, en: `${doneCount} of ${steps.length} done` })}</p>
+        <p className="text-sm font-medium text-muted-foreground">{tx({ ko: `${steps.length}단계 중 ${doneCount}단계 완료`, en: `${doneCount} of ${steps.length} done`, ja: `${steps.length}件中 ${doneCount}件完了` })}</p>
       </div>
       <div className="mx-6 mb-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full rounded-full bg-primary" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
       <ol className="divide-y">

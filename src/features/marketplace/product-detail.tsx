@@ -13,7 +13,7 @@ import type { Incoterm, Product } from "@/types/domain";
 export function ProductDetailView({ id }: { id: string }) {
   const tx = useTx();
   const f = useFmt();
-  const loc = f.locale as "ko" | "en";
+  const loc = f.locale;
   const { actor } = useSession();
   const q = useOp("products.get", { id });
   const company = useOp("companies.get", { id: q.data?.companyId ?? "" }, { enabled: !!q.data });
@@ -46,7 +46,7 @@ export function ProductDetailView({ id }: { id: string }) {
             <CardHeader><CardTitle>{tx({ ko: "거래조건", en: "Trade terms" })}</CardTitle></CardHeader>
             <CardContent className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
               <Kv k={tx({ ko: "공급가", en: "Unit price" })} v={p.unitPrice != null ? f.money(p.unitPrice, p.currency) : tx({ ko: "협의 필요", en: "On request" })} />
-              <Kv k="MOQ" v={`${f.num(p.moq)} units`} />
+              <Kv k="MOQ" v={tx({ ko: `${f.num(p.moq)}개`, en: `${f.num(p.moq)} units`, ja: `${f.num(p.moq)}個` })} />
               <Kv k={tx({ ko: "생산·납기", en: "Lead time" })} v={`${p.leadTimeDays} days`} />
               <Kv k={tx({ ko: "샘플", en: "Samples" })} v={p.sampleAvailable ? tx({ ko: "제공 가능", en: "Available" }) : tx({ ko: "불가", en: "Not offered" })} />
               <Kv k={tx({ ko: "용량", en: "Volume" })} v={p.volume} />
@@ -58,7 +58,7 @@ export function ProductDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "제품 차별성 · 성분", en: "Differentiators & ingredients" })}</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <p>{loc === "en" ? p.descriptionEn || p.description : p.description}</p>
+              <p>{loc !== "ko" ? p.descriptionEn || p.description : p.description}</p>
               <ul className="list-inside list-disc">{p.differentiators.map((d) => <li key={d}>{d}</li>)}</ul>
               <p><span className="text-muted-foreground">{tx({ ko: "핵심 성분", en: "Key ingredients" })}: </span>{p.keyIngredients.join(", ")}</p>
               {p.fullIngredients && <p className="text-xs text-muted-foreground">INCI: {p.fullIngredients}</p>}
@@ -69,7 +69,7 @@ export function ProductDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "브랜드 정보 · 자료", en: "Brand & documents" })}</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
-              {c && <><p className="font-medium">{c.brandName} <span className="text-xs font-normal text-muted-foreground">{c.nameEn} · {c.location} · {c.foundedYear}</span></p><p className="text-muted-foreground">{loc === "en" ? c.descriptionEn || c.description : c.description}</p><p className="text-xs">{tx({ ko: "보유 인증", en: "Certifications" })}: {c.certifications.join(", ")}</p></>}
+              {c && <><p className="font-medium">{c.brandName} <span className="text-xs font-normal text-muted-foreground">{c.nameEn} · {c.location} · {c.foundedYear}</span></p><p className="text-muted-foreground">{loc !== "ko" ? c.descriptionEn || c.description : c.description}</p><p className="text-xs">{tx({ ko: "보유 인증", en: "Certifications" })}: {c.certifications.join(", ")}</p></>}
               <div className="space-y-1 pt-2">
                 {[...(c?.catalogFile ? [c.catalogFile] : []), ...p.documents].map((d) => <a key={d.name} href={d.url} download={d.name} className="flex items-center gap-2 text-xs text-accent hover:underline"><FileText className="size-4" />{d.name}</a>)}
                 {!c?.catalogFile && p.documents.length === 0 && <p className="text-xs text-muted-foreground">{tx({ ko: "등록된 카탈로그·서류가 없습니다.", en: "No catalog or documents uploaded." })}</p>}

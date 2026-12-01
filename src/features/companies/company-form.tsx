@@ -7,7 +7,7 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, DemoBadge, ErrorState, FileUpload, LoadingRows, PageHeader, ProductImage, TagInput } from "@/components/shared";
-import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS } from "@/config/catalog";
+import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS, label } from "@/config/catalog";
 import { RegistrationReadinessFields, TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { VerificationPanel } from "@/features/profiles/verification";
 import { AutofillButton } from "@/features/profiles/autofill-dialog";
@@ -43,7 +43,7 @@ export function CompanyProfileView() {
 
 function CompanyForm({ company }: { company: Company }) {
   const tx = useTx();
-  const locale = tx({ ko: "ko", en: "en" }) as "ko" | "en";
+  const locale = tx({ ko: "ko", en: "en", ja: "ja" });
   const form = useForm<CompanyUpdateInput>({ resolver: zodResolver(companyUpdateSchema), defaultValues: pick(company) });
   const { register, control, handleSubmit, formState: { errors, isDirty }, setValue, reset, getValues } = form;
   const applyExtracted = (values: Record<string, unknown>) => {
@@ -55,11 +55,11 @@ function CompanyForm({ company }: { company: Company }) {
     setValue("fieldOrigins", origins, { shouldDirty: true });
   };
   const save = useMutate("companies.update", { success: tx({ ko: "기업 정보를 저장했습니다", en: "Company profile saved" }), onSuccess: (c) => reset(pick(c)) });
-  const countryOpts = Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: l[locale] }));
+  const countryOpts = Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: label(l, locale) }));
   const catalog = useWatch({ control, name: "catalogFile" });
   const logo = useWatch({ control, name: "logoUrl" });
   const targets = useWatch({ control, name: "targetCountries" });
-  const allCountryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: l[locale] }));
+  const allCountryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, locale) }));
 
   return (
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }))} noValidate>
@@ -99,8 +99,8 @@ function CompanyForm({ company }: { company: Company }) {
         <Card className="lg:col-span-3">
           <CardHeader><CardTitle>{tx({ ko: "수출 정보", en: "Export profile" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-5 md:grid-cols-2">
-            <Field label={tx({ ko: "주요 제품군", en: "Product categories" })}><Controller control={control} name="productCategories" render={({ field }) => <ChipSelect label="categories" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: CATEGORY_LABELS[k][locale] }))} />} /></Field>
-            <Field label={tx({ ko: "희망 유통채널", en: "Target channels" })}><Controller control={control} name="targetChannels" render={({ field }) => <ChipSelect label="channels" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: CHANNEL_LABELS[k][locale] }))} />} /></Field>
+            <Field label={tx({ ko: "주요 제품군", en: "Product categories" })}><Controller control={control} name="productCategories" render={({ field }) => <ChipSelect label="categories" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], locale) }))} />} /></Field>
+            <Field label={tx({ ko: "희망 유통채널", en: "Target channels" })}><Controller control={control} name="targetChannels" render={({ field }) => <ChipSelect label="channels" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], locale) }))} />} /></Field>
             <Field label={tx({ ko: "현재 수출 국가", en: "Current export countries" })}><Controller control={control} name="currentExportCountries" render={({ field }) => <ChipSelect label="current" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
             <Field label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <ChipSelect label="targets" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
             <Field label={tx({ ko: "월 생산·공급 가능 수량 (개)", en: "Monthly capacity (units)" })} htmlFor="cap"><Input id="cap" type="number" {...register("monthlyCapacityUnits", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })} /></Field>
@@ -128,7 +128,7 @@ function CompanyForm({ company }: { company: Company }) {
               <Controller control={control} name="sampleAvailable" render={({ field }) => <TriStateSelect id="sampleAvailable" value={field.value} onChange={field.onChange} yes={{ ko: "제공 가능", en: "Available" }} no={{ ko: "제공 어려움", en: "Not available" }} unset={{ ko: "미정", en: "Not decided" }} />} />
             </Field>
             <Field label={tx({ ko: "희망 바이어 유형", en: "Preferred buyer types" })} hint={tx({ ko: "고르지 않으면 모든 유형과 매칭합니다.", en: "None selected = all types." })}>
-              <Controller control={control} name="preferredBuyerTypes" render={({ field }) => <ChipSelect label="buyerTypes" value={field.value ?? []} onChange={field.onChange} options={(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => ({ value: k, label: BUYER_TYPE_LABELS[k][locale] }))} />} />
+              <Controller control={control} name="preferredBuyerTypes" render={({ field }) => <ChipSelect label="buyerTypes" value={field.value ?? []} onChange={field.onChange} options={(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => ({ value: k, label: label(BUYER_TYPE_LABELS[k], locale) }))} />} />
             </Field>
             <Field label={tx({ ko: "이미 독점 유통 계약이 있는 나라", en: "Countries under existing exclusive distribution" })} hint={tx({ ko: "이 나라에서만 판매하는 바이어는 추천에서 제외되고, 일부만 겹치면 '판매 지역 협의 필요'로 표시됩니다.", en: "Buyers selling only there are excluded; partial overlap shows 'agree on territory'." })}>
               <Controller control={control} name="exclusiveTerritories" render={({ field }) => (

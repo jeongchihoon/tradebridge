@@ -44,7 +44,8 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
   const tx = useTx();
   const f = useFmt();
   const { actor } = useSession();
-  const [lang, setLang] = React.useState<Locale>(f.locale as Locale);
+  // Notes are stored in Korean and English; Japanese screens start on the English version.
+  const [lang, setLang] = React.useState<Locale>(f.locale === "ko" ? "ko" : "en");
   const [editing, setEditing] = React.useState(false);
   const q = useOp("summary.get", { meetingId: meeting.id });
   const gen = useMutate("summary.generate", { success: tx({ ko: "회의록 초안을 생성했습니다", en: "Draft notes generated" }) });
@@ -63,7 +64,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
           <Badge tone="outline">{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반 (DEMO)", en: "Rule-based (DEMO)" })}</Badge>
           <span className="flex gap-1 text-xs text-muted-foreground">
             {tx({ ko: "승인", en: "Approved by" })}
-            {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role) => <RoleName key={role} role={role} />)}
+            {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role, i) => <React.Fragment key={role}>{i > 0 && " · "}<RoleName role={role} /></React.Fragment>)}
           </span>
         </div>
         <div className="flex gap-1">
@@ -89,7 +90,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
           <Section title={tx({ ko: "주요 질문과 답변", en: "Key Q&A" })} items={s.qa} lang={lang} onJump={onJump} />
           <div className="grid gap-2 sm:grid-cols-3">
             {[["샘플 요청", "Sample requested", s.sampleRequested], ["견적 요청", "Quote requested", s.quoteRequested], ["추가 미팅 필요", "Follow-up meeting", s.followUpMeetingNeeded]].map(([ko, en, v]) => (
-              <div key={String(en)} className="rounded-md border p-2 text-xs"><p className="text-muted-foreground">{lang === "ko" ? ko : en}</p><p className="font-medium">{v === true ? "Yes" : v === false ? "No" : tx({ ko: "언급 없음", en: "Not mentioned" })}</p></div>
+              <div key={String(en)} className="rounded-md border p-2 text-xs"><p className="text-muted-foreground">{lang === "ko" ? ko : en}</p><p className="font-medium">{v === true ? tx({ ko: "예", en: "Yes" }) : v === false ? tx({ ko: "아니요", en: "No" }) : tx({ ko: "언급 없음", en: "Not mentioned" })}</p></div>
             ))}
           </div>
           <div>
@@ -137,7 +138,7 @@ function SummaryEditor({ s, lang, onDone }: { s: MeetingSummary; lang: Locale; o
   const labels = { open: tx({ ko: "미확정 조건", en: "Open items" }), buyerInterests: tx({ ko: "바이어 관심사", en: "Buyer interests" }), qa: "Q&A" };
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">{tx({ ko: `${lang === "ko" ? "한국어" : "영어"} 텍스트를 수정합니다. 항목은 '---' 줄로 구분합니다. 수정 시 기존 승인은 초기화됩니다.`, en: `Editing the ${lang === "ko" ? "Korean" : "English"} text. Separate items with a '---' line. Editing resets approvals.` })}</p>
+      <p className="text-xs text-muted-foreground">{tx({ ko: `${lang === "ko" ? "한국어" : "영어"} 텍스트를 수정합니다. 항목은 '---' 줄로 구분합니다. 수정 시 기존 승인은 초기화됩니다.`, en: `Editing the ${lang === "ko" ? "Korean" : "English"} text. Separate items with a '---' line. Editing resets approvals.`, ja: `${lang === "ko" ? "韓国語" : "英語"}のテキストを編集します。項目は「---」の行で区切ります。編集すると承認はリセットされます。` })}</p>
       {keys.map((k) => <div key={k}><p className="mb-1 text-xs font-medium">{labels[k]}</p><Textarea rows={4} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /></div>)}
       <div><p className="mb-1 text-xs font-medium">{tx({ ko: "후속 업무 (줄바꿈 구분)", en: "Follow-ups (one per line)" })}</p><Textarea rows={3} value={follow} onChange={(e) => setFollow(e.target.value)} /></div>
       <div className="flex justify-end gap-2"><Button variant="ghost" onClick={onDone}>{tx({ ko: "취소", en: "Cancel" })}</Button><Button onClick={save} disabled={upd.isPending}>{tx({ ko: "저장", en: "Save" })}</Button></div>
@@ -147,7 +148,6 @@ function SummaryEditor({ s, lang, onDone }: { s: MeetingSummary; lang: Locale; o
 
 export function SegmentRow({ seg, issues, highlight, onIssue }: { seg: TranscriptSegment; issues: TranslationIssue[]; highlight?: boolean; onIssue?: (id: string, status: TranslationIssue["status"]) => void }) {
   const tx = useTx();
-  const lang = tx({ ko: "ko", en: "en" }) as Locale;
   return (
     <div id={`seg-${seg.id}`} className={cn("rounded-md border p-3", highlight && "border-accent bg-primary-soft/40", issues.some((i) => i.status !== "DISMISSED") && "border-danger/40")} data-testid="segment">
       <div className="mb-1 flex items-center gap-2 text-[11px] text-muted-foreground"><Badge tone={seg.speakerRole === "EXPORTER" ? "primary" : "default"}><RoleName role={seg.speakerRole} /></Badge>{seg.sourceLang.toUpperCase()} → {seg.targetLang.toUpperCase()}<span>{Math.round(seg.offsetMs / 1000)}s</span></div>
@@ -157,7 +157,7 @@ export function SegmentRow({ seg, issues, highlight, onIssue }: { seg: Transcrip
       {issues.map((i) => (
         <div key={i.id} className={cn("mt-2 flex items-start gap-2 rounded bg-danger-soft p-2 text-xs text-danger", i.status === "DISMISSED" && "opacity-50")} data-testid="issue">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-          <div className="flex-1"><p className="font-medium">{i.message[lang]}</p><p className="text-danger/80">{tx({ ko: "원문", en: "Source" })}: {i.sourceValue} · {tx({ ko: "번역", en: "Translation" })}: {i.translatedValue}{i.suggestion ? ` · ${tx({ ko: "제안", en: "Suggest" })}: ${i.suggestion}` : ""}</p>
+          <div className="flex-1"><p className="font-medium">{tx(i.message)}</p><p className="text-danger/80">{tx({ ko: "원문", en: "Source" })}: {i.sourceValue} · {tx({ ko: "번역", en: "Translation" })}: {i.translatedValue}{i.suggestion ? ` · ${tx({ ko: "제안", en: "Suggest" })}: ${i.suggestion}` : ""}</p>
             <p className="mt-0.5 text-[10px] text-danger/70">{tx({ ko: "오류 후보 — 확정 사실이 아닙니다. 당사자 재확인이 필요합니다.", en: "Candidate only — please re-confirm with the other party." })}</p></div>
           {onIssue && i.status === "OPEN" && <div className="flex gap-1"><Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "CONFIRMED_ERROR")}>{tx({ ko: "오역 확인", en: "Is error" })}</Button><Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "DISMISSED")}>{tx({ ko: "무시", en: "Dismiss" })}</Button></div>}
           {i.status !== "OPEN" && <Badge tone="outline">{i.status}</Badge>}

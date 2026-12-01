@@ -56,7 +56,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger ?? <Button size="sm"><CalendarPlus />{tx({ ko: "미팅 요청", en: "Request meeting" })}</Button>}</DialogTrigger>
-      <DialogContent title={tx({ ko: `${counterpartName}에 미팅 요청`, en: `Request a meeting with ${counterpartName}` })} description={tx({ ko: "가능한 시간을 제안해 주세요. 상대방에게는 현지 시간으로 표시됩니다.", en: "Propose times that work for you. The other person sees them in their local time." })}>
+      <DialogContent title={tx({ ko: `${counterpartName}에 미팅 요청`, en: `Request a meeting with ${counterpartName}`, ja: `${counterpartName}に商談を依頼` })} description={tx({ ko: "가능한 시간을 제안해 주세요. 상대방에게는 현지 시간으로 표시됩니다.", en: "Propose times that work for you. The other person sees them in their local time." })}>
         <form className="space-y-4" onSubmit={submit}>
           <Field label={tx({ ko: "상담 희망 제품", en: "Products to discuss" })}>
             <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border p-2">
@@ -87,7 +87,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
               {tx({ ko: "바이어 미팅 가능 시간", en: "Buyer availability" })} ({buyer.data.timezone}): {buyer.data.availability.map((a) => `${weekdays[a.weekday]} ${a.startHour}–${a.endHour}h`).join(", ") || "-"}
             </p>
           )}
-          <Field label={tx({ ko: `희망 시간 제안 (브라우저 시간대: ${browserTz})`, en: `Proposed times (your browser time zone: ${browserTz})` })}>
+          <Field label={tx({ ko: `희망 시간 제안 (브라우저 시간대: ${browserTz})`, en: `Proposed times (your browser time zone: ${browserTz})`, ja: `候補の日時（ブラウザのタイムゾーン：${browserTz}）` })}>
             <div className="space-y-2">
               {slots.map((s, i) => (
                 <div key={i} className="flex gap-2">
@@ -100,7 +100,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
           </Field>
           <Field label={tx({ ko: "미팅 길이", en: "Duration" })} htmlFor="dur">
             <Select id="dur" value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-              {[30, 45, 60].map((d) => <option key={d} value={d}>{d} min</option>)}
+              {[30, 45, 60].map((d) => <option key={d} value={d}>{tx({ ko: `${d}분`, en: `${d} min`, ja: `${d}分` })}</option>)}
             </Select>
           </Field>
           {err && <p role="alert" className="text-sm text-danger">{err}</p>}

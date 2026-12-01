@@ -270,6 +270,8 @@ export const assistantAskSchema = z.object({
   question: z.string().trim().min(1).max(500),
   page: z.string().max(200).default("/app"),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(2000) })).max(8).default([]),
+  /** Screen language the user is reading (Japanese is a screen language only). Defaults to the profile language. */
+  uiLocale: z.enum(["ko", "en", "ja"]).optional(),
 });
 export type AssistantAskInput = z.infer<typeof assistantAskSchema>;
 

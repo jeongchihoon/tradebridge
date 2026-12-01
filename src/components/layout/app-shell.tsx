@@ -175,7 +175,7 @@ function ProfileMenu() {
         )}
         <DropdownMenuItem onSelect={async () => { await s.logout(); router.push("/"); }}><LogOut />{t("logout")}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <p className="px-2 py-1 text-[11px] text-muted-foreground">{tx({ ko: `표시 시간대: ${a.timezone}`, en: `Time zone: ${a.timezone}` })}</p>
+        <p className="px-2 py-1 text-[11px] text-muted-foreground">{tx({ ko: `표시 시간대: ${a.timezone}`, en: `Time zone: ${a.timezone}`, ja: `タイムゾーン：${a.timezone}` })}</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );

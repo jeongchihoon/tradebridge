@@ -32,10 +32,10 @@ export const ruleAssistantProvider: AssistantProvider = {
     const list = found.length ? found : guidesForPath(page, role);
     const top = list[0];
     if (!top) {
-      return { source: "RULES", guideIds: [], answer: locale === "en" ? "I couldn't find a guide for that. Try words like \"product\", \"meeting\" or \"quote\", or open Help to see every guide." : "관련 안내를 찾지 못했어요. '제품', '미팅', '견적'처럼 짧은 단어로 다시 물어보시거나, 사용법 화면에서 전체 안내를 확인해 주세요." };
+      return { source: "RULES", guideIds: [], answer: locale === "ja" ? "該当するガイドが見つかりませんでした。「商品」「商談」「見積」のような短い言葉で質問するか、使い方ガイドですべての案内をご覧ください。" : locale === "en" ? "I couldn't find a guide for that. Try words like \"product\", \"meeting\" or \"quote\", or open Help to see every guide." : "관련 안내를 찾지 못했어요. '제품', '미팅', '견적'처럼 짧은 단어로 다시 물어보시거나, 사용법 화면에서 전체 안내를 확인해 주세요." };
     }
     const lines = [
-      found.length ? pick(top.summary, locale) : (locale === "en" ? "Here is how this page works:" : "이 화면은 이렇게 사용합니다.") + "\n" + pick(top.summary, locale),
+      found.length ? pick(top.summary, locale) : (locale === "ja" ? "この画面の使い方は次のとおりです。" : locale === "en" ? "Here is how this page works:" : "이 화면은 이렇게 사용합니다.") + "\n" + pick(top.summary, locale),
       "",
       ...top.steps.map((s, i) => `${i + 1}. ${pick(s.title, locale)} — ${pick(s.body, locale)}`),
     ];

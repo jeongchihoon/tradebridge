@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { guideById, guidesForPath, pick, type Guide } from "./guides";
+import { isUiLocale } from "@/i18n/locales";
 
 type Tab = "ask" | "guide";
 interface HelpState { open: (opts?: { guideId?: string; tab?: Tab }) => void }
@@ -129,8 +130,8 @@ export function GuideView({ guide, compact }: { guide: Guide; compact?: boolean 
         <figure className="mt-5 space-y-2">
           <video aria-label={pick(guide.title, locale)} controls playsInline preload="metadata" className="aspect-[8/5] w-full rounded-lg bg-muted">
             <source src={guide.video} type="video/webm" />
-            <track kind="captions" src={`${videoPath}.ko.vtt`} srcLang="ko" label="한국어" default={locale !== "en"} />
-            <track kind="captions" src={`${videoPath}.en.vtt`} srcLang="en" label="English" default={locale === "en"} />
+            <track kind="captions" src={`${videoPath}.ko.vtt`} srcLang="ko" label="한국어" default={locale === "ko"} />
+            <track kind="captions" src={`${videoPath}.en.vtt`} srcLang="en" label="English" default={locale !== "ko"} />
           </video>
           <figcaption className="text-sm text-muted-foreground">{tx({ ko: "예시 화면으로 녹화한 영상입니다. 소리 없이 자막으로 안내합니다.", en: "This recording uses a sample account and is silent. Turn on captions for instructions." })}</figcaption>
         </figure>
@@ -177,6 +178,7 @@ const SUGGESTED: Record<string, { ko: string; en: string }[]> = {
 
 function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
   const tx = useTx();
+  const locale = useLocale();
   const { client, actor } = useSession();
   const path = usePathname();
   const [msgs, setMsgs] = React.useState<Msg[]>([]);
@@ -193,7 +195,7 @@ function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
     setQ("");
     setBusy(true);
     try {
-      const r = await client.call("assistant.ask", { question, page: path, history });
+      const r = await client.call("assistant.ask", { question, page: path, history, uiLocale: isUiLocale(locale) ? locale : undefined });
       setMsgs((m) => [...m, { role: "assistant", text: r.answer, guides: r.guides }]);
     } catch (e) {
       setMsgs((m) => [...m, { role: "assistant", text: tx({ ko: "지금은 답변을 가져오지 못했어요. 잠시 후 다시 시도하시거나 '이 화면 사용법'을 확인해 주세요.", en: "I couldn't get an answer right now. Try again shortly or check 'This page'." }) + `\n(${(e as Error).message})` }]);

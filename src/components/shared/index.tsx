@@ -11,6 +11,7 @@ import { useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, Input, Skeleton } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
+import { intlLocale } from "@/i18n/locales";
 import { DEAL_STAGE_LABELS, MEETING_STATUS_LABELS } from "@/config/catalog";
 import type { DealStage, FileRef, MatchReason, MeetingStatus } from "@/types/domain";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
@@ -128,7 +129,7 @@ export function ScorePill({ score, eligible, coverage }: { score: number; eligib
     <div className="flex flex-col items-end">
       <span className={cn("rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums", !eligible ? "bg-danger-soft text-danger" : score >= 75 ? "bg-success-soft text-success" : score >= 50 ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground")}>{score}<span className="text-[10px] font-normal">/100</span></span>
       {!eligible && <span className="mt-0.5 text-[10px] text-danger">{tx({ ko: "필수 조건 불충족", en: "Hard requirement failed" })}</span>}
-      {eligible && coverage != null && coverage < 1 && <span className="mt-0.5 text-[10px] text-muted-foreground">{tx({ ko: `정보 충족도 ${Math.round(coverage * 100)}%`, en: `Data coverage ${Math.round(coverage * 100)}%` })}</span>}
+      {eligible && coverage != null && coverage < 1 && <span className="mt-0.5 text-[10px] text-muted-foreground">{tx({ ko: `정보 충족도 ${Math.round(coverage * 100)}%`, en: `Data coverage ${Math.round(coverage * 100)}%`, ja: `情報の充足度 ${Math.round(coverage * 100)}%` })}</span>}
     </div>
   );
 }
@@ -152,6 +153,7 @@ export function ChipSelect<T extends string>({ options, value, onChange, label }
 
 /** Free-text tag input (Enter or comma to add). */
 export function TagInput({ value, onChange, placeholder, id }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; id?: string }) {
+  const tx = useTx();
   const [draft, setDraft] = React.useState("");
   const commit = (raw: string) => {
     const parts = raw.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
@@ -169,7 +171,7 @@ export function TagInput({ value, onChange, placeholder, id }: { value: string[]
     <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input bg-card px-1.5 py-1">
       {value.map((v) => (
         <span key={v} className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs">
-          {v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))} className="text-muted-foreground hover:text-foreground">×</button>
+          {v}<button type="button" aria-label={tx({ ko: `${v} 삭제`, en: `Remove ${v}`, ja: `${v}を削除` })} onClick={() => onChange(value.filter((x) => x !== v))} className="text-muted-foreground hover:text-foreground">×</button>
         </span>
       ))}
       <input id={id} value={draft} placeholder={placeholder} onChange={(e) => onDraft(e.target.value)} onBlur={add}
@@ -189,8 +191,8 @@ export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; 
   const [busy, setBusy] = React.useState(false);
   const max = config.mode === "demo" ? UPLOAD_LIMITS.demoMaxBytes : UPLOAD_LIMITS.liveMaxBytes;
   const handle = async (file: File) => {
-    if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})` })); return; }
-    if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)` })); return; }
+    if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})`, ja: `このファイル形式はアップロードできません（${file.type || "不明"}）` })); return; }
+    if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)`, ja: `ファイルが大きすぎます（最大 ${Math.round(max / 1024)}KB）` })); return; }
     setBusy(true);
     try {
       if (config.mode === "demo") {
@@ -232,7 +234,7 @@ export function useFmt() {
     dt: (iso?: string | null) => formatDateTime(iso, locale, tz),
     d: (iso?: string | null) => formatDate(iso, locale, tz),
     money: (n: number | null | undefined, c: string) => formatMoney(n, c, locale),
-    num: (n: number) => n.toLocaleString(locale === "ko" ? "ko-KR" : "en-US"),
+    num: (n: number) => n.toLocaleString(intlLocale(locale)),
     tz,
     locale,
   };

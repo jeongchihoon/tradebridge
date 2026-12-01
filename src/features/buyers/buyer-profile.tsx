@@ -6,7 +6,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, 
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput } from "@/components/shared";
-import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS } from "@/config/catalog";
+import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, label } from "@/config/catalog";
 import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { DemandManager } from "@/features/buyers/demand-manager";
 import { VerificationPanel } from "@/features/profiles/verification";
@@ -34,7 +34,7 @@ export function BuyerProfileView() {
 
 function BuyerForm({ buyer }: { buyer: Buyer }) {
   const tx = useTx();
-  const loc = tx({ ko: "ko", en: "en" }) as "ko" | "en";
+  const loc = tx({ ko: "ko", en: "en", ja: "ja" });
   const { register, control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: pick(buyer) });
   const applyExtracted = (values: Record<string, unknown>) => {
     const origins = { ...(getValues("fieldOrigins") ?? {}) };
@@ -45,7 +45,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
     setValue("fieldOrigins", origins, { shouldDirty: true });
   };
   const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(pick(b)) });
-  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: l[loc] }));
+  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) }));
   const availability = useWatch({ control, name: "availability" });
   const days = tx({ ko: "일,월,화,수,목,금,토", en: "Sun,Mon,Tue,Wed,Thu,Fri,Sat" }).split(",");
   return (
@@ -65,11 +65,11 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
             <Field label={tx({ ko: "회사명", en: "Company name" })} htmlFor="cn" error={errors.companyName?.message}><Input id="cn" {...register("companyName")} /></Field>
             <Field label={tx({ ko: "소재 국가", en: "Country" })} htmlFor="ct"><Select id="ct" {...register("country")}>{countryOpts.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</Select></Field>
             <Field label={tx({ ko: "홈페이지", en: "Website" })} htmlFor="ws" error={errors.website?.message}><Input id="ws" {...register("website")} /></Field>
-            <Field label={tx({ ko: "사업 유형", en: "Business type" })} htmlFor="bt"><Select id="bt" {...register("buyerType")}>{(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => <option key={k} value={k}>{BUYER_TYPE_LABELS[k][loc]}</option>)}</Select></Field>
+            <Field label={tx({ ko: "사업 유형", en: "Business type" })} htmlFor="bt"><Select id="bt" {...register("buyerType")}>{(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => <option key={k} value={k}>{label(BUYER_TYPE_LABELS[k], loc)}</option>)}</Select></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "회사 소개", en: "About" })} htmlFor="ds"><Textarea id="ds" {...register("description")} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "소싱 목적", en: "Sourcing purpose" })} htmlFor="sp"><Textarea id="sp" {...register("sourcingPurpose")} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "주요 유통 국가", en: "Distribution countries" })}><Controller control={control} name="distributionCountries" render={({ field }) => <ChipSelect label="dist" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><Controller control={control} name="channels" render={({ field }) => <ChipSelect label="ch" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: CHANNEL_LABELS[k][loc] }))} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><Controller control={control} name="channels" render={({ field }) => <ChipSelect label="ch" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], loc) }))} />} /></Field>
             <Field label={tx({ ko: "취급 브랜드", en: "Brands carried" })}><Controller control={control} name="brandsCarried" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
             <Field label={tx({ ko: "희망 제품 특성", en: "Preferred attributes" })}><Controller control={control} name="preferredAttributes" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
           </CardContent>
@@ -99,7 +99,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
         <Card className="lg:col-span-3">
           <CardHeader><CardTitle>{tx({ ko: "소싱 조건", en: "Sourcing criteria" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 제품군", en: "Categories" })}><Controller control={control} name="preferredCategories" render={({ field }) => <ChipSelect label="cats" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: CATEGORY_LABELS[k][loc] }))} />} /></Field>
+            <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 제품군", en: "Categories" })}><Controller control={control} name="preferredCategories" render={({ field }) => <ChipSelect label="cats" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], loc) }))} />} /></Field>
             <Field label={tx({ ko: "최소 단가", en: "Min unit price" })} htmlFor="pmin"><Input id="pmin" type="number" step="0.01" {...register("priceRange.min", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최대 단가", en: "Max unit price" })} htmlFor="pmax"><Input id="pmax" type="number" step="0.01" {...register("priceRange.max", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최소 MOQ", en: "Min MOQ" })} htmlFor="mmin"><Input id="mmin" type="number" {...register("moqRange.min", { setValueAs: num })} /></Field>

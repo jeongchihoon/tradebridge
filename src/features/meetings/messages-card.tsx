@@ -41,7 +41,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
         {canWrite && (
           <form className="space-y-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (body.trim()) send.mutate({ meetingId: meeting.id, body }, { onSuccess: () => setBody("") }); }}>
             <label htmlFor={`reply-${meeting.id}`} className="text-sm font-medium">{tx({ ko: "답장 쓰기", en: "Write a reply" })}</label>
-            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰시면 바이어의 언어로 번역해서 보내 드려요." : "Write in your language — we translate it for the exporter."} />
+            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰시면 바이어의 언어로 번역해서 보내 드려요." : tx({ ko: "편한 언어로 쓰시면 상대 기업에 번역해서 보내 드려요.", en: "Write in your language — we translate it for the exporter.", ja: "使い慣れた言語でご記入ください。輸出企業向けに翻訳して送ります。" })} />
             <Button type="submit" disabled={!body.trim() || send.isPending}>{tx({ ko: "보내기", en: "Send" })}</Button>
           </form>
         )}
