@@ -49,7 +49,18 @@ export const env = {
   get localTestLoginEnabled() { return process.env.LOCAL_TEST_LOGIN_ENABLED === "true" && (!process.env.VERCEL || this.hostedTestLoginAllowed); },
   get localTestPassword() { return process.env.LOCAL_TEST_LOGIN_PASSWORD ?? ""; },
   get testAccountPassword() { return process.env.TEST_ACCOUNT_PASSWORD ?? ""; },
+  /** Landing A/B page (/buyer-meeting). Pixel loads only when this is set AND the visitor opts in. */
+  get metaPixelId() { const v = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "").trim(); return /^\d{5,20}$/.test(v) ? v : ""; },
 };
+
+/** Operator details shown in the landing page footer and privacy notice. Never invented: unset values show a placeholder. */
+export function landingContact() {
+  return {
+    operator: (process.env.LANDING_OPERATOR_NAME ?? "").trim(),
+    email: (process.env.LANDING_CONTACT_EMAIL ?? "").trim(),
+    privacyOfficer: (process.env.LANDING_PRIVACY_OFFICER ?? "").trim(),
+  };
+}
 
 export type IntegrationKey = "supabase" | "livekit" | "openaiTranslation" | "openaiSummary" | "resend";
 

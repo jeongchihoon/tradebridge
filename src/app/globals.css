@@ -29,7 +29,34 @@
   --radius: 0.625rem;
 }
 
+/* Landing A/B page (/buyer-meeting) only: ivory, deep navy, restrained gold. Scoped to .lp so the app keeps its own palette. */
+.lp {
+  --lp-ivory: #f7f4ee;
+  --lp-paper: #fffdf9;
+  --lp-sand: #efe9de;
+  --lp-line: #e2dacb;
+  --lp-navy: #0e1b2f;
+  --lp-navy-2: #172a45;
+  --lp-ink: #172031;
+  --lp-mute: #586071;
+  --lp-gold: #a98450;
+  --lp-gold-ink: #7a5c30;
+  --lp-gold-soft: #e6d3b0;
+}
+
 @theme inline {
+  --color-lp-ivory: var(--lp-ivory);
+  --color-lp-paper: var(--lp-paper);
+  --color-lp-sand: var(--lp-sand);
+  --color-lp-line: var(--lp-line);
+  --color-lp-navy: var(--lp-navy);
+  --color-lp-navy-2: var(--lp-navy-2);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-mute: var(--lp-mute);
+  --color-lp-gold: var(--lp-gold);
+  --color-lp-gold-ink: var(--lp-gold-ink);
+  --color-lp-gold-soft: var(--lp-gold-soft);
+  --font-lp-serif: var(--font-lp-serif-face), "Nanum Myeongjo", "AppleMyungjo", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
