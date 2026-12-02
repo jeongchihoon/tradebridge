@@ -22,6 +22,7 @@ import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai
 import { bySpokenOrder } from "@/features/translation/segment-order";
 import { SpecialistInterpretingProvider } from "@/features/translation/specialist-provider";
 import { interpretationDebug } from "./interpretation-debug";
+import { LevelBar, useAudioLevel, useSilentFor } from "./use-audio-level";
 import { cn } from "@/lib/utils";
 
 const langOf = (r: Role): Locale => (r === "BUYER" ? "en" : "ko");
@@ -54,6 +55,10 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
   const [cams, setCams] = React.useState<MediaDeviceInfo[]>([]);
   const [sel, setSel] = React.useState<{ mic?: string; cam?: string; micOn: boolean; camOn: boolean }>({ micOn: true, camOn: true });
   const start = useMutate("meetings.act", { silent: true });
+  const micLevel = useAudioLevel(stream?.getAudioTracks()[0] ?? null);
+  const micSilent = useSilentFor(micLevel, !!stream && sel.micOn, 6000, stream?.getAudioTracks()[0]);
+  // Chrome lists the computer's current default as "Default - <name>": show that name on our default option.
+  const defaultMicName = mics.find((d) => d.deviceId === "default")?.label.replace(/^(Default|기본값)\s*-\s*/i, "");
 
   React.useEffect(() => {
     let s: MediaStream | null = null;
@@ -103,9 +108,19 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
           </div>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <Select aria-label="microphone" value={sel.mic ?? ""} onChange={(e) => setSel({ ...sel, mic: e.target.value || undefined })}><option value="">{tx({ ko: "기본 마이크", en: "Default microphone" })}</option>{mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
+          <Select aria-label="microphone" value={sel.mic ?? ""} onChange={(e) => setSel({ ...sel, mic: e.target.value || undefined })}><option value="">{tx({ ko: "기본 마이크", en: "Default microphone" })}{defaultMicName ? ` (${defaultMicName})` : ""}</option>{mics.filter((d) => d.deviceId !== "default").map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
           <Select aria-label="camera device" value={sel.cam ?? ""} onChange={(e) => setSel({ ...sel, cam: e.target.value || undefined })}><option value="">{tx({ ko: "기본 카메라", en: "Default camera" })}</option>{cams.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>)}</Select>
         </div>
+        <div className="mt-3 flex items-center gap-3 text-sm" data-testid="mic-check">
+          <Mic className="size-4 shrink-0 text-muted-foreground" />
+          <LevelBar level={sel.micOn ? micLevel : 0} className="block h-2 w-40 overflow-hidden rounded-full bg-muted" />
+          <span className="text-muted-foreground">{tx({ ko: "말해 보세요. 막대가 움직이면 상대에게 들려요.", en: "Say something. If the bar moves, the other side can hear you.", ja: "話してみてください。バーが動けば相手に聞こえます。" })}</span>
+        </div>
+        {micSilent && (
+          <p role="alert" className="mt-2 rounded-md bg-warning-soft p-2 text-sm text-warning" data-testid="mic-silent">
+            {tx({ ko: "이 마이크에서 소리가 들어오지 않아요. 말하면서 위의 마이크 목록에서 실제로 쓰는 마이크(예: 외부 마이크·헤드셋 이름)를 골라 보세요.", en: "No sound from this microphone. Keep talking and pick the microphone you actually use (e.g. your headset) from the list above.", ja: "このマイクから音が入っていません。話しながら、上のリストから実際に使うマイク（ヘッドセット名など）を選んでください。" })}
+          </p>
+        )}
         {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning" data-demo-mark>{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
       </div>
       <div className="space-y-4">
@@ -341,6 +356,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     navigator.mediaDevices.addEventListener("devicechange", load);
     return () => navigator.mediaDevices.removeEventListener("devicechange", load);
   }, [config.mode, vState.s]);
+  const myLevel = useAudioLevel(config.mode === "live" ? local?.audioTrack : null);
+  const mySilent = useSilentFor(myLevel, config.mode === "live" && mic, 20000, local?.audioTrack);
   const chooseMic = async (id: string) => {
     setMicDevice(id);
     try { await videoP.current?.switchMic?.(id); } catch { toast.error(tx({ ko: "이 마이크를 쓸 수 없어요. 다른 마이크를 골라 주세요.", en: "This microphone can't be used. Choose another one.", ja: "このマイクは使えません。別のマイクを選んでください。" })); }
@@ -391,6 +408,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-3 py-3">
         <Button size="icon" variant={mic ? "secondary" : "destructive"} aria-label="mic" aria-pressed={mic} onClick={async () => { await videoP.current?.setMicEnabled(!mic); setMic(!mic); }}>{mic ? <Mic /> : <MicOff />}</Button>
+        {config.mode === "live" && <LevelBar level={mic ? myLevel : 0} className="block h-1.5 w-10 overflow-hidden rounded-full bg-white/15" />}
         {config.mode === "live" && mics.length > 1 && (
           <select aria-label={tx({ ko: "마이크 선택", en: "Microphone", ja: "マイクを選択" })} value={micDevice} onChange={(e) => void chooseMic(e.target.value)} className="h-9 max-w-[10rem] truncate rounded-md bg-white/10 px-2 text-[12px] text-white [&>option]:text-black" data-testid="room-mic-select">
             {mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.deviceId === "default" ? tx({ ko: "기본 마이크", en: "Default microphone" }) : d.label || tx({ ko: "마이크", en: "Microphone", ja: "マイク" })}</option>)}
@@ -423,6 +441,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       </div>
       <audio ref={origAudio} autoPlay />
       <audio ref={transAudio} autoPlay />
+      {mySilent && <p role="alert" className="bg-warning-soft px-4 py-1.5 text-center text-sm text-warning" data-testid="room-mic-silent">{tx({ ko: "내 마이크에서 소리가 들어오지 않아요. 아래 마이크 목록에서 실제로 쓰는 마이크를 골라 주세요.", en: "No sound from your microphone. Pick the microphone you actually use from the list below.", ja: "マイクから音が入っていません。下のリストから実際に使うマイクを選んでください。" })}</p>}
       {!bothConsented && <p className="bg-warning-soft px-4 py-1.5 text-center text-xs text-warning">{tx({ ko: "양측 동의 전에는 AI 통역·자막 저장이 비활성화됩니다. 일반 화상회의는 계속 사용할 수 있습니다.", en: "AI interpretation and transcripts stay off until both parties consent. The video call continues normally." })}</p>}
       <span className="sr-only">{f.tz}</span>
     </div>
