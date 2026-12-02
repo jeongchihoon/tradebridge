@@ -34,7 +34,7 @@ describe("help guides", () => {
     const w = makeWorld();
     const ctx = { ...w.exporter(), assistant: ruleAssistantProvider };
     const r = await askAssistant(ctx, { question: "바이어 점수가 뭐예요", page: "/app/buyers", history: [] });
-    expect(r.guides[0]).toEqual({ id: "buyers", title: "바이어 찾기와 점수 읽는 법" });
+    expect(r.guides[0]).toEqual({ id: "buyers", title: "바이어 탐색과 점수 읽는 법" });
     await expect(askAssistant({ ...ctx, actor: null }, { question: "x", page: "/", history: [] })).rejects.toThrow();
   });
 });

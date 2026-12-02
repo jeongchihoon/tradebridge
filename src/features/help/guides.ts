@@ -48,14 +48,14 @@ export const GUIDES: Guide[] = [
   {
     id: "exporter-start", roles: ["EXPORTER"], paths: ["/app/dashboard"],
     title: { ko: "처음 시작하기 — 전체 순서", en: "Getting started — the whole flow" },
-    summary: { ko: "홈 화면 맨 위의 '지금 할 일'만 누르면 됩니다. 메뉴는 홈 · 미팅 · 우리 회사 세 개뿐이고, 나머지는 홈 아래 바로가기에 있어요.", en: "Just press the 'Do this now' card at the top of Home. There are only three menus — Home, Meetings, Our company — and shortcuts below Home for the rest." },
+    summary: { ko: "홈의 '할 일' 목록에서 버튼만 누르면 됩니다. 왼쪽 메뉴는 '거래'(바이어 탐색·저장한 바이어·매칭 관리·메시지·미팅)와 '관리'(제품 관리·기업 프로필·매칭 조건)로 나뉘어 있어요.", en: "Just press the buttons in Home's to-do list. The left menu has two groups: Deals (Discover buyers, Saved buyers, Match management, Messages, Meetings) and Manage (Products, Company profile, Match criteria)." },
     keywords: ["처음", "시작", "순서", "무엇부터", "뭐부터", "어떻게", "사용법", "start", "begin", "first", "how"],
     steps: [
       { title: { ko: "회사 정보 입력", en: "Enter company info" }, body: { ko: "바이어가 가장 먼저 보는 정보입니다. 회사 소개, 생산 가능 수량, 인증, 수출하고 싶은 국가를 적습니다.", en: "This is what buyers see first: description, capacity, certifications and target countries." }, href: "/app/company", action: { ko: "회사 정보 열기", en: "Open company info" } },
       { title: { ko: "제품 등록", en: "Add a product" }, body: { ko: "제품명, 사진, 최소 주문 수량(MOQ), 공급 단가를 입력합니다. 1개만 등록해도 바이어 추천이 시작됩니다.", en: "Name, photo, minimum order quantity (MOQ) and unit price. One product is enough to start recommendations." }, href: "/app/products/new", action: { ko: "제품 등록하기", en: "Add product" } },
-      { title: { ko: "바이어 찾기", en: "Find buyers" }, body: { ko: "우리 제품과 잘 맞는 바이어가 점수 순으로 나옵니다. 점수 옆의 이유(국가·가격·제품군 일치)를 확인하세요.", en: "Buyers are ranked by fit. Check the reasons next to the score (country, price, category)." }, href: "/app/buyers", action: { ko: "바이어 찾기", en: "Find buyers" } },
+      { title: { ko: "바이어 탐색", en: "Discover buyers" }, body: { ko: "'AI 추천' 탭에 우리 제품과 잘 맞는 바이어가 점수 순으로 나옵니다. '저장'을 누르면 '저장한 바이어'에 모입니다. 점수 옆의 이유(국가·가격·제품군 일치)를 확인하세요.", en: "Buyers are ranked by fit. Check the reasons next to the score (country, price, category)." }, href: "/app/buyers", action: { ko: "바이어 탐색", en: "Discover buyers" } },
       { title: { ko: "미팅 요청", en: "Request a meeting" }, body: { ko: "바이어 화면에서 '미팅 요청'을 누르고 가능한 시간을 2~3개 고릅니다. 시간은 바이어 현지 시간으로 자동 변환됩니다.", en: "Press Request meeting on a buyer and pick 2–3 times. Times are converted to the buyer's time zone automatically." } },
-      { title: { ko: "화상회의 + AI 통역", en: "Video meeting + AI interpreting" }, body: { ko: "바이어가 시간을 수락하면 '미팅 일정'에 표시됩니다. 시간이 되면 '화상회의 입장'을 누르세요. 한국어로 말하면 바이어에게 영어로 통역됩니다.", en: "Once accepted, it appears under Meetings. Press Join video meeting at the time. Speak Korean; the buyer hears English." }, href: "/app/meetings", action: { ko: "미팅 일정 보기", en: "View meetings" } },
+      { title: { ko: "화상회의 + AI 통역", en: "Video meeting + AI interpreting" }, body: { ko: "바이어가 시간을 수락하면 '미팅'에 표시됩니다. 시간이 되면 '화상회의 입장'을 누르세요. 한국어로 말하면 바이어에게 영어로 통역됩니다.", en: "Once accepted, it appears under Meetings. Press Join video meeting at the time. Speak Korean; the buyer hears English." }, href: "/app/meetings", action: { ko: "미팅 보기", en: "View meetings" } },
     ],
   },
   {
@@ -88,11 +88,11 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "buyers", roles: ["EXPORTER"], paths: ["/app/buyers"],
-    title: { ko: "바이어 찾기와 점수 읽는 법", en: "Finding buyers and reading scores" },
+    title: { ko: "바이어 탐색과 점수 읽는 법", en: "Finding buyers and reading scores" },
     summary: { ko: "점수는 우리 제품과 바이어 조건이 얼마나 맞는지를 100점 만점으로 보여줍니다. 60점 이상부터 미팅 요청을 권장합니다.", en: "The score (out of 100) shows how well the buyer fits your products. We suggest requesting meetings from 60 up." },
     keywords: ["바이어", "점수", "추천", "매칭", "필터", "국가", "buyer", "score", "match", "filter"],
     steps: [
-      { title: { ko: "목록 보기", en: "Browse the list" }, body: { ko: "잘 맞는 바이어가 위에 나옵니다. 국가·바이어 유형·채널로 좁혀 볼 수 있습니다.", en: "Best fits are on top. Narrow by country, buyer type or channel." }, href: "/app/buyers", action: { ko: "바이어 찾기", en: "Find buyers" } },
+      { title: { ko: "목록 보기", en: "Browse the list" }, body: { ko: "잘 맞는 바이어가 위에 나옵니다. 국가·바이어 유형·채널로 좁혀 볼 수 있습니다.", en: "Best fits are on top. Narrow by country, buyer type or channel." }, href: "/app/buyers", action: { ko: "바이어 탐색", en: "Discover buyers" } },
       { title: { ko: "점수 이유 확인", en: "Check the reasons" }, body: { ko: "초록색은 맞는 조건, 주황색은 일부만 맞는 조건, 회색은 정보가 부족한 조건입니다. '정보 충족도'가 낮으면 점수가 덜 정확할 수 있습니다.", en: "Green = matches, orange = partial, grey = not enough information. Low data coverage means the score is less certain." } },
       { title: { ko: "바이어 상세", en: "Buyer details" }, body: { ko: "바이어를 누르면 원하는 가격대, 최소 주문량, 필수 인증이 나옵니다. 필수 인증이 없으면 미팅 요청이 어려울 수 있습니다.", en: "Open a buyer to see price range, order size and required certifications." } },
     ],
@@ -105,7 +105,7 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: { ko: "요청 보내기", en: "Send a request" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 소개할 제품과 가능한 시간, 요청 메시지를 적습니다. 한글 입력을 마친 뒤 '요청 보내기'를 누릅니다. 자음과 모음이 나뉘어 보이면 '한글 조합'을 눌러 내용을 확인합니다.", en: "On a buyer, press Request meeting, choose products and times, and write your message. Finish composing the message before pressing Send request. If Korean letters appear separately, press Combine Korean letters and check the result." } },
       { title: { ko: "원문과 번역 확인", en: "Check the original and translation" }, body: { ko: "상세의 '요청 내용'에서 원문과 상대방이 읽을 번역을 확인합니다. 바이어 국가에 맞는 언어가 기본으로 선택되며 '번역 언어'에서 바꿀 수 있습니다. '번역 다시 시도'로 실패한 번역을 다시 불러옵니다.", en: "Under Request, check the original and the translation. The default follows the buyer's country. Choose Translation language to change it, or Retry translation if it fails." } },
-      { title: { ko: "답 기다리기", en: "Wait for the reply" }, body: { ko: "바이어가 시간을 고르면 알림이 옵니다. 다른 시간을 제안하면 '미팅 일정'에서 수락하거나 다시 제안할 수 있습니다.", en: "You get a notification when the buyer picks a time. If they suggest another time, accept or counter under Meetings." }, href: "/app/meetings", action: { ko: "미팅 일정 보기", en: "View meetings" } },
+      { title: { ko: "답 기다리기", en: "Wait for the reply" }, body: { ko: "바이어가 시간을 고르면 알림이 옵니다. 다른 시간을 제안하면 '미팅'에서 수락하거나 다시 제안할 수 있습니다.", en: "You get a notification when the buyer picks a time. If they suggest another time, accept or counter under Meetings." }, href: "/app/meetings", action: { ko: "미팅 보기", en: "View meetings" } },
       { title: { ko: "일정 확정", en: "Confirm" }, body: { ko: "시간이 정해지면 '일정 확정'을 누릅니다. 확정된 미팅은 '예정 미팅'에 나옵니다.", en: "Press Confirm once a time is agreed. It then shows under Upcoming meetings." } },
       { title: { ko: "처리 동의", en: "Consent" }, body: { ko: "미팅 상세에서 음성 통역·자막 저장·AI 회의록 동의를 켭니다. 양쪽 모두 동의해야 AI 통역이 켜집니다.", en: "On the meeting page, turn on consent for interpreting, transcript storage and AI minutes. Both sides must consent." } },
     ],
