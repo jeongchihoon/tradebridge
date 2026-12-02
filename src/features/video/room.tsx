@@ -182,6 +182,12 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const videoP = React.useRef<VideoConferenceProvider | null>(null);
   const transP = React.useRef<TranslationProvider | null>(null);
   const origAudio = React.useRef<HTMLAudioElement>(null);
+  /** The counterpart microphone track the interpreter is listening to right now. */
+  const inputTrack = React.useRef<MediaStreamTrack | null>(null);
+  /** Chat lines that arrived over the call (or that I just typed) before the stored list catches up. */
+  const [liveChats, setLiveChats] = React.useState<LiveChat[]>([]);
+  const [mics, setMics] = React.useState<MediaDeviceInfo[]>([]);
+  const [micDevice, setMicDevice] = React.useState(devices.mic ?? "default");
   const transAudio = React.useRef<HTMLAudioElement>(null);
   const persistRef = React.useRef(true);
   const pendingSegments = React.useRef(new Set<Promise<void>>());
@@ -196,7 +202,9 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       vp.on("data", (msg) => {
         if (msg.type === "echo-ref") { transP.current?.addEchoReference?.(msg.text); return; }
         if (msg.type === "activity") { if (msg.role === myRole) setActivity((a) => ({ ...a, [msg.role]: msg.state })); return; }
-        if (msg.type === "segment" || msg.type === "chat") qc.invalidateQueries();
+        if (msg.type === "chat") { setLiveChats((prev) => prev.some((c) => c.id === msg.id) ? prev : [...prev, msg]); return; }
+        if (msg.type === "chat-saved") { void qc.invalidateQueries({ queryKey: ["messages.list"] }); return; }
+        if (msg.type === "segment") for (const k of ["transcripts.list", "issues.list", "terms.list"]) void qc.invalidateQueries({ queryKey: [k] });
       }),
     ];
     let active = true;
@@ -282,12 +290,14 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       pending.add(save);
       void save.finally(() => pending.delete(save));
     });
+    inputTrack.current = remote?.audioTrack ?? null;
     await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: config.mode === "demo" ? myLang : listenLang, speakerRole: partnerRole, clockBase: meeting.startedAt ? new Date(meeting.startedAt).getTime() : undefined });
   }, [bothConsented, config.mode, myLang, listenLang, tMode, transVol, client, meeting.id, meeting.startedAt, remote?.audioTrack, partnerRole, qc, tx]);
 
   const stopTranslation = React.useCallback(async () => {
     const provider = transP.current;
     transP.current = null;
+    inputTrack.current = null;
     await provider?.stop();
     if (transAudio.current) transAudio.current.srcObject = null;
     setTOn(false);
@@ -307,6 +317,34 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     autoStarted.current = true;
     void startTranslation();
   }, [config.mode, tOn, bothConsented, remote?.audioTrack, startTranslation]);
+
+  // The other person changed microphone (external mic plugged in, Bluetooth reconnect) or rejoined: their
+  // voice now arrives on a NEW track. Re-attach the interpreter to it, otherwise it keeps listening to the
+  // old, silent track and nobody hears anything (original voice is muted while interpreting).
+  React.useEffect(() => {
+    const t = remote?.audioTrack ?? null;
+    if (config.mode !== "live" || !tOn || !t || !transP.current || inputTrack.current === t) return;
+    inputTrack.current = t;
+    interpretationDebug("room", "counterpart microphone changed; restarting interpreter");
+    void (async () => { await stopTranslation(); await startTranslation(); })();
+  }, [config.mode, tOn, remote?.audioTrack, startTranslation, stopTranslation]);
+
+  // My microphones, refreshed when one is plugged in or out.
+  React.useEffect(() => {
+    if (config.mode !== "live" || !navigator.mediaDevices) return;
+    const load = () => navigator.mediaDevices.enumerateDevices().then((l) => {
+      setMics(l.filter((d) => d.kind === "audioinput" && d.deviceId));
+      const active = videoP.current?.activeMic?.();
+      if (active) setMicDevice(active);
+    }).catch(() => undefined);
+    void load();
+    navigator.mediaDevices.addEventListener("devicechange", load);
+    return () => navigator.mediaDevices.removeEventListener("devicechange", load);
+  }, [config.mode, vState.s]);
+  const chooseMic = async (id: string) => {
+    setMicDevice(id);
+    try { await videoP.current?.switchMic?.(id); } catch { toast.error(tx({ ko: "이 마이크를 쓸 수 없어요. 다른 마이크를 골라 주세요.", en: "This microphone can't be used. Choose another one.", ja: "このマイクは使えません。別のマイクを選んでください。" })); }
+  };
 
   const end = async () => {
     if (!window.confirm(tx({ ko: "미팅을 종료하고 완료 처리할까요?", en: "End the meeting and mark it completed?" }))) return;
@@ -346,11 +384,18 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
           )}
         </div>
         <aside className="flex w-full min-h-0 flex-col border-t border-white/10 bg-card text-foreground lg:w-[400px] lg:border-l lg:border-t-0">
-          <SidePanel meeting={meeting} segments={segments} caption={caption} myLang={myLang} onChat={(msg) => videoP.current?.sendData(msg)} />
+          <SidePanel meeting={meeting} segments={segments} caption={caption} myLang={myLang} liveChats={liveChats}
+            onLocalChat={(c) => setLiveChats((prev) => [...prev, c])} onChatFailed={(id) => setLiveChats((prev) => prev.filter((c) => c.id !== id))}
+            onChat={(msg) => videoP.current?.sendData(msg)} />
         </aside>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-3 py-3">
         <Button size="icon" variant={mic ? "secondary" : "destructive"} aria-label="mic" aria-pressed={mic} onClick={async () => { await videoP.current?.setMicEnabled(!mic); setMic(!mic); }}>{mic ? <Mic /> : <MicOff />}</Button>
+        {config.mode === "live" && mics.length > 1 && (
+          <select aria-label={tx({ ko: "마이크 선택", en: "Microphone", ja: "マイクを選択" })} value={micDevice} onChange={(e) => void chooseMic(e.target.value)} className="h-9 max-w-[10rem] truncate rounded-md bg-white/10 px-2 text-[12px] text-white [&>option]:text-black" data-testid="room-mic-select">
+            {mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.deviceId === "default" ? tx({ ko: "기본 마이크", en: "Default microphone" }) : d.label || tx({ ko: "마이크", en: "Microphone", ja: "マイク" })}</option>)}
+          </select>
+        )}
         <Button size="icon" variant={cam ? "secondary" : "destructive"} aria-label="camera" aria-pressed={cam} onClick={async () => { await videoP.current?.setCameraEnabled(!cam); setCam(!cam); }}>{cam ? <Video /> : <VideoOff />}</Button>
         <Button size="icon" variant={sharing ? "default" : "secondary"} aria-label="share screen" aria-pressed={sharing} onClick={async () => setSharing(!!(await videoP.current?.setScreenShare(!sharing)))}><MonitorUp /></Button>
         {config.mode === "live" && (
@@ -408,7 +453,14 @@ function Tile({ p, label, mirror, simulatedLabel, waiting, status }: { p?: RoomP
   );
 }
 
-function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Meeting; segments: { seg: TranscriptSegment; issues: TranslationIssue[] }[]; caption: LiveCaption | null; myLang: Locale; onChat: (m: { type: "chat"; id: string; senderRole: Role; senderName: string; body: string; at: string }) => void }) {
+type LiveChat = { type: "chat"; id: string; senderRole: Role; senderName: string; body: string; at: string };
+
+function SidePanel({ meeting, segments, caption, myLang, liveChats, onLocalChat, onChatFailed, onChat }: {
+  meeting: Meeting; segments: { seg: TranscriptSegment; issues: TranslationIssue[] }[]; caption: LiveCaption | null; myLang: Locale;
+  liveChats: LiveChat[]; onLocalChat: (c: LiveChat) => void; onChatFailed: (id: string) => void;
+  onChat: (m: LiveChat | { type: "chat-saved"; id: string }) => void;
+}) {
+  const qc = useQueryClient();
   const tx = useTx();
   const { actor } = useSession();
   const stored = useOp("transcripts.list", { meetingId: meeting.id });
@@ -416,6 +468,37 @@ function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Me
   const products = useOp("products.list", { companyId: meeting.companyId });
   const messages = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 4000 });
   const send = useMutate("messages.send", { silent: false });
+  // Stored messages first; a line typed or received over the call shows at once and is replaced by its
+  // stored copy (with translation) when that arrives. Matched by sender + text, each stored line used once.
+  const chatLines = React.useMemo(() => {
+    const stored = messages.data ?? [];
+    const used = new Set<string>();
+    const pending = liveChats.filter((c) => {
+      const hit = stored.find((m) => !used.has(m.id) && m.senderRole === c.senderRole && m.body === c.body);
+      if (hit) { used.add(hit.id); return false; }
+      return true;
+    });
+    return [...stored.map((m) => ({ id: m.id, senderRole: m.senderRole, senderName: m.senderName, body: m.body, translation: m.translation?.text ?? null, sending: false })),
+      ...pending.map((c) => ({ id: c.id, senderRole: c.senderRole, senderName: c.senderName, body: c.body, translation: null, sending: c.senderRole === actor!.role }))];
+  }, [messages.data, liveChats, actor]);
+  const chatRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { const el = chatRef.current; if (el) el.scrollTop = el.scrollHeight; }, [chatLines.length]);
+  const submitChat = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = body.trim();
+    if (!text) return;
+    const line: LiveChat = { type: "chat", id: crypto.randomUUID(), senderRole: actor!.role, senderName: actor!.name, body: text, at: new Date().toISOString() };
+    onLocalChat(line);
+    void Promise.resolve(onChat(line)).catch(() => undefined); // the other side sees it right away
+    setBody("");
+    send.mutate({ meetingId: meeting.id, body: text }, {
+      onSuccess: async () => {
+        await qc.invalidateQueries({ queryKey: ["messages.list"] });
+        void Promise.resolve(onChat({ type: "chat-saved", id: line.id })).catch(() => undefined);
+      },
+      onError: () => { onChatFailed(line.id); setBody(text); },
+    });
+  };
   const [body, setBody] = React.useState("");
   const memoKey = `tradebridge.memo.${meeting.id}.${actor!.userId}`;
   const [memo, setMemo] = React.useState(() => (typeof window !== "undefined" ? window.localStorage.getItem(memoKey) ?? "" : ""));
@@ -469,14 +552,18 @@ function SidePanel({ meeting, segments, caption, myLang, onChat }: { meeting: Me
         {mp.length === 0 && <p className="text-xs text-muted-foreground">-</p>}
       </TabsContent>
       <TabsContent value="chat" className="mt-0 flex min-h-0 flex-1 flex-col px-3 pb-3">
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-          {(messages.data ?? []).map((m) => (
-            <div key={m.id} className={cn("max-w-[85%] rounded-md px-2.5 py-1.5 text-sm", m.senderRole === actor!.role ? "ml-auto bg-primary text-primary-foreground" : "bg-muted")}>
-              <p className="text-[10px] opacity-70">{m.senderName}</p>{m.body}
-            </div>
-          ))}
+        <div ref={chatRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto" data-testid="chat-list">
+          {chatLines.map((m) => {
+            const mine = m.senderRole === actor!.role;
+            return (
+              <div key={m.id} className={cn("max-w-[85%] rounded-md px-2.5 py-1.5 text-[15px]", mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted")} data-testid="chat-line">
+                <p className="text-[11px] opacity-70">{m.senderName}{m.sending && ` · ${tx({ ko: "보내는 중", en: "Sending", ja: "送信中" })}`}</p>
+                {!mine && m.translation ? <>{m.translation}<p className="mt-0.5 text-[12px] opacity-70">{m.body}</p></> : m.body}
+              </div>
+            );
+          })}
         </div>
-        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!body.trim()) return; send.mutate({ meetingId: meeting.id, body }, { onSuccess: (m) => { onChat({ type: "chat", id: m.id, senderRole: m.senderRole, senderName: m.senderName, body: m.body, at: m.createdAt }); setBody(""); } }); }}>
+        <form className="mt-2 flex gap-2" onSubmit={submitChat}>
           <Input value={body} onChange={(e) => setBody(e.target.value)} placeholder={tx({ ko: "메시지 입력", en: "Message" })} aria-label="chat message" />
           <Button size="icon" type="submit" aria-label="send"><Send /></Button>
         </form>

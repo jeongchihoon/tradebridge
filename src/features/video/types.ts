@@ -23,6 +23,8 @@ export interface RoomParticipant {
 
 export type RoomDataMessage =
   | { type: "chat"; id: string; senderRole: Role; senderName: string; body: string; at: string }
+  /** The chat message above is now stored (with its translation): refetch the list. */
+  | { type: "chat-saved"; id: string }
   | { type: "segment"; segmentId: string }
   | { type: "translation-state"; role: Role; state: string }
   /** Text my device played (translation) or recognized from the other mic; the other side ignores it if it comes back. */
@@ -54,6 +56,10 @@ export interface VideoConferenceProvider {
   setCameraEnabled(on: boolean): Promise<void>;
   setScreenShare(on: boolean): Promise<boolean>;
   sendData(msg: RoomDataMessage): Promise<void>;
+  /** Switch the microphone in the call without leaving (LIVE). */
+  switchMic?(deviceId: string): Promise<void>;
+  /** Microphone in use right now ("default" = the computer's current default). */
+  activeMic?(): string | undefined;
   on<K extends keyof VideoEvents>(event: K, cb: VideoEvents[K]): () => void;
 }
 

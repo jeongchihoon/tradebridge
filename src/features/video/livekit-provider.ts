@@ -47,6 +47,9 @@ export class LiveKitVideoProvider implements VideoConferenceProvider {
       .on(RoomEvent.LocalTrackUnpublished, () => this.emitParticipants())
       .on(RoomEvent.ParticipantConnected, () => this.emitParticipants())
       .on(RoomEvent.ParticipantDisconnected, () => this.emitParticipants())
+      // A microphone was plugged in or out. If the one in use disappeared (USB / Bluetooth unplugged),
+      // fall back to the computer's default so the other side keeps hearing us.
+      .on(RoomEvent.MediaDevicesChanged, () => { void this.followMicDevice(); })
       .on(RoomEvent.DataReceived, (payload: Uint8Array) => {
         try { this.ev.emit("data", JSON.parse(this.decoder.decode(payload)) as RoomDataMessage); } catch { /* ignore malformed */ }
       });
@@ -65,6 +68,21 @@ export class LiveKitVideoProvider implements VideoConferenceProvider {
     this.room = null;
     this.ev.emit("state", "DISCONNECTED");
     this.ev.clear();
+  }
+
+  async switchMic(deviceId: string) {
+    await this.room?.switchActiveDevice("audioinput", deviceId);
+    this.emitParticipants();
+  }
+  activeMic() { return this.room?.getActiveDevice("audioinput"); }
+  private async followMicDevice() {
+    const room = this.room;
+    if (!room) return;
+    const active = room.getActiveDevice("audioinput");
+    const mics = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    interpretationDebug("video", "microphones changed", { count: mics.length });
+    if (active && active !== "default" && !mics.some((d) => d.deviceId === active)) await this.switchMic("default").catch(() => undefined);
+    else this.emitParticipants();
   }
 
   async setMicEnabled(on: boolean) { await this.room?.localParticipant.setMicrophoneEnabled(on); this.emitParticipants(); }
