@@ -8,7 +8,7 @@ import { useMutate, useSession, useTx } from "@/components/providers/app-provide
 import { Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { ChipSelect, FileUpload, PageHeader, ProductImage, TagInput } from "@/components/shared";
+import { ChipSelect, FileUpload, PageHeader, ProductImage, TagInput, useInvalidNotice } from "@/components/shared";
 import { CATEGORY_LABELS, COUNTRIES, label } from "@/config/catalog";
 import { productInputSchema, type ProductInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { Incoterm, Product, ProductCategory } from "@/types/domain";
@@ -61,6 +61,7 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
   const images = useWatch({ control, name: "images" });
   const docs = useWatch({ control, name: "documents" });
   const negotiable = useWatch({ control, name: "priceNegotiable" });
+  const invalid = useInvalidNotice();
   const busy = create.isPending || update.isPending;
   const onSubmit = (v: ProductInput) => {
     const payload = { ...v, unitPrice: v.priceNegotiable ? null : v.unitPrice };
@@ -69,14 +70,14 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
   void actor;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit, invalid)} noValidate>
       <PageHeader title={product ? tx({ ko: "제품 수정", en: "Edit product" }) : tx({ ko: "신규 제품 등록", en: "New product" })}
         actions={<>
           {product && <Button type="button" variant="outline" onClick={() => { if (window.confirm(tx({ ko: "이 제품을 삭제할까요? 관심 제품 목록에서도 제거됩니다.", en: "Delete this product? It is also removed from buyers' saved lists." }))) del.mutate({ id: product.id }); }}><Trash2 />{tx({ ko: "삭제", en: "Delete" })}</Button>}
           <Button type="button" variant="ghost" onClick={() => router.back()}>{tx({ ko: "취소", en: "Cancel" })}</Button>
           <Button type="submit" disabled={busy} data-testid="save-product">{busy ? tx({ ko: "저장 중…", en: "Saving…" }) : tx({ ko: "저장", en: "Save" })}</Button>
         </>} />
-      {Object.keys(errors).length > 0 && <p role="alert" className="mb-4 rounded-md bg-danger-soft p-3 text-sm text-danger">{tx({ ko: "입력값을 확인하세요: ", en: "Please fix: " })}{Object.keys(errors).join(", ")}</p>}
+      {Object.keys(errors).length > 0 && <p role="alert" className="mb-4 rounded-md bg-danger-soft p-3 text-sm text-danger">{tx({ ko: "빨간색으로 표시된 항목을 확인해 주세요.", en: "Please check the fields marked in red." })}</p>}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle>{tx({ ko: "제품 정보", en: "Product information" })}</CardTitle></CardHeader>

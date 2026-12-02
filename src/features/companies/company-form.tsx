@@ -6,7 +6,8 @@ import { FileText } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { ChipSelect, DemoBadge, ErrorState, FileUpload, LoadingRows, PageHeader, ProductImage, TagInput } from "@/components/shared";
+import { ChipSelect, DemoBadge, ErrorState, FileUpload, LoadingRows, PageHeader, ProductImage, TagInput, useInvalidNotice } from "@/components/shared";
+import { normalizeUrl } from "@/lib/utils";
 import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS, label } from "@/config/catalog";
 import { RegistrationReadinessFields, TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { VerificationPanel } from "@/features/profiles/verification";
@@ -15,7 +16,7 @@ import { Select } from "@/components/ui/primitives";
 import { companyUpdateSchema, type CompanyUpdateInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { BuyerType, Channel, Company, CompanyBusinessType, ProductCategory } from "@/types/domain";
 
-const pick = (c: Company): CompanyUpdateInput => ({
+export const companyToInput = (c: Company): CompanyUpdateInput => ({
   name: c.name, nameEn: c.nameEn, brandName: c.brandName, logoUrl: c.logoUrl ?? null, description: c.description, descriptionEn: c.descriptionEn ?? "",
   location: c.location, foundedYear: c.foundedYear ?? null, website: c.website ?? "", contact: { name: c.contact.name, title: c.contact.title ?? "", email: c.contact.email, phone: c.contact.phone ?? "" },
   productCategories: c.productCategories, currentExportCountries: c.currentExportCountries, targetCountries: c.targetCountries, targetChannels: c.targetChannels,
@@ -23,7 +24,7 @@ const pick = (c: Company): CompanyUpdateInput => ({
   businessType: c.businessType ?? null, catalogUrl: c.catalogUrl ?? "", moqNegotiable: c.moqNegotiable ?? null, sampleAvailable: c.sampleAvailable ?? null,
   salesTrackRecord: c.salesTrackRecord ?? "", exclusiveTerritories: c.exclusiveTerritories ?? [], registrationReadiness: c.registrationReadiness ?? [],
   preferredBuyerTypes: c.preferredBuyerTypes ?? [], visibility: c.visibility ?? { pricing: "PUBLIC", trackRecord: "MATCHED", evidence: "PRIVATE" },
-  fieldOrigins: c.fieldOrigins,
+  fieldOrigins: c.fieldOrigins ?? {},
 });
 
 export function CompanyProfileView() {
@@ -44,7 +45,7 @@ export function CompanyProfileView() {
 function CompanyForm({ company }: { company: Company }) {
   const tx = useTx();
   const locale = tx({ ko: "ko", en: "en", ja: "ja" });
-  const form = useForm<CompanyUpdateInput>({ resolver: zodResolver(companyUpdateSchema), defaultValues: pick(company) });
+  const form = useForm<CompanyUpdateInput>({ resolver: zodResolver(companyUpdateSchema), defaultValues: companyToInput(company) });
   const { register, control, handleSubmit, formState: { errors, isDirty }, setValue, reset, getValues } = form;
   const applyExtracted = (values: Record<string, unknown>) => {
     const origins = { ...(getValues("fieldOrigins") ?? {}) };
@@ -54,7 +55,8 @@ function CompanyForm({ company }: { company: Company }) {
     }
     setValue("fieldOrigins", origins, { shouldDirty: true });
   };
-  const save = useMutate("companies.update", { success: tx({ ko: "기업 정보를 저장했습니다", en: "Company profile saved" }), onSuccess: (c) => reset(pick(c)) });
+  const invalid = useInvalidNotice();
+  const save = useMutate("companies.update", { success: tx({ ko: "기업 정보를 저장했습니다", en: "Company profile saved" }), onSuccess: (c) => reset(companyToInput(c)) });
   const countryOpts = Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: label(l, locale) }));
   const catalog = useWatch({ control, name: "catalogFile" });
   const logo = useWatch({ control, name: "logoUrl" });
@@ -62,7 +64,7 @@ function CompanyForm({ company }: { company: Company }) {
   const allCountryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, locale) }));
 
   return (
-    <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }))} noValidate>
+    <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }), invalid)} noValidate>
       <PageHeader title={tx({ ko: "회사 정보", en: "Company info" })}
         actions={<><Badge tone={company.approvalStatus === "APPROVED" ? "success" : "warning"}>{tx(APPROVAL_STATUS_LABELS[company.approvalStatus])}</Badge><DemoBadge show={company.isDemo} /><AutofillButton kind="company" current={getValues() as unknown as Record<string, unknown>} onApply={applyExtracted} /><Button type="submit" disabled={save.isPending || !isDirty} data-testid="save-company">{save.isPending ? tx({ ko: "저장 중…", en: "Saving…" }) : tx({ ko: "저장", en: "Save" })}</Button></>} />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -74,7 +76,7 @@ function CompanyForm({ company }: { company: Company }) {
             <Field label={tx({ ko: "브랜드명", en: "Brand" })} htmlFor="brandName" error={errors.brandName?.message}><Input id="brandName" {...register("brandName")} /></Field>
             <Field label={tx({ ko: "소재지", en: "Location" })} htmlFor="location"><Input id="location" {...register("location")} /></Field>
             <Field label={tx({ ko: "설립연도", en: "Founded" })} htmlFor="foundedYear" error={errors.foundedYear?.message}><Input id="foundedYear" type="number" {...register("foundedYear", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })} /></Field>
-            <Field label={tx({ ko: "공식 홈페이지", en: "Website" })} htmlFor="website" error={errors.website?.message}><Input id="website" placeholder="https://" {...register("website")} /></Field>
+            <Field label={tx({ ko: "공식 홈페이지", en: "Website" })} htmlFor="website" error={errors.website?.message}><Input id="website" placeholder="https://" {...register("website", { setValueAs: normalizeUrl })} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "회사 소개", en: "About (KR)" })} htmlFor="description"><Textarea id="description" rows={3} {...register("description")} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "영문 회사 소개", en: "About (EN)" })} htmlFor="descriptionEn"><Textarea id="descriptionEn" rows={3} {...register("descriptionEn")} /></Field>
           </CardContent>
@@ -120,7 +122,7 @@ function CompanyForm({ company }: { company: Company }) {
                   {(Object.keys(COMPANY_BUSINESS_TYPE_LABELS) as CompanyBusinessType[]).map((k) => <option key={k} value={k}>{tx(COMPANY_BUSINESS_TYPE_LABELS[k])}</option>)}
                 </Select>)} />
             </Field>
-            <Field label={tx({ ko: "제품 카탈로그 링크", en: "Product catalog link" })} htmlFor="catalogUrl" error={errors.catalogUrl?.message} hint={tx({ ko: "PDF 대신 온라인 카탈로그·스마트스토어 주소도 됩니다.", en: "An online catalog or store page works too." })}><Input id="catalogUrl" placeholder="https://" {...register("catalogUrl")} /></Field>
+            <Field label={tx({ ko: "제품 카탈로그 링크", en: "Product catalog link" })} htmlFor="catalogUrl" error={errors.catalogUrl?.message} hint={tx({ ko: "PDF 대신 온라인 카탈로그·스마트스토어 주소도 됩니다.", en: "An online catalog or store page works too." })}><Input id="catalogUrl" placeholder="https://" {...register("catalogUrl", { setValueAs: normalizeUrl })} /></Field>
             <Field label={tx({ ko: "MOQ(최소 주문 수량) 협의", en: "MOQ negotiation" })} htmlFor="moqNegotiable">
               <Controller control={control} name="moqNegotiable" render={({ field }) => <TriStateSelect id="moqNegotiable" value={field.value} onChange={field.onChange} yes={{ ko: "협의 가능", en: "Negotiable" }} no={{ ko: "협의 불가 (고정)", en: "Fixed" }} unset={{ ko: "미정", en: "Not decided" }} />} />
             </Field>

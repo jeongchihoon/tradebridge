@@ -238,3 +238,27 @@ export function RoleName({ role }: { role: string }) {
   const t = useTranslations("roles");
   return <>{["EXPORTER", "BUYER", "ADMIN"].includes(role) ? t(role as "EXPORTER" | "BUYER" | "ADMIN") : role}</>;
 }
+
+/**
+ * Form submit that failed validation must never look like nothing happened: tells the user which fields
+ * to fix (by their on-screen label) and moves focus to the first one. Use as `handleSubmit(onValid, onInvalid)`.
+ */
+export function useInvalidNotice() {
+  const tx = useTx();
+  return React.useCallback((errors: Record<string, unknown>) => {
+    const paths: string[] = [];
+    const walk = (o: unknown, base: string) => {
+      if (!o || typeof o !== "object") return;
+      if ("message" in o || "type" in o) { paths.push(base); return; }
+      for (const [k, v] of Object.entries(o)) walk(v, base ? `${base}.${k}` : k);
+    };
+    walk(errors, "");
+    const els = paths.map((p) => document.querySelector<HTMLElement>(`[name="${CSS.escape(p)}"]`)).filter((e): e is HTMLElement => !!e);
+    const labels = [...new Set(els.map((e) => (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)?.textContent?.trim()) || "").filter(Boolean))];
+    toast.error(labels.length
+      ? tx({ ko: `저장하지 못했어요. 이 항목을 확인해 주세요: ${labels.join(", ")}`, en: `Not saved. Please check: ${labels.join(", ")}`, ja: `保存できませんでした。次の項目を確認してください: ${labels.join(", ")}` })
+      : tx({ ko: "저장하지 못했어요. 빨간색으로 표시된 항목을 확인해 주세요.", en: "Not saved. Please check the fields marked in red.", ja: "保存できませんでした。赤く表示された項目を確認してください。" }));
+    const first = els[0];
+    if (first) { first.scrollIntoView({ block: "center" }); first.focus({ preventScroll: true }); }
+  }, [tx]);
+}

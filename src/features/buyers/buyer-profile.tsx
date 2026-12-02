@@ -5,7 +5,8 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput } from "@/components/shared";
+import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput, useInvalidNotice } from "@/components/shared";
+import { normalizeUrl } from "@/lib/utils";
 import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, label } from "@/config/catalog";
 import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { DemandManager } from "@/features/buyers/demand-manager";
@@ -14,13 +15,13 @@ import { AutofillButton } from "@/features/profiles/autofill-dialog";
 import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
 
-const pick = (b: Buyer): BuyerUpdateInput => ({
+export const buyerToInput = (b: Buyer): BuyerUpdateInput => ({
   companyName: b.companyName, country: b.country, website: b.website ?? "", buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
   brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
   requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
   sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
   purchasesDirectly: b.purchasesDirectly ?? null, orderingEntity: b.orderingEntity ?? "", purchaseTiming: b.purchaseTiming ?? null, importTrackRecord: b.importTrackRecord ?? "",
-  companyDeck: b.companyDeck ?? null, visibility: b.visibility ?? { pricing: "PUBLIC", trackRecord: "MATCHED", evidence: "PRIVATE" }, fieldOrigins: b.fieldOrigins,
+  companyDeck: b.companyDeck ?? null, visibility: b.visibility ?? { pricing: "PUBLIC", trackRecord: "MATCHED", evidence: "PRIVATE" }, fieldOrigins: b.fieldOrigins ?? {},
 });
 const num = (v: unknown) => (v === "" || v == null ? null : Number(v));
 
@@ -35,7 +36,7 @@ export function BuyerProfileView() {
 function BuyerForm({ buyer }: { buyer: Buyer }) {
   const tx = useTx();
   const loc = tx({ ko: "ko", en: "en", ja: "ja" });
-  const { register, control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: pick(buyer) });
+  const { register, control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty } } = useForm<BuyerUpdateInput>({ resolver: zodResolver(buyerUpdateSchema), defaultValues: buyerToInput(buyer) });
   const applyExtracted = (values: Record<string, unknown>) => {
     const origins = { ...(getValues("fieldOrigins") ?? {}) };
     for (const [k, v] of Object.entries(values)) {
@@ -44,13 +45,14 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
     }
     setValue("fieldOrigins", origins, { shouldDirty: true });
   };
-  const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(pick(b)) });
+  const invalid = useInvalidNotice();
+  const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(buyerToInput(b)) });
   const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) }));
   const availability = useWatch({ control, name: "availability" });
   const days = tx({ ko: "일,월,화,수,목,금,토", en: "Sun,Mon,Tue,Wed,Thu,Fri,Sat" }).split(",");
   return (
     <>
-    <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: buyer.id }))} noValidate>
+    <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: buyer.id }), invalid)} noValidate>
       <PageHeader title={tx({ ko: "바이어 프로필", en: "Buyer profile" })}
         actions={<>
           <DemoBadge show={buyer.isDemo} />
@@ -64,7 +66,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <Field label={tx({ ko: "회사명", en: "Company name" })} htmlFor="cn" error={errors.companyName?.message}><Input id="cn" {...register("companyName")} /></Field>
             <Field label={tx({ ko: "소재 국가", en: "Country" })} htmlFor="ct"><Select id="ct" {...register("country")}>{countryOpts.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</Select></Field>
-            <Field label={tx({ ko: "홈페이지", en: "Website" })} htmlFor="ws" error={errors.website?.message}><Input id="ws" {...register("website")} /></Field>
+            <Field label={tx({ ko: "홈페이지", en: "Website" })} htmlFor="ws" error={errors.website?.message}><Input id="ws" {...register("website", { setValueAs: normalizeUrl })} /></Field>
             <Field label={tx({ ko: "사업 유형", en: "Business type" })} htmlFor="bt"><Select id="bt" {...register("buyerType")}>{(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => <option key={k} value={k}>{label(BUYER_TYPE_LABELS[k], loc)}</option>)}</Select></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "회사 소개", en: "About" })} htmlFor="ds"><Textarea id="ds" {...register("description")} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "소싱 목적", en: "Sourcing purpose" })} htmlFor="sp"><Textarea id="sp" {...register("sourcingPurpose")} /></Field>

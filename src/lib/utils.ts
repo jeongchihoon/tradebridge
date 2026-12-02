@@ -40,3 +40,9 @@ export function formatNumber(n: number, locale: string) {
 export function pct(numerator: number, denominator: number): number | null {
   return denominator > 0 ? Math.round((numerator / denominator) * 1000) / 10 : null;
 }
+
+/** "www.brand.co.kr" → "https://www.brand.co.kr" so a pasted address without https:// is accepted. Empty stays "". */
+export const normalizeUrl = (v: unknown) => {
+  const s = typeof v === "string" ? v.trim() : "";
+  return s && !/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? `https://${s}` : s;
+};
