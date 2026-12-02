@@ -23,12 +23,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const party = !!actor && actor.role !== "ADMIN";
   // Accounts that started the step-by-step setup and haven't finished it resume where they left off.
   const progress = useOp("onboarding.get", undefined, { enabled: ready && party });
-  const setupOpen = !!progress.data && !progress.data.completedAt;
+  const onboarding = pathname === "/app/onboarding";
+  // If progress can't be read, let a setup already under way finish instead of bouncing to the home screen.
+  const setupOpen = progress.data ? !progress.data.completedAt : progress.errorUpdateCount > 0 && onboarding;
   const needsProfile = (actor?.role === "EXPORTER" && !actor.companyId) || (actor?.role === "BUYER" && !actor.buyerId);
   const inSetup = needsProfile || setupOpen;
-  const onboarding = pathname === "/app/onboarding";
   const help = pathname === "/app/help" || pathname.startsWith("/app/help/");
-  const settled = !party || !progress.isLoading;
+  // Settled after the first answer, success or error: a failed check must not keep re-mounting the setup behind a skeleton.
+  const settled = !party || progress.isFetched;
   React.useEffect(() => {
     if (!ready) return;
     if (!actor) router.replace("/login");

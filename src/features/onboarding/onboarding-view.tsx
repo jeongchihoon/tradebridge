@@ -41,7 +41,7 @@ export function OnboardingView() {
   const { actor } = useSession();
   const progress = useOp("onboarding.get", undefined, { enabled: !!actor && actor.role !== "ADMIN" });
   if (!actor || actor.role === "ADMIN") return null;
-  if (progress.isLoading) return <LoadingRows rows={6} />;
+  if (!progress.isFetched) return <LoadingRows rows={6} />;
   return <Wizard key={actor.userId} role={actor.role} saved={progress.data ?? null} />;
 }
 
