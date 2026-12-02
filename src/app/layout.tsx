@@ -22,6 +22,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const config = getPublicConfig();
   return (
     <html lang={locale} className={`${inter.variable} ${noto.variable} ${notoJp.variable}`}>
+      <head>
+        {/* Pretendard (SIL Open Font License 1.1), dynamic subset: only the glyphs a page uses are downloaded. */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+      </head>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>
           <AppProviders config={config}>{children}</AppProviders>

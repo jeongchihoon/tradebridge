@@ -2,26 +2,30 @@
 
 /* Design tokens. Brand colors mirror src/config/brand.ts */
 :root {
-  /* Calm, conventional system look (Apple / Google style): neutral greys, one blue accent. */
-  --background: #f6f7f9;
-  --foreground: #1d1d1f;
+  /* Global B2B palette (2026-12-02 redesign): navy brand, one blue action color, neutral greys. */
+  --background: #f7f8fa;
+  --foreground: #101828;
   --card: #ffffff;
-  --card-foreground: #1d1d1f;
-  --muted: #f2f2f4;
-  --muted-foreground: #5f6368;
-  --border: #e5e7eb;
-  --input: #c7c7cc;
-  --ring: #0066cc;
-  --primary: #0066cc;
+  --card-foreground: #101828;
+  --muted: #f2f4f7;
+  --muted-foreground: #667085;
+  --subtle-foreground: #98a2b3;
+  --border: #e4e7ec;
+  --input: #d0d5dd;
+  --ring: #2459d3;
+  --navy: #142d4e;
+  --navy-foreground: #ffffff;
+  --navy-soft: #e8edf4;
+  --primary: #2459d3;
   --primary-foreground: #ffffff;
-  --primary-soft: #e8f1fc;
-  --accent: #0066cc;
-  --success: #1e7d34;
-  --success-soft: #eaf6ec;
-  --warning: #9a5b00;
-  --warning-soft: #fff5e1;
-  --danger: #c4281c;
-  --danger-soft: #fdeceb;
+  --primary-soft: #eaf0fc;
+  --accent: #2459d3;
+  --success: #16835c;
+  --success-soft: #e7f5ef;
+  --warning: #b7791f;
+  --warning-soft: #fdf4e4;
+  --danger: #d92d20;
+  --danger-soft: #fef0ef;
   --radius: 0.625rem;
 }
 
@@ -32,6 +36,10 @@
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-navy-soft: var(--navy-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -48,7 +56,7 @@
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, var(--font-inter), var(--font-noto-kr), system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, var(--font-inter), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, var(--font-noto-kr), system-ui, sans-serif;
 }
 
 * { border-color: var(--border); }
@@ -59,3 +67,6 @@ body { background: var(--background); color: var(--foreground); font-family: var
 html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* English screens read better in Inter; Korean glyphs still fall back to Pretendard. */
+html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }

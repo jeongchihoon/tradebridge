@@ -340,3 +340,11 @@ export const agentActSchema = z.object({
     slots: z.array(isoDate).max(5).optional(),
   }).optional(),
 });
+
+/** Step-by-step setup progress (onboarding). Step keys are short codes, never free text. */
+export const onboardingSaveSchema = z.object({
+  step: z.number().int().min(0).max(5),
+  done: z.array(z.string().regex(/^[a-z]+(:skipped)?$/).max(40)).max(12).optional(),
+  completed: z.boolean().optional(),
+});
+export const savedPartnerToggleSchema = z.object({ kind: z.enum(["BUYER", "COMPANY"]), targetId: z.string().min(1).max(64) });

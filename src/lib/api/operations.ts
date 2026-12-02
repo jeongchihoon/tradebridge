@@ -23,6 +23,7 @@ import * as sourcing from "@/lib/services/sourcing";
 import * as profiles from "@/lib/services/profiles";
 import * as home from "@/lib/services/home";
 import * as agent from "@/lib/services/agent";
+import * as onboarding from "@/lib/services/onboarding";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -88,6 +89,10 @@ export const ops = {
   "feedback.submit": op("POST", "/api/meeting-feedback", S.meetingFeedbackSchema, (ctx, i) => sourcing.submitFeedback(ctx, i)),
   "meetings.opsCost": op("PATCH", "/api/admin/meetings/:id/ops-cost", S.meetingOpsCostSchema, (ctx, i) => sourcing.setOpsCost(ctx, i)),
   "profiles.extract": op("POST", "/api/profile-extract", S.profileExtractSchema, (ctx, i) => profiles.extractProfile(ctx, i)),
+  "onboarding.get": op("GET", "/api/onboarding", S.empty, (ctx) => onboarding.getOnboarding(ctx)),
+  "onboarding.save": op("PATCH", "/api/onboarding", S.onboardingSaveSchema, (ctx, i) => onboarding.saveOnboarding(ctx, i)),
+  "saved.list": op("GET", "/api/saved-partners", S.empty, (ctx) => onboarding.listSavedPartners(ctx)),
+  "saved.toggle": op("POST", "/api/saved-partners", S.savedPartnerToggleSchema, (ctx, i) => onboarding.toggleSavedPartner(ctx, i)),
   "home.actions": op("GET", "/api/home/actions", S.empty, (ctx) => home.homeActions(ctx)),
   "agent.list": op("GET", "/api/agent/suggestions", S.agentListSchema, (ctx, i) => agent.listSuggestions(ctx, i)),
   "agent.act": op("POST", "/api/agent/suggestions/:id", S.agentActSchema, (ctx, i) => agent.actOnSuggestion(ctx, i)),

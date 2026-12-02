@@ -20,17 +20,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const party = !!actor && actor.role !== "ADMIN";
+  // Accounts that started the step-by-step setup and haven't finished it resume where they left off.
+  const progress = useOp("onboarding.get", undefined, { enabled: ready && party });
+  const setupOpen = !!progress.data && !progress.data.completedAt;
   const needsProfile = (actor?.role === "EXPORTER" && !actor.companyId) || (actor?.role === "BUYER" && !actor.buyerId);
+  const inSetup = needsProfile || setupOpen;
   const onboarding = pathname === "/app/onboarding";
   const help = pathname === "/app/help" || pathname.startsWith("/app/help/");
+  const settled = !party || !progress.isLoading;
   React.useEffect(() => {
     if (!ready) return;
     if (!actor) router.replace("/login");
-    else if (needsProfile && !onboarding && !help) router.replace("/app/onboarding");
-    else if (!needsProfile && onboarding) router.replace(ROLE_HOME[actor.role]);
-  }, [ready, actor, router, needsProfile, onboarding, help]);
+    else if (!settled) return;
+    else if (inSetup && !onboarding && !help) router.replace("/app/onboarding");
+    else if (!inSetup && onboarding) router.replace(ROLE_HOME[actor.role]);
+  }, [ready, actor, router, inSetup, onboarding, help, settled]);
 
-  if (!ready || !actor) {
+  if (!ready || !actor || !settled) {
     return (
       <div className="min-h-dvh">
         <ModeBanner />
@@ -38,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (needsProfile || onboarding) {
+  if (inSetup || onboarding) {
     return (
       <HelpProvider>
         <div className="min-h-dvh">
@@ -47,8 +54,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <BrandMark href="/app" />
             <div className="flex items-center gap-2"><LocaleSwitch className="hidden sm:inline-flex" /><ProfileMenu /></div>
           </header>
-          <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 md:px-10">
-            {needsProfile && (onboarding || help) ? children : <Skeleton className="mx-auto h-60 max-w-xl" />}
+          <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 md:px-10">
+            {inSetup && (onboarding || help) ? children : <Skeleton className="mx-auto h-60 max-w-xl" />}
           </main>
         </div>
       </HelpProvider>
@@ -97,13 +104,14 @@ function Sidebar({ onClose }: { onClose: () => void }) {
       <nav className="flex-1 overflow-y-auto px-3 py-2">
         {groups.map((g, gi) => (
           <div key={g.key} className={cn(gi > 0 && "mt-4 border-t pt-4")}>
-            <ul className="space-y-1">
+            {g.label && <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wide text-subtle-foreground">{t(g.key)}</p>}
+            <ul className="space-y-0.5">
               {g.items.map((item) => {
                 const under = (h: string) => pathname === h || pathname.startsWith(h + "/");
                 const active = item.href === "/app/admin" ? pathname === item.href : under(item.href) || (item.also ?? []).some(under);
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]", active ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]", active ? "bg-primary-soft font-semibold text-navy" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                       <item.icon className={cn("size-[18px]", active && "text-primary")} aria-hidden />{t(item.key)}
                     </Link>
                   </li>

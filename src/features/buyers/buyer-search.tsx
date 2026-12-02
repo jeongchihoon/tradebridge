@@ -11,6 +11,9 @@ import { MeetingRequestDialog } from "@/features/meetings/request-dialog";
 import type { Buyer, BuyerType, Channel, ProductCategory } from "@/types/domain";
 import type { MatchResult } from "@/features/matching/engine";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
+import { DiscoverTabs } from "@/features/partners/discover-tabs";
+import { SavePartnerButton } from "@/features/partners/save-button";
 
 type Filters = { q: string; country: string; channel: "" | Channel; type: "" | BuyerType; category: "" | ProductCategory; maxPrice: string; moq: string; verified: boolean; available: boolean; productId: string };
 
@@ -20,6 +23,7 @@ export function BuyerSearchView() {
   const loc = f.locale as "ko" | "en";
   const { actor } = useSession();
   const [view, setView] = React.useState<"cards" | "table">("cards");
+  const [tab, setTab] = React.useState<"ai" | "all">("ai");
   const [fl, setFl] = React.useState<Filters>({ q: "", country: "", channel: "", type: "", category: "", maxPrice: "", moq: "", verified: false, available: true, productId: "" });
   const products = useOp("products.list", { companyId: actor!.companyId! });
   const buyers = useOp("buyers.list");
@@ -30,6 +34,7 @@ export function BuyerSearchView() {
 
   const list = (buyers.data ?? []).filter((b) => {
     if (b.approvalStatus !== "APPROVED") return false;
+    if (tab === "ai" && !byId.get(b.id)?.eligible) return false;
     if (fl.q && !`${b.companyName} ${b.description} ${b.sourcingPurpose}`.toLowerCase().includes(fl.q.toLowerCase())) return false;
     if (fl.country && b.country !== fl.country && !b.distributionCountries.includes(fl.country)) return false;
     if (fl.channel && !b.channels.includes(fl.channel)) return false;
@@ -44,11 +49,15 @@ export function BuyerSearchView() {
 
   return (
     <div>
-      <PageHeader title={tx({ ko: "바이어 찾기", en: "Find buyers" })}
+      <PageHeader title={tx({ ko: "바이어 탐색", en: "Discover buyers" })}
         actions={<div className="flex rounded-md border bg-card p-0.5">
           <Button variant={view === "cards" ? "secondary" : "ghost"} size="sm" onClick={() => setView("cards")} aria-pressed={view === "cards"}><LayoutGrid />{tx({ ko: "카드", en: "Cards" })}</Button>
           <Button variant={view === "table" ? "secondary" : "ghost"} size="sm" onClick={() => setView("table")} aria-pressed={view === "table"}><List />{tx({ ko: "테이블", en: "Table" })}</Button>
         </div>} />
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <DiscoverTabs tab={tab} onChange={(t) => { setTab(t); track("discover_tab_changed", { tab: t, side: "EXPORTER" }); }} />
+        {tab === "ai" && <p className="text-sm text-muted-foreground">{tx({ ko: "필수 조건을 통과한 바이어만, 매칭 조건과 가까운 순서로 보여줍니다.", en: "Only buyers that pass the hard requirements, closest to your match criteria first." })}</p>}
+      </div>
       <Card className="mb-4 p-3">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
           <SearchInput value={fl.q} onChange={(v) => set("q", v)} placeholder={tx({ ko: "바이어명·소싱 목적", en: "Name or sourcing goal" })} />
@@ -126,8 +135,9 @@ function BuyerCard({ buyer: b, match, companyId, productId }: { buyer: Buyer; ma
       <div className="mt-3 flex-1">{match && <MatchReasons reasons={[...match.hardFailures, ...match.reasons]} limit={4} />}</div>
       <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
         <span>{rate == null ? tx({ ko: "응답 이력 없음", en: "No history yet" }) : tx({ ko: `응답률 ${rate}%`, en: `Response ${rate}%` })}</span>
+        <span className="flex gap-2"><SavePartnerButton kind="BUYER" targetId={b.id} name={b.companyName} />
         <MeetingRequestDialog companyId={companyId} buyerId={b.id} counterpartName={b.companyName} defaultProductIds={productId ? [productId] : []}
-          trigger={<Button size="sm" disabled={!b.acceptingMeetings} data-testid={`request-${b.id}`}>{tx({ ko: "미팅 요청", en: "Request meeting" })}</Button>} />
+          trigger={<Button size="sm" disabled={!b.acceptingMeetings} data-testid={`request-${b.id}`}>{tx({ ko: "미팅 요청", en: "Request meeting" })}</Button>} /></span>
       </div>
     </Card>
   );

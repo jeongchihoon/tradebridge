@@ -29,7 +29,7 @@ export function ExporterDashboard() {
     <div className="mx-auto max-w-6xl">
       <PageHeader title={tx({ ko: "홈", en: "Home" })} actions={<>
         <Button variant="outline" asChild><Link href="/app/products/new"><Plus />{tx({ ko: "제품 등록", en: "Add product" })}</Link></Button>
-        <Button asChild><Link href="/app/buyers"><Search />{tx({ ko: "바이어 찾기", en: "Find buyers" })}</Link></Button>
+        <Button asChild><Link href="/app/buyers"><Search />{tx({ ko: "바이어 탐색", en: "Discover buyers" })}</Link></Button>
       </>} />
       {q.isLoading && <LoadingRows rows={4} />}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}

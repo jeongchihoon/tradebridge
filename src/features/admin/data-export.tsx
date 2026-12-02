@@ -19,7 +19,7 @@ const NAMES: Partial<Record<CollectionName, { ko: string; en: string }>> = {
   extracted_trade_terms: { ko: "거래조건 후보", en: "Trade terms" }, deals: { ko: "거래", en: "Deals" }, deal_activities: { ko: "거래 기록", en: "Deal activity" },
   quotation_requests: { ko: "견적", en: "Quotes" }, sample_requests: { ko: "샘플", en: "Samples" }, tasks: { ko: "할 일", en: "Tasks" },
   rewards: { ko: "미팅 보상", en: "Rewards" }, notifications: { ko: "알림", en: "Notifications" }, buyer_demands: { ko: "구매 수요", en: "Sourcing needs" },
-  verification_records: { ko: "검증 기록", en: "Verification" }, meeting_feedback: { ko: "미팅 평가", en: "Feedback" }, agent_suggestions: { ko: "AI 비서 제안", en: "Assistant drafts" },
+  verification_records: { ko: "검증 기록", en: "Verification" }, meeting_feedback: { ko: "미팅 평가", en: "Feedback" }, agent_suggestions: { ko: "AI 비서 제안", en: "Assistant drafts" }, onboarding_progress: { ko: "가입 설정 진행", en: "Setup progress" }, saved_partners: { ko: "저장한 상대", en: "Saved partners" },
   favorites: { ko: "관심 제품", en: "Saved products" }, matches: { ko: "운영팀 추천", en: "Introductions" }, audit_logs: { ko: "감사 기록", en: "Audit log" },
   usage_logs: { ko: "AI 사용량", en: "AI usage" }, glossary_terms: { ko: "용어집", en: "Glossary" },
 };

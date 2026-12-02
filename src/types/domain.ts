@@ -279,6 +279,29 @@ export interface Favorite {
   updatedAt: string;
 }
 
+/** Step-by-step setup after sign-up. id = the user's profile id. Rows exist only for accounts that started the new setup. */
+export interface OnboardingProgress {
+  id: string;
+  role: "EXPORTER" | "BUYER";
+  /** Index of the step to resume at (0-5). */
+  step: number;
+  /** Step keys finished or skipped, e.g. "company", "products:skipped". */
+  doneSteps: string[];
+  completedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A counterpart an exporter (buyer) or buyer (brand) saved to come back to. Private to the user who saved it. */
+export interface SavedPartner {
+  id: string;
+  userId: string;
+  kind: "BUYER" | "COMPANY";
+  targetId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Admin-curated or algorithm-suggested connection. Never forces a meeting. */
 export interface Match {
   id: string;
@@ -747,6 +770,8 @@ export interface Collections {
   verification_records: VerificationRecord;
   meeting_feedback: MeetingFeedback;
   agent_suggestions: AgentSuggestion;
+  onboarding_progress: OnboardingProgress;
+  saved_partners: SavedPartner;
 }
 
 export type CollectionName = keyof Collections;

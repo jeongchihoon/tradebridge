@@ -1,30 +1,40 @@
 import type { LucideIcon } from "lucide-react";
-import { Download, ShieldCheck, BarChart3, BookOpenText, Building2, CalendarDays, CheckCircle2, Gift, Handshake, Heart, LayoutDashboard, PlugZap, ScrollText, Settings2, Store, UserRound, Wand2 } from "lucide-react";
+import { Bookmark, Compass, Download, ShieldCheck, BarChart3, BookOpenText, Building2, CalendarDays, CheckCircle2, Gift, Handshake, LayoutDashboard, MessagesSquare, Package, PlugZap, ScrollText, Settings2, SlidersHorizontal, Store, UserRound, Wand2 } from "lucide-react";
 import type { Role } from "@/types/domain";
 
 export interface NavItem { href: string; key: string; icon: LucideIcon; /** Other paths that belong to this menu item (highlighted as active). */ also?: string[] }
-export interface NavGroup { key: string; items: NavItem[] }
+export interface NavGroup { key: string; items: NavItem[]; /** Show the group name above its items. */ label?: boolean }
 
 export const NAV: Record<Role, NavGroup[]> = {
-  // Exporters want it done for them: three places only. Products, buyer search and deals stay reachable
-  // from Home and the "Our company" tabs (pages and routes are unchanged).
   EXPORTER: [
-    { key: "workspace", items: [
-      { href: "/app/dashboard", key: "dashboard", icon: LayoutDashboard, also: ["/app/buyers", "/app/deals"] },
-      { href: "/app/meetings", key: "meetings", icon: CalendarDays },
-      { href: "/app/company", key: "ourCompany", icon: Building2, also: ["/app/products"] },
+    { key: "workspace", items: [{ href: "/app/dashboard", key: "dashboard", icon: LayoutDashboard }] },
+    { key: "grow", label: true, items: [
+      { href: "/app/buyers", key: "discoverBuyers", icon: Compass },
+      { href: "/app/saved", key: "savedBuyers", icon: Bookmark },
+      { href: "/app/deals", key: "matchManagement", icon: Handshake },
+      { href: "/app/messages", key: "messages", icon: MessagesSquare },
+      { href: "/app/meetings", key: "meetingsShort", icon: CalendarDays },
+    ] },
+    { key: "manage", label: true, items: [
+      { href: "/app/products", key: "productManagement", icon: Package },
+      { href: "/app/company", key: "companyProfile", icon: Building2 },
+      { href: "/app/preferences", key: "matchConditions", icon: SlidersHorizontal },
     ] },
     { key: "support", items: [{ href: "/app/settings", key: "accountSettings", icon: Settings2, also: ["/app/help"] }] },
   ],
   BUYER: [
-    { key: "workspace", items: [
-      { href: "/app/dashboard", key: "dashboard", icon: LayoutDashboard },
-      { href: "/app/marketplace", key: "marketplace", icon: Store },
-      { href: "/app/favorites", key: "favorites", icon: Heart },
-      { href: "/app/meetings", key: "meetings", icon: CalendarDays },
-      { href: "/app/deals", key: "deals", icon: Handshake },
-      { href: "/app/rewards", key: "rewards", icon: Gift },
-      { href: "/app/profile", key: "profile", icon: UserRound },
+    { key: "workspace", items: [{ href: "/app/dashboard", key: "dashboard", icon: LayoutDashboard, also: ["/app/rewards"] }] },
+    { key: "grow", label: true, items: [
+      { href: "/app/discover", key: "discoverBrands", icon: Compass, also: ["/app/marketplace"] },
+      { href: "/app/saved", key: "savedBrands", icon: Bookmark, also: ["/app/favorites"] },
+      { href: "/app/deals", key: "matches", icon: Handshake },
+      { href: "/app/messages", key: "messages", icon: MessagesSquare },
+      { href: "/app/meetings", key: "meetingsShort", icon: CalendarDays },
+    ] },
+    { key: "manage", label: true, items: [
+      { href: "/app/profile", key: "companyProfile", icon: UserRound },
+      { href: "/app/distribution", key: "distributionProfile", icon: Store },
+      { href: "/app/sourcing", key: "sourcingPreferences", icon: SlidersHorizontal },
     ] },
     { key: "support", items: [{ href: "/app/settings", key: "accountSettings", icon: Settings2, also: ["/app/help"] }] },
   ],

@@ -51,6 +51,10 @@
 | `DELETE` | `/api/products/:id` | `products.delete` | id |
 | `GET` | `/api/favorites` | `favorites.list` | - |
 | `POST` | `/api/favorites` | `favorites.toggle` | productId |
+| `GET` | `/api/onboarding` | `onboarding.get` | — (EXPORTER/BUYER: 본인 설정 진행, 없으면 null) |
+| `PATCH` | `/api/onboarding` | `onboarding.save` | step(0–5), done?(단계 키[:skipped]), completed? |
+| `GET` | `/api/saved-partners` | `saved.list` | — (본인이 저장한 상대) |
+| `POST` | `/api/saved-partners` | `saved.toggle` | kind(BUYER\|COMPANY), targetId — 셀러는 바이어, 바이어는 브랜드만, 승인된 상대만 |
 | `GET` | `/api/matches/buyers` | `matches.buyers` | companyId, productId |
 | `GET` | `/api/matches/companies` | `matches.companies` | - |
 | `GET` | `/api/matches/detail` | `matches.detail` | buyerId, companyId, productId |

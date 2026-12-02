@@ -65,8 +65,10 @@ function DemoSession({ config, children }: { config: PublicConfig; children: Rea
   const qc = useQueryClient();
   const sessionId = React.useSyncExternalStore(subscribeDemoSession, sessionSnapshot, () => SERVER);
   const ready = sessionId !== SERVER;
+  // Bumped by refresh() so a profile change (e.g. the company created during setup) reaches the actor.
+  const [version, setVersion] = React.useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const actor = React.useMemo(() => (ready ? demoActor() : null), [sessionId, ready]);
+  const actor = React.useMemo(() => (ready ? demoActor() : null), [sessionId, ready, version]);
   // The client resolves the actor at call time so it is never stale.
   const client = React.useMemo(() => createDemoClient(demoActor), []);
 
@@ -84,7 +86,7 @@ function DemoSession({ config, children }: { config: PublicConfig; children: Rea
     demoData: () => localSnapshotStore.read(),
     resetDemo: () => { resetDemoData(); qc.invalidateQueries(); },
     logout: async () => { qc.clear(); setDemoSession(null); },
-    refresh: async () => { await qc.invalidateQueries(); },
+    refresh: async () => { setVersion((v) => v + 1); await qc.invalidateQueries(); },
   };
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

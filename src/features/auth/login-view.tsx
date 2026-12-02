@@ -77,13 +77,13 @@ export function LoginView() {
         </div>
       ) : (
         <Card className="mx-auto max-w-md">
-          <CardHeader><CardTitle className="text-base">{t("login")}</CardTitle></CardHeader>
-          <CardContent>
+          <CardHeader className="px-6 pt-8 sm:px-8"><h1 className="text-[24px] font-bold tracking-tight text-navy">{t("login")}</h1></CardHeader>
+          <CardContent className="px-6 pb-8 sm:px-8">
             <form className="space-y-4" onSubmit={submit}>
               <Field label={t("email")} htmlFor="email"><Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
               <Field label={t("password")} htmlFor="password"><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-              <Button type="submit" className="w-full" disabled={busy || !s.config.liveReady}>{t("login")}</Button>
-              <p className="text-center text-sm text-muted-foreground">{t("noAccount")} <Link className="text-accent hover:underline" href="/signup">{t("signup")}</Link></p>
+              <Button type="submit" size="lg" className="w-full" disabled={busy || !s.config.liveReady}>{t("login")}</Button>
+              <p className="text-center text-sm text-muted-foreground">{t("noAccount")} <Link className="font-medium text-primary hover:underline" href="/signup">{t("signup")}</Link></p>
             </form>
             <LocalTestLogin />
           </CardContent>

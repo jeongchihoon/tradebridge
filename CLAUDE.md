@@ -36,7 +36,7 @@ tests/ e2e/ docs/
 
 ## 2. 디자인 원칙
 - **대상 사용자 = 옆에 도와줄 사람 없이 처음 쓰는 중소 수출기업 담당자.** 애플·구글 같은 정석적이고 차분한 UI. 유행하는(MZ) 표현·개발자스러운 화면 금지.
-- 밝은 회색(#f5f5f7) 배경 + 흰 카드, 파란색 하나(`--primary` #0066cc)만 강조. 색은 반드시 `globals.css` 토큰(`bg-primary`, `text-muted-foreground`, `bg-danger-soft` …)으로.
+- 팔레트(사용자 지시 2026-12-02, 글로벌 B2B 개편): 배경 #F7F8FA + 흰 카드, 브랜드 Navy #142D4E(`bg-navy`), 행동 색 Blue #2459D3(`--primary`) 하나, 글자 #101828/#667085/#98A2B3, 선 #E4E7EC, 성공 #16835C·경고 #B7791F·오류 #D92D20. 글꼴 Pretendard(한글)·Inter(영문). 색은 반드시 `globals.css` 토큰(`bg-primary`, `bg-navy`, `text-muted-foreground`, `text-subtle-foreground`, `bg-danger-soft` …)으로. 이미지는 라이선스가 확인된 것이나 직접 만든 SVG(`public/images/…`)만.
 - **발표 자료(PPT)처럼 보이지 않게, 실제 업무 앱처럼** (사용자 지시 2026-12-01): 큰 히어로 카드를 세로로 쌓지 말고 대시보드·목록·표 중심으로 구성한다. 화면 제목은 짧게, 그 아래 설명 문장은 넣지 않는다 (`PageHeader`의 부제는 "브랜드 · 제품명" 같은 데이터 한 줄만).
 - 본문 15px 이상, 버튼·입력 높이 36~40px 이상. `EXPORTER`, `UTC`, ID, "규칙 기반" 같은 내부 용어·코드를 화면에 노출하지 않는다 (역할은 `<RoleName>`).
 - 사용법은 작업 화면에 두지 않는다: '이 화면 사용법' 버튼·떠 있는 도움말 버튼·긴 안내 문장 금지. 사용법은 **설정 → 사용법**(`/app/settings`) 한 곳에 실제 화면 캡처 투어(`src/features/help/tours.ts`, GIF처럼 자동 반복) 위주로, 글은 한 줄 제목과 탭했을 때의 단계(`/app/help/[id]`)로만. 새 기능의 단계는 `src/features/help/guides.ts`에 추가한다 (AI 도우미 답변 근거). 화면을 바꾸면 `npm run build && npm run guides:capture`로 투어를 다시 캡처한다.

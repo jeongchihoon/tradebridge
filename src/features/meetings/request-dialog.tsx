@@ -17,8 +17,10 @@ function defaultSlot(daysAhead: number) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
 }
 
-export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defaultProductIds = [], replacementForMeetingId, trigger }: {
+export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defaultProductIds = [], replacementForMeetingId, trigger, onSent }: {
   companyId: string; buyerId: string; counterpartName: string; defaultProductIds?: string[]; replacementForMeetingId?: string; trigger?: React.ReactNode;
+  /** Called instead of opening the meeting page after the request is sent (e.g. during setup). */
+  onSent?: (meetingId: string) => void;
 }) {
   const tx = useTx();
   const { actor } = useSession();
@@ -37,7 +39,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
 
   const m = useMutate("meetings.request", {
     success: tx({ ko: "미팅 요청을 보냈습니다", en: "Meeting request sent" }),
-    onSuccess: (mt) => { setOpen(false); router.push(`/app/meetings/${mt.id}`); },
+    onSuccess: (mt) => { setOpen(false); if (onSent) onSent(mt.id); else router.push(`/app/meetings/${mt.id}`); },
   });
 
   const submit = (e: React.FormEvent) => {

@@ -64,7 +64,7 @@ export function QueryState<T>({ q, empty, children }: { q: { isLoading: boolean;
 export function StatCard({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground"><span className="truncate">{label}</span>{Icon && <Icon className="size-[18px] shrink-0" />}</div>
+      <div className="flex items-start justify-between gap-2 text-sm text-muted-foreground"><span className="line-clamp-2">{label}</span>{Icon && <Icon className="size-[18px] shrink-0" />}</div>
       <p className="mt-1.5 truncate text-[22px] font-semibold tabular-nums leading-tight">{value}</p>
       {hint && <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p>}
     </Card>

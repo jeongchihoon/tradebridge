@@ -29,8 +29,8 @@ export function BuyerDashboard() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title={tx({ ko: "홈", en: "Home" })}
-        actions={<Button asChild><Link href="/app/marketplace">{tx({ ko: "제품 탐색", en: "Browse products" })}</Link></Button>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        actions={<Button asChild><Link href="/app/discover">{tx({ ko: "브랜드 탐색", en: "Discover brands", ja: "ブランド探索" })}</Link></Button>} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <StatCard label={tx({ ko: "받은 미팅 요청", en: "Requests to answer" })} value={meetings.data ? received.length : "–"} icon={Inbox} />
         <StatCard label={tx({ ko: "예정 미팅", en: "Upcoming meetings" })} value={meetings.data ? upcoming.length : "–"} icon={CalendarClock} />
         <StatCard label={tx({ ko: "관심 제품", en: "Saved products" })} value={favs.data?.length ?? "–"} icon={Heart} />

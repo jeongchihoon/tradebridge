@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" fill="none" role="img" aria-label="Routes from Korea to markets around the world">
+  <!-- TradeBridge original illustration (no third-party artwork). -->
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#c9d6ee"/></pattern>
+    <clipPath id="globe"><circle cx="280" cy="210" r="182"/></clipPath>
+  </defs>
+  <circle cx="280" cy="210" r="182" fill="#f4f7fd" stroke="#dbe4f5" stroke-width="2"/>
+  <g clip-path="url(#globe)">
+    <rect width="560" height="420" fill="url(#dots)" opacity=".7"/>
+    <ellipse cx="280" cy="210" rx="182" ry="64" stroke="#dbe4f5" stroke-width="1.5"/>
+    <ellipse cx="280" cy="210" rx="182" ry="128" stroke="#dbe4f5" stroke-width="1.5"/>
+    <ellipse cx="280" cy="210" rx="64" ry="182" stroke="#dbe4f5" stroke-width="1.5"/>
+    <ellipse cx="280" cy="210" rx="128" ry="182" stroke="#dbe4f5" stroke-width="1.5"/>
+    <line x1="98" y1="210" x2="462" y2="210" stroke="#dbe4f5" stroke-width="1.5"/>
+    <line x1="280" y1="28" x2="280" y2="392" stroke="#dbe4f5" stroke-width="1.5"/>
+  </g>
+  <g stroke="#2459d3" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 7">
+    <path d="M372 170 C 330 90, 210 80, 150 140"/>
+    <path d="M372 170 C 360 250, 300 300, 230 316"/>
+    <path d="M372 170 C 420 200, 440 250, 430 292"/>
+    <path d="M372 170 C 400 120, 430 110, 452 128"/>
+  </g>
+  <g>
+    <circle cx="372" cy="170" r="16" fill="#142d4e"/><circle cx="372" cy="170" r="6" fill="#fff"/>
+    <circle cx="150" cy="140" r="9" fill="#fff" stroke="#2459d3" stroke-width="3"/>
+    <circle cx="230" cy="316" r="9" fill="#fff" stroke="#2459d3" stroke-width="3"/>
+    <circle cx="430" cy="292" r="9" fill="#fff" stroke="#2459d3" stroke-width="3"/>
+    <circle cx="452" cy="128" r="9" fill="#fff" stroke="#2459d3" stroke-width="3"/>
+  </g>
+</svg>

@@ -4,13 +4,15 @@ import { ModeBanner } from "@/components/layout/mode-banner";
 
 export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh bg-background">
       <ModeBanner />
-      <header className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <BrandMark />
-        <LocaleSwitch />
+      <header className="border-b bg-card">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+          <BrandMark />
+          <LocaleSwitch />
+        </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-6">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pb-16 pt-10 md:pt-16">{children}</main>
     </div>
   );
 }

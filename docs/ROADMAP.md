@@ -35,7 +35,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
 | Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
-| 온보딩(기업/바이어 생성) | `/app/onboarding`, ops `companies.create`, `buyers.create` | ✅ Supabase의 미등록 수출기업·바이어 계정으로 3단계 입력, 프로필 연결, 홈의 ‘시작하기’ 확인. 가입 확인 메일은 별도 검증 |
+| 온보딩(기업/바이어 생성) | `/app/onboarding`, ops `companies.create`, `buyers.create`, `onboarding.get/save`, `saved.list/toggle` | ✅ (2026-11-30, 이전 3단계) Supabase의 미등록 계정으로 확인. 2026-12-02 셀러·바이어 6단계로 개편: DEMO만 확인. ⚠️ LIVE는 마이그레이션 `20261202120000_onboarding_saved_partners.sql` 적용 후 실제 신규 계정으로 6단계·이어하기·저장한 상대 확인 필요 |
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
 | Storage 업로드 | `/api/uploads` | 버킷 생성, 서명 URL |
 | LiveKit 1:1 | `features/video/livekit-provider.ts`, `/api/livekit/token` | ✅ 두 Chromium 세션에서 상대 영상·원음 재생. ⚠️ 실제 장치, 화면 공유, 채팅은 별도 확인 |
