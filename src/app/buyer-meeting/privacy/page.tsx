@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { env, landingContact } from "@/config/env";
 import { LP_PRIVACY_VERSION } from "@/config/landing";
-import { LP_PROCESSORS } from "@/features/landing/content";
+import { LP_OVERSEAS, LP_PROCESSORS } from "@/features/landing/content";
 import { lpSerif } from "@/features/landing/fonts";
 import { Wordmark } from "@/features/landing/landing-page";
 import { PixelConsentReset } from "@/features/landing/meta-pixel";
@@ -56,6 +56,16 @@ export default function LandingPrivacy() {
         <h2>6. 처리 위탁</h2>
         <ul>
           {LP_PROCESSORS.map((p) => <li key={p.name}>{p.name} — {p.task} ({p.location})</li>)}
+        </ul>
+        <p id="overseas"><strong className="font-semibold">국외 이전:</strong> 신청 정보는 아래와 같이 국외에 보관됩니다.</p>
+        <ul>
+          <li>이전받는 자: {LP_OVERSEAS.recipient}</li>
+          <li>이전 국가: {LP_OVERSEAS.country}</li>
+          <li>이전 일시와 방법: {LP_OVERSEAS.when}</li>
+          <li>이전 항목: {LP_OVERSEAS.items}</li>
+          <li>이용 목적: {LP_OVERSEAS.purpose}</li>
+          <li>보유 기간: {LP_OVERSEAS.retention}</li>
+          <li>거부 방법: {LP_OVERSEAS.refuse}</li>
         </ul>
 
         <h2 id="pixel">7. 광고 성과 측정 도구(Meta 픽셀)</h2>

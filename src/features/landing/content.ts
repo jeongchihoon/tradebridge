@@ -89,10 +89,21 @@ export const LP_FAQ = [
 ];
 
 /**
- * Processors named in the privacy policy. Confirm the Supabase project region before running ads and update
- * `location` if it is not Seoul (overseas storage must be disclosed under PIPA).
+ * Processors named in the privacy policy. Supabase project region confirmed 2026-12-02 in the dashboard:
+ * Southeast Asia (Singapore, ap-southeast-1) — an overseas transfer, disclosed in the policy (PIPA §28-8).
  */
 export const LP_PROCESSORS = [
-  { name: "Supabase Inc.", task: "신청 정보 데이터베이스 보관", location: "Supabase 프로젝트 지역(운영자 확인 후 기재)" },
-  { name: "Vercel Inc.", task: "웹사이트 호스팅과 신청 접수 처리", location: "서울 리전(icn1)에서 처리" },
+  { name: "Supabase Inc.", task: "신청 정보 데이터베이스 보관", location: "싱가포르" },
+  { name: "Vercel Inc.", task: "웹사이트 호스팅과 신청 접수 처리", location: "대한민국(서울 리전)" },
 ];
+
+/** Overseas transfer notice (PIPA §28-8 ②). */
+export const LP_OVERSEAS = {
+  recipient: "Supabase Inc. (privacy@supabase.com)",
+  country: "싱가포르 (Amazon Web Services 아시아 태평양 리전)",
+  when: "신청서를 제출하는 즉시 네트워크로 전송",
+  items: "신청 양식의 모든 항목과 익명 방문 기록",
+  purpose: "신청 정보의 데이터베이스 보관",
+  retention: "신청일로부터 1년(삭제 요청 시 즉시 파기)",
+  refuse: "국외 이전을 원하지 않으시면 신청하지 않으시면 됩니다. 이 경우 사전 이용 신청이 불가합니다.",
+};

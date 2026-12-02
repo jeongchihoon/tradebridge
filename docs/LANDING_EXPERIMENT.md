@@ -42,9 +42,9 @@ select ad_variant, count(*) from lp_applications where not is_test and not is_du
 
 ## 광고 집행 전 확인 (미완료)
 
-1. 마이그레이션 `supabase/migrations/20261202100000_landing_validation.sql`을 운영 Supabase에 적용.
+1. ✅ (2026-12-02) 마이그레이션 `20261202100000_landing_validation.sql`을 운영 Supabase(SQL Editor, 한 트랜잭션)에 적용. RLS·권한 확인.
 2. Vercel 환경변수: `LANDING_OPERATOR_NAME`, `LANDING_CONTACT_EMAIL`, `LANDING_PRIVACY_OFFICER` (없으면 푸터·방침에 ‘준비 중’ 표시).
-3. Supabase 프로젝트 보관 지역 확인 후 `LP_PROCESSORS`(`src/features/landing/content.ts`) 문구 수정. 국외면 국외 이전 고지 필요.
+3. ✅ (2026-12-02) Supabase 보관 지역 = 싱가포르(ap-southeast-1). 방침에 국외 이전 고지(`LP_OVERSEAS`), 신청 양식 요약에 보관 위치 추가.
 4. ‘미팅 보장’ 세부 조건(대상 국가·횟수·기간·미성사 시 조치)이 정해지면 `LP_GUARANTEE` 갱신, `LP_PRIVACY_VERSION`은 방침 문구가 바뀔 때만 올림.
 5. Meta 픽셀을 쓸 경우 `NEXT_PUBLIC_META_PIXEL_ID` 설정. 방문자가 하단 안내에서 ‘동의’해야만 로드되며 PageView·Lead(신청 id)만 전송.
 6. 배포 후 `?lp_test=1`로 실제 신청 1건 → `lp_applications`에 `is_test=true` 저장 확인.
