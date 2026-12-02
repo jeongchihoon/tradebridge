@@ -44,6 +44,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 | OpenAI 회의록 | `lib/openai/summary-provider.ts` | ✅ 테스트 미팅 종료 후 저장한 자막으로 실제 OpenAI 회의록 생성 및 두 계정에서 양측 승인 확인 |
 | Resend | `lib/providers/resend.ts` | 발송 API ✅. 도메인 인증 전에는 계정 소유자에게만 발송 가능 → 도메인 인증 후 ko/en 템플릿 확인 |
 | Vercel Cron | `/api/cron/sweep`, `vercel.json` | `CRON_SECRET` |
+| 광고 A/B 검증 랜딩 `/buyer-meeting` | `features/landing`, `/api/landing/*`, migration `20261202100000` | 마이그레이션 적용 → 실제 신청 1건(`?lp_test=1`)이 `lp_applications`에 `is_test=true`로 저장되는지, `lp_ad_summary` 집계, `LANDING_*` 연락처 표시, 픽셀 ID 설정 시 동의 후에만 `fbevents.js` 로드 |
 
 ## 3. 추가 개발 필요 (⬜)
 - (2026-11-30 Claude Code, 브랜치 `feature/match-ready-profiles`) 신규 지침의 최소 입력·AI 자동 등록·항목별 검증·현재 구매 수요·양방향 매칭·운영 지표는 구현됨. **2026-11-30 Claude Code 기록상 LIVE 마이그레이션 적용·기본 서비스 확인 및 배포됨.** 남은 것: 검증 요청 이메일 알림, 수요 재확인 리마인더(cron), 재주선 횟수 한도 자동 적용(정책 값이 정해진 뒤), 제외 범위(견적·샘플·거래) 화면 비중 조정 여부는 사용자 결정.

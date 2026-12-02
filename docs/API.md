@@ -139,7 +139,9 @@
 | `POST` | `/api/meetings/summary` | 당사자 + 양측 저장·요약 동의 + 일일 상한 | `{ meetingId }` → MeetingSummary (op `summary.generate`) |
 | `GET` | `/api/integrations/health` | LIVE: 관리자 | 서비스별 `configured`, 누락 변수 **이름**, Supabase 도달 여부. 키 값은 반환하지 않음 |
 | `POST` | `/api/uploads` | 로그인 (LIVE) | multipart `file`, `kind=image|document` → FileRef. MIME·10MB 제한 |
-| `GET` | `/api/cron/sweep` | `Authorization: Bearer $CRON_SECRET` | 응답 기한 만료 처리 + 24h 리마인더 |
+| `GET` | `/api/cron/sweep` | `Authorization: Bearer $CRON_SECRET` | 응답 기한 만료 처리 + 24h 리마인더 + 보관 기한이 지난 랜딩 신청·방문 기록 삭제 |
+| `POST` | `/api/landing/event` | 공개(로그인 없음), IP당 분당 60회 | 랜딩 A/B 퍼널 이벤트 `{ sessionId, visitorId, utm, event: page_view\|cta_click\|form_start\|form_error, ctaLocation? }` → `{ ok }`. 개인정보 없음 |
+| `POST` | `/api/landing/apply` | 공개(로그인 없음), IP당 10분 8회, 같은 출처만 | 사전 이용 신청 `{ ...context, fields, privacyVersion, website, elapsedMs }` → `{ ok, id, duplicate }`. 검증 실패 시 `VALIDATION` + `details.fields` |
 
 ## 주요 상태 전이
 - 미팅: `REQUESTED → ACCEPTED → SCHEDULED → IN_PROGRESS → COMPLETED`, 분기 `DECLINED / RESCHEDULE_REQUESTED / CANCELLED / NO_SHOW / EXPIRED` (표: `src/features/meetings/state-machine.ts`)
