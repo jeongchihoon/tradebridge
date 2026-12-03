@@ -68,7 +68,7 @@ export function TourPlayer({ tourId, className, zoom = 1.35, autoPlay = true }: 
         {box && m && (
           <>
             <span aria-hidden className="pointer-events-none absolute rounded-lg ring-2 ring-primary transition-all duration-700 ease-out"
-              style={{ left: `${cx}%`, top: `${cy}%`, width: `${(box.w / m.width) * 100 * zoom + 2}%`, height: `${(box.h / m.height) * 100 * zoom + 3}%`, transform: "translate(-50%,-50%)", boxShadow: "0 0 0 9999px rgba(15,23,42,0.18)" }} />
+              style={{ left: `${cx}%`, top: `${cy}%`, width: `${(box.w / m.width) * 100 * zoom + 2}%`, height: `${(box.h / m.height) * 100 * zoom + 3}%`, transform: "translate(-50%,-50%)", boxShadow: "0 0 0 9999px rgba(48,38,91,0.18)" }} />
             <MousePointer2 aria-hidden className="pointer-events-none absolute size-6 fill-foreground text-white drop-shadow transition-all duration-700 ease-out"
               style={{ left: `calc(${cx}% + 6px)`, top: `calc(${cy}% + 6px)` }} />
           </>

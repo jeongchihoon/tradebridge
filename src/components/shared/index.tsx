@@ -172,27 +172,36 @@ export function useUploader(kind: "image" | "document", accept: readonly string[
   const { config } = useSession();
   const tx = useTx();
   const [busy, setBusy] = React.useState(false);
+  /** Real transfer progress 0–1 while a file is being read or uploaded; null when idle. */
+  const [progress, setProgress] = React.useState<number | null>(null);
   const max = config.mode === "demo" ? UPLOAD_LIMITS.demoMaxBytes : UPLOAD_LIMITS.liveMaxBytes;
   const upload = async (file: File): Promise<FileRef | null> => {
     if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})`, ja: `このファイル形式はアップロードできません（${file.type || "不明"}）` })); return null; }
     if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)`, ja: `ファイルが大きすぎます（最大 ${Math.round(max / 1024)}KB）` })); return null; }
-    setBusy(true);
+    setBusy(true); setProgress(0);
     try {
       if (config.mode === "demo") {
-        const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
+        const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onprogress = (e) => e.lengthComputable && setProgress(e.loaded / e.total); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
         return { name: file.name, size: file.size, mimeType: file.type, url };
       }
       const fd = new FormData();
       fd.append("file", file);
       fd.append("kind", kind);
-      const res = await fetch("/api/uploads", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.error?.message ?? "Upload failed");
-      return json as FileRef;
+      // XHR (not fetch) so the bar shows the real upload progress.
+      const json = await new Promise<{ ok: boolean; body: unknown }>((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open("POST", "/api/uploads");
+        x.upload.onprogress = (e) => e.lengthComputable && setProgress(e.loaded / e.total);
+        x.onload = () => { try { res({ ok: x.status >= 200 && x.status < 300, body: JSON.parse(x.responseText) }); } catch { rej(new Error("Upload failed")); } };
+        x.onerror = () => rej(new Error(tx({ ko: "네트워크 오류로 올리지 못했습니다", en: "Upload failed (network)", ja: "ネットワークエラーでアップロードできませんでした" })));
+        x.send(fd);
+      });
+      if (!json.ok) throw new Error((json.body as { error?: { message?: string } })?.error?.message ?? "Upload failed");
+      return json.body as FileRef;
     } catch (e) { toast.error((e as Error).message); return null; }
-    finally { setBusy(false); }
+    finally { setBusy(false); setProgress(null); }
   };
-  return { upload, busy, max };
+  return { upload, busy, max, progress };
 }
 
 export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; onFile: (f: FileRef) => void; kind: "image" | "document"; label: string }) {

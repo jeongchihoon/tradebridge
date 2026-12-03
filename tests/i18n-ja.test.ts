@@ -9,6 +9,8 @@ import { label, CATEGORY_LABELS, countryName } from "@/config/catalog";
 const BUYER_SCREENS = [
   "src/components/layout/app-shell.tsx",
   "src/components/shared/index.tsx",
+  "src/components/ui/fields.tsx",
+  "src/components/ui/media.tsx",
   "src/config/catalog.ts",
   "src/config/request-languages.ts",
   "src/features/auth/local-test-login.tsx",

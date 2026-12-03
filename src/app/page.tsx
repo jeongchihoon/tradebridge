@@ -72,7 +72,7 @@ export default async function Home() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#e9e4dc] sm:aspect-[5/4] lg:aspect-auto lg:h-[600px]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-pearl sm:aspect-[5/4] lg:aspect-auto lg:h-[600px]">
                 <Image src="/images/photos/hero-serums.jpg" alt="" fill priority sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-[50%_60%]" />
               </div>
               <div className="absolute -bottom-8 -left-4 hidden w-[46%] overflow-hidden rounded-2xl border-[6px] border-card shadow-[0_30px_60px_-30px_rgba(16,24,40,0.45)] sm:block lg:-left-10">
@@ -256,7 +256,7 @@ export default async function Home() {
 }
 
 function Kicker({ children, light }: { children: React.ReactNode; light?: boolean }) {
-  return <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] ${light ? "text-[#a9c0ef]" : "text-primary"}`}>{children}</p>;
+  return <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] ${light ? "text-lavender" : "text-primary"}`}>{children}</p>;
 }
 
 function Fact({ icon: Icon, term }: { icon: React.ComponentType<{ className?: string }>; term: string }) {
@@ -275,7 +275,7 @@ function Point({ n, title, body }: { n: string; title: string; body: string }) {
 function DarkPoint({ icon: Icon, title, body }: { icon: React.ComponentType<{ className?: string }>; title: string; body: string }) {
   return (
     <li>
-      <Icon className="size-5 text-[#a9c0ef]" aria-hidden />
+      <Icon className="size-5 text-lavender" aria-hidden />
       <p className="mt-3 text-[17px] font-semibold">{title}</p>
       <p className="mt-1.5 text-[15px] leading-relaxed text-white/70">{body}</p>
     </li>
@@ -305,7 +305,7 @@ function ProfileAnatomy({ l }: { l: L }) {
   return (
     <div aria-hidden className="relative">
       <div className="overflow-hidden rounded-[24px] border bg-card shadow-[0_40px_80px_-40px_rgba(16,24,40,0.35)]">
-        <div className="relative h-36 bg-[#efe9e1]"><Image src="/images/photos/texture-gel.jpg" alt="" fill sizes="700px" className="object-cover opacity-90" /></div>
+        <div className="relative h-36 bg-pearl"><Image src="/images/photos/texture-gel.jpg" alt="" fill sizes="700px" className="object-cover opacity-90" /></div>
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
           <div className="-mt-9 flex items-end justify-between gap-4">
             <span className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-navy text-[22px] font-bold text-white">N</span>

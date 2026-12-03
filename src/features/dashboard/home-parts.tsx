@@ -157,7 +157,7 @@ export function ProfileStatus() {
         <Initial name={name} src={c?.logoUrl ?? b?.logoUrl} className="size-11 text-[16px]" />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold">{name}</p>
-          <p className={cn("inline-flex items-center gap-1.5 text-[13px]", approved ? "text-success" : "text-warning")}><span className="size-1.5 rounded-full bg-current" aria-hidden />{approved ? (c ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "公開中" }) : tx({ ko: "브랜드에게 공개 중", en: "Visible to brands", ja: "公開中" })) : tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</p>
+          <p className={cn("inline-flex items-center gap-1.5 text-[13px]", approved ? "text-success" : "text-deep-iris")}><span className={cn("size-1.5 rounded-full", approved ? "bg-current" : "bg-iris-soft")} aria-hidden />{approved ? (c ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "公開中" }) : tx({ ko: "브랜드에게 공개 중", en: "Visible to brands", ja: "公開中" })) : tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</p>
         </div>
       </div>
       <ul className="space-y-1 px-5 pb-4 pt-3">

@@ -2,31 +2,58 @@
 
 /* Design tokens. Brand colors mirror src/config/brand.ts */
 :root {
-  /* Global B2B palette (2026-12-02 redesign): navy brand, one blue action color, neutral greys. */
-  --background: #f7f8fa;
-  --foreground: #101828;
-  --card: #ffffff;
-  --card-foreground: #101828;
-  --muted: #f2f4f7;
-  --muted-foreground: #667085;
-  --subtle-foreground: #98a2b3;
-  --border: #e4e7ec;
-  --input: #d0d5dd;
-  --ring: #2459d3;
-  --navy: #142d4e;
+  /* IRIS & PEARL (user directive 2026-12-03). Brand: iris violet on pearl white; neutrals are violet-tinted, never plain grey.
+     Older token names (navy, primary…) are kept so every screen follows these values from one place. */
+  --iris: #5945b5;            /* Iris Primary — main actions */
+  --iris-hover: #49379d;
+  --iris-active: #3d2d88;
+  --iris-soft: #9483d9;       /* Soft Iris — secondary graphics */
+  --lavender-pearl: #dcd5f8;  /* selected / emphasis */
+  --pearl-lavender: #f0edff;  /* brand support background */
+  --deep-iris: #30265b;       /* headings, brand areas */
+  --midnight-ink: #211a3d;    /* body text */
+  --secondary-ink: #655d80;
+  --pearl-white: #fcfbfe;     /* page background */
+  --pure-white: #ffffff;      /* inputs and content */
+  --lavender-border: #e7e2f1;
+  --selected-surface: #ede8fc;
+  --filled-border: #cfc6e6;   /* border of a field that has a value */
+  --room-bg: #151027;         /* video room: near-black ink */
+  --room-surface: var(--midnight-ink);
+  --room-raised: var(--deep-iris);
+
+  --background: var(--pearl-white);
+  --foreground: var(--midnight-ink);
+  --card: var(--pure-white);
+  --card-foreground: var(--midnight-ink);
+  --muted: #f5f3fa;
+  --muted-foreground: var(--secondary-ink);
+  --subtle-foreground: #948daf;
+  --border: var(--lavender-border);
+  --input: #d8d1e8;
+  --ring: var(--iris);
+  --navy: var(--deep-iris);
   --navy-foreground: #ffffff;
-  --navy-soft: #e8edf4;
-  --primary: #2459d3;
+  --navy-soft: var(--pearl-lavender);
+  --primary: var(--iris);
+  --primary-hover: var(--iris-hover);
+  --primary-active: var(--iris-active);
   --primary-foreground: #ffffff;
-  --primary-soft: #eaf0fc;
-  --accent: #2459d3;
-  --success: #16835c;
-  --success-soft: #e7f5ef;
-  --warning: #b7791f;
-  --warning-soft: #fdf4e4;
-  --danger: #d92d20;
-  --danger-soft: #fef0ef;
-  --radius: 0.625rem;
+  --primary-soft: var(--selected-surface);
+  --accent: var(--iris-soft);
+  /* Status colours are separate from the brand and chosen for meaning and contrast. */
+  --success: #11795a;
+  --success-soft: #e6f4ee;
+  --warning: #9a5b0b;
+  --warning-soft: #fbf1e1;
+  --danger: #c43328;
+  --danger-soft: #fcefee;
+  --radius: 0.75rem;
+  /* Motion */
+  --ease-iris: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-soft: 0 1px 2px rgba(48, 38, 91, 0.04), 0 8px 24px -12px rgba(48, 38, 91, 0.12);
+  --shadow-lift: 0 2px 4px rgba(48, 38, 91, 0.05), 0 24px 48px -24px rgba(48, 38, 91, 0.28);
+  --focus-ring: 0 0 0 4px rgba(89, 69, 181, 0.14);
 }
 
 /* Landing A/B page (/buyer-meeting) only: ivory, deep navy, restrained gold. Scoped to .lp so the app keeps its own palette. */
@@ -72,6 +99,21 @@
   --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-iris: var(--iris);
+  --color-iris-soft: var(--iris-soft);
+  --color-lavender: var(--lavender-pearl);
+  --color-pearl: var(--pearl-lavender);
+  --color-selected: var(--selected-surface);
+  --color-deep-iris: var(--deep-iris);
+  --color-filled-border: var(--filled-border);
+  --color-room: var(--room-bg);
+  --color-room-surface: var(--room-surface);
+  --color-room-raised: var(--room-raised);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+  --ease-iris: var(--ease-iris);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
   --color-success: var(--success);
@@ -88,12 +130,20 @@
 
 * { border-color: var(--border); }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
 /* Japanese screens: Japanese glyph shapes for kanji (not the Korean font's), and Japanese line breaking
    (no spaces between words, so keep-all would leave lines unbroken). */
 html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
-:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* In the base layer so components can replace it with their own focus ring (utilities win over base). */
+@layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
+::selection { background: var(--lavender-pearl); color: var(--deep-iris); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* English screens read better in Inter; Korean glyphs still fall back to Pretendard. */
 html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
+
+/* IRIS & PEARL motion: popovers grow from their field; content fades in without layout jumps. */
+@keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-2px); } to { opacity: 1; transform: none; } }
+@keyframes pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
+@keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
+.img-fade { animation: img-in 280ms var(--ease-iris) both; }

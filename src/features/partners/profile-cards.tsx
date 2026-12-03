@@ -18,9 +18,9 @@ const host = (url?: string) => { try { return url ? new URL(url).host.replace(/^
 export function NoPhoto({ category, label, className }: { category?: ProductCategory; label?: string; className?: string }) {
   const tx = useTx();
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-1 bg-[linear-gradient(135deg,#f3f1ed,#e8e5df)] text-center", className)}>
-      <span className="text-[13px] font-medium text-[#8a8378]">{label ?? (category ? tx(CATEGORY_LABELS[category]) : "")}</span>
-      <span className="text-[12px] text-[#a39c90]">{tx({ ko: "등록된 사진 없음", en: "No photo yet", ja: "写真未登録" })}</span>
+    <div className={cn("flex flex-col items-center justify-center gap-1 bg-[linear-gradient(135deg,var(--pearl-lavender),var(--muted))] text-center", className)}>
+      <span className="text-[13px] font-medium text-muted-foreground">{label ?? (category ? tx(CATEGORY_LABELS[category]) : "")}</span>
+      <span className="text-[12px] text-subtle-foreground">{tx({ ko: "등록된 사진 없음", en: "No photo yet", ja: "写真未登録" })}</span>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
   const display = c.brandName || c.nameEn || c.name;
   return (
     <article className={cn("overflow-hidden rounded-2xl border bg-card", className)} data-testid="brand-profile-card">
-      <div className="relative h-32 bg-[linear-gradient(120deg,#e9e4dc,#f5f2ec)] sm:h-40">
+      <div className="relative h-32 bg-[linear-gradient(120deg,var(--lavender-pearl),var(--pearl-lavender))] sm:h-40">
         {c.coverUrl && (<RawImg src={c.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />)}
       </div>
       <div className="px-5 pb-6 sm:px-6">

@@ -89,7 +89,7 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div>
         <h1 className="mb-3 text-xl font-semibold">{tx({ ko: "입장 전 카메라·마이크 확인", en: "Check camera & microphone" })}</h1>
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-900" data-testid="camera-preview">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-room" data-testid="camera-preview">
           <video ref={videoRef} autoPlay playsInline muted className={cn("size-full -scale-x-100 object-cover", !sel.camOn && "invisible")} />
           {(!stream || !sel.camOn) && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-white/85">
@@ -374,7 +374,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
 
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   return (
-    <div className="-mx-4 -my-6 flex min-h-[calc(100dvh-5.5rem)] flex-col bg-slate-950 text-white md:-mx-8 lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
+    <div className="-mx-4 -my-6 flex min-h-[calc(100dvh-5.5rem)] flex-col bg-room text-white md:-mx-8 lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2 text-xs">
         <span className="font-medium">{partnerName ?? "…"}</span>
         <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state" data-demo-mark={vState.s === "LOCAL_ONLY" ? "" : undefined}>{tx(VIDEO_STATE_LABEL[vState.s])}</Badge>
@@ -454,10 +454,10 @@ function Tile({ p, label, mirror, simulatedLabel, waiting, status }: { p?: RoomP
   const track = p?.screenTrack ?? p?.videoTrack ?? null;
   React.useEffect(() => { if (ref.current) ref.current.srcObject = track ? new MediaStream([track]) : null; }, [track]);
   return (
-    <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-800 md:aspect-auto md:min-h-[240px]">
+    <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-room-surface md:aspect-auto md:min-h-[240px]">
       {track && p?.cameraEnabled !== false ? <video ref={ref} autoPlay playsInline muted className={cn("size-full object-cover", mirror && !p?.screenTrack && "-scale-x-100")} /> : (
         <div className="flex flex-col items-center gap-2 text-white/70">
-          <span className="flex size-16 items-center justify-center rounded-full bg-slate-700 text-xl font-semibold">{label.slice(0, 1)}</span>
+          <span className="flex size-16 items-center justify-center rounded-full bg-room-raised text-xl font-semibold">{label.slice(0, 1)}</span>
           {p?.simulated && <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] text-amber-200" data-demo-mark>{simulatedLabel}</span>}
           {!p && <span className="text-xs">{waiting}</span>}
         </div>
@@ -465,7 +465,7 @@ function Tile({ p, label, mirror, simulatedLabel, waiting, status }: { p?: RoomP
       <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-xs">
         {p && !p.micEnabled && <MicOff className="size-3" />}{label}
         {status === "speaking" && <span className="flex items-center gap-1 text-emerald-300" data-testid="tile-speaking"><Mic className="size-3" />{tx({ ko: "말하는 중", en: "Speaking", ja: "話しています" })}</span>}
-        {status === "translating" && <span className="flex items-center gap-1 text-sky-300" data-testid="tile-translating"><Languages className="size-3" />{tx({ ko: "번역 중…", en: "Translating…", ja: "翻訳中…" })}</span>}
+        {status === "translating" && <span className="flex items-center gap-1 text-lavender" data-testid="tile-translating"><Languages className="size-3" />{tx({ ko: "번역 중…", en: "Translating…", ja: "翻訳中…" })}</span>}
       </span>
       {status === "speaking" && <span className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-emerald-400/80" aria-hidden />}
     </div>

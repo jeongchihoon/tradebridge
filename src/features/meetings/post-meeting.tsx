@@ -1,8 +1,9 @@
 "use client";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Check, FileText, Pencil, Sparkles, X } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
-import { Badge, Card, CardContent, Input, Textarea } from "@/components/ui/primitives";
+import { Badge, Card, CardContent, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { EmptyState, useFmt, RoleName } from "@/components/shared";
@@ -231,6 +232,7 @@ function TasksPanel({ meeting }: { meeting: Meeting }) {
   const q = useOp("tasks.list");
   const create = useMutate("tasks.create");
   const update = useMutate("tasks.update");
+  const roleLabel = useTranslations("roles");
   const [title, setTitle] = React.useState("");
   const [owner, setOwner] = React.useState<"EXPORTER" | "BUYER">(actor!.role === "BUYER" ? "BUYER" : "EXPORTER");
   const [due, setDue] = React.useState("");
@@ -248,8 +250,8 @@ function TasksPanel({ meeting }: { meeting: Meeting }) {
       {actor!.role !== "ADMIN" && (
         <form className="flex flex-wrap gap-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) create.mutate({ meetingId: meeting.id, title, ownerRole: owner, dueDate: due ? new Date(due).toISOString() : null }, { onSuccess: () => setTitle("") }); }}>
           <Input className="flex-1" placeholder={tx({ ko: "업무 추가", en: "Add task" })} value={title} onChange={(e) => setTitle(e.target.value)} />
-          <select className="h-9 rounded-md border px-2 text-sm" value={owner} onChange={(e) => setOwner(e.target.value as "EXPORTER")} aria-label="owner"><option value="EXPORTER">EXPORTER</option><option value="BUYER">BUYER</option></select>
-          <Input type="date" className="w-40" value={due} onChange={(e) => setDue(e.target.value)} aria-label="due date" />
+          <Select className="w-auto" value={owner} onChange={(e) => setOwner(e.target.value as "EXPORTER")} aria-label={tx({ ko: "담당", en: "Owner", ja: "担当" })}><option value="EXPORTER">{roleLabel("EXPORTER")}</option><option value="BUYER">{roleLabel("BUYER")}</option></Select>
+          <Input type="date" className="w-44" value={due} onChange={(e) => setDue(e.target.value)} aria-label={tx({ ko: "마감일", en: "Due date", ja: "期限" })} />
           <Button type="submit" size="sm">{tx({ ko: "추가", en: "Add" })}</Button>
         </form>
       )}

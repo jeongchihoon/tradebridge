@@ -98,7 +98,7 @@ export function SignupView() {
           <div className="mt-8 grid gap-6 md:grid-cols-2" role="list">
             {roles.map((r) => (
               <button key={r.value} type="button" role="listitem" data-testid={`signup-role-${r.value}`} onClick={() => choose(r.value)}
-                className="group flex flex-col overflow-hidden rounded-[24px] border bg-card text-left transition-[border-color,box-shadow] hover:border-navy/40 hover:shadow-[0_30px_60px_-36px_rgba(16,24,40,0.45)] focus-visible:border-primary">
+                className="group flex flex-col overflow-hidden rounded-[24px] border bg-card text-left transition-[border-color,box-shadow] hover:border-navy/40 hover:shadow-[0_30px_60px_-36px_rgba(48,38,91,0.32)] focus-visible:border-primary">
                 <span className="relative block aspect-[16/9] w-full overflow-hidden bg-muted">
                   <Image src={r.photo} alt="" fill sizes="(min-width: 768px) 620px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                 </span>

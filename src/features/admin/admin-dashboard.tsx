@@ -77,7 +77,7 @@ export function AdminDashboard() {
       </Card>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card><CardHeader><CardTitle>{tx({ ko: "미팅 상태 분포", en: "Meetings by status" })}</CardTitle></CardHeader><CardContent>
-          <div className="h-56"><ResponsiveContainer><BarChart data={meetingData} layout="vertical" margin={{ left: 30 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="status" tick={{ fontSize: 10 }} width={90} /><Tooltip /><Bar dataKey="count" fill="#2563eb" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>
+          <div className="h-56"><ResponsiveContainer><BarChart data={meetingData} layout="vertical" margin={{ left: 30 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--lavender-border)" /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="status" tick={{ fontSize: 10 }} width={90} /><Tooltip /><Bar dataKey="count" fill="var(--iris)" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>
         </CardContent></Card>
         <Card><CardHeader><CardTitle>{tx({ ko: "거래 현황", en: "Deal pipeline" })}</CardTitle></CardHeader><CardContent>{deals.data && <DealStageChart deals={deals.data} />}</CardContent></Card>
         <Card><CardHeader><CardTitle>{tx({ ko: "API 사용량", en: "API usage" })}</CardTitle></CardHeader><CardContent className="space-y-1 text-sm">

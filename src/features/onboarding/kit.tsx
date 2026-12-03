@@ -1,53 +1,76 @@
 "use client";
 
 import * as React from "react";
-import { Check, Search, X } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import { Search } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
-import { Input } from "@/components/ui/primitives";
+import { CheckDot, Chip, Segmented } from "@/components/ui/fields";
 import { COUNTRIES } from "@/config/catalog";
 import { cn } from "@/lib/utils";
 import type { Visibility } from "@/types/domain";
 
 type Tx = ReturnType<typeof useTx>;
 
-/** A titled block of a setup step. `aside` shows a short note on the right of the title on wide screens. */
-export function Block({ title, required, description, children, className }: { title: string; required?: boolean; description?: string; children: React.ReactNode; className?: string }) {
+/** A titled section of a setup step. `tag` says whether it is required, optional or can be added later. */
+export function Block({ title, required, later, tag, description, children, className, aside }: { title: string; required?: boolean; later?: boolean; tag?: string; description?: string; children: React.ReactNode; className?: string; aside?: React.ReactNode }) {
   const tx = useTx();
   return (
-    <section className={cn("border-t py-7 first:border-t-0 first:pt-0", className)}>
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[17px] font-semibold">{title}</h2>
-        <span className={cn("text-[13px]", required ? "text-primary" : "text-subtle-foreground")}>{required ? tx({ ko: "필수", en: "Required", ja: "必須" }) : tx({ ko: "선택", en: "Optional", ja: "任意" })}</span>
-        {description && <p className="w-full text-[14px] text-muted-foreground">{description}</p>}
+    <section className={cn("border-t border-border/80 py-10 first:border-t-0 first:pt-0", className)}>
+      <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <h2 className="text-[22px] font-semibold tracking-[-0.01em] text-deep-iris">{title}</h2>
+        <span className={cn("rounded-full px-2 py-0.5 text-[12px] font-medium leading-5", required ? "bg-selected text-primary" : "bg-muted text-muted-foreground")}>
+          {tag ?? (required ? tx({ ko: "필수", en: "Required", ja: "必須" }) : later ? tx({ ko: "나중에 입력 가능", en: "Can add later", ja: "あとで入力可" }) : tx({ ko: "선택", en: "Optional", ja: "任意" }))}
+        </span>
+        {aside && <div className="ml-auto">{aside}</div>}
+        {description && <p className="w-full text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       {children}
     </section>
   );
 }
 
-/** Large selectable cards (single or multiple choice) for a small set of options. */
-export function ChoiceCards<T extends string>({ options, value, onChange, multiple, columns = 3, label, testId }: {
+/** Selectable cards (single = radio cards, multiple = checkbox cards). Selected: lavender surface, iris border, check. */
+export function ChoiceCards<T extends string>({ options, value, onChange, multiple, columns = 3, label, testId, compact, stacked }: {
   options: { value: T; title: string; body?: string; icon?: React.ComponentType<{ className?: string }> }[];
-  value: T[]; onChange: (v: T[]) => void; multiple?: boolean; columns?: 2 | 3 | 4; label: string; testId?: string;
+  value: T[]; onChange: (v: T[]) => void; multiple?: boolean; columns?: 2 | 3 | 4; label: string; testId?: string; compact?: boolean;
+  /** Icon on top, text below: for a few rich options side by side. */
+  stacked?: boolean;
 }) {
-  const cols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns];
+  // Columns follow the space the cards actually get (container queries), not the window width.
+  const cols = stacked ? { 2: "@sm:grid-cols-2", 3: "@md:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns]
+    : compact ? { 2: "@xs:grid-cols-2", 3: "@sm:grid-cols-2 @xl:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns]
+    : { 2: "@xs:grid-cols-2", 3: "@md:grid-cols-2 @3xl:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns];
+  const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    if (multiple) return;
+    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const j = (i + d + options.length) % options.length;
+    onChange([options[j].value]); refs.current[j]?.focus();
+  };
   return (
+    <div className="@container">
     <div role={multiple ? "group" : "radiogroup"} aria-label={label} className={cn("grid gap-3", cols)} data-testid={testId}>
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = value.includes(o.value);
         const toggle = () => onChange(multiple ? (on ? value.filter((v) => v !== o.value) : [...value, o.value]) : [o.value]);
         return (
-          <button key={o.value} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={on} onClick={toggle}
-            className={cn("relative flex items-start gap-3 rounded-xl border bg-card p-4 text-left transition-[border-color,background-color]", on ? "border-primary bg-primary-soft/60 ring-1 ring-primary" : "hover:border-navy/30")}>
-            {o.icon && <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", on ? "bg-primary text-white" : "bg-navy-soft text-navy")}><o.icon className="size-5" aria-hidden /></span>}
-            <span className="min-w-0 flex-1 pr-5">
-              <span className="block text-[15px] font-semibold leading-snug">{o.title}</span>
-              {o.body && <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{o.body}</span>}
+          <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={on} onClick={toggle} onKeyDown={(e) => onKey(e, i)}
+            tabIndex={multiple || on || (!value.length && i === 0) ? 0 : -1}
+            className={cn("relative flex items-start gap-3.5 rounded-[12px] border bg-card text-left transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[var(--ease-iris)] active:scale-[0.99]",
+              compact ? "min-h-[56px] items-center px-4 py-3" : stacked ? "min-h-[148px] flex-col gap-3 p-5" : "min-h-[84px] p-4",
+              on ? "border-primary bg-lavender/45 shadow-[0_0_0_1px_var(--iris)]" : "hover:border-iris-soft hover:bg-pearl/60")}>
+            {o.icon && <span className={cn("flex shrink-0 items-center justify-center rounded-[10px] transition-colors duration-150", compact ? "size-9" : "size-11", on ? "bg-primary text-white" : "bg-pearl text-deep-iris")}><o.icon className="size-5" aria-hidden /></span>}
+            <span className="min-w-0 flex-1 pr-6">
+              <span className="block text-[15px] font-semibold leading-snug text-foreground">{o.title}</span>
+              {o.body && <span className="mt-1 block text-[14px] leading-snug text-muted-foreground">{o.body}</span>}
             </span>
-            <span className={cn("absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border", on ? "border-primary bg-primary text-white" : "bg-card")} aria-hidden>{on && <Check className="size-3.5" />}</span>
+            <span className={cn("absolute right-3.5", compact ? "top-1/2 -translate-y-1/2" : "top-3.5")}><CheckDot on={on} /></span>
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -60,47 +83,64 @@ export const REGIONS: { key: string; label: { ko: string; en: string; ja: string
   { key: "oc", label: { ko: "오세아니아", en: "Oceania", ja: "オセアニア" }, codes: ["AU"] },
 ];
 
-/** Searchable multi-select of countries grouped by region, with the picked ones shown as removable chips. */
-export function CountryPicker({ value, onChange, label, exclude = ["KR"], single, testId }: { value: string[]; onChange: (v: string[]) => void; label: string; exclude?: string[]; single?: boolean; testId?: string }) {
+/** Searchable country multi-select: picked countries as animated chips on top, regions below, whole-region toggle. */
+export function CountryPicker({ value, onChange, label, exclude = ["KR"], single, testId, toolbar }: { value: string[]; onChange: (v: string[]) => void; label: string; exclude?: string[]; single?: boolean; testId?: string; toolbar?: React.ReactNode }) {
   const tx = useTx();
   const [q, setQ] = React.useState("");
   const name = (c: string) => tx(COUNTRIES[c] ?? { ko: c, en: c });
   const known = new Set(REGIONS.flatMap((r) => r.codes));
   const others = Object.keys(COUNTRIES).filter((c) => !known.has(c) && !exclude.includes(c));
   const groups = [...REGIONS.map((r) => ({ ...r, codes: r.codes.filter((c) => COUNTRIES[c] && !exclude.includes(c)) })), ...(others.length ? [{ key: "other", label: { ko: "기타", en: "Other", ja: "その他" }, codes: others }] : [])];
-  const match = (c: string) => !q.trim() || name(c).toLowerCase().includes(q.trim().toLowerCase()) || c.toLowerCase() === q.trim().toLowerCase();
+  const term = q.trim().toLowerCase();
+  const match = (c: string) => !term || name(c).toLowerCase().includes(term) || c.toLowerCase() === term;
   const toggle = (c: string) => onChange(single ? [c] : value.includes(c) ? value.filter((x) => x !== c) : [...value, c]);
+  const firstMatch = groups.flatMap((g) => g.codes).find(match);
   return (
-    <div className="rounded-xl border bg-card" data-testid={testId}>
-      <div className="flex items-center gap-2 border-b px-3">
-        <Search className="size-4 text-muted-foreground" aria-hidden />
-        <Input aria-label={label} placeholder={tx({ ko: "국가 검색", en: "Search countries", ja: "国を検索" })} value={q} onChange={(e) => setQ(e.target.value)} className="h-11 border-0 px-0 shadow-none focus-visible:ring-0" />
+    <div className="overflow-hidden rounded-[14px] border bg-card" data-testid={testId}>
+      <div className="flex items-center gap-2.5 border-b px-4 focus-within:bg-pearl/40">
+        <Search className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+        <input aria-label={label} placeholder={tx({ ko: "국가 이름으로 검색 (예: 일본, Vietnam)", en: "Search by country name", ja: "国名で検索" })} value={q} onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (firstMatch) { toggle(firstMatch); setQ(""); } } if (e.key === "Escape") setQ(""); }}
+          className="h-[52px] min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-subtle-foreground" />
+        {!single && <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-live="polite">{tx({ ko: `${value.length}개국 선택`, en: `${value.length} selected`, ja: `${value.length}か国選択` })}</span>}
       </div>
-      {!single && value.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-b px-3 py-2.5">
-          {value.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[13px] font-medium text-white">
-              {name(c)}<button type="button" onClick={() => toggle(c)} aria-label={tx({ ko: `${name(c)} 빼기`, en: `Remove ${name(c)}`, ja: `${name(c)}を外す` })} className="rounded-full p-0.5 hover:bg-white/20"><X className="size-3" aria-hidden /></button>
-            </span>
-          ))}
+      {(toolbar || (!single && value.length > 0)) && (
+        <div className="flex min-h-[52px] flex-wrap items-center gap-1.5 border-b bg-pearl/40 px-3 py-2.5">
+          <AnimatePresence initial={false}>
+            {!single && value.map((c) => <Chip key={c} onRemove={() => toggle(c)} removeLabel={tx({ ko: `${name(c)} 빼기`, en: `Remove ${name(c)}`, ja: `${name(c)}を外す` })}>{name(c)}</Chip>)}
+          </AnimatePresence>
+          {toolbar && <div className="ml-auto flex items-center gap-1.5">{toolbar}</div>}
         </div>
       )}
-      <div className="max-h-72 space-y-4 overflow-y-auto p-3">
+      <div className="grid max-h-[320px] gap-x-6 gap-y-5 overflow-y-auto p-4 sm:grid-cols-2">
         {groups.map((g) => {
           const codes = g.codes.filter(match);
           if (!codes.length) return null;
+          const all = codes.every((c) => value.includes(c));
           return (
             <div key={g.key}>
-              <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-subtle-foreground">{tx(g.label)}</p>
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground">{tx(g.label)}</p>
+                {!single && !term && codes.length > 1 && (
+                  <button type="button" onClick={() => onChange(all ? value.filter((c) => !codes.includes(c)) : [...new Set([...value, ...codes])])} className="rounded-md px-1.5 py-0.5 text-[13px] font-medium text-primary hover:bg-pearl">
+                    {all ? tx({ ko: "모두 해제", en: "Clear", ja: "すべて解除" }) : tx({ ko: "모두 선택", en: "Select all", ja: "すべて選択" })}
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx(g.label)}>
                 {codes.map((c) => {
                   const on = value.includes(c);
-                  return <button key={c} type="button" aria-pressed={on} onClick={() => toggle(c)} className={cn("rounded-full border px-3 py-1.5 text-[14px]", on ? "border-primary bg-primary-soft font-medium text-primary" : "hover:bg-muted")}>{name(c)}</button>;
+                  return (
+                    <button key={c} type="button" aria-pressed={on} onClick={() => toggle(c)}
+                      className={cn("h-9 rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97]",
+                        on ? "border-primary bg-selected font-medium text-primary" : "bg-card hover:border-iris-soft hover:bg-pearl")}>{name(c)}</button>
+                  );
                 })}
               </div>
             </div>
           );
         })}
+        {!firstMatch && <p className="col-span-full py-4 text-center text-[14px] text-muted-foreground">{tx({ ko: "검색 결과가 없습니다", en: "No matches", ja: "該当なし" })}</p>}
       </div>
     </div>
   );
@@ -108,23 +148,20 @@ export function CountryPicker({ value, onChange, label, exclude = ["KR"], single
 
 /** Who can see a sensitive field. "PRIVATE" = only our review team. */
 export function VisibilityChoice({ value, onChange, tx }: { value: Visibility; onChange: (v: Visibility) => void; tx: Tx }) {
-  const opts: { v: Visibility; t: string }[] = [
-    { v: "PUBLIC", t: tx({ ko: "모두에게 공개", en: "Everyone", ja: "全員に公開" }) },
-    { v: "MATCHED", t: tx({ ko: "미팅 상대에게만", en: "Meeting partners only", ja: "商談相手のみ" }) },
-    { v: "PRIVATE", t: tx({ ko: "운영팀 확인용 (비공개)", en: "Review team only", ja: "運営確認用（非公開）" }) },
-  ];
   return (
-    <div role="radiogroup" aria-label={tx({ ko: "공개 범위", en: "Who can see this", ja: "公開範囲" })} className="inline-flex flex-wrap rounded-lg border bg-background p-1">
-      {opts.map((o) => <button key={o.v} type="button" role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)} className={cn("rounded-md px-3 py-1.5 text-[13px]", value === o.v ? "bg-card font-semibold text-navy shadow-xs" : "text-muted-foreground hover:text-foreground")}>{o.t}</button>)}
-    </div>
+    <Segmented size="md" label={tx({ ko: "공개 범위", en: "Who can see this", ja: "公開範囲" })} value={value} onChange={onChange} options={[
+      { value: "PUBLIC", label: tx({ ko: "모두 공개", en: "Everyone", ja: "全員" }) },
+      { value: "MATCHED", label: tx({ ko: "미팅 상대만", en: "Meeting partners", ja: "商談相手のみ" }) },
+      { value: "PRIVATE", label: tx({ ko: "비공개", en: "Private", ja: "非公開" }) },
+    ]} />
   );
 }
 
 /** Sticky right column on wide screens. */
 export function Aside({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <aside className={cn("lg:sticky lg:top-[136px] lg:self-start", className)} aria-label={title}>
-      <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-subtle-foreground">{title}</p>
+    <aside className={cn("lg:sticky lg:top-[124px] lg:self-start", className)} aria-label={title}>
+      <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-muted-foreground"><span className="size-1.5 rounded-full bg-iris-soft" aria-hidden />{title}</p>
       {children}
     </aside>
   );
@@ -135,5 +172,5 @@ export function Initial({ name, src, className }: { name: string; src?: string |
     // eslint-disable-next-line @next/next/no-img-element -- data: URLs in DEMO and storage URLs in LIVE
     return <img src={src} alt="" className={cn("rounded-xl bg-card object-cover", className)} />;
   }
-  return <span className={cn("flex items-center justify-center rounded-xl bg-navy font-semibold text-white", className)} aria-hidden>{(name.trim()[0] ?? "·").toUpperCase()}</span>;
+  return <span className={cn("flex items-center justify-center rounded-xl bg-deep-iris font-semibold text-white", className)} aria-hidden>{(name.trim()[0] ?? "·").toUpperCase()}</span>;
 }
