@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <HelpProvider>
         <div className="min-h-dvh">
           <ModeBanner />
-          <header className="on-dark flex h-16 items-center justify-between border-b bg-obsidian px-4 md:px-10">
+          <header className="on-dark surface-graphite-soft flex h-16 items-center justify-between border-b px-4 md:px-10">
             <BrandMark href="/app" />
             <div className="flex items-center gap-2"><LocaleSwitch className="hidden sm:inline-flex" /><ProfileMenu /></div>
           </header>
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <ModeBanner />
       <div className="flex">
-        <aside className={cn("on-dark fixed inset-y-0 left-0 z-40 w-60 shrink-0 border-r bg-obsidian transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
+        <aside className={cn("on-dark surface-graphite-soft fixed inset-y-0 left-0 z-40 w-60 shrink-0 border-r transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
           <Sidebar onClose={() => setOpen(false)} />
         </aside>
         {open && <div className="fixed inset-0 z-30 bg-black/25 md:hidden" onClick={() => setOpen(false)} aria-hidden />}

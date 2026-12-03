@@ -34,6 +34,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
+| Graphite 인증·온보딩(2026-12-03, 로컬 `feature/graphite-experience`) | `features/auth`, `features/brand`, `features/onboarding`, `scripts/guides/product-shots.spec.ts` | ✅ DEMO 자동 검사: 인증 화면 미리보기·가입 입력 검증(발송 없음), 320~1920px 가로 넘침, 제품 기본값 제거·미리보기·저장 후 재진입, 실제 DEMO 화면 한·영 10장과 시나리오 자막. `npm run check` Vitest 168개, Playwright E2E 20개(1440/390 시각 회귀·키보드·접근성 포함) 통과. ⚠️ LIVE 실제 가입·메일·재설정·두 사람 통역 청취, 운영 배포·DB 적용은 하지 않음. 로컬 초안의 다른 기기 동기화는 서버 초안 저장 설계 필요 |
 | Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
 | 온보딩(기업/바이어 생성) | `/app/onboarding`, ops `companies.create`, `buyers.create`, `onboarding.get/save`, `saved.list/toggle` | ✅ (2026-11-30, 이전 3단계) Supabase의 미등록 계정으로 확인. 2026-12-02 셀러·바이어 6단계로 개편: DEMO만 확인. ⚠️ LIVE는 마이그레이션 `20261202120000_onboarding_saved_partners.sql` 적용 후 실제 신규 계정으로 6단계·이어하기·저장한 상대 확인 필요. 2026-12-03 화면 재작성(전용 상단바·실시간 미리보기·미팅 요청 최종 확인): DEMO 브라우저 확인 |
 | Supabase 리포지토리·RLS | `lib/repositories/supabase.ts`, migration | jsonb/배열 매핑, 정책별 접근 차단 |
@@ -57,6 +58,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 8. 산업 확장(식품·패션·생활용품): `industry` 컬럼과 카테고리 설정 분리
 9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)
 10. OBSIDIAN 디자인(2026-12-03, 로컬 검증·미배포): 메시지·미팅 상세·화상회의실 세부 재디자인, 1920 전체 점검, 실제 휴대폰·reduced-motion 실제 설정 확인, 사용법 투어 재캡처(`npm run build && npm run guides:capture`), LIVE 실제 가입 후 설정 흐름 확인
+11. Graphite 온보딩 초안(제안, 미구현·미적용): 현재 미완성 입력은 사용자별 브라우저에만 임시 저장된다. 다른 기기에서도 이어가려면 `onboarding_progress`에 사용자 소유 `draft jsonb` 컬럼을 새 마이그레이션으로 추가하고, 기존 RLS·권한·`updated_at` 트리거를 검토한 뒤 서비스의 `onboarding.save/get`에서 크기·허용 필드를 검증해 저장해야 한다. 운영 DB 적용은 별도 결정 후 진행한다. 가입 전 정식 이용약관·개인정보처리방침, Supabase Redirect URL·PKCE 이메일 템플릿·커스텀 SMTP 설정도 확인이 필요하다.
 
 ## 4. 개선 우선순위
 1. (P0) LIVE 나머지 스모크 테스트(§2: 실제 장치로 화상회의·통역, 가입 이메일 확인·업로드) → 발견 이슈 수정

@@ -31,7 +31,7 @@ export default async function Home() {
   return (
     <div className="bg-card text-foreground">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{l({ ko: "본문으로 건너뛰기", en: "Skip to content", ja: "本文へスキップ" })}</a>
-      <header className="on-dark sticky top-0 z-30 border-b bg-obsidian">
+      <header className="on-dark surface-graphite-soft sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-8 px-5 lg:px-8">
           <BrandMark />
           <nav aria-label={l({ ko: "주요 메뉴", en: "Main", ja: "メインメニュー" })} className="hidden items-center gap-1 lg:flex">
@@ -46,7 +46,7 @@ export default async function Home() {
       </header>
 
       <main id="main">
-        {/* Hero — black stage with the brand art (two forms meeting). Not a dark-mode site: everything after it returns to light. */}
+        {/* Hero shows an actual TradeBridge DEMO meeting screen. */}
         <section className="on-dark relative overflow-hidden bg-absolute" aria-labelledby="hero-title">
           <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pb-16 pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-24">
             <div className="relative z-10">
@@ -70,12 +70,12 @@ export default async function Home() {
 
             <div className="relative">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] sm:aspect-[5/4] lg:aspect-auto lg:h-[620px]">
-                <Image src="/images/obsidian/bridge.svg" alt="" fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+                <Image src={locale === "ko" ? "/images/product/meeting-room-ko.jpg" : "/images/product/meeting-room-en.jpg"} alt={l({ ko: "TradeBridge 데모 화상회의와 통역 자막 화면", en: "TradeBridge demo video meeting with interpreted captions", ja: "TradeBridgeのデモ商談と通訳字幕" })} fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[48%_top]" />
               </div>
               <figure className="absolute bottom-5 left-5 right-5 rounded-[14px] border bg-soft-black/90 p-4 sm:left-auto sm:w-[340px]">
                 <figcaption className="flex items-center justify-between text-[12px] font-medium text-subtle-foreground">
                   <span className="inline-flex items-center gap-1.5"><Languages className="size-3.5" aria-hidden />{l({ ko: "미팅 중 AI 통역", en: "AI interpretation in a meeting", ja: "商談中のAI通訳" })}</span>
-                  <span>{l({ ko: "예시", en: "Example", ja: "例" })}</span>
+                  <span>{l({ ko: "데모 화면", en: "Demo screen", ja: "デモ画面" })}</span>
                 </figcaption>
                 <p className="mt-3 text-[15px] font-medium leading-snug">“이 세럼은 비건 인증을 받았고, 최소 주문 수량은 1,000개입니다.”</p>
                 <p className="mt-2 border-l-2 border-white/40 pl-3 text-[14px] leading-snug text-muted-foreground">“This serum is vegan certified, and the minimum order is 1,000 units.”</p>
@@ -220,7 +220,7 @@ export default async function Home() {
                 <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "footer_cta", role: "BUYER" }}>{buyer}</TrackLink></Button>
               </div>
             </div>
-            <div className="relative min-h-[240px] lg:min-h-0"><Image src="/images/obsidian/plinth.svg" alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" /></div>
+            <div className="relative min-h-[240px] lg:min-h-0"><Image src={locale === "ko" ? "/images/product/workspace-ko.jpg" : "/images/product/workspace-en.jpg"} alt={l({ ko: "TradeBridge 데모 업무 화면", en: "TradeBridge demo workspace", ja: "TradeBridgeのデモ業務画面" })} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-left-top" /></div>
           </div>
         </section>
       </main>

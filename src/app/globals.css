@@ -2,23 +2,24 @@
 
 /* Design tokens. Brand colors mirror src/config/brand.ts */
 :root {
-  /* OBSIDIAN — THE ART OF CONNECTION (user directive 2026-12-03, replaces Iris & Pearl / Navy).
-     Contrast · Material · Motion. Black and white each own real area (light ~55-60%, black ~40-45%).
-     Brand colour is monochrome; status colours below stay separate so meaning never relies on brand. */
-  --absolute-black: #050505;  /* brand graphics */
-  --obsidian-black: #080808;  /* header, main dark areas */
-  --deep-black: #101010;      /* dark content areas */
-  --soft-black: #171717;      /* raised dark surfaces */
-  --raised-black: #1f1f1f;    /* hover on dark */
-  --black-border: #303030;    /* dividers on dark */
+  /* SEMI-GLOSS GRAPHITE (user directive 2026-12-03 "Premium Global Business Experience"; evolves OBSIDIAN).
+     Soft graphite instead of pure black, a restrained semi-gloss on brand panels only, crisp matte work areas.
+     Variable names are kept from OBSIDIAN so every component follows; values are graphite.
+     Status colours stay separate so meaning never relies on brand. Contrast (WCAG 2.2 AA) noted per token. */
+  --absolute-black: #1c1d20;  /* deepest graphite: shadows inside brand art */
+  --obsidian-black: #25272b;  /* Graphite: header, navigation, brand panels */
+  --deep-black: #2c2e33;      /* dark content areas */
+  --soft-black: #383b40;      /* Charcoal: raised dark surfaces (white text 11.2:1) */
+  --raised-black: #44474c;    /* hover on dark */
+  --black-border: #55585e;    /* Reflection: dividers on dark (decorative) */
   --pure-white: #ffffff;      /* main input areas */
-  --soft-white: #fafaf9;      /* light secondary areas */
-  --porcelain: #f5f4f1;       /* warm light background */
-  --primary-ink: #111111;     /* main text, primary action */
-  --secondary-ink: #5c5c5c;   /* descriptions on light */
-  --silver-text: #b8b8b8;     /* secondary text on dark */
-  --silver-border: #d8d8d8;   /* inputs, dividers on light */
-  --light-divider: #e7e7e7;   /* secondary dividers on light */
+  --soft-white: #fafaf9;      /* Bright White: page background */
+  --porcelain: #f7f7f5;       /* secondary input areas */
+  --primary-ink: #202124;     /* Ink: main text, primary action (16.1:1 on white) */
+  --secondary-ink: #61646a;   /* Muted Ink: descriptions (5.9:1 on white) */
+  --silver-text: #d6d8da;     /* Silver: secondary text on graphite (10.5:1) */
+  --silver-border: #dddfe2;   /* Border: dividers on light (decorative) */
+  --light-divider: #e6e7e9;   /* secondary dividers on light */
 
   --background: var(--soft-white);
   --foreground: var(--primary-ink);
@@ -26,20 +27,20 @@
   --card-foreground: var(--primary-ink);
   --muted: var(--porcelain);
   --muted-foreground: var(--secondary-ink);
-  --subtle-foreground: #7a7a7a;   /* meta text; 4.3:1 on white, used at 13px+ only */
+  --subtle-foreground: #6e7177;   /* meta text; 4.9:1 on white */
   --border: var(--light-divider);
-  --input: var(--silver-border);
+  --input: #8b8e94;               /* field boundary: 3.3:1 on white (WCAG 1.4.11) */
   --ring: var(--primary-ink);
   --obsidian: var(--obsidian-black);
   --obsidian-foreground: #ffffff;
   --primary: var(--primary-ink);
-  --primary-hover: #2a2a2a;
-  --primary-active: #000000;
+  --primary-hover: #33353a;
+  --primary-active: #151618;
   --primary-foreground: #ffffff;
-  --primary-soft: #efeeea;        /* selected rows, soft emphasis on light */
-  --selected: #f0efeb;            /* selected surface on light */
+  --primary-soft: #eff0f1;        /* selected rows, soft emphasis on light */
+  --selected: #f0f1f2;            /* selected surface on light */
   --mist: var(--light-divider);   /* stronger neutral emphasis on light */
-  --filled-border: #a9a9a9;       /* field that has a value */
+  --filled-border: #6e7177;       /* field that has a value */
   --accent: var(--secondary-ink);
   /* Status colours: separate from the monochrome brand, tuned for contrast on white and on black. */
   --success: #13795b;
@@ -53,9 +54,9 @@
   --radius: 0.625rem;             /* 10px */
   /* Motion tokens (Obsidian Focus and micro-interactions). */
   --ease-obsidian: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -14px rgba(0, 0, 0, 0.14);
+  --shadow-soft: 0 1px 2px rgba(32, 33, 36, 0.05), 0 8px 24px -14px rgba(32, 33, 36, 0.16);
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.05), 0 28px 56px -28px rgba(0, 0, 0, 0.35);
-  --focus-ring: 0 0 0 4px rgba(17, 17, 17, 0.10);
+  --focus-ring: 0 0 0 4px rgba(32, 33, 36, 0.14);
 }
 
 /* Black surfaces (header, onboarding preview, navigation, video room). The same components flip their tokens
@@ -65,23 +66,23 @@
   --foreground: #ffffff;
   --card: var(--soft-black);
   --card-foreground: #ffffff;
-  --muted: #101010;
+  --muted: #2c2e33;
   --muted-foreground: var(--silver-text);
-  --subtle-foreground: #8c8c8c;
+  --subtle-foreground: #a9acb1;   /* 6.6:1 on graphite */
   --border: var(--black-border);
-  --input: #3a3a3a;
+  --input: #7d8086;
   --ring: #ffffff;
   --primary: #ffffff;
-  --primary-hover: #e9e9e9;
-  --primary-active: #d6d6d6;
-  --primary-foreground: #111111;
-  --primary-soft: #1f1f1f;
-  --selected: #1f1f1f;
+  --primary-hover: #ececed;
+  --primary-active: #d6d8da;
+  --primary-foreground: #202124;
+  --primary-soft: #383b40;
+  --selected: #383b40;
   --mist: var(--black-border);
   --porcelain: var(--soft-black);
   --primary-ink: #ffffff;
   --deep-black: #ffffff;           /* text-deep reads as the strongest text */
-  --filled-border: #6a6a6a;
+  --filled-border: #8b8e94;
   --success: var(--on-dark-success);
   --danger: var(--on-dark-danger);
   --success-soft: rgba(95, 211, 166, 0.12);
@@ -91,9 +92,37 @@
   color-scheme: dark;
 }
 
-/* Brand material: a matte-to-gloss black with a soft studio highlight. Brand visuals only (covers, hero), never on forms. */
-.surface-obsidian { background-color: var(--absolute-black); background-image: radial-gradient(120% 140% at 30% 0%, #2a2a2a 0%, var(--deep-black) 55%, var(--absolute-black) 100%); }
-.on-dark .surface-obsidian { background-image: radial-gradient(120% 140% at 30% 0%, #2a2a2a 0%, #0c0c0c 55%, var(--absolute-black) 100%); }
+/* Brand material — semi-gloss graphite. Between soft-gloss and high-gloss: an ambient light from the top right,
+   a long, low diagonal sheen, a top inset highlight and a faint grain. Static (never follows the cursor).
+   Brand panels only; text sits in the darker lower area so the sheen never passes behind type. */
+.surface-graphite {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--obsidian-black);
+  background-image:
+    radial-gradient(90% 60% at 92% -6%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 70%),
+    linear-gradient(112deg, transparent 18%, rgba(255, 255, 255, 0.055) 34%, rgba(255, 255, 255, 0.015) 46%, transparent 58%),
+    linear-gradient(168deg, #3b3e43 0%, #2d2f34 34%, #25272b 62%, #222428 82%, #2a2c31 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 rgba(255, 255, 255, 0.03);
+}
+.surface-graphite::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Header and navigation: the same material at a much lower intensity. */
+.surface-graphite-soft {
+  background-color: var(--obsidian-black);
+  background-image: linear-gradient(180deg, #2c2e33 0%, var(--obsidian-black) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* Kept for existing covers: now the graphite material too. */
+.surface-obsidian { background-color: var(--obsidian-black); background-image: radial-gradient(120% 140% at 80% 0%, #44474c 0%, #2c2e33 50%, var(--absolute-black) 100%); }
 
 /* Landing A/B page (/buyer-meeting) only: ivory, deep navy, restrained gold. Scoped to .lp so the app keeps its own palette. */
 .lp {

@@ -24,6 +24,27 @@ const both: Role[] = ["EXPORTER", "BUYER"];
 
 export const GUIDES: Guide[] = [
   {
+    id: "signup", roles: both, paths: ["/signup"],
+    title: { ko: "계정 만들기", en: "Create an account" },
+    summary: { ko: "회사 유형을 고르고 업무용 이메일을 확인합니다.", en: "Choose your company type and confirm your work email." },
+    keywords: ["회원가입", "이메일 확인", "가입", "signup", "verify"],
+    steps: [
+      { title: { ko: "회사 유형 선택", en: "Choose a company type" }, body: { ko: "'브랜드 · 수출기업입니다' 또는 '해외 바이어입니다'를 누릅니다. 바꾸려면 '유형 다시 선택'을 누르세요.", en: "Choose Brand / Seller or Buyer. Use Change type if you need to switch." } },
+      { title: { ko: "계정 정보 입력", en: "Enter account details" }, body: { ko: "이름·업무용 이메일·비밀번호를 적고 필수 동의를 확인한 뒤 '가입하고 확인 메일 받기'를 누릅니다.", en: "Enter your name, work email and password, review required consent, then press Create account." } },
+      { title: { ko: "이메일 확인", en: "Confirm your email" }, body: { ko: "받은 메일의 링크를 눌러 가입을 마칩니다. 없으면 '확인 메일 다시 보내기'를 누르세요.", en: "Open the email link to finish. Use Send the email again if it did not arrive." } },
+    ],
+  },
+  {
+    id: "password-reset", roles: both, paths: ["/reset-password"],
+    title: { ko: "비밀번호 다시 설정하기", en: "Reset your password" },
+    summary: { ko: "로그인 화면에서 새 링크를 받아 비밀번호를 바꿉니다.", en: "Request a link from sign-in and choose a new password." },
+    keywords: ["비밀번호", "재설정", "로그인", "password", "reset"],
+    steps: [
+      { title: { ko: "재설정 링크 받기", en: "Request a reset link" }, body: { ko: "로그인의 '비밀번호를 잊으셨나요?'를 누르고 이메일을 입력합니다.", en: "Press Forgot your password? on the sign-in page and enter your email." } },
+      { title: { ko: "새 비밀번호 저장", en: "Save a new password" }, body: { ko: "메일의 링크를 연 뒤 새 비밀번호를 두 번 입력하고 '비밀번호 변경'을 누릅니다.", en: "Open the email link, enter the new password twice and press Change password." } },
+    ],
+  },
+  {
     id: "local-test-login", roles: both, paths: ["/login"],
     title: { ko: "기업과 바이어로 실제 연결 시험하기", en: "Testing both sides of a live meeting" },
     summary: { ko: "임시 계정으로 로그인해 일반 사용자처럼 쓰거나, 두 역할이 같은 테스트 회의 방에 바로 들어갑니다.", en: "Sign in with a test account to use the service normally, or put both roles straight into the same test meeting room." },
@@ -37,12 +58,15 @@ export const GUIDES: Guide[] = [
   {
     id: "onboarding", roles: both, paths: ["/app/onboarding"],
     title: { ko: "첫 프로필 만들기", en: "Setting up your profile" },
-    summary: { ko: "첫 로그인 후 회사 기본 정보와 담당자 연락처를 등록합니다.", en: "Add company and contact information after your first sign-in." },
+    summary: { ko: "회사·제품 또는 구매 조건을 여섯 단계에서 확인합니다.", en: "Review company, product or sourcing details in six steps." },
     keywords: ["가입", "프로필", "회사", "첫 로그인", "sign up", "setup", "onboarding", "profile"],
     steps: [
-      { title: { ko: "회사 기본 정보", en: "Company details" }, body: { ko: "회사명과 화면에 나온 필수 항목을 입력한 뒤 '다음'을 누릅니다.", en: "Enter your company name and the other required details, then press Continue." } },
-      { title: { ko: "제품 정보", en: "Product information" }, body: { ko: "판매하거나 찾는 제품을 고르고 '다음'을 누릅니다. 아직 정하지 않았다면 그대로 넘어갈 수 있습니다. 앞 화면으로 돌아가려면 '이전'을 누릅니다.", en: "Choose the products you sell or source and press Continue. You can skip this if you are unsure. Press Back to return to the previous step." } },
-      { title: { ko: "담당자 연락처", en: "Contact details" }, body: { ko: "이름과 업무용 이메일을 확인하고 '저장하고 홈으로'를 누릅니다. 다음 할 일은 홈의 '할 일'에 나옵니다.", en: "Check your name and work email, then press Save and go to Home. Your next steps appear under To do on Home." } },
+      { title: { ko: "회사 정보", en: "Company details" }, body: { ko: "회사명과 담당자 연락처를 확인합니다. 필수 항목을 적고 '저장하고 제품 등록' 또는 다음 버튼을 누르세요.", en: "Confirm company and contact details, complete required fields, then press the save and continue button." } },
+      { title: { ko: "제품 또는 유통 정보", en: "Product or distribution" }, body: { ko: "수출기업은 첫 제품을, 바이어는 판매 국가·채널을 입력합니다. 오른쪽의 '입력 내용 미리보기'로 상대에게 보일 내용을 확인하세요.", en: "Brands add a first product; buyers add their countries and channels. Use Preview your details to check what partners may see." } },
+      { title: { ko: "원하는 상대 조건", en: "Partner criteria" }, body: { ko: "찾는 국가·제품·조건을 고른 뒤 저장 버튼을 누릅니다. 아직 모르는 항목은 그대로 두세요.", en: "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank." } },
+      { title: { ko: "상대 살펴보기", en: "Browse partners" }, body: { ko: "탐색 목록에서 실제 등록된 상대를 살펴보고 필요하면 '저장'을 누르세요.", en: "Browse listed partners and press Save on those you want to revisit." } },
+      { title: { ko: "미팅 준비", en: "Prepare a meeting" }, body: { ko: "'미팅 요청'은 내용을 마지막으로 확인한 뒤에만 보냅니다. 지금 보내지 않으려면 '나중에 하기'를 누르세요.", en: "A meeting request is sent only after your final review. Press Skip for now if you are not ready." } },
+      { title: { ko: "준비 확인", en: "Review setup" }, body: { ko: "공개 상태와 요청 여부를 확인하고 '내 워크스페이스 시작하기'를 누르세요. 중간에 나가려면 '저장 후 나가기'를 누릅니다.", en: "Check profile status and requests, then press Open my workspace. Use Save and exit if you need to leave sooner." } },
     ],
   },
   {

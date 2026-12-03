@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { AlertCircle, ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Dialog, SheetContent } from "@/components/ui/overlay";
+import { BrandPanel } from "@/features/brand/brand-panel";
+import type { SceneId } from "@/features/brand/scenes";
 
 export type Tx = ReturnType<typeof useTx>;
 
@@ -26,6 +28,22 @@ export interface StepApi {
   /** Partner chosen in the discovery step for the meeting step. */
   target?: string | null;
   setTarget?: (id: string | null) => void;
+  /** Called when a form submit finishes without moving to another step. */
+  afterSubmit?: () => Promise<void>;
+  /** Local, per-user draft for fields that cannot yet be saved to the server. */
+  draft?: { read: () => Record<string, unknown> | null; register: (get: () => Record<string, unknown>) => void };
+}
+
+/** Each editor restores its own controlled choices and registers a snapshot for Save and exit. */
+export function useStepDraft(api: StepApi, values: Record<string, unknown>, restore: (values: Record<string, unknown>) => void) {
+  const hydrated = React.useRef(false);
+  React.useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    const saved = api.draft?.read();
+    if (saved) queueMicrotask(() => restore(saved));
+  }, [api.draft, restore]);
+  React.useEffect(() => { api.draft?.register(() => values); }, [api.draft, values]);
 }
 
 /** Lets the setup forms double as edit pages (match conditions, distribution, sourcing). */
@@ -78,7 +96,7 @@ export function Actions({ api, primary, onSkip, disabled, form, onPrimary, first
 }
 
 /** Form submit that runs through the setup's single-flight saver. */
-export const submitWith = (api: StepApi, f: () => Promise<unknown>) => (e: React.FormEvent) => { e.preventDefault(); void (api.run ? api.run(f) : f()); };
+export const submitWith = (api: StepApi, f: () => Promise<unknown>) => (e: React.FormEvent) => { e.preventDefault(); const submit = async () => { await f(); await api.afterSubmit?.(); }; void (api.run ? api.run(submit) : submit()); };
 
 export function ErrorLine({ text }: { text: string }) { return text ? <p role="alert" className="mt-6 flex items-start gap-2 rounded-[12px] border border-danger/20 bg-danger-soft px-4 py-3.5 text-[15px] text-danger"><AlertCircle className="mt-0.5 size-[18px] shrink-0" aria-hidden />{text}</p> : null; }
 export const errText = (tx: Tx, e: unknown) => {
@@ -96,7 +114,7 @@ export const StepHead = React.createContext<React.ReactNode | null>(null);
  * height beside it, sticky under the header. On phones the preview folds into a black bar under the form.
  * On workspace edit pages: the form plus a black preview panel.
  */
-export function Split({ children, aside }: { children: React.ReactNode; aside: React.ReactNode; wideAside?: boolean }) {
+export function Split({ children, aside, scene }: { children: React.ReactNode; aside: React.ReactNode; wideAside?: boolean; scene: SceneId }) {
   const head = React.useContext(StepHead);
   const tx = useTx();
   const [open, setOpen] = React.useState(false);
@@ -111,17 +129,19 @@ export function Split({ children, aside }: { children: React.ReactNode; aside: R
   return (
     <div className="lg:grid lg:min-h-[calc(100dvh-var(--ob-top)-var(--ob-bar))] lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
       <div className="min-w-0 bg-card px-5 pb-12 pt-10 sm:px-8 lg:px-12 lg:pb-20 lg:pt-14 xl:px-16">
-        <div className="mx-auto max-w-[760px]">{head}<div className="mt-10 lg:mt-12">{children}</div></div>
-      </div>
-      <div className="on-dark relative bg-obsidian">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-14 w-full items-center justify-between px-5 text-[14px] font-medium sm:px-8 lg:hidden">
-          {open ? tx({ ko: "미리보기 접기", en: "Hide preview", ja: "プレビューを閉じる" }) : tx({ ko: "미리보기 보기", en: "Show preview", ja: "プレビューを見る" })}
-          <span aria-hidden className={cn("text-[18px] leading-none transition-transform duration-200", open && "rotate-45")}>+</span>
-        </button>
-        <div className={cn("px-5 pb-10 sm:px-8 lg:sticky lg:top-[var(--ob-top)] lg:block lg:max-h-[calc(100dvh-var(--ob-top)-var(--ob-bar))] lg:overflow-y-auto lg:px-10 lg:py-9 xl:px-14", !open && "max-lg:hidden")}>
-          {aside}
+        <div className="mx-auto max-w-[760px]">
+          {head}
+          <Dialog open={open} onOpenChange={setOpen}>
+            <Button type="button" variant="outline" size="sm" className="mt-6" onClick={() => setOpen(true)} data-testid="onboarding-preview-open">{tx({ ko: "입력 내용 미리보기", en: "Preview your details", ja: "入力内容をプレビュー" })}</Button>
+            <SheetContent title={tx({ ko: "입력 내용 미리보기", en: "Preview your details", ja: "入力内容をプレビュー" })}>
+              <div className="on-dark min-h-full bg-obsidian p-6">{aside}</div>
+            </SheetContent>
+          </Dialog>
+          <div className="mt-10 lg:mt-12">{children}</div>
         </div>
       </div>
+      <div className="min-h-[190px] lg:hidden"><BrandPanel scene={scene} compact noShot /></div>
+      <div className="hidden lg:block"><BrandPanel scene={scene} compact className="lg:sticky lg:top-[var(--ob-top)] lg:h-[calc(100dvh-var(--ob-top)-var(--ob-bar))]" /></div>
     </div>
   );
 }

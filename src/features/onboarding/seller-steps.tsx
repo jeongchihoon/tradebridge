@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, Boxes, Check, ChevronDown, Factory, Handshake, Package, ShoppingCart, Ship, Sparkles, Star, Store, Tag, Warehouse, Infinity as Any, Globe2, Building2 } from "lucide-react";
 import { useMutate, useOp, useSession } from "@/components/providers/app-providers";
@@ -12,13 +11,14 @@ import { CoverUploader, DocUploader, LogoUploader, ProductGallery } from "@/comp
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, countryName } from "@/config/catalog";
 import { companyToInput } from "@/features/companies/company-form";
 import { MeetingComposer } from "@/features/meetings/meeting-composer";
+import { BrandPanel } from "@/features/brand/brand-panel";
 import { BuyerExplorer } from "@/features/partners/buyer-explorer";
 import { BrandProfileCard, ProductTile } from "@/features/partners/profile-cards";
 import { cn, normalizeUrl } from "@/lib/utils";
 import { companyUpdateSchema, productInputSchema } from "@/lib/validation/schemas";
-import type { BuyerType, Channel, Company, Currency, CompanyBusinessType, FileRef, Product, ProductCategory, Visibility } from "@/types/domain";
+import type { BuyerType, Channel, Company, Currency, CompanyBusinessType, FileRef, Incoterm, Product, ProductCategory, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, Initial, VisibilityChoice } from "./kit";
-import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, type StepApi, type Tx } from "./step-kit";
+import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
 
@@ -57,6 +57,13 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
   const [exportTo, setExportTo] = React.useState<string[]>(company?.currentExportCountries ?? []);
   const [exp, setExp] = React.useState<"NO" | "YES" | null>(company ? (company.currentExportCountries.length || company.salesTrackRecord ? "YES" : "NO") : null);
   const [trackVis, setTrackVis] = React.useState<Visibility>(company?.visibility?.trackRecord ?? "MATCHED");
+  useStepDraft(api, { f: { ...f, contactName: undefined, email: undefined }, type, exportTo, exp, trackVis }, (d) => {
+    if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
+    if (Array.isArray(d.type)) setType(d.type as CompanyBusinessType[]);
+    if (Array.isArray(d.exportTo)) setExportTo(d.exportTo as string[]);
+    if (d.exp === "YES" || d.exp === "NO") setExp(d.exp);
+    if (typeof d.trackVis === "string") setTrackVis(d.trackVis as Visibility);
+  });
   const [errs, setErrs] = React.useState<Errs>({});
   const [error, setError] = React.useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: e.target.value }); if (errs[`ob-${k}`]) setErrs({ ...errs, [`ob-${k}`]: "" }); };
@@ -106,7 +113,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
 
   return (
     <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
-      <Split wideAside aside={
+      <Split scene="sellerCompany" wideAside aside={
         <Aside title={tx({ ko: "바이어에게 보이는 프로필", en: "What buyers will see", ja: "バイヤーに表示されるプロフィール" })}>
           <BrandProfileCard c={preview} className="shadow-[var(--shadow-lift)]" />
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀이 확인한 뒤 해외 바이어에게 공개됩니다.", en: "Updates as you type. Shown to overseas buyers after our team's review.", ja: "入力に合わせて更新されます。運営確認後にバイヤーへ公開されます。" })}</p>
@@ -238,14 +245,26 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   const [images, setImages] = React.useState<FileRef[]>(p0?.images ?? []);
   const [f, setF] = React.useState({
     name: p0?.name ?? "", nameEn: p0?.nameEn ?? "", volume: p0?.volume ?? "", description: p0?.description ?? "",
-    moq: p0?.moq?.toString() ?? "", price: p0?.unitPrice?.toString() ?? "", lead: p0?.leadTimeDays?.toString() ?? "30",
+    moq: p0?.moq?.toString() ?? "", price: p0?.unitPrice?.toString() ?? "", lead: p0?.leadTimeDays?.toString() ?? "",
   });
   const [category, setCategory] = React.useState<ProductCategory[]>(p0?.category ? [p0.category] : []);
   const [currency, setCurrency] = React.useState<Currency>(p0?.currency ?? "USD");
+  const [sample, setSample] = React.useState<"YES" | "NO" | null>(p0 ? (p0.sampleAvailable ? "YES" : "NO") : null);
+  const [incoterms, setIncoterms] = React.useState<Incoterm[]>(p0?.tradeTerms.incoterms ?? []);
   const [ingredients, setIngredients] = React.useState<string[]>(p0?.keyIngredients ?? []);
   const [features, setFeatures] = React.useState<string[]>(p0?.differentiators ?? []);
   const [certs, setCerts] = React.useState<string[]>(p0?.certifications ?? []);
   const [catalog, setCatalog] = React.useState<FileRef | null>(company.catalogFile ?? null);
+  useStepDraft(api, { f, category, currency, ingredients, features, certs, sample, incoterms }, (d) => {
+    if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
+    if (Array.isArray(d.category)) setCategory(d.category as ProductCategory[]);
+    if (typeof d.currency === "string") setCurrency(d.currency as Currency);
+    if (Array.isArray(d.ingredients)) setIngredients(d.ingredients as string[]);
+    if (Array.isArray(d.features)) setFeatures(d.features as string[]);
+    if (Array.isArray(d.certs)) setCerts(d.certs as string[]);
+    if (d.sample === "YES" || d.sample === "NO") setSample(d.sample);
+    if (Array.isArray(d.incoterms)) setIncoterms(d.incoterms as Incoterm[]);
+  });
   const [more, setMore] = React.useState(!!(ingredients.length || features.length || certs.length || catalog));
   const [view, setView] = React.useState<"catalog" | "card">("catalog");
   const [errs, setErrs] = React.useState<Errs>({});
@@ -263,6 +282,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     "ob-p-moq": tx({ ko: "최소 주문 수량을 1개 이상으로 입력해 주세요.", en: "Enter a minimum order of at least 1.", ja: "最小注文数量を1以上で入力してください。" }),
     "ob-p-price": tx({ ko: "단가는 0보다 커야 합니다. 협의하려면 비워 두세요.", en: "Price must be above 0 — leave it empty to show 'Price on request'.", ja: "単価は0より大きくしてください。" }),
     "ob-p-lead": tx({ ko: "생산 기간은 1~365일 사이로 입력해 주세요.", en: "Lead time must be 1–365 days.", ja: "リードタイムは1〜365日で入力してください。" }),
+    "ob-p-sample": tx({ ko: "샘플 제공 여부를 골라 주세요. 아직 모르시면 저장 후 나가서 나중에 입력할 수 있습니다.", en: "Choose whether you can provide samples. If unsure, save a draft and return later.", ja: "サンプル提供の可否を選んでください。未定なら下書きで保存できます。" }),
   };
 
   const submit = async () => {
@@ -276,12 +296,13 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     if (!(Number(f.moq) >= 1)) local["ob-p-moq"] = msg["ob-p-moq"];
     if (price != null && !(price > 0)) local["ob-p-price"] = msg["ob-p-price"];
     if (!(Number(f.lead) >= 1 && Number(f.lead) <= 365)) local["ob-p-lead"] = msg["ob-p-lead"];
+    if (!sample) local["ob-p-sample"] = msg["ob-p-sample"];
     if (Object.keys(local).length) { setErrs(local); focusFirst(local, ORDER); return; }
     try {
       const input = productInputSchema.parse({
         name: f.name.trim(), nameEn: f.nameEn.trim(), brand: company.brandName, category: category[0], description: f.description, keyIngredients: ingredients, differentiators: features, volume: f.volume,
-        unitPrice: price, priceNegotiable: price == null, currency, moq: Number(f.moq), leadTimeDays: Number(f.lead), sampleAvailable: p0?.sampleAvailable ?? true,
-        targetCountries: p0?.targetCountries ?? [], certifications: certs, documents: p0?.documents ?? [], tradeTerms: p0?.tradeTerms ?? { incoterms: ["FOB"] }, images, isPublic: p0?.isPublic ?? true,
+        unitPrice: price, priceNegotiable: price == null, currency, moq: Number(f.moq), leadTimeDays: Number(f.lead), sampleAvailable: sample === "YES",
+        targetCountries: p0?.targetCountries ?? [], certifications: certs, documents: p0?.documents ?? [], tradeTerms: { ...(p0?.tradeTerms ?? {}), incoterms }, images, isPublic: p0?.isPublic ?? true,
       });
       if (p0) await update.mutateAsync({ ...input, id: p0.id }); else await create.mutateAsync(input);
       if ((catalog?.url ?? null) !== (company.catalogFile?.url ?? null)) await updateCompany.mutateAsync({ ...companyToInput(company), id: company.id, catalogFile: catalog });
@@ -298,7 +319,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
 
   return (
     <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
-      <Split aside={
+      <Split scene="sellerProduct" aside={
         <Aside title={tx({ ko: "제품 미리보기", en: "Your product preview", ja: "製品プレビュー" })} action={<Segmented size="sm" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalogue", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} />}>
           {view === "catalog" ? <CatalogPreview p={draft} logo={company.logoUrl} lang={L} tx={tx} /> : <ProductTile p={draft} brandLogo={company.logoUrl} className="shadow-[var(--shadow-lift)]" />}
           {existing.length > 1 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개 · 나머지는 '제품 관리'에서 고칠 수 있습니다.`, en: `${existing.length} products listed · edit the rest under 'Products'.`, ja: `登録製品 ${existing.length}件` })}</p>}
@@ -350,7 +371,13 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
             <FieldShell label={tx({ ko: "생산·출고 기간", en: "Lead time", ja: "リードタイム" })} htmlFor="ob-p-lead" tag="required" error={errs["ob-p-lead"]}>
               <QuantityInput id="ob-p-lead" value={f.lead} onChange={setV("lead", "ob-p-lead")} min={1} max={365} step={1} unit={tx({ ko: "일", en: "days", ja: "日" })} invalid={!!errs["ob-p-lead"]} />
             </FieldShell>
+            <FieldShell label={tx({ ko: "샘플 제공", en: "Samples", ja: "サンプル提供" })} tag="required" error={errs["ob-p-sample"]}>
+              <Segmented testId="ob-p-sample" label={tx({ ko: "샘플 제공 여부", en: "Sample availability", ja: "サンプル提供の可否" })} value={sample} onChange={(v) => { setSample(v); clear("ob-p-sample"); }} options={[{ value: "YES", label: tx({ ko: "가능", en: "Available", ja: "可能" }) }, { value: "NO", label: tx({ ko: "불가", en: "Unavailable", ja: "不可" }) }]} />
+            </FieldShell>
           </div>
+          <FieldShell label={tx({ ko: "거래 조건", en: "Trade terms", ja: "取引条件" })} tag="optional" hint={tx({ ko: "아직 정하지 않았다면 비워 두세요. 거래 조건은 상대와 협의할 수 있습니다.", en: "Leave blank if undecided. You can agree on terms with your partner later.", ja: "未定なら空欄のままにしてください。後から相談できます。" })}>
+            <ChipMulti<Incoterm> label={tx({ ko: "거래 조건", en: "Trade terms", ja: "取引条件" })} value={incoterms} onChange={setIncoterms} options={(["EXW", "FOB", "CIF", "DDP", "DAP", "CFR"] as Incoterm[]).map((v) => ({ value: v, label: v }))} />
+          </FieldShell>
         </Block>
 
         <section className="border-t border-border/80 py-10">
@@ -414,10 +441,7 @@ function CatalogPreview({ p, logo, lang: L, tx }: { p: Draft; logo?: string | nu
       <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-absolute lg:aspect-auto lg:h-[min(46vh,520px)]">
         {img
           ? <RawImg key={img.slice(-40)} src={img} alt="" className="img-fade absolute inset-0 size-full object-cover" />
-          : <>
-            <RawImg src="/images/obsidian/vessel.svg" alt={tx({ ko: "예시 이미지: 유광 블랙 세럼 병", en: "Sample image: glossy black serum bottle", ja: "サンプル画像：光沢のある黒いボトル" })} className="absolute inset-0 size-full object-cover" />
-            <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[12px] font-medium text-white backdrop-blur-sm">{tx({ ko: "예시 이미지 · 사진을 올리면 바뀝니다", en: "Sample image · replaced by your photo", ja: "サンプル画像 · 写真で置き換わります" })}</span>
-          </>}
+          : <div className="flex size-full items-center justify-center border border-dashed border-white/25 px-8 text-center text-[15px] text-muted-foreground">{tx({ ko: "제품 사진을 올리면 여기에 표시됩니다.", en: "Your product photo will appear here.", ja: "製品写真をアップロードするとここに表示されます。" })}</div>}
       </div>
       <div className="pt-7">
         <div className="flex items-center gap-2.5">
@@ -472,6 +496,16 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
   const [capacity, setCapacity] = React.useState(company.monthlyCapacityUnits?.toString() ?? "");
   const [moqFlex, setMoqFlex] = React.useState<"YES" | "NO" | null>(company.moqNegotiable == null ? null : company.moqNegotiable ? "YES" : "NO");
   const [sample, setSample] = React.useState<"YES" | "NO" | null>(company.sampleAvailable == null ? null : company.sampleAvailable ? "YES" : "NO");
+  useStepDraft(api, { countries, types, channels, categories, certs, capacity, moqFlex, sample }, (d) => {
+    if (Array.isArray(d.countries)) setCountries(d.countries as string[]);
+    if (Array.isArray(d.types)) setTypes(d.types as BuyerType[]);
+    if (Array.isArray(d.channels)) setChannels(d.channels as Channel[]);
+    if (Array.isArray(d.categories)) setCategories(d.categories as ProductCategory[]);
+    if (Array.isArray(d.certs)) setCerts(d.certs as string[]);
+    if (typeof d.capacity === "string") setCapacity(d.capacity);
+    if (d.moqFlex === "YES" || d.moqFlex === "NO") setMoqFlex(d.moqFlex);
+    if (d.sample === "YES" || d.sample === "NO") setSample(d.sample);
+  });
   const [error, setError] = React.useState("");
   const [countryErr, setCountryErr] = React.useState("");
   const submit = async () => {
@@ -498,8 +532,8 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
   const newOnes = suggested.filter((c) => !countries.includes(c));
 
   return (
-    <div>
-      <Split aside={
+    <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
+      <Split scene="sellerMarket" aside={
         <Aside title={tx({ ko: "매칭 프로필", en: "Your matching profile", ja: "マッチングプロフィール" })}>
           <div data-testid="strategy-summary">
             <p className="text-[13px] text-muted-foreground">{tx({ ko: "희망 시장", en: "Target markets", ja: "希望市場" })} · <span className="text-foreground">{tx({ ko: "꼭 맞아야 하는 조건", en: "must match", ja: "必須" })}</span></p>
@@ -559,8 +593,8 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
         </Block>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} primary={tx({ ko: "저장하고 바이어 찾기", en: "Save and find buyers", ja: "保存してバイヤーを探す" })} onPrimary={submit} hint={countries.length === 0 ? tx({ ko: "진출 국가를 하나 이상 골라 주세요.", en: "Choose at least one country.", ja: "国を1つ以上選んでください。" }) : undefined} />
-    </div>
+      <Actions api={api} form primary={tx({ ko: "저장하고 바이어 찾기", en: "Save and find buyers", ja: "保存してバイヤーを探す" })} hint={countries.length === 0 ? tx({ ko: "진출 국가를 하나 이상 골라 주세요.", en: "Choose at least one country.", ja: "国を1つ以上選んでください。" }) : undefined} />
+    </form>
   );
 }
 
@@ -595,6 +629,7 @@ export function SellerMeeting({ api, company }: { api: StepApi; company: Company
   );
   return (
     <div>
+      <div className="mb-8 h-[360px] overflow-hidden rounded-[16px] sm:h-[420px]"><BrandPanel scene="meeting" compact /></div>
       <MeetingComposer key={target} side="EXPORTER" companyId={company.id} buyerId={target}
         candidates={ids.slice(0, 12).map((id) => ({ id, name: byId.get(id)!.companyName }))}
         onChangeTarget={(id) => api.setTarget?.(id)} onSent={() => void api.next()} />
@@ -619,14 +654,15 @@ export function SellerDone({ api, company }: { api: StepApi; company: Company })
     { key: "saved", ok: savedN > 0, title: tx({ ko: "저장한 바이어", en: "Saved buyers", ja: "保存したバイヤー" }), body: savedN ? tx({ ko: `${savedN}곳`, en: `${savedN} saved`, ja: `${savedN}社` }) : tx({ ko: "아직 없음", en: "None yet", ja: "まだありません" }), href: "/app/saved" },
     { key: "meeting", ok: mine.length > 0, title: tx({ ko: "미팅 요청", en: "Meeting requests", ja: "商談リクエスト" }), body: mine.length ? tx({ ko: `${mine.length}건 · 상대의 답을 기다리는 중`, en: `${mine.length} · waiting for a reply`, ja: `${mine.length}件 · 返答待ち` }) : tx({ ko: "보내지 않음 · 언제든 요청할 수 있습니다", en: "Not sent · request any time", ja: "未送信" }), href: "/app/buyers" },
   ];
-  return <DoneView api={api} items={items} name={company.brandName} logo={company.logoUrl} photo="/images/photos/office-lobby.jpg" loading={products.isLoading || saved.isLoading || meetings.isLoading} />;
+  return <DoneView api={api} items={items} name={company.brandName} logo={company.logoUrl} scene="sellerDone" loading={products.isLoading || saved.isLoading || meetings.isLoading} />;
 }
 
 /** Shared last step: what is really set up, with a way back to each part. */
-export function DoneView({ api, items, name, logo, loading }: { api: StepApi; items: { key: string; ok: boolean; title: string; body: string; href: string }[]; name: string; logo?: string | null; photo?: string; loading?: boolean }) {
+export function DoneView({ api, items, name, logo, scene, loading }: { api: StepApi; items: { key: string; ok: boolean; title: string; body: string; href: string }[]; name: string; logo?: string | null; scene: "sellerDone" | "buyerDone"; loading?: boolean }) {
   const { tx } = api;
   const { actor } = useSession();
   const done = items.filter((it) => it.ok).length;
+  const nextItem = items.find((it) => !it.ok);
   return (
     <div className="grid overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-soft)] lg:grid-cols-[minmax(0,1fr)_440px]">
       <div className="p-6 sm:p-10">
@@ -637,6 +673,7 @@ export function DoneView({ api, items, name, logo, loading }: { api: StepApi; it
             <p className="text-[20px] font-semibold">{name}</p>
           </div>
         </div>
+        {!loading && <p className="mt-8 rounded-[12px] border bg-porcelain px-5 py-4 text-[15px] font-medium">{nextItem ? tx({ ko: `다음에 할 일: ${nextItem.title}`, en: `Suggested next: ${nextItem.title}`, ja: `次に行うこと：${nextItem.title}` }) : tx({ ko: "다음에 할 일: 워크스페이스에서 파트너 살펴보기", en: "Suggested next: explore partners in your workspace", ja: "次に行うこと：ワークスペースでパートナーを探す" })}</p>}
         {loading ? <div className="mt-8"><LoadingRows rows={5} /></div> : (
           <ul className="mt-8 divide-y overflow-hidden rounded-[14px] border bg-card" data-testid="onboarding-summary">
             {items.map((it, i) => (
@@ -651,15 +688,7 @@ export function DoneView({ api, items, name, logo, loading }: { api: StepApi; it
         <p className="mt-5 text-[14px] text-muted-foreground">{tx({ ko: "입력한 정보는 모두 계정에 저장되었고 언제든 고칠 수 있습니다.", en: "Everything is saved to your account and can be changed any time.", ja: "入力内容はすべて保存され、いつでも変更できます。" })}</p>
         <Actions api={api} primary={tx({ ko: "내 워크스페이스 시작하기", en: "Open my workspace", ja: "ワークスペースを開く" })} primaryTestId="onboarding-finish" />
       </div>
-      {/* Brand art: the two halves of the bridge meeting — the moment of connection. Decorative only. */}
-      <div className="on-dark relative hidden flex-col justify-between overflow-hidden bg-absolute p-10 lg:flex">
-        <Image src="/images/obsidian/bridge.svg" alt="" fill sizes="440px" className="object-cover opacity-90" aria-hidden />
-        <p className="relative text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">TradeBridge</p>
-        <div className="relative">
-          <p className="text-[44px] font-semibold leading-none tabular-nums tracking-[-0.03em]">{loading ? "–" : done}<span className="text-muted-foreground">/{items.length}</span></p>
-          <p className="mt-3 max-w-[280px] text-[15px] text-muted-foreground">{tx({ ko: "준비된 항목입니다. 나머지는 워크스페이스에서 언제든 이어서 할 수 있습니다.", en: "Steps ready. Finish the rest in your workspace whenever you like.", ja: "準備できた項目です。残りはワークスペースでいつでも続けられます。" })}</p>
-        </div>
-      </div>
+      <div className="hidden lg:block"><BrandPanel scene={scene} compact><p className="text-[15px] text-muted-foreground">{tx({ ko: `준비된 항목 ${loading ? "–" : done}/${items.length}`, en: `${loading ? "–" : done}/${items.length} items ready`, ja: `準備済み ${loading ? "–" : done}/${items.length}` })}</p></BrandPanel></div>
     </div>
   );
 }

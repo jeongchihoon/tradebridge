@@ -9,6 +9,7 @@ import { LogoUploader } from "@/components/ui/media";
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, countryName } from "@/config/catalog";
 import { buyerToInput } from "@/features/buyers/buyer-profile";
 import { MeetingComposer } from "@/features/meetings/meeting-composer";
+import { BrandPanel } from "@/features/brand/brand-panel";
 import { BrandExplorer } from "@/features/partners/brand-explorer";
 import { BuyerProfileCard } from "@/features/partners/profile-cards";
 import { normalizeUrl } from "@/lib/utils";
@@ -16,7 +17,7 @@ import { buyerUpdateSchema } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, Currency, ProductCategory, PurchaseTiming, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, REGIONS, VisibilityChoice } from "./kit";
 import { DoneView } from "./seller-steps";
-import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, type StepApi, type Tx } from "./step-kit";
+import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
 const TYPE_ICONS: Record<BuyerType, React.ComponentType<{ className?: string }>> = { IMPORTER: Ship, DISTRIBUTOR: Warehouse, WHOLESALER: Boxes, RETAILER: Store, ECOMMERCE: ShoppingCart, AGENT: Handshake };
@@ -41,6 +42,11 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
   const [country, setCountry] = React.useState<string[]>(buyer?.country ? [buyer.country] : []);
   const [type, setType] = React.useState<BuyerType[]>(buyer?.buyerType ? [buyer.buyerType] : []);
   const [logo, setLogo] = React.useState<string | null>(buyer?.logoUrl ?? null);
+  useStepDraft(api, { f: { ...f, contactName: undefined, email: undefined }, country, type }, (d) => {
+    if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
+    if (Array.isArray(d.country)) setCountry(d.country as string[]);
+    if (Array.isArray(d.type)) setType(d.type as BuyerType[]);
+  });
   const [errs, setErrs] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState("");
   const setV = (k: keyof typeof f, id?: string) => (v: string) => { setF((x) => ({ ...x, [k]: v })); if (id && errs[id]) setErrs({ ...errs, [id]: "" }); };
@@ -76,7 +82,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
   const preview = React.useMemo(() => ({ companyName: f.name || tx({ ko: "회사명", en: "Company name", ja: "会社名" }), country: country[0] ?? "", logoUrl: logo, buyerType: type[0], website: normalizeUrl(f.website) ?? undefined, description: f.description, channels: buyer?.channels ?? [], distributionCountries: buyer?.distributionCountries ?? [], keyAccounts: buyer?.keyAccounts ?? [], brandsCarried: buyer?.brandsCarried ?? [], preferredCategories: buyer?.preferredCategories ?? [] }), [f, country, logo, type, buyer, tx]);
   return (
     <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
-      <Split wideAside aside={
+      <Split scene="buyerCompany" wideAside aside={
         <Aside title={tx({ ko: "브랜드에게 보이는 회사 프로필", en: "What brands will see", ja: "ブランドに表示される内容" })}>
           <BuyerProfileCard b={preview} className="shadow-[var(--shadow-lift)]" />
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀 확인 뒤 브랜드에게 공개됩니다.", en: "Updates as you type. Shown to brands after our team's review.", ja: "入力に合わせて更新されます。運営確認後にブランドへ公開されます。" })}</p>
@@ -155,13 +161,23 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
   const [direct, setDirect] = React.useState<"YES" | "NO" | null>(buyer.purchasesDirectly == null ? null : buyer.purchasesDirectly ? "YES" : "NO");
   const [track, setTrack] = React.useState(buyer.importTrackRecord ?? "");
   const [trackVis, setTrackVis] = React.useState<Visibility>(buyer.visibility?.trackRecord ?? "MATCHED");
+  useStepDraft(api, { countries, channels, accounts, brands, stores, direct, track, trackVis }, (d) => {
+    if (Array.isArray(d.countries)) setCountries(d.countries as string[]);
+    if (Array.isArray(d.channels)) setChannels(d.channels as Channel[]);
+    if (Array.isArray(d.accounts)) setAccounts(d.accounts as string[]);
+    if (Array.isArray(d.brands)) setBrands(d.brands as string[]);
+    if (typeof d.stores === "string") setStores(d.stores);
+    if (d.direct === "YES" || d.direct === "NO") setDirect(d.direct);
+    if (typeof d.track === "string") setTrack(d.track);
+    if (typeof d.trackVis === "string") setTrackVis(d.trackVis as Visibility);
+  });
   const { error, saveAndNext } = useBuyerSave(api, buyer);
   const submit = () => saveAndNext({ distributionCountries: countries, channels, keyAccounts: accounts.map((a) => a.trim()).filter(Boolean), brandsCarried: brands, storeCount: num(stores), purchasesDirectly: direct == null ? null : direct === "YES", importTrackRecord: track, visibility: { ...(buyer.visibility ?? { pricing: "PUBLIC", evidence: "PRIVATE" }), trackRecord: trackVis } });
   const chOpts = (Object.keys(CHANNEL_LABELS) as Channel[]).map((v) => ({ value: v, title: tx(CHANNEL_LABELS[v]), icon: CHANNEL_ICONS[v] }));
   const preview = React.useMemo(() => ({ ...buyer, channels, distributionCountries: countries, keyAccounts: accounts.map((a) => a.trim()).filter(Boolean), brandsCarried: brands, storeCount: num(stores) }), [buyer, channels, countries, accounts, brands, stores]);
   return (
-    <div>
-      <Split wideAside aside={
+    <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
+      <Split scene="buyerDistribution" wideAside aside={
         <Aside title={tx({ ko: "브랜드에게 보이는 회사 프로필", en: "What brands will see", ja: "ブランドに表示される内容" })}>
           <BuyerProfileCard b={preview} className="shadow-[var(--shadow-lift)]" />
         </Aside>
@@ -196,8 +212,8 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
         </Block>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} primary={tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })} disabled={countries.length === 0 || channels.length === 0} onPrimary={submit} hint={channels.length === 0 ? tx({ ko: "판매 채널을 하나 이상 골라 주세요.", en: "Choose at least one channel.", ja: "チャネルを1つ以上選んでください。" }) : countries.length === 0 ? tx({ ko: "판매 국가를 하나 이상 골라 주세요.", en: "Choose at least one country.", ja: "国を1つ以上選んでください。" }) : undefined} />
-    </div>
+      <Actions api={api} form primary={tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })} disabled={countries.length === 0 || channels.length === 0} hint={channels.length === 0 ? tx({ ko: "판매 채널을 하나 이상 골라 주세요.", en: "Choose at least one channel.", ja: "チャネルを1つ以上選んでください。" }) : countries.length === 0 ? tx({ ko: "판매 국가를 하나 이상 골라 주세요.", en: "Choose at least one country.", ja: "国を1つ以上選んでください。" }) : undefined} />
+    </form>
   );
 }
 
@@ -216,6 +232,16 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const [certs, setCerts] = React.useState<string[]>(buyer.requiredCertifications);
   const [timing, setTiming] = React.useState<PurchaseTiming[]>(buyer.purchaseTiming ? [buyer.purchaseTiming] : []);
   const [purpose, setPurpose] = React.useState(buyer.sourcingPurpose);
+  useStepDraft(api, { categories, attrs, price, currency, moqMax, certs, timing, purpose }, (d) => {
+    if (Array.isArray(d.categories)) setCategories(d.categories as ProductCategory[]);
+    if (Array.isArray(d.attrs)) setAttrs(d.attrs as string[]);
+    if (d.price && typeof d.price === "object") setPrice((old) => ({ ...old, ...(d.price as Partial<typeof price>) }));
+    if (typeof d.currency === "string") setCurrency(d.currency as Currency);
+    if (typeof d.moqMax === "string") setMoqMax(d.moqMax);
+    if (Array.isArray(d.certs)) setCerts(d.certs as string[]);
+    if (Array.isArray(d.timing)) setTiming(d.timing as PurchaseTiming[]);
+    if (typeof d.purpose === "string") setPurpose(d.purpose);
+  });
   const [priceErr, setPriceErr] = React.useState("");
   const { error, saveAndNext } = useBuyerSave(api, buyer);
   const submit = async () => {
@@ -229,8 +255,8 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const range = price.min || price.max ? `${currency} ${price.min || "0"} – ${price.max || "…"}` : "";
   const timingOpts = (Object.keys(PURCHASE_TIMING_LABELS) as PurchaseTiming[]).map((v) => ({ value: v, title: tx(PURCHASE_TIMING_LABELS[v]), icon: TIMING_ICONS[v] }));
   return (
-    <div>
-      <Split aside={
+    <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
+      <Split scene="buyerSourcing" aside={
         <Aside title={tx({ ko: "소싱 조건 요약", en: "Your sourcing brief", ja: "仕入れ条件のまとめ" })}>
           <div className="overflow-hidden rounded-[16px] border bg-card shadow-[var(--shadow-soft)]">
             <div className="border-b bg-porcelain/60 px-5 py-4">
@@ -285,8 +311,8 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
         </Block>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} primary={tx({ ko: "저장하고 브랜드 보기", en: "Save and discover brands", ja: "保存してブランドを見る" })} disabled={categories.length === 0} onPrimary={submit} hint={categories.length === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
-    </div>
+      <Actions api={api} form primary={tx({ ko: "저장하고 브랜드 보기", en: "Save and discover brands", ja: "保存してブランドを見る" })} disabled={categories.length === 0} hint={categories.length === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
+    </form>
   );
 }
 
@@ -321,6 +347,7 @@ export function BuyerMeetingStep({ api, buyer }: { api: StepApi; buyer: Buyer })
   );
   return (
     <div>
+      <div className="mb-8 h-[360px] overflow-hidden rounded-[16px] sm:h-[420px]"><BrandPanel scene="meeting" compact /></div>
       <MeetingComposer key={target} side="BUYER" companyId={target} buyerId={buyer.id}
         candidates={ids.slice(0, 12).map((id) => ({ id, name: byId.get(id)!.brandName }))}
         onChangeTarget={(id) => api.setTarget?.(id)} onSent={() => void api.next()} />
@@ -343,5 +370,5 @@ export function BuyerDone({ api, buyer }: { api: StepApi; buyer: Buyer }) {
     { key: "saved", ok: savedN > 0, title: tx({ ko: "저장한 브랜드", en: "Saved brands", ja: "保存したブランド" }), body: savedN ? tx({ ko: `${savedN}곳`, en: `${savedN} saved`, ja: `${savedN}社` }) : tx({ ko: "아직 없음", en: "None yet", ja: "まだありません" }), href: "/app/saved" },
     { key: "meeting", ok: mine.length > 0, title: tx({ ko: "미팅 요청", en: "Meeting requests", ja: "商談リクエスト" }), body: mine.length ? tx({ ko: `${mine.length}건 · 답을 기다리는 중`, en: `${mine.length} · waiting for a reply`, ja: `${mine.length}件 · 返答待ち` }) : tx({ ko: "보내지 않음 · 언제든 요청할 수 있습니다", en: "Not sent · request any time", ja: "未送信" }), href: "/app/discover" },
   ];
-  return <DoneView api={api} items={items} name={buyer.companyName} logo={buyer.logoUrl} photo="/images/photos/retail-shelves.jpg" loading={saved.isLoading || meetings.isLoading} />;
+  return <DoneView api={api} items={items} name={buyer.companyName} logo={buyer.logoUrl} scene="buyerDone" loading={saved.isLoading || meetings.isLoading} />;
 }

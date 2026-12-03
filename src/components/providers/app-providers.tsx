@@ -26,7 +26,16 @@ interface SessionValue {
   resetDemo?: () => void;
   loginLive?: (email: string, password: string) => Promise<void>;
   loginLocalTest?: (account: "1234" | "5678", password: string) => Promise<void>;
-  signupLive?: (email: string, password: string, fullName: string, role: "EXPORTER" | "BUYER") => Promise<void>;
+  /** Resolves `needsConfirmation: true` when the project requires email confirmation (no session yet). */
+  signupLive?: (email: string, password: string, fullName: string, role: "EXPORTER" | "BUYER", opts?: { marketing?: boolean }) => Promise<{ needsConfirmation: boolean }>;
+  /** LIVE: sends the sign-up confirmation email again. */
+  resendSignup?: (email: string) => Promise<void>;
+  /** LIVE: emails a password reset link (always resolves the same way whether or not the account exists). */
+  requestPasswordReset?: (email: string) => Promise<void>;
+  /** LIVE: sets a new password for the signed-in user (after a reset link). */
+  updatePassword?: (password: string) => Promise<void>;
+  /** LIVE: whether a Supabase session exists (signed in, even if the profile can't be read). */
+  hasAuthSession?: () => Promise<boolean>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -127,15 +136,35 @@ function LiveSession({ config, children }: { config: PublicConfig; children: Rea
       await refresh();
     },
     loginLive: async (email, password) => {
+      // The Supabase error object (code / status) is passed on as-is; the view turns it into plain words.
       const { error } = await need().auth.signInWithPassword({ email, password });
-      if (error) throw new AppError("UNAUTHENTICATED", error.message);
-      await refresh();
+      if (error) throw error;
+      // Signed in, but the profile could not be read: a different problem from a wrong password.
+      try { const me = await client.call("me", {}); setActor(me.actor); setReady(true); }
+      catch { throw Object.assign(new Error("profile unavailable"), { code: "profile_unavailable" }); }
     },
-    signupLive: async (email, password, fullName, role) => {
+    signupLive: async (email, password, fullName, role, opts) => {
       // role is stored in user metadata; the DB trigger only accepts EXPORTER/BUYER (never ADMIN).
-      const { error } = await need().auth.signUp({ email, password, options: { data: { full_name: fullName, role }, emailRedirectTo: `${window.location.origin}/login` } });
-      if (error) throw new AppError("VALIDATION", error.message);
+      // The confirmation link comes back to /login, which hands the one-time code to /auth/callback (server-side exchange).
+      const { data, error } = await need().auth.signUp({ email, password, options: { data: { full_name: fullName, role, marketing_opt_in: !!opts?.marketing }, emailRedirectTo: `${window.location.origin}/login` } });
+      if (error) throw error;
+      return { needsConfirmation: !data.session };
     },
+    resendSignup: async (email) => {
+      const { error } = await need().auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/login` } });
+      if (error) throw error;
+    },
+    requestPasswordReset: async (email) => {
+      // Marks this browser so the link (which returns to /login with a code) opens the new-password screen.
+      document.cookie = "tb_pw_reset=1; path=/; max-age=3600; samesite=lax";
+      const { error } = await need().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` });
+      if (error) throw error;
+    },
+    updatePassword: async (password) => {
+      const { error } = await need().auth.updateUser({ password });
+      if (error) throw error;
+    },
+    hasAuthSession: async () => !!(await need().auth.getSession()).data.session,
     logout: async () => {
       // Test accounts only: close the open test meeting so the next login starts clean (see endTestMeeting).
       if (isTestPairActor(actor)) await client.call("testing.endMeeting", {}).catch(() => undefined);

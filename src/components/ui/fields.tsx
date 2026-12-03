@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * IRIS & PEARL input set (user directive 2026-12-03).
+ * Input set (IRIS & PEARL 2026-12-03, kept through OBSIDIAN / Semi-gloss Graphite).
  * Every field: 52px controls, 16px input text, a real label above (never the placeholder),
  * a Required / Optional / Add later tag, and the states default · hover · focus · filled · error · disabled.
  * Motion is limited to opacity/transform and follows prefers-reduced-motion.
@@ -9,7 +9,7 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Popover as P } from "radix-ui";
-import { AlertCircle, Check, ChevronDown, Globe, Minus, Plus, Search, X } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Eye, EyeOff, Globe, Minus, Plus, Search, X } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +73,25 @@ export function TextField({ className, invalid, value, ...props }: InputProps) {
     <div className="relative">
       <input value={value} aria-invalid={invalid || undefined} className={cn(controlClass({ filled, invalid }), "h-[52px] px-4", filled && !invalid && "pr-10", className)} {...props} />
       {filled && !invalid && <Check className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-silver" aria-hidden />}
+    </div>
+  );
+}
+
+/**
+ * Password with a show/hide button. Works with password managers (pass autoComplete), paste is never blocked,
+ * and the toggle is a real button with a state the screen reader announces.
+ */
+export function PasswordField({ className, invalid, ...props }: Omit<InputProps, "type">) {
+  const tx = useTx();
+  const [shown, setShown] = React.useState(false);
+  return (
+    <div className="relative">
+      <input type={shown ? "text" : "password"} aria-invalid={invalid || undefined} spellCheck={false} autoCapitalize="none" className={cn(controlClass({ invalid }), "h-[52px] pl-4 pr-14", className)} {...props} />
+      <button type="button" onClick={() => setShown((v) => !v)} aria-pressed={shown} aria-controls={props.id}
+        aria-label={shown ? tx({ ko: "비밀번호 숨기기", en: "Hide password", ja: "パスワードを隠す" }) : tx({ ko: "비밀번호 표시", en: "Show password", ja: "パスワードを表示" })}
+        className="absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {shown ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
+      </button>
     </div>
   );
 }
@@ -287,11 +306,12 @@ export function Combobox<T extends string>({ id, groups, value, onChange, multip
   };
   React.useEffect(() => { document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active, listId]);
   const filled = value.length > 0;
+  const triggerText = filled ? (multiple ? tx({ ko: `${value.length}개 선택됨`, en: `${value.length} selected`, ja: `${value.length}件選択` }) : (() => { const it = all.find((x) => x.value === value[0]); return it ? `${it.group} › ${it.label}` : value[0]; })()) : placeholder;
   return (
     <div data-testid={testId}>
       <P.Root open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setQ(""); setActive(0); } }}>
         <P.Trigger asChild>
-          <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label} aria-describedby={invalid && id ? `${id}-error` : undefined}
+          <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${triggerText}`} aria-describedby={invalid && id ? `${id}-error` : undefined}
             className={cn(controlClass({ filled, invalid }), "flex min-h-[52px] items-center gap-2 px-4 py-2 text-left", open && "border-primary shadow-[var(--focus-ring)]")}>
             <span className={cn("min-w-0 flex-1 truncate", !filled && "text-subtle-foreground")}>
               {filled ? (multiple ? tx({ ko: `${value.length}개 선택됨`, en: `${value.length} selected`, ja: `${value.length}件選択` }) : (() => { const it = all.find((x) => x.value === value[0]); return it ? <><span className="text-muted-foreground">{it.group} › </span>{it.label}</> : value[0]; })()) : placeholder}

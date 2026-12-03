@@ -43,12 +43,15 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
   const [done, setDone] = React.useState<string[]>(saved?.doneSteps ?? []);
   const [busy, setBusy] = React.useState(false);
   const busyRef = React.useRef(false);
-  const [saveState, setSaveState] = React.useState<"idle" | "saving" | "saved" | "error">(saved ? "saved" : "idle");
+  const [saveState, setSaveState] = React.useState<"idle" | "saving" | "saved" | "draft" | "error">(saved ? "saved" : "idle");
   const [target, setTarget] = React.useState<string | null>(null);
   const [slot, setSlot] = React.useState<HTMLDivElement | null>(null);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const started = React.useRef(false);
+  const exitAfterSave = React.useRef(false);
+  const draftSnapshot = React.useRef<(() => Record<string, unknown>) | null>(null);
   const keys = STEP_KEYS[role];
+  const draftKey = `tb_onboarding_draft:${actor?.userId}:${step}`;
   const titles = role === "EXPORTER" ? sellerTitles(tx) : buyerTitles(tx);
 
   // A progress row from the first screen on keeps the setup open while the profile is being created.
@@ -58,13 +61,43 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
     save.mutate({ step: 0 });
   }, [saved, save]);
   React.useEffect(() => { track("onboarding_step_viewed", { role, step: keys[step] }); }, [role, step, keys]);
+  React.useEffect(() => {
+    const raw = localStorage.getItem(draftKey);
+    if (!raw) return;
+    requestAnimationFrame(() => setSaveState("draft"));
+    const restore = () => {
+      const form = document.getElementById(`ob-form-${step}`);
+      if (!form) return false;
+      try {
+        const parsed = JSON.parse(raw) as { fields?: Record<string, string> } & Record<string, string>;
+        const fields = parsed.fields ?? parsed;
+        for (const [id, value] of Object.entries(fields)) {
+          const el = document.getElementById(id);
+          if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) continue;
+          if (el.value === value) continue;
+          const proto = el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+          Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, value);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      } catch { localStorage.removeItem(draftKey); }
+      return true;
+    };
+    if (restore()) return;
+    const observer = new MutationObserver(() => { if (restore()) observer.disconnect(); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [draftKey, step]);
 
-  const go = (n: number) => { setDir(n >= step ? 1 : -1); setStep(n); };
+  const go = (n: number) => { draftSnapshot.current = null; setDir(n >= step ? 1 : -1); setStep(n); };
   // After the old step has faded out: jump to the top and move focus to the new title (screen readers announce it).
   const onSwapped = () => { window.scrollTo({ top: 0 }); requestAnimationFrame(() => heading.current?.focus({ preventScroll: true })); };
   const failNotice = () => toast.error(tx({ ko: "저장하지 못해 다음 단계로 넘어가지 않았습니다. 연결을 확인하고 다시 시도해 주세요.", en: "Couldn't save, so we stayed on this step. Check your connection and try again.", ja: "保存できなかったため、このステップに留まりました。もう一度お試しください。" }));
   const api: StepApi = {
     tx, busy, target, setTarget, formId: `ob-form-${step}`,
+    draft: {
+      read: () => { try { const raw = localStorage.getItem(draftKey); return raw ? (JSON.parse(raw) as { state?: Record<string, unknown> }).state ?? null : null; } catch { return null; } },
+      register: (get) => { draftSnapshot.current = get; },
+    },
     run: async (f) => {
       if (busyRef.current) return; // ignore repeat clicks while saving
       busyRef.current = true; setBusy(true);
@@ -78,23 +111,48 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
       // Moving on only after progress is stored: a failed save keeps the user on this step.
       const ok = await (async () => {
         if (step === 0) await refresh(); // the company / buyer profile now exists
-        await save.mutateAsync({ step: last ? step : step + 1, done: [key], completed: last || undefined });
+        await save.mutateAsync({ step: exitAfterSave.current ? step : last ? step : step + 1, done: [key], completed: !exitAfterSave.current && last || undefined });
       })().then(() => true, () => false);
-      if (!ok) { setSaveState("error"); failNotice(); return false; }
+      if (!ok) { exitAfterSave.current = false; setSaveState("error"); failNotice(); return false; }
       setSaveState("saved");
+      localStorage.removeItem(draftKey);
+      if (exitAfterSave.current) { exitAfterSave.current = false; await logout(); router.replace("/"); return true; }
       setDone((d) => [...d.filter((x) => x.replace(/:skipped$/, "") !== keys[step]), key]);
       track(skipped ? "onboarding_skipped_step" : "onboarding_step_completed", { role, step: keys[step] });
       if (last) { track("onboarding_completed", { role }); router.replace(to ?? "/app/dashboard"); }
       else go(step + 1);
       return true;
     },
+    afterSubmit: async () => {
+      if (!exitAfterSave.current) return;
+      exitAfterSave.current = false;
+      const ok = await save.mutateAsync({ step }).then(() => true, () => false);
+      if (!ok) { setSaveState("error"); failNotice(); return; }
+      await logout(); router.replace("/");
+    },
   };
-  const saveAndExit = () => api.run!(async () => {
+  const saveAndExit = () => {
+    if (busyRef.current) return;
     setSaveState("saving");
-    const ok = await save.mutateAsync({ step }).then(() => true, () => false);
-    if (!ok) { setSaveState("error"); failNotice(); return; }
-    await logout(); router.replace("/");
-  });
+    const form = document.getElementById(api.formId!);
+    if (form instanceof HTMLFormElement) {
+      const fields: Record<string, string> = {};
+      for (const el of Array.from(form.elements)) {
+        if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !el.id) continue;
+        if (el.type === "password" || el.type === "email" || /contact|email|phone/i.test(el.id)) continue;
+        fields[el.id] = el.value;
+      }
+      localStorage.setItem(draftKey, JSON.stringify({ fields, state: draftSnapshot.current?.() ?? {} }));
+      exitAfterSave.current = true;
+      form.requestSubmit();
+      return;
+    }
+    void api.run!(async () => {
+      const ok = await save.mutateAsync({ step }).then(() => true, () => false);
+      if (!ok) { setSaveState("error"); failNotice(); return; }
+      await logout(); router.replace("/");
+    });
+  };
   const isDone = (k: string) => done.includes(k) || done.includes(`${k}:skipped`);
   // Steps 1-3 are editors: white work area + black live preview. 4-6 use the full width.
   const split = step <= 2;
@@ -104,6 +162,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
     idle: { icon: CloudCheck, cls: "text-muted-foreground", t: tx({ ko: "단계마다 자동 저장", en: "Saved at every step", ja: "ステップごとに自動保存" }) },
     saving: { icon: Loader2, cls: "text-muted-foreground", t: tx({ ko: "저장 중…", en: "Saving…", ja: "保存中…" }) },
     saved: { icon: CloudCheck, cls: "text-foreground", t: tx({ ko: "계정에 저장됨", en: "Saved to your account", ja: "保存済み" }) },
+    draft: { icon: CloudCheck, cls: "text-foreground", t: tx({ ko: "이 기기에 임시 저장됨", en: "Draft saved on this device", ja: "この端末に下書きを保存" }) },
     error: { icon: CloudOff, cls: "text-danger", t: tx({ ko: "저장 실패 · 다시 시도해 주세요", en: "Not saved · try again", ja: "保存失敗" }) },
   }[saveState];
   const head = (
@@ -118,7 +177,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
   return (
     <div data-testid="onboarding" className="flex min-h-dvh flex-col bg-background" style={{ "--ob-top": "116px", "--ob-bar": "81px" } as React.CSSProperties}>
       {/* Black header: wordmark, step, save state and exit stay put while the step body changes. */}
-      <header className="on-dark sticky top-0 z-30 border-b border-black-border bg-obsidian text-white">
+      <header className="on-dark surface-graphite-soft sticky top-0 z-30 border-b border-black-border text-white">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-5 lg:px-10">
           <BrandMark href="/" />
           <span className="hidden h-5 w-px bg-black-border md:block" aria-hidden />
@@ -189,8 +248,8 @@ function sellerTitles(tx: Tx) {
     { short: tx({ ko: "첫 제품", en: "First product", ja: "最初の製品" }), title: tx({ ko: "세계에 소개할 첫 번째 제품.", en: "Your first global product.", ja: "世界に紹介する最初の製品。" }), lead: tx({ ko: "사진과 기본 거래 정보만 있으면 충분합니다. 나머지 정보는 나중에 채워도 됩니다.", en: "Photos and the basic trade terms are enough. Add the rest whenever you like.", ja: "写真と基本の取引情報だけで十分です。残りはあとで追加できます。" }) },
     { short: tx({ ko: "찾는 파트너", en: "Partners", ja: "パートナー" }), title: tx({ ko: "어떤 해외 파트너를 찾고 계신가요?", en: "What kind of overseas partner are you looking for?", ja: "どんな海外パートナーをお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 바이어를 추천해 드립니다.", en: "Tell us what's essential and what's a plus — we recommend buyers to match.", ja: "必須条件と希望条件を分けて教えていただくと、それに合わせてバイヤーを推薦します。" }) },
     { short: tx({ ko: "바이어 탐색", en: "Discover buyers", ja: "バイヤー探索" }), title: tx({ ko: "다음 파트너를 직접 발견하세요.", en: "Discover your next partner.", ja: "次のパートナーを見つけましょう。" }), lead: tx({ ko: "추천 근거를 보고 직접 고르세요. 마음에 드는 바이어는 저장하거나 바로 미팅을 준비할 수 있습니다.", en: "Read the reasons and choose for yourself. Save buyers or prepare a meeting right away.", ja: "根拠を見て自分で選んでください。" }) },
-    { short: tx({ ko: "첫 미팅", en: "First meeting", ja: "最初の商談" }), title: tx({ ko: "첫 번째 연결을 만들어 보세요.", en: "Make the first connection.", ja: "最初のつながりをつくりましょう。" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
-    { short: tx({ ko: "완료", en: "Done", ja: "完了" }), title: tx({ ko: "이제 세계와 연결되었습니다.", en: "Your world is now connected.", ja: "世界とつながりました。" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 이어서 바이어를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Continue finding buyers and managing meetings in your workspace.", ja: "ワークスペースで続けましょう。" }) },
+    { short: tx({ ko: "미팅 준비", en: "Prepare a meeting", ja: "商談の準備" }), title: tx({ ko: "미팅 요청을 검토해 보세요.", en: "Review a meeting request.", ja: "商談リクエストを確認しましょう。" }), lead: tx({ ko: "상대와 내용을 확인하고 보낼 수 있습니다. 지금 보내지 않아도 됩니다.", en: "Check the partner and message before sending. You can do this later.", ja: "相手と内容を確認してから送信できます。あとでも大丈夫です。" }) },
+    { short: tx({ ko: "준비 확인", en: "Review setup", ja: "設定の確認" }), title: tx({ ko: "입력한 내용을 확인하세요.", en: "Review what you've set up.", ja: "入力内容を確認しましょう。" }), lead: tx({ ko: "프로필 공개 상태와 미팅 요청 여부를 확인하고, 다음 할 일을 고르세요.", en: "Check your profile status and meeting requests, then choose your next step.", ja: "プロフィールの公開状況と商談リクエストを確認し、次の作業を選びましょう。" }) },
   ];
 }
 function buyerTitles(tx: Tx) {
@@ -199,8 +258,8 @@ function buyerTitles(tx: Tx) {
     { short: tx({ ko: "유통 정보", en: "Distribution Profile", ja: "流通情報" }), title: tx({ ko: "어디에서, 어떻게 판매하시나요?", en: "Where and how do you sell?", ja: "どこで、どう販売していますか？" }), lead: tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다. 공개 범위는 직접 정할 수 있습니다.", en: "This is what brands look at most. You decide what is public.", ja: "ブランドが最もよく見る情報です。公開範囲は自分で選べます。" }) },
     { short: tx({ ko: "소싱 조건", en: "Sourcing Preferences", ja: "仕入れ条件" }), title: tx({ ko: "어떤 제품을 찾고 계신가요?", en: "What are you looking to source?", ja: "どんな製品をお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 한국 브랜드를 추천해 드립니다.", en: "Separate must-haves from nice-to-haves and we'll recommend Korean brands to match.", ja: "必須条件と希望条件を分けていただくと、それに合わせてブランドを推薦します。" }) },
     { short: tx({ ko: "AI 브랜드 탐색", en: "AI Brand Discovery", ja: "AIブランド探索" }), title: tx({ ko: "함께할 한국 브랜드를 발견하세요.", en: "Discover the brands you'll carry.", ja: "取り扱う韓国ブランドを見つけましょう。" }), lead: tx({ ko: "실제로 등록된 제품을 보고 직접 고르세요. 마음에 드는 브랜드는 저장해 두세요.", en: "Browse real listed products and choose for yourself. Save the brands you like.", ja: "実際の製品を見て選んでください。" }) },
-    { short: tx({ ko: "첫 미팅", en: "First Meeting", ja: "最初の商談" }), title: tx({ ko: "첫 번째 연결을 만들어 보세요.", en: "Make the first connection.", ja: "最初のつながりをつくりましょう。" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
-    { short: tx({ ko: "워크스페이스", en: "Workspace", ja: "ワークスペース" }), title: tx({ ko: "이제 세계와 연결되었습니다.", en: "Your world is now connected.", ja: "世界とつながりました。" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 브랜드를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Find brands and manage meetings in your workspace.", ja: "ワークスペースでブランド探しと商談管理を続けましょう。" }) },
+    { short: tx({ ko: "미팅 준비", en: "Prepare a meeting", ja: "商談の準備" }), title: tx({ ko: "미팅 요청을 검토해 보세요.", en: "Review a meeting request.", ja: "商談リクエストを確認しましょう。" }), lead: tx({ ko: "상대와 내용을 확인하고 보낼 수 있습니다. 지금 보내지 않아도 됩니다.", en: "Check the partner and message before sending. You can do this later.", ja: "相手と内容を確認してから送信できます。あとでも大丈夫です。" }) },
+    { short: tx({ ko: "준비 확인", en: "Review setup", ja: "設定の確認" }), title: tx({ ko: "입력한 내용을 확인하세요.", en: "Review what you've set up.", ja: "入力内容を確認しましょう。" }), lead: tx({ ko: "프로필 공개 상태와 미팅 요청 여부를 확인하고, 다음 할 일을 고르세요.", en: "Check your profile status and meeting requests, then choose your next step.", ja: "プロフィールの公開状況と商談リクエストを確認し、次の作業を選びましょう。" }) },
   ];
 }
 
