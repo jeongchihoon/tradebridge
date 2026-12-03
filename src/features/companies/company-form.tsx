@@ -17,7 +17,7 @@ import { companyUpdateSchema, type CompanyUpdateInput, UPLOAD_LIMITS } from "@/l
 import type { BuyerType, Channel, Company, CompanyBusinessType, ProductCategory } from "@/types/domain";
 
 export const companyToInput = (c: Company): CompanyUpdateInput => ({
-  name: c.name, nameEn: c.nameEn, brandName: c.brandName, logoUrl: c.logoUrl ?? null, description: c.description, descriptionEn: c.descriptionEn ?? "",
+  name: c.name, nameEn: c.nameEn, brandName: c.brandName, logoUrl: c.logoUrl ?? null, coverUrl: c.coverUrl ?? null, description: c.description, descriptionEn: c.descriptionEn ?? "",
   location: c.location, foundedYear: c.foundedYear ?? null, website: c.website ?? "", contact: { name: c.contact.name, title: c.contact.title ?? "", email: c.contact.email, phone: c.contact.phone ?? "" },
   productCategories: c.productCategories, currentExportCountries: c.currentExportCountries, targetCountries: c.targetCountries, targetChannels: c.targetChannels,
   monthlyCapacityUnits: c.monthlyCapacityUnits ?? null, certifications: c.certifications, catalogFile: c.catalogFile ?? null,

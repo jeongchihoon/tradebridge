@@ -1,91 +1,70 @@
 "use client";
+/** Buyer home: brands that fit, requests to answer, upcoming meetings, saved brands, new products and profile status. */
 import Link from "next/link";
-import { CalendarClock, Gift, Handshake, Heart, Inbox } from "lucide-react";
+import { Compass } from "lucide-react";
 import { useOp, useTx } from "@/components/providers/app-providers";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, MatchReasons, MeetingStatusBadge, PageHeader, ProductImage, ScorePill, StatCard, useFmt } from "@/components/shared";
+import { MeetingStatusBadge, PageHeader, useFmt } from "@/components/shared";
 import { PENDING_RESPONSE, UPCOMING } from "@/features/meetings/state-machine";
 import { REWARD_STATUS_LABELS } from "@/config/catalog";
+import { Initial } from "@/features/onboarding/kit";
+import { ProductTile } from "@/features/partners/profile-cards";
+import { NewBrands, ProfileStatus, SavedList, Section } from "./home-parts";
 
 export function BuyerDashboard() {
   const tx = useTx();
   const f = useFmt();
-  const recs = useOp("matches.companies");
   const companies = useOp("companies.list");
   const products = useOp("products.list", {});
-  const favs = useOp("favorites.list");
   const meetings = useOp("meetings.list");
-  const deals = useOp("deals.list");
   const rewards = useOp("rewards.list");
-  const cName = (id: string) => companies.data?.find((c) => c.id === id)?.brandName ?? "…";
+  const brand = (id: string) => companies.data?.find((c) => c.id === id);
   const ms = meetings.data ?? [];
   const received = ms.filter((m) => PENDING_RESPONSE.includes(m.status) && (m.proposals.at(-1)?.proposedBy ?? m.requestedBy) === "EXPORTER");
-  const upcoming = ms.filter((m) => UPCOMING.includes(m.status));
-  const newest = (products.data ?? []).slice(0, 4);
-  const favProducts = (products.data ?? []).filter((p) => favs.data?.some((x) => x.productId === p.id));
-  const pendingReward = (rewards.data ?? []).filter((r) => ["ELIGIBLE", "APPROVED", "PENDING_ATTENDANCE"].includes(r.status)).reduce((a, r) => a + r.amount, 0);
+  const upcoming = ms.filter((m) => UPCOMING.includes(m.status) && !received.includes(m));
+  const newest = [...(products.data ?? [])].filter((p) => p.isPublic).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  const rw = rewards.data ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader title={tx({ ko: "홈", en: "Home" })}
-        actions={<Button asChild><Link href="/app/discover">{tx({ ko: "브랜드 탐색", en: "Discover brands", ja: "ブランド探索" })}</Link></Button>} />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <StatCard label={tx({ ko: "받은 미팅 요청", en: "Requests to answer" })} value={meetings.data ? received.length : "–"} icon={Inbox} />
-        <StatCard label={tx({ ko: "예정 미팅", en: "Upcoming meetings" })} value={meetings.data ? upcoming.length : "–"} icon={CalendarClock} />
-        <StatCard label={tx({ ko: "관심 제품", en: "Saved products" })} value={favs.data?.length ?? "–"} icon={Heart} />
-        <StatCard label={tx({ ko: "진행 중 거래", en: "Active deals" })} value={deals.data ? deals.data.filter((d) => d.stage !== "CLOSED").length : "–"} icon={Handshake} />
-        <StatCard label={tx({ ko: "지급 예정 보상", en: "Pending rewards" })} value={rewards.data ? f.money(pendingReward, "USD") : "–"} icon={Gift} />
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>{tx({ ko: "추천 한국 브랜드", en: "Recommended Korean brands" })}</CardTitle></CardHeader>
-          <CardContent className="divide-y p-0">
-            {(recs.data ?? []).slice(0, 5).map((r) => (
-              <Link key={r.companyId} href={`/app/marketplace?company=${r.companyId}`} className="flex items-start gap-4 px-5 py-3 hover:bg-muted/50">
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-medium">{cName(r.companyId)}<DemoBadge /></p>
-                  <div className="mt-2"><MatchReasons reasons={r.reasons.filter((x) => x.kind !== "missing")} limit={3} /></div>
-                </div>
-                <ScorePill score={r.score} eligible={r.eligible} coverage={r.coverage} />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>{tx({ ko: "받은 미팅 요청 · 예정 미팅", en: "Requests & upcoming" })}</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {[...received, ...upcoming].slice(0, 6).map((m) => (
-              <Link key={m.id} href={`/app/meetings/${m.id}`} className="flex items-center justify-between gap-2 text-sm hover:underline">
-                <span className="truncate">{cName(m.companyId)}<span className="block text-xs text-muted-foreground">{f.dt(m.scheduledAt ?? m.proposals.at(-1)?.startsAt)}</span></span>
-                <MeetingStatusBadge status={m.status} />
-              </Link>
-            ))}
-            {received.length + upcoming.length === 0 && <p className="text-sm text-muted-foreground">-</p>}
-          </CardContent>
-        </Card>
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>{tx({ ko: "신규 등록 제품", en: "New products" })}</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {newest.map((p) => (
-              <Link key={p.id} href={`/app/marketplace/${p.id}`} className="overflow-hidden rounded-md border hover:shadow-sm">
-                <ProductImage src={p.images[0]?.url} alt={p.nameEn} className="aspect-[4/3] w-full" />
-                <div className="p-2"><p className="truncate text-xs text-muted-foreground">{p.brand}</p><p className="truncate text-sm font-medium">{p.nameEn}</p></div>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>{tx({ ko: "관심 제품 · 보상 내역", en: "Saved & rewards" })}</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {favProducts.slice(0, 4).map((p) => <Link key={p.id} href={`/app/marketplace/${p.id}`} className="block truncate hover:underline">♥ {p.nameEn}</Link>)}
-            <div className="border-t pt-3">
-              {(rewards.data ?? []).slice(0, 4).map((r) => <p key={r.id} className="flex justify-between text-xs"><span>{f.money(r.amount, r.currency)}</span><span className="text-muted-foreground">{tx(REWARD_STATUS_LABELS[r.status])}</span></p>)}
-            </div>
-          </CardContent>
-        </Card>
+    <div className="mx-auto max-w-[1280px]">
+      <PageHeader title={tx({ ko: "홈", en: "Home", ja: "ホーム" })}
+        actions={<Button asChild><Link href="/app/discover"><Compass />{tx({ ko: "브랜드 탐색", en: "Discover brands", ja: "ブランド探索" })}</Link></Button>} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          <Section title={tx({ ko: "답변할 미팅 요청 · 예정 미팅", en: "Requests to answer & upcoming meetings", ja: "回答待ちの依頼・予定の商談" })} count={received.length} href="/app/meetings" linkLabel={tx({ ko: "전체", en: "All", ja: "すべて" })}>
+            {[...received, ...upcoming].length === 0 ? <p className="px-5 py-8 text-[15px] text-muted-foreground">{tx({ ko: "답변할 요청이나 예정된 미팅이 없습니다.", en: "No requests or meetings right now.", ja: "依頼や予定の商談はありません。" })}</p> : (
+              <ul className="divide-y" data-testid="home-meetings">
+                {[...received, ...upcoming].slice(0, 6).map((m) => {
+                  const c = brand(m.companyId);
+                  return (
+                    <li key={m.id}><Link href={`/app/meetings/${m.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-muted/50">
+                      <Initial name={c?.brandName ?? "·"} src={c?.logoUrl} className="size-10 rounded-lg text-[15px]" />
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{c?.brandName ?? "…"}</span><span className="block truncate text-[13px] text-muted-foreground">{f.dt(m.scheduledAt ?? m.proposals.at(-1)?.startsAt)}</span></span>
+                      <MeetingStatusBadge status={m.status} />
+                    </Link></li>
+                  );
+                })}
+              </ul>
+            )}
+          </Section>
+          <NewBrands />
+          <Section title={tx({ ko: "새로 등록된 제품", en: "Newly listed products", ja: "新着製品" })} href="/app/marketplace" linkLabel={tx({ ko: "제품으로 보기", en: "Browse products", ja: "製品で見る" })}>
+            {newest.length === 0 ? <p className="px-5 py-8 text-[15px] text-muted-foreground">{tx({ ko: "아직 등록된 제품이 없습니다.", en: "No products yet.", ja: "製品はまだありません。" })}</p> : (
+              <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+                {newest.map((p) => <Link key={p.id} href={`/app/marketplace/${p.id}`} className="block rounded-2xl focus-visible:outline-2"><ProductTile p={p} brandLogo={brand(p.companyId)?.logoUrl} imageClassName="aspect-square" /></Link>)}
+              </div>
+            )}
+          </Section>
+        </div>
+        <div className="space-y-6">
+          <ProfileStatus />
+          <SavedList kind="COMPANY" />
+          {rw.length > 0 && (
+            <Section title={tx({ ko: "미팅 참여 보상", en: "Meeting rewards", ja: "商談参加の報酬" })} href="/app/rewards" linkLabel={tx({ ko: "전체", en: "All", ja: "すべて" })}>
+              <ul className="divide-y">{rw.slice(0, 4).map((r) => <li key={r.id} className="flex justify-between px-5 py-3 text-[14px]"><span className="tabular-nums">{f.money(r.amount, r.currency)}</span><span className="text-muted-foreground">{tx(REWARD_STATUS_LABELS[r.status])}</span></li>)}</ul>
+            </Section>
+          )}
+        </div>
       </div>
     </div>
   );

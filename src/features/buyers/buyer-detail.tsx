@@ -6,7 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, ScorePill, useFmt } from "@/components/shared";
+import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, PageHeader, useFmt } from "@/components/shared";
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, countryName } from "@/config/catalog";
 import { MeetingRequestDialog } from "@/features/meetings/request-dialog";
 
@@ -62,7 +62,7 @@ export function BuyerDetailView({ id }: { id: string }) {
         <div className="space-y-6 lg:col-start-3 lg:row-start-1 lg:row-span-2">
           {match.data && (
             <Card>
-              <CardHeader className="flex-row items-center justify-between"><CardTitle>{tx({ ko: "우리 기업과의 매칭", en: "Match with us" })}</CardTitle><ScorePill score={match.data.score} eligible={match.data.eligible} coverage={match.data.coverage} /></CardHeader>
+              <CardHeader className="flex-row items-center justify-between"><CardTitle>{tx({ ko: "우리 조건과 비교", en: "Against our conditions" })}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 {match.data.components.map((c) => (
                   <div key={c.key} className="text-xs">

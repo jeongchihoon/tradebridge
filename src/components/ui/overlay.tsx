@@ -25,6 +25,23 @@ export function DialogContent({ className, children, title, description, ...prop
   );
 }
 
+/** Right-hand side panel (details without leaving a list). Full screen on phones. */
+export function SheetContent({ className, children, title, ...props }: React.ComponentProps<typeof D.Content> & { title: string }) {
+  return (
+    <D.Portal>
+      <D.Overlay className="fixed inset-0 z-50 bg-black/30" />
+      <D.Content className={cn("fixed inset-y-0 right-0 z-50 flex w-full max-w-[560px] flex-col border-l bg-card shadow-2xl", className)} {...props}>
+        <div className="flex items-center justify-between gap-4 border-b px-6 py-4">
+          <D.Title className="text-[17px] font-semibold tracking-tight">{title}</D.Title>
+          <D.Description className="sr-only">{title}</D.Description>
+          <D.Close className="rounded p-1.5 text-muted-foreground hover:bg-muted" aria-label="Close"><X className="size-5" /></D.Close>
+        </div>
+        <div className="flex-1 overflow-y-auto">{children}</div>
+      </D.Content>
+    </D.Portal>
+  );
+}
+
 export const DropdownMenu = DM.Root;
 export const DropdownMenuTrigger = DM.Trigger;
 export function DropdownMenuContent({ className, ...props }: React.ComponentProps<typeof DM.Content>) {

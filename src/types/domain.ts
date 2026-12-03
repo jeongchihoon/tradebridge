@@ -150,6 +150,8 @@ export interface Company {
   nameEn: string;
   brandName: string;
   logoUrl?: string | null;
+  /** Wide brand image shown at the top of the profile (uploaded by the company). */
+  coverUrl?: string | null;
   description: string;
   descriptionEn?: string;
   location: string;
@@ -195,11 +197,16 @@ export interface Buyer {
   companyName: string;
   country: string; // ISO-3166 alpha-2
   website?: string;
+  logoUrl?: string | null;
   buyerType: BuyerType;
   description: string;
   distributionCountries: string[];
   channels: Channel[];
   brandsCarried: string[];
+  /** Retailers / accounts the buyer supplies (self-declared). */
+  keyAccounts?: string[];
+  /** Number of stores operated or supplied (self-declared); null = not given. */
+  storeCount?: number | null;
   preferredCategories: ProductCategory[];
   preferredAttributes: string[];
   priceRange: { min?: number | null; max?: number | null; currency: Currency };

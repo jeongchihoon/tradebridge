@@ -99,7 +99,7 @@ export function MatchReasons({ reasons, limit }: { reasons: MatchReason[]; limit
     <ul className="space-y-1">
       {reasons.slice(0, limit ?? reasons.length).map((r) => {
         const Icon = REASON_ICON[r.kind];
-        return <li key={r.code} className={cn("flex items-start gap-1.5 text-xs", REASON_CLS[r.kind])}><Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden /><span className="text-foreground/80">{tx(r.label)}</span></li>;
+        return <li key={r.code} className={cn("flex items-start gap-2 text-[14px] leading-snug", REASON_CLS[r.kind])}><Icon className="mt-0.5 size-4 shrink-0" aria-hidden /><span className="text-foreground/80">{tx(r.label)}</span></li>;
       })}
     </ul>
   );
@@ -124,7 +124,7 @@ export function ChipSelect<T extends string>({ options, value, onChange, label }
         const on = value.includes(o.value);
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
-            className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary-soft font-medium text-primary" : "bg-card text-muted-foreground hover:bg-muted")}>
+            className={cn("rounded-full border px-3 py-1.5 text-[14px]", on ? "border-primary bg-primary-soft font-medium text-primary" : "bg-card text-muted-foreground hover:bg-muted")}>
             {o.label}
           </button>
         );
@@ -167,37 +167,76 @@ export function TagInput({ value, onChange, placeholder, id }: { value: string[]
  * File picker with type/size validation. DEMO: reads as data URL (local preview, stored in localStorage).
  * LIVE: uploads to Supabase Storage via /api/uploads and stores the returned path.
  */
-export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; onFile: (f: FileRef) => void; kind: "image" | "document"; label: string }) {
+/** Validates and uploads one file: a data URL in DEMO, storage (public bucket for images) in LIVE. */
+export function useUploader(kind: "image" | "document", accept: readonly string[]) {
   const { config } = useSession();
   const tx = useTx();
   const [busy, setBusy] = React.useState(false);
   const max = config.mode === "demo" ? UPLOAD_LIMITS.demoMaxBytes : UPLOAD_LIMITS.liveMaxBytes;
-  const handle = async (file: File) => {
-    if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})`, ja: `このファイル形式はアップロードできません（${file.type || "不明"}）` })); return; }
-    if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)`, ja: `ファイルが大きすぎます（最大 ${Math.round(max / 1024)}KB）` })); return; }
+  const upload = async (file: File): Promise<FileRef | null> => {
+    if (!accept.includes(file.type)) { toast.error(tx({ ko: `허용되지 않는 형식입니다 (${file.type || "unknown"})`, en: `File type not allowed (${file.type || "unknown"})`, ja: `このファイル形式はアップロードできません（${file.type || "不明"}）` })); return null; }
+    if (file.size > max) { toast.error(tx({ ko: `파일이 너무 큽니다 (최대 ${Math.round(max / 1024)}KB)`, en: `File too large (max ${Math.round(max / 1024)}KB)`, ja: `ファイルが大きすぎます（最大 ${Math.round(max / 1024)}KB）` })); return null; }
     setBusy(true);
     try {
       if (config.mode === "demo") {
         const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
-        onFile({ name: file.name, size: file.size, mimeType: file.type, url });
-      } else {
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("kind", kind);
-        const res = await fetch("/api/uploads", { method: "POST", body: fd });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json?.error?.message ?? "Upload failed");
-        onFile(json as FileRef);
+        return { name: file.name, size: file.size, mimeType: file.type, url };
       }
-    } catch (e) { toast.error((e as Error).message); }
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", kind);
+      const res = await fetch("/api/uploads", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error?.message ?? "Upload failed");
+      return json as FileRef;
+    } catch (e) { toast.error((e as Error).message); return null; }
     finally { setBusy(false); }
   };
+  return { upload, busy, max };
+}
+
+export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; onFile: (f: FileRef) => void; kind: "image" | "document"; label: string }) {
+  const { upload, busy, max } = useUploader(kind, accept);
   return (
-    <label className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed bg-card px-3 py-4 text-xs text-muted-foreground hover:bg-muted", busy && "opacity-60")}>
+    <label className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed bg-card px-3 py-4 text-sm text-muted-foreground hover:bg-muted", busy && "opacity-60")}>
       <Upload className="size-4" aria-hidden />
       <span>{label} · {accept.map((a) => a.split("/")[1]).join(", ")} · ≤ {Math.round(max / 1024)}KB</span>
-      <input type="file" className="sr-only" accept={accept.join(",")} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = ""; }} />
+      <input type="file" className="sr-only" accept={accept.join(",")} disabled={busy} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { const r = await upload(f); if (r) onFile(r); } }} />
     </label>
+  );
+}
+
+/** Large drag-and-drop image area. Shows the image once set; replace and remove stay available. */
+export function ImageDropzone({ value, onChange, label, hint, className, aspect = "aspect-[4/3]", rounded = "rounded-2xl", testId }: {
+  value?: string | null; onChange: (f: FileRef | null) => void; label: string; hint?: string; className?: string; aspect?: string; rounded?: string; testId?: string;
+}) {
+  const tx = useTx();
+  const { upload, busy, max } = useUploader("image", UPLOAD_LIMITS.imageTypes);
+  const [over, setOver] = React.useState(false);
+  const input = React.useRef<HTMLInputElement>(null);
+  const take = async (f?: File) => { if (!f) return; const r = await upload(f); if (r) onChange(r); };
+  return (
+    <div className={cn("relative overflow-hidden border-2 border-dashed transition-colors", rounded, aspect, over ? "border-primary bg-primary-soft" : value ? "border-transparent" : "border-input bg-background hover:border-primary/60", busy && "opacity-70", className)}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files?.[0]); }} data-testid={testId}>
+      {value ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- data: URLs in DEMO and storage URLs in LIVE */}
+          <img src={value} alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="absolute bottom-3 right-3 flex gap-2">
+            <Button type="button" size="sm" variant="outline" className="bg-card/95" onClick={() => input.current?.click()} disabled={busy}>{tx({ ko: "변경", en: "Replace", ja: "変更" })}</Button>
+            <Button type="button" size="sm" variant="outline" className="bg-card/95" onClick={() => onChange(null)} disabled={busy}>{tx({ ko: "삭제", en: "Remove", ja: "削除" })}</Button>
+          </div>
+        </>
+      ) : (
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
+          <span className="flex size-11 items-center justify-center rounded-full bg-card shadow-sm"><Upload className="size-5 text-primary" aria-hidden /></span>
+          <span className="text-[15px] font-medium text-foreground">{busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : label}</span>
+          <span className="text-[13px] text-muted-foreground">{hint ?? tx({ ko: `끌어다 놓거나 눌러서 선택 · JPG, PNG, WEBP · ${Math.round(max / 1024)}KB 이하`, en: `Drag and drop or click · JPG, PNG, WEBP · up to ${Math.round(max / 1024)}KB`, ja: `ドラッグ＆ドロップまたはクリック · JPG, PNG, WEBP · ${Math.round(max / 1024)}KBまで` })}</span>
+        </button>
+      )}
+      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label={label} accept={UPLOAD_LIMITS.imageTypes.join(",")} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void take(f); }} />
+    </div>
   );
 }
 
@@ -261,4 +300,10 @@ export function useInvalidNotice() {
     const first = els[0];
     if (first) { first.scrollIntoView({ block: "center" }); first.focus({ preventScroll: true }); }
   }, [tx]);
+}
+
+/** Plain <img> for user uploads (data: URLs in DEMO, storage URLs in LIVE) that next/image can't optimise. */
+export function RawImg({ alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- uploaded images
+  return <img alt={alt} {...props} />;
 }

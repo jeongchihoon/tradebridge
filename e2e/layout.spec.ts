@@ -14,7 +14,7 @@ test("landing, login and dashboard render without horizontal overflow", async ({
   await expect(page.getByTestId("signup-role-EXPORTER")).toBeVisible();
   await noHorizontalOverflow(page);
   await loginAs(page, "EXPORTER", IDS.exporter);
-  await expect(page.getByText("HANUL LAB").first().or(page.getByRole("heading").first())).toBeVisible();
+  await expect(page.getByRole("heading").first()).toBeVisible();
   await noHorizontalOverflow(page);
   await page.goto("/app/buyers");
   await noHorizontalOverflow(page);

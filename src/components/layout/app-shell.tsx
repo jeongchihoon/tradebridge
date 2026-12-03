@@ -47,6 +47,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+  // The setup has its own full-width top bar (progress, save state, save and exit).
+  if (inSetup && onboarding) return <HelpProvider><div className="min-h-dvh bg-background"><ModeBanner />{children}</div></HelpProvider>;
   if (inSetup || onboarding) {
     return (
       <HelpProvider>

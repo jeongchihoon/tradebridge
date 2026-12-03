@@ -4,7 +4,7 @@
  * and what's coming up. No instructions on screen (how-to lives in Settings).
  */
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CheckCircle2, ClipboardCheck, FileSignature, Handshake, Inbox, Package, Plus, Search, Send, ShieldCheck, Truck, UserRound, Video } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, ClipboardCheck, FileSignature, Inbox, Package, Plus, Search, Send, ShieldCheck, Truck, UserRound, Video } from "lucide-react";
 import { useOp, useTx } from "@/components/providers/app-providers";
 import { Badge, Card } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import { DEAL_STAGE_LABELS } from "@/config/catalog";
 import { UPCOMING } from "@/features/meetings/state-machine";
 import type { DealStage } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import { useSession } from "@/components/providers/app-providers";
+import { NewBuyers, ProfileStatus, SavedList } from "./home-parts";
 
 const KIND_ICON: Record<ActionKind, React.ComponentType<{ className?: string }>> = {
   JOIN_MEETING: Video, GIVE_CONSENT: ShieldCheck, ANSWER_REQUEST: Inbox, CONFIRM_ORDER: FileSignature, SEND_QUOTE: Send,
@@ -26,7 +28,7 @@ export function ExporterDashboard() {
   const tx = useTx();
   const q = useOp("home.actions", {}, { refetchInterval: 30_000 });
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <PageHeader title={tx({ ko: "홈", en: "Home" })} actions={<>
         <Button variant="outline" asChild><Link href="/app/products/new"><Plus />{tx({ ko: "제품 등록", en: "Add product" })}</Link></Button>
         <Button asChild><Link href="/app/buyers"><Search />{tx({ ko: "바이어 탐색", en: "Discover buyers" })}</Link></Button>
@@ -38,49 +40,32 @@ export function ExporterDashboard() {
   );
 }
 
-function HomeBody({ actions, summary }: { actions: ActionCard[]; summary: { upcomingMeetings: number; activeDeals: number; products: number } }) {
+function HomeBody({ actions }: { actions: ActionCard[]; summary: { upcomingMeetings: number; activeDeals: number; products: number } }) {
   const tx = useTx();
+  const { actor } = useSession();
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi href="#todo" icon={Inbox} label={tx({ ko: "할 일", en: "To do" })} value={actions.length} tone={actions.length ? "primary" : undefined} />
-        <Kpi href="/app/meetings" icon={CalendarClock} label={tx({ ko: "예정 미팅", en: "Upcoming" })} value={summary.upcomingMeetings} />
-        <Kpi href="/app/deals" icon={Handshake} label={tx({ ko: "진행 중 거래", en: "Active deals" })} value={summary.activeDeals} />
-        <Kpi href="/app/products" icon={Package} label={tx({ ko: "등록 제품", en: "Products" })} value={summary.products} />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-6">
+        <Card id="todo" className="overflow-hidden" data-testid={actions.length ? "home-next-step" : "home-all-clear"}>
+          <Head title={tx({ ko: "확인할 일", en: "To check", ja: "確認すること" })} count={actions.length} />
+          {actions.length === 0 ? (
+            <div className="flex items-center gap-3 px-5 py-8 text-[15px] text-muted-foreground">
+              <CheckCircle2 className="size-5 text-success" aria-hidden />{tx({ ko: "지금 확인할 일은 없습니다", en: "Nothing to check right now", ja: "今確認することはありません" })}
+            </div>
+          ) : (
+            <ul className="divide-y">{actions.map((a, i) => <TodoRow key={a.id} a={a} first={i === 0} />)}</ul>
+          )}
+        </Card>
+        {actor?.companyId && <NewBuyers companyId={actor.companyId} />}
+        <AgentPanel />
       </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card id="todo" className="overflow-hidden" data-testid={actions.length ? "home-next-step" : "home-all-clear"}>
-            <Head title={tx({ ko: "할 일", en: "To do" })} count={actions.length} />
-            {actions.length === 0 ? (
-              <div className="flex items-center gap-3 px-5 py-8 text-[15px] text-muted-foreground">
-                <CheckCircle2 className="size-5 text-success" aria-hidden />{tx({ ko: "지금 하실 일은 없어요", en: "Nothing to do right now" })}
-              </div>
-            ) : (
-              <ul className="divide-y">{actions.map((a, i) => <TodoRow key={a.id} a={a} first={i === 0} />)}</ul>
-            )}
-          </Card>
-          <AgentPanel />
-        </div>
-        <div className="space-y-6">
-          <UpcomingMeetings />
-          <DealPipeline />
-        </div>
+      <div className="space-y-6">
+        <UpcomingMeetings />
+        <ProfileStatus />
+        <SavedList kind="BUYER" />
+        <DealPipeline />
       </div>
     </div>
-  );
-}
-
-function Kpi({ href, icon: Icon, label, value, tone }: { href: string; icon: React.ComponentType<{ className?: string }>; label: string; value: number; tone?: "primary" }) {
-  return (
-    <Link href={href} className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-primary/40">
-      <span className={cn("flex size-10 items-center justify-center rounded-lg", tone ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}><Icon className="size-5" /></span>
-      <span className="min-w-0">
-        <span className="block text-sm text-muted-foreground">{label}</span>
-        <span className="block text-[22px] font-semibold leading-tight tabular-nums">{value}</span>
-      </span>
-    </Link>
   );
 }
 

@@ -48,7 +48,7 @@ export const GUIDES: Guide[] = [
   {
     id: "exporter-start", roles: ["EXPORTER"], paths: ["/app/dashboard"],
     title: { ko: "처음 시작하기 — 전체 순서", en: "Getting started — the whole flow" },
-    summary: { ko: "홈의 '할 일' 목록에서 버튼만 누르면 됩니다. 왼쪽 메뉴는 '거래'(바이어 탐색·저장한 바이어·매칭 관리·메시지·미팅)와 '관리'(제품 관리·기업 프로필·매칭 조건)로 나뉘어 있어요.", en: "Just press the buttons in Home's to-do list. The left menu has two groups: Deals (Discover buyers, Saved buyers, Match management, Messages, Meetings) and Manage (Products, Company profile, Match criteria)." },
+    summary: { ko: "홈의 '할 일' 목록에서 버튼만 누르면 됩니다. 왼쪽 메뉴는 '거래'(바이어 탐색·저장한 바이어·매칭 관리·메시지·미팅)와 '관리'(제품 관리·기업 프로필·바이어 조건)로 나뉘어 있어요.", en: "Just press the buttons in Home's to-do list. The left menu has two groups: Deals (Discover buyers, Saved buyers, Match management, Messages, Meetings) and Manage (Products, Company profile, Buyer criteria)." },
     keywords: ["처음", "시작", "순서", "무엇부터", "뭐부터", "어떻게", "사용법", "start", "begin", "first", "how"],
     steps: [
       { title: { ko: "회사 정보 입력", en: "Enter company info" }, body: { ko: "바이어가 가장 먼저 보는 정보입니다. 회사 소개, 생산 가능 수량, 인증, 수출하고 싶은 국가를 적습니다.", en: "This is what buyers see first: description, capacity, certifications and target countries." }, href: "/app/company", action: { ko: "회사 정보 열기", en: "Open company info" } },

@@ -7,7 +7,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea
 import { countryName } from "@/config/catalog";
 import { Dialog, DialogContent, DialogTrigger, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, ScorePill, useFmt, useNow, RoleName } from "@/components/shared";
+import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, useFmt, useNow, RoleName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
 import { MeetingMessagesCard } from "./messages-card";
@@ -301,7 +301,7 @@ function Replacements({ m }: { m: Meeting }) {
           if (!b) return null;
           return (
             <div key={r.buyerId} className="rounded-md border p-2">
-              <div className="flex items-center justify-between gap-2"><Link href={`/app/buyers/${b.id}`} className="text-sm font-medium hover:underline">{b.companyName}</Link><ScorePill score={r.score} eligible={r.eligible} /></div>
+              <div className="flex items-center justify-between gap-2"><Link href={`/app/buyers/${b.id}`} className="text-sm font-medium hover:underline">{b.companyName}</Link></div>
               <div className="mt-1"><MatchReasons reasons={r.reasons.filter((x) => x.kind === "match")} limit={2} /></div>
               {actor!.role === "EXPORTER" && <div className="mt-2"><MeetingRequestDialog companyId={m.companyId} buyerId={b.id} counterpartName={b.companyName} defaultProductIds={m.productIds} replacementForMeetingId={m.id} trigger={<Button size="sm" variant="outline">{tx({ ko: "이 바이어에게 요청", en: "Request this buyer" })}</Button>} /></div>}
             </div>

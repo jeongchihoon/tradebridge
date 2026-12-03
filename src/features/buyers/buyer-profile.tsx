@@ -16,7 +16,7 @@ import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schem
 import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
 
 export const buyerToInput = (b: Buyer): BuyerUpdateInput => ({
-  companyName: b.companyName, country: b.country, website: b.website ?? "", buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
+  companyName: b.companyName, country: b.country, website: b.website ?? "", logoUrl: b.logoUrl ?? null, keyAccounts: b.keyAccounts ?? [], storeCount: b.storeCount ?? null, buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
   brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
   requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
   sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
