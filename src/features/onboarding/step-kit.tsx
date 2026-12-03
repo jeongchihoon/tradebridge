@@ -88,16 +88,49 @@ export const errText = (tx: Tx, e: unknown) => {
 export const options = <T extends string>(labels: Record<T, { ko: string; en: string }>, tx: Tx) => (Object.keys(labels) as T[]).map((value) => ({ value, label: tx(labels[value]) }));
 export const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
-/** Two-column step layout: the work on the left, a live preview / summary on the right. */
-export function Split({ children, aside, wideAside }: { children: React.ReactNode; aside: React.ReactNode; wideAside?: boolean }) {
-  return <div className={cn("grid gap-10 xl:gap-16", wideAside ? "lg:grid-cols-[minmax(0,1fr)_440px]" : "lg:grid-cols-[minmax(0,1fr)_400px]")}><div className="min-w-0">{children}</div>{aside}</div>;
+/** The current step's title block. Set by the setup wizard (onboarding stage); null on workspace edit pages. */
+export const StepHead = React.createContext<React.ReactNode | null>(null);
+
+/**
+ * Editor layout. In the setup: a white work area (~60%) and a black live preview (~40%) that runs the full
+ * height beside it, sticky under the header. On phones the preview folds into a black bar under the form.
+ * On workspace edit pages: the form plus a black preview panel.
+ */
+export function Split({ children, aside }: { children: React.ReactNode; aside: React.ReactNode; wideAside?: boolean }) {
+  const head = React.useContext(StepHead);
+  const tx = useTx();
+  const [open, setOpen] = React.useState(false);
+  if (head === null) {
+    return (
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-12">
+        <div className="min-w-0">{children}</div>
+        <div className="on-dark self-start rounded-[16px] bg-obsidian p-6 lg:sticky lg:top-6">{aside}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="lg:grid lg:min-h-[calc(100dvh-var(--ob-top)-var(--ob-bar))] lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
+      <div className="min-w-0 bg-card px-5 pb-12 pt-10 sm:px-8 lg:px-12 lg:pb-20 lg:pt-14 xl:px-16">
+        <div className="mx-auto max-w-[760px]">{head}<div className="mt-10 lg:mt-12">{children}</div></div>
+      </div>
+      <div className="on-dark relative bg-obsidian">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-14 w-full items-center justify-between px-5 text-[14px] font-medium sm:px-8 lg:hidden">
+          {open ? tx({ ko: "미리보기 접기", en: "Hide preview", ja: "プレビューを閉じる" }) : tx({ ko: "미리보기 보기", en: "Show preview", ja: "プレビューを見る" })}
+          <span aria-hidden className={cn("text-[18px] leading-none transition-transform duration-200", open && "rotate-45")}>+</span>
+        </button>
+        <div className={cn("px-5 pb-10 sm:px-8 lg:sticky lg:top-[var(--ob-top)] lg:block lg:max-h-[calc(100dvh-var(--ob-top)-var(--ob-bar))] lg:overflow-y-auto lg:px-10 lg:py-9 xl:px-14", !open && "max-lg:hidden")}>
+          {aside}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Review status shown while our team checks a new profile — browsing and saving still work. */
 export function PendingNote({ tx, buyer }: { tx: Tx; buyer?: boolean }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[14px] border border-lavender bg-pearl px-5 py-4 text-[15px] sm:flex-row sm:items-center sm:gap-4">
-      <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-deep-iris"><span className="size-2 rounded-full bg-iris-soft" aria-hidden />{tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</span>
+    <div className="flex flex-col gap-1 rounded-[14px] border border-mist bg-porcelain px-5 py-4 text-[15px] sm:flex-row sm:items-center sm:gap-4">
+      <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-deep"><span className="size-2 rounded-full bg-silver" aria-hidden />{tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</span>
       <span className="text-muted-foreground">{buyer
         ? tx({ ko: "확인이 끝나면 브랜드에게 회사가 공개됩니다. 그동안에도 브랜드를 살펴보고 저장할 수 있습니다.", en: "Once approved, brands can see your company. Meanwhile you can browse and save brands.", ja: "確認後、ブランドに会社が公開されます。その間もブランドを閲覧・保存できます。" })
         : tx({ ko: "확인이 끝나면 바이어에게 브랜드가 공개됩니다. 그동안에도 바이어를 살펴보고 저장할 수 있습니다.", en: "Once approved, buyers can see your brand. Meanwhile you can browse and save buyers.", ja: "確認後、バイヤーにブランドが公開されます。その間もバイヤーを閲覧・保存できます。" })}</span>
@@ -108,8 +141,8 @@ export function PendingNote({ tx, buyer }: { tx: Tx; buyer?: boolean }) {
 /** "How this is used" list in the right column. */
 export function UsageNotes({ title, items }: { title: string; items: { k: string; v: string }[] }) {
   return (
-    <div className="mt-4 rounded-[14px] border bg-card p-5">
-      <p className="text-[14px] font-semibold text-deep-iris">{title}</p>
+    <div className="mt-10 border-t pt-6">
+      <p className="text-[14px] font-semibold text-foreground">{title}</p>
       <dl className="mt-3 space-y-3 text-[14px]">
         {items.map((x) => <div key={x.k}><dt className="font-medium">{x.k}</dt><dd className="text-muted-foreground">{x.v}</dd></div>)}
       </dl>
@@ -121,7 +154,7 @@ export function SummaryRow({ label, values, empty }: { label: string; values: st
   return (
     <div className="border-t py-3 first:border-t-0 first:pt-0">
       <p className="text-[13px] text-muted-foreground">{label}</p>
-      {values.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{values.map((v) => <span key={v} className="rounded-full bg-selected px-2.5 py-0.5 text-[13px] font-medium text-deep-iris">{v}</span>)}</div> : <p className="mt-1 text-[14px] text-subtle-foreground">{empty}</p>}
+      {values.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{values.map((v) => <span key={v} className="rounded-full border px-2.5 py-0.5 text-[13px] font-medium text-foreground">{v}</span>)}</div> : <p className="mt-1 text-[14px] text-subtle-foreground">{empty}</p>}
     </div>
   );
 }

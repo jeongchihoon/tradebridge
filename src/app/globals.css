@@ -2,59 +2,98 @@
 
 /* Design tokens. Brand colors mirror src/config/brand.ts */
 :root {
-  /* IRIS & PEARL (user directive 2026-12-03). Brand: iris violet on pearl white; neutrals are violet-tinted, never plain grey.
-     Older token names (navy, primary…) are kept so every screen follows these values from one place. */
-  --iris: #5945b5;            /* Iris Primary — main actions */
-  --iris-hover: #49379d;
-  --iris-active: #3d2d88;
-  --iris-soft: #9483d9;       /* Soft Iris — secondary graphics */
-  --lavender-pearl: #dcd5f8;  /* selected / emphasis */
-  --pearl-lavender: #f0edff;  /* brand support background */
-  --deep-iris: #30265b;       /* headings, brand areas */
-  --midnight-ink: #211a3d;    /* body text */
-  --secondary-ink: #655d80;
-  --pearl-white: #fcfbfe;     /* page background */
-  --pure-white: #ffffff;      /* inputs and content */
-  --lavender-border: #e7e2f1;
-  --selected-surface: #ede8fc;
-  --filled-border: #cfc6e6;   /* border of a field that has a value */
-  --room-bg: #151027;         /* video room: near-black ink */
-  --room-surface: var(--midnight-ink);
-  --room-raised: var(--deep-iris);
+  /* OBSIDIAN — THE ART OF CONNECTION (user directive 2026-12-03, replaces Iris & Pearl / Navy).
+     Contrast · Material · Motion. Black and white each own real area (light ~55-60%, black ~40-45%).
+     Brand colour is monochrome; status colours below stay separate so meaning never relies on brand. */
+  --absolute-black: #050505;  /* brand graphics */
+  --obsidian-black: #080808;  /* header, main dark areas */
+  --deep-black: #101010;      /* dark content areas */
+  --soft-black: #171717;      /* raised dark surfaces */
+  --raised-black: #1f1f1f;    /* hover on dark */
+  --black-border: #303030;    /* dividers on dark */
+  --pure-white: #ffffff;      /* main input areas */
+  --soft-white: #fafaf9;      /* light secondary areas */
+  --porcelain: #f5f4f1;       /* warm light background */
+  --primary-ink: #111111;     /* main text, primary action */
+  --secondary-ink: #5c5c5c;   /* descriptions on light */
+  --silver-text: #b8b8b8;     /* secondary text on dark */
+  --silver-border: #d8d8d8;   /* inputs, dividers on light */
+  --light-divider: #e7e7e7;   /* secondary dividers on light */
 
-  --background: var(--pearl-white);
-  --foreground: var(--midnight-ink);
+  --background: var(--soft-white);
+  --foreground: var(--primary-ink);
   --card: var(--pure-white);
-  --card-foreground: var(--midnight-ink);
-  --muted: #f5f3fa;
+  --card-foreground: var(--primary-ink);
+  --muted: var(--porcelain);
   --muted-foreground: var(--secondary-ink);
-  --subtle-foreground: #948daf;
-  --border: var(--lavender-border);
-  --input: #d8d1e8;
-  --ring: var(--iris);
-  --navy: var(--deep-iris);
-  --navy-foreground: #ffffff;
-  --navy-soft: var(--pearl-lavender);
-  --primary: var(--iris);
-  --primary-hover: var(--iris-hover);
-  --primary-active: var(--iris-active);
+  --subtle-foreground: #7a7a7a;   /* meta text; 4.3:1 on white, used at 13px+ only */
+  --border: var(--light-divider);
+  --input: var(--silver-border);
+  --ring: var(--primary-ink);
+  --obsidian: var(--obsidian-black);
+  --obsidian-foreground: #ffffff;
+  --primary: var(--primary-ink);
+  --primary-hover: #2a2a2a;
+  --primary-active: #000000;
   --primary-foreground: #ffffff;
-  --primary-soft: var(--selected-surface);
-  --accent: var(--iris-soft);
-  /* Status colours are separate from the brand and chosen for meaning and contrast. */
-  --success: #11795a;
-  --success-soft: #e6f4ee;
+  --primary-soft: #efeeea;        /* selected rows, soft emphasis on light */
+  --selected: #f0efeb;            /* selected surface on light */
+  --mist: var(--light-divider);   /* stronger neutral emphasis on light */
+  --filled-border: #a9a9a9;       /* field that has a value */
+  --accent: var(--secondary-ink);
+  /* Status colours: separate from the monochrome brand, tuned for contrast on white and on black. */
+  --success: #13795b;
+  --success-soft: #e7f3ee;
   --warning: #9a5b0b;
   --warning-soft: #fbf1e1;
-  --danger: #c43328;
+  --danger: #c4302b;
   --danger-soft: #fcefee;
-  --radius: 0.75rem;
-  /* Motion */
-  --ease-iris: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-soft: 0 1px 2px rgba(48, 38, 91, 0.04), 0 8px 24px -12px rgba(48, 38, 91, 0.12);
-  --shadow-lift: 0 2px 4px rgba(48, 38, 91, 0.05), 0 24px 48px -24px rgba(48, 38, 91, 0.28);
-  --focus-ring: 0 0 0 4px rgba(89, 69, 181, 0.14);
+  --on-dark-success: #5fd3a6;
+  --on-dark-danger: #ff8a80;
+  --radius: 0.625rem;             /* 10px */
+  /* Motion tokens (Obsidian Focus and micro-interactions). */
+  --ease-obsidian: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -14px rgba(0, 0, 0, 0.14);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.05), 0 28px 56px -28px rgba(0, 0, 0, 0.35);
+  --focus-ring: 0 0 0 4px rgba(17, 17, 17, 0.10);
 }
+
+/* Black surfaces (header, onboarding preview, navigation, video room). The same components flip their tokens
+   inside .on-dark, so nothing needs a separate "dark" version. Matte: no gloss on working UI. */
+.on-dark {
+  --background: var(--obsidian-black);
+  --foreground: #ffffff;
+  --card: var(--soft-black);
+  --card-foreground: #ffffff;
+  --muted: #101010;
+  --muted-foreground: var(--silver-text);
+  --subtle-foreground: #8c8c8c;
+  --border: var(--black-border);
+  --input: #3a3a3a;
+  --ring: #ffffff;
+  --primary: #ffffff;
+  --primary-hover: #e9e9e9;
+  --primary-active: #d6d6d6;
+  --primary-foreground: #111111;
+  --primary-soft: #1f1f1f;
+  --selected: #1f1f1f;
+  --mist: var(--black-border);
+  --porcelain: var(--soft-black);
+  --primary-ink: #ffffff;
+  --deep-black: #ffffff;           /* text-deep reads as the strongest text */
+  --filled-border: #6a6a6a;
+  --success: var(--on-dark-success);
+  --danger: var(--on-dark-danger);
+  --success-soft: rgba(95, 211, 166, 0.12);
+  --danger-soft: rgba(255, 138, 128, 0.12);
+  --focus-ring: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+
+/* Brand material: a matte-to-gloss black with a soft studio highlight. Brand visuals only (covers, hero), never on forms. */
+.surface-obsidian { background-color: var(--absolute-black); background-image: radial-gradient(120% 140% at 30% 0%, #2a2a2a 0%, var(--deep-black) 55%, var(--absolute-black) 100%); }
+.on-dark .surface-obsidian { background-image: radial-gradient(120% 140% at 30% 0%, #2a2a2a 0%, #0c0c0c 55%, var(--absolute-black) 100%); }
 
 /* Landing A/B page (/buyer-meeting) only: ivory, deep navy, restrained gold. Scoped to .lp so the app keeps its own palette. */
 .lp {
@@ -91,9 +130,18 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
-  --color-navy: var(--navy);
-  --color-navy-foreground: var(--navy-foreground);
-  --color-navy-soft: var(--navy-soft);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-foreground: var(--obsidian-foreground);
+  --color-absolute: var(--absolute-black);
+  --color-deep: var(--deep-black);
+  --color-soft-black: var(--soft-black);
+  --color-raised-black: var(--raised-black);
+  --color-black-border: var(--black-border);
+  --color-silver: var(--silver-text);
+  --color-silver-border: var(--silver-border);
+  --color-porcelain: var(--porcelain);
+  --color-soft-white: var(--soft-white);
+  --color-ink: var(--primary-ink);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -101,19 +149,14 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
-  --color-iris: var(--iris);
-  --color-iris-soft: var(--iris-soft);
-  --color-lavender: var(--lavender-pearl);
-  --color-pearl: var(--pearl-lavender);
-  --color-selected: var(--selected-surface);
-  --color-deep-iris: var(--deep-iris);
+  --color-mist: var(--mist);
+  --color-selected: var(--selected);
   --color-filled-border: var(--filled-border);
-  --color-room: var(--room-bg);
-  --color-room-surface: var(--room-surface);
-  --color-room-raised: var(--room-raised);
+  --color-on-dark-success: var(--on-dark-success);
+  --color-on-dark-danger: var(--on-dark-danger);
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
-  --ease-iris: var(--ease-iris);
+  --ease-obsidian: var(--ease-obsidian);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
   --color-success: var(--success);
@@ -136,7 +179,7 @@ body { background: var(--background); color: var(--foreground); font-family: var
 html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
-::selection { background: var(--lavender-pearl); color: var(--deep-iris); }
+::selection { background: var(--primary-ink); color: #ffffff; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* English screens read better in Inter; Korean glyphs still fall back to Pretendard. */
@@ -146,4 +189,4 @@ html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pret
 @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-2px); } to { opacity: 1; transform: none; } }
 @keyframes pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
 @keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
-.img-fade { animation: img-in 280ms var(--ease-iris) both; }
+.img-fade { animation: img-in 280ms var(--ease-obsidian) both; }

@@ -11,11 +11,11 @@ export function DealStageChart({ deals }: { deals: Deal[] }) {
     <div className="h-56 w-full" role="img" aria-label={tx({ ko: "거래 단계별 건수", en: "Deals by stage" })}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--lavender-border)" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--light-divider)" />
           <XAxis dataKey="stage" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={50} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-          <Tooltip cursor={{ fill: "var(--pearl-lavender)" }} />
-          <Bar dataKey="count" fill="var(--iris)" radius={[4, 4, 0, 0]} />
+          <Tooltip cursor={{ fill: "var(--porcelain)" }} />
+          <Bar dataKey="count" fill="var(--primary-ink)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

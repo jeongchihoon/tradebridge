@@ -9,13 +9,13 @@ import { RawImg, useUploader } from "@/components/shared";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import { cn } from "@/lib/utils";
 import type { FileRef } from "@/types/domain";
-import { EASE_IRIS } from "./fields";
+import { EASE_OBSIDIAN } from "./fields";
 
 function Bar({ value }: { value: number | null }) {
   if (value == null) return null;
   return (
     <div className="absolute inset-x-3 bottom-3 h-1.5 overflow-hidden rounded-full bg-white/70" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-      <div className="h-full origin-left rounded-full bg-primary transition-transform duration-200 ease-[var(--ease-iris)]" style={{ transform: `scaleX(${Math.max(0.04, value)})` }} />
+      <div className="h-full origin-left rounded-full bg-primary transition-transform duration-200 ease-[var(--ease-obsidian)]" style={{ transform: `scaleX(${Math.max(0.04, value)})` }} />
     </div>
   );
 }
@@ -44,7 +44,7 @@ export function LogoUploader({ value, onChange, name, testId }: { value: string 
     <div className="flex items-center gap-5" data-testid={testId}>
       <div {...bind} onClick={() => !value && input.current?.click()}
         className={cn("relative flex size-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border-2 transition-[border-color,background-color] duration-150",
-          over ? "border-primary bg-selected" : value ? "border-transparent bg-card shadow-[var(--shadow-soft)]" : "cursor-pointer border-dashed border-input bg-pearl/60 hover:border-iris-soft")}>
+          over ? "border-primary bg-selected" : value ? "border-transparent bg-card shadow-[var(--shadow-soft)]" : "cursor-pointer border-dashed border-input bg-porcelain/60 hover:border-silver")}>
         {value ? <RawImg key={value.slice(-32)} src={value} alt="" className="img-fade size-full object-cover" />
           : <span className="flex flex-col items-center gap-1 text-primary"><ImagePlus className="size-6" aria-hidden /><span className="text-[12px] font-medium">{tx({ ko: "로고", en: "Logo", ja: "ロゴ" })}</span></span>}
         <Bar value={progress} />
@@ -53,7 +53,7 @@ export function LogoUploader({ value, onChange, name, testId }: { value: string 
         <p className="text-[15px] font-medium">{value ? name || tx({ ko: "브랜드 로고", en: "Brand logo", ja: "ブランドロゴ" }) : tx({ ko: "로고를 끌어다 놓거나 선택하세요", en: "Drop your logo here or choose a file", ja: "ロゴをドロップまたは選択" })}</p>
         <p className="mt-1 text-[14px] text-muted-foreground">{tx({ ko: `정사각형 · PNG, JPG, SVG · ${Math.round(max / 1024)}KB 이하`, en: `Square · PNG, JPG, SVG · up to ${Math.round(max / 1024)}KB`, ja: `正方形 · PNG, JPG, SVG · ${Math.round(max / 1024)}KBまで` })}</p>
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border bg-card px-3.5 text-[14px] font-medium transition-[border-color,background-color,transform] hover:border-iris-soft hover:bg-pearl active:scale-[0.98] disabled:opacity-50">
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border bg-card px-3.5 text-[14px] font-medium transition-[border-color,background-color,transform] hover:border-silver hover:bg-porcelain active:scale-[0.98] disabled:opacity-50">
             {value ? <RefreshCw className="size-4" aria-hidden /> : <Upload className="size-4" aria-hidden />}{busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : value ? tx({ ko: "변경", en: "Replace", ja: "変更" }) : tx({ ko: "파일 선택", en: "Choose file", ja: "ファイルを選択" })}
           </button>
           {value && <button type="button" onClick={() => onChange(null)} disabled={busy} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[14px] text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden />{tx({ ko: "삭제", en: "Remove", ja: "削除" })}</button>}
@@ -73,7 +73,7 @@ export function CoverUploader({ value, onChange, testId }: { value: string | nul
   const { over, bind } = useDrop((f) => void take(f));
   return (
     <div {...bind} data-testid={testId} className={cn("group relative aspect-[16/6] overflow-hidden rounded-[14px] border-2 transition-[border-color,background-color] duration-150",
-      over ? "border-primary bg-selected" : value ? "border-transparent" : "border-dashed border-input bg-pearl/60 hover:border-iris-soft")}>
+      over ? "border-primary bg-selected" : value ? "border-transparent" : "border-dashed border-input bg-porcelain/60 hover:border-silver")}>
       {value ? (
         <>
           <RawImg key={value.slice(-32)} src={value} alt="" className="img-fade absolute inset-0 size-full object-cover" />
@@ -96,7 +96,8 @@ export function CoverUploader({ value, onChange, testId }: { value: string | nul
 }
 
 /** Product photos: large main image, thumbnails to reorder as main or delete, drop zone for more. */
-export function ProductGallery({ images, onChange, max = 6, testId }: { images: FileRef[]; onChange: (v: FileRef[]) => void; max?: number; testId?: string }) {
+/** `compact`: main photo and thumbnails side by side — for editors where a large live preview shows the photo already. */
+export function ProductGallery({ images, onChange, max = 6, testId, compact }: { images: FileRef[]; onChange: (v: FileRef[]) => void; max?: number; testId?: string; compact?: boolean }) {
   const tx = useTx();
   const reduce = useReducedMotion();
   const { upload, busy, progress, max: maxBytes } = useUploader("image", UPLOAD_LIMITS.imageTypes);
@@ -119,19 +120,19 @@ export function ProductGallery({ images, onChange, max = 6, testId }: { images: 
   const remove = (i: number) => onChange(images.filter((_, j) => j !== i));
   const picker = <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-label={tx({ ko: "제품 사진 파일", en: "Product photo files", ja: "製品写真ファイル" })} accept={UPLOAD_LIMITS.imageTypes.join(",")} onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; void take(fs); }} />;
   return (
-    <div data-testid={testId} {...bind}>
-      <div className={cn("relative overflow-hidden rounded-[16px] border-2 transition-[border-color,background-color] duration-150",
-        over ? "border-primary bg-selected" : main ? "border-transparent bg-pearl" : "border-dashed border-input bg-pearl/60 hover:border-iris-soft")}>
+    <div data-testid={testId} {...bind} className={cn(compact && main && "grid gap-4 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:items-start")}>
+      <div className={cn("relative overflow-hidden rounded-[12px] border-2 transition-[border-color,background-color] duration-150",
+        over ? "border-primary bg-selected" : main ? "border-transparent bg-porcelain" : "border-dashed border-input bg-porcelain/60 hover:border-silver")}>
         {main ? (
-          <div className="relative aspect-[4/3]">
+          <div className={cn("relative", compact ? "aspect-[4/5]" : "aspect-[4/3]")}>
             <RawImg key={main.url.slice(-40)} src={main.url} alt={tx({ ko: "대표 사진", en: "Main photo", ja: "メイン写真" })} className="img-fade absolute inset-0 size-full object-cover" />
-            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1 rounded-full bg-deep-iris/85 px-2.5 text-[12px] font-medium text-white"><Star className="size-3.5" aria-hidden />{tx({ ko: "대표 사진", en: "Main photo", ja: "メイン" })}</span>
+            <span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1 rounded-full bg-absolute/85 px-2.5 text-[12px] font-medium text-white"><Star className="size-3.5" aria-hidden />{tx({ ko: "대표 사진", en: "Main photo", ja: "メイン" })}</span>
             <div className="absolute right-3 top-3 flex gap-2">
               <button type="button" onClick={() => remove(0)} className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-card/95 px-3 text-[14px] shadow-sm hover:text-danger"><Trash2 className="size-4" aria-hidden />{tx({ ko: "삭제", en: "Remove", ja: "削除" })}</button>
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="flex aspect-[16/8] w-full flex-col items-center justify-center gap-2 p-6 text-center">
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="flex aspect-[16/6] min-h-[200px] w-full flex-col items-center justify-center gap-2 p-6 text-center">
             <span className="flex size-12 items-center justify-center rounded-full bg-card shadow-[var(--shadow-soft)]"><ImagePlus className="size-6 text-primary" aria-hidden /></span>
             <span className="text-[16px] font-semibold">{busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : tx({ ko: "제품 사진을 끌어다 놓으세요", en: "Drop product photos here", ja: "製品写真をドロップ" })}</span>
             <span className="text-[14px] text-muted-foreground">{tx({ ko: `또는 눌러서 선택 · 여러 장 가능 · 최대 ${max}장 · 장당 ${Math.round(maxBytes / 1024)}KB 이하`, en: `or click to choose · several at once · up to ${max} · ${Math.round(maxBytes / 1024)}KB each`, ja: `またはクリックで選択 · 最大${max}枚` })}</span>
@@ -140,10 +141,10 @@ export function ProductGallery({ images, onChange, max = 6, testId }: { images: 
         <Bar value={progress} />
       </div>
       {main && (
-        <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-6" aria-label={tx({ ko: "제품 사진 목록", en: "Product photos", ja: "製品写真" })}>
+        <ul className={cn("grid grid-cols-3 gap-2.5", compact ? "content-start sm:grid-cols-3" : "mt-3 sm:grid-cols-6")} aria-label={tx({ ko: "제품 사진 목록", en: "Product photos", ja: "製品写真" })}>
           <AnimatePresence initial={false}>
             {images.map((im, i) => (
-              <motion.li key={im.url.slice(-40) + im.name} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.2, ease: EASE_IRIS }}
+              <motion.li key={im.url.slice(-40) + im.name} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.2, ease: EASE_OBSIDIAN }}
                 className={cn("group relative aspect-square overflow-hidden rounded-[10px] border-2", i === 0 ? "border-primary" : "border-transparent")}>
                 <RawImg src={im.url} alt="" className="size-full object-cover" />
                 {i > 0 && (
@@ -157,7 +158,7 @@ export function ProductGallery({ images, onChange, max = 6, testId }: { images: 
           </AnimatePresence>
           {images.length < max && (
             <li>
-              <button type="button" onClick={() => input.current?.click()} disabled={busy} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-input text-[13px] text-muted-foreground transition-[border-color,color,background-color] hover:border-iris-soft hover:bg-pearl hover:text-primary">
+              <button type="button" onClick={() => input.current?.click()} disabled={busy} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-input text-[13px] text-muted-foreground transition-[border-color,color,background-color] hover:border-silver hover:bg-porcelain hover:text-primary">
                 <ImagePlus className="size-5" aria-hidden />{tx({ ko: "추가", en: "Add", ja: "追加" })}
               </button>
             </li>
@@ -178,13 +179,13 @@ export function DocUploader({ value, onChange, label }: { value: FileRef | null;
   const { over, bind } = useDrop((f) => void take(f));
   return (
     <div {...bind} className={cn("relative flex min-h-[76px] items-center gap-4 overflow-hidden rounded-[12px] border-2 px-4 py-3 transition-[border-color,background-color]",
-      over ? "border-primary bg-selected" : value ? "border-solid border-border bg-card" : "border-dashed border-input bg-pearl/40 hover:border-iris-soft")}>
+      over ? "border-primary bg-selected" : value ? "border-solid border-border bg-card" : "border-dashed border-input bg-porcelain/40 hover:border-silver")}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-selected text-primary"><FileText className="size-5" aria-hidden /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium">{value ? value.name : label}</p>
         <p className="text-[13px] text-muted-foreground">{value ? `${Math.max(1, Math.round(value.size / 1024))}KB` : tx({ ko: `PDF, JPG, PNG · ${Math.round(max / 1024)}KB 이하 · 끌어다 놓아도 됩니다`, en: `PDF, JPG, PNG · up to ${Math.round(max / 1024)}KB · or drop it here`, ja: `PDF, JPG, PNG · ${Math.round(max / 1024)}KBまで` })}</p>
       </div>
-      <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border bg-card px-3.5 text-[14px] font-medium transition-[border-color,background-color,transform] hover:border-iris-soft hover:bg-pearl active:scale-[0.98] disabled:opacity-50">
+      <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border bg-card px-3.5 text-[14px] font-medium transition-[border-color,background-color,transform] hover:border-silver hover:bg-porcelain active:scale-[0.98] disabled:opacity-50">
         {busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : value ? tx({ ko: "변경", en: "Replace", ja: "変更" }) : tx({ ko: "파일 선택", en: "Choose file", ja: "ファイルを選択" })}
       </button>
       {value && <button type="button" onClick={() => onChange(null)} className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-danger-soft hover:text-danger" aria-label={tx({ ko: "파일 삭제", en: "Remove file", ja: "ファイルを削除" })}><Trash2 className="size-4" /></button>}

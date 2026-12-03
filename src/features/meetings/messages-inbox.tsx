@@ -50,7 +50,7 @@ export function MessagesInbox() {
             <section aria-label={name(current) ?? ""} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-navy-soft text-navy"><MessagesSquare className="size-5" aria-hidden /></span>
+                  <span className="flex size-10 items-center justify-center rounded-full bg-porcelain text-obsidian"><MessagesSquare className="size-5" aria-hidden /></span>
                   <div><p className="font-semibold">{name(current) ?? "…"}</p><p className="text-sm text-muted-foreground">{tx({ ko: "첫 요청 메시지", en: "Request message", ja: "最初のリクエスト" })}: {current.message}</p></div>
                 </div>
                 <Button variant="outline" size="sm" asChild><Link href={`/app/meetings/${current.id}`}>{tx({ ko: "미팅 보기", en: "Open meeting", ja: "商談を開く" })}<ArrowRight /></Link></Button>

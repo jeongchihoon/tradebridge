@@ -3,16 +3,16 @@ import { Label as LabelPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn("h-10 w-full min-w-0 rounded-[10px] border border-input bg-card px-3 text-[15px] placeholder:text-subtle-foreground transition-[border-color,box-shadow] duration-150 hover:border-iris-soft/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none disabled:opacity-60 aria-invalid:border-danger", className)} {...props} />;
+  return <input className={cn("h-10 w-full min-w-0 rounded-[10px] border border-input bg-card px-3 text-[15px] placeholder:text-subtle-foreground transition-[border-color,box-shadow] duration-150 hover:border-silver/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none disabled:opacity-60 aria-invalid:border-danger", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.ComponentPropsWithRef<"textarea">) {
-  return <textarea className={cn("min-h-24 w-full rounded-[10px] border border-input bg-card px-3 py-2 text-[15px] placeholder:text-subtle-foreground transition-[border-color,box-shadow] duration-150 hover:border-iris-soft/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none aria-invalid:border-danger", className)} {...props} />;
+  return <textarea className={cn("min-h-24 w-full rounded-[10px] border border-input bg-card px-3 py-2 text-[15px] placeholder:text-subtle-foreground transition-[border-color,box-shadow] duration-150 hover:border-silver/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none aria-invalid:border-danger", className)} {...props} />;
 }
 
 export function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn("h-10 w-full rounded-[10px] border border-input bg-card px-2.5 text-[15px] transition-[border-color,box-shadow] duration-150 hover:border-iris-soft/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none", className)} {...props}>
+    <select className={cn("h-10 w-full rounded-[10px] border border-input bg-card px-2.5 text-[15px] transition-[border-color,box-shadow] duration-150 hover:border-silver/70 focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none", className)} {...props}>
       {children}
     </select>
   );

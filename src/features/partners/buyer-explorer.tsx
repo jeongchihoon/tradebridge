@@ -81,7 +81,7 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
         <div className="flex items-center gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label={tx({ ko: "보기", en: "View", ja: "表示" })}>
           {([["ai", tx({ ko: "AI 맞춤 추천", en: "AI picks", ja: "AIおすすめ" }), aiCount], ["all", tx({ ko: "전체 협력 바이어", en: "All partner buyers", ja: "すべてのバイヤー" }), all.length]] as const).map(([k, label, n]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => changeTab(k)} data-testid={`discover-tab-${k}`}
-              className={cn("rounded-lg px-4 py-2 text-[15px]", tab === k ? "bg-card font-semibold text-navy shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+              className={cn("rounded-lg px-4 py-2 text-[15px]", tab === k ? "bg-card font-semibold text-obsidian shadow-xs" : "text-muted-foreground hover:text-foreground")}>
               {label}<span className="ml-1.5 tabular-nums text-subtle-foreground">{loading ? "" : n}</span>
             </button>
           ))}
@@ -97,7 +97,7 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
             <option value="newest">{tx({ ko: "최근 등록 순", en: "Newest", ja: "新着順" })}</option>
           </Select>
           <Button variant={showFilters || activeFilters ? "secondary" : "outline"} className="h-10" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}>
-            <SlidersHorizontal />{tx({ ko: "필터", en: "Filters", ja: "フィルター" })}{activeFilters ? <span className="rounded-full bg-navy px-1.5 text-[12px] text-white">{activeFilters}</span> : null}
+            <SlidersHorizontal />{tx({ ko: "필터", en: "Filters", ja: "フィルター" })}{activeFilters ? <span className="rounded-full bg-obsidian px-1.5 text-[12px] text-white">{activeFilters}</span> : null}
           </Button>
         </div>
       </div>
@@ -170,9 +170,9 @@ function BuyerCard({ b, m, companyId, productId, onPrepareMeeting }: { b: Buyer;
         <BuyerDetailSheet b={b} reasons={reasons} trigger={<Button variant="ghost" size="sm">{tx({ ko: "상세 보기", en: "Details", ja: "詳細" })}</Button>} />
         <span className="ml-auto">
           {onPrepareMeeting
-            ? <Button size="sm" variant="navy" disabled={!b.acceptingMeetings} onClick={() => { track("meeting_request_opened", { place: "setup" }); onPrepareMeeting(b.id); }} data-testid={`prepare-${b.id}`}>{tx({ ko: "미팅 준비", en: "Prepare meeting", ja: "商談を準備" })}<ArrowRight /></Button>
+            ? <Button size="sm" variant="obsidian" disabled={!b.acceptingMeetings} onClick={() => { track("meeting_request_opened", { place: "setup" }); onPrepareMeeting(b.id); }} data-testid={`prepare-${b.id}`}>{tx({ ko: "미팅 준비", en: "Prepare meeting", ja: "商談を準備" })}<ArrowRight /></Button>
             : <MeetingRequestDialog companyId={companyId} buyerId={b.id} counterpartName={b.companyName} defaultProductIds={productId ? [productId] : []}
-                trigger={<Button size="sm" variant="navy" disabled={!b.acceptingMeetings} data-testid={`request-${b.id}`}>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談をリクエスト" })}</Button>} />}
+                trigger={<Button size="sm" variant="obsidian" disabled={!b.acceptingMeetings} data-testid={`request-${b.id}`}>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談をリクエスト" })}</Button>} />}
         </span>
       </div>
     </article>

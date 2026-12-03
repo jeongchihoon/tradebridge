@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 import type { OnboardingProgress } from "@/types/domain";
 import { BuyerCompanyStep, BuyerDiscovery, BuyerDistribution, BuyerDone, BuyerMeetingStep, BuyerSourcing } from "./buyer-steps";
 import { SellerBrand, SellerDiscovery, SellerDone, SellerMeeting, SellerProduct, SellerStrategy } from "./seller-steps";
-import { IrisStage, ProgressFill } from "@/components/ui/iris-focus";
-import { ActionSlot, useEditApi, type StepApi, type Tx } from "./step-kit";
+import { ObsidianFocus, ProgressFill } from "@/components/motion/obsidian-focus";
+import { ActionSlot, StepHead, useEditApi, type StepApi, type Tx } from "./step-kit";
 
 type Role = "EXPORTER" | "BUYER";
 const STEP_KEYS: Record<Role, string[]> = {
@@ -96,22 +96,33 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
     await logout(); router.replace("/");
   });
   const isDone = (k: string) => done.includes(k) || done.includes(`${k}:skipped`);
+  // Steps 1-3 are editors: white work area + black live preview. 4-6 use the full width.
+  const split = step <= 2;
   const wide = step === 3;
-  const width = wide ? "max-w-[1400px]" : "max-w-[1240px]";
+  const width = wide ? "max-w-[1440px]" : "max-w-[1240px]";
   const status = {
     idle: { icon: CloudCheck, cls: "text-muted-foreground", t: tx({ ko: "단계마다 자동 저장", en: "Saved at every step", ja: "ステップごとに自動保存" }) },
     saving: { icon: Loader2, cls: "text-muted-foreground", t: tx({ ko: "저장 중…", en: "Saving…", ja: "保存中…" }) },
-    saved: { icon: CloudCheck, cls: "text-success", t: tx({ ko: "계정에 저장됨", en: "Saved to your account", ja: "保存済み" }) },
+    saved: { icon: CloudCheck, cls: "text-foreground", t: tx({ ko: "계정에 저장됨", en: "Saved to your account", ja: "保存済み" }) },
     error: { icon: CloudOff, cls: "text-danger", t: tx({ ko: "저장 실패 · 다시 시도해 주세요", en: "Not saved · try again", ja: "保存失敗" }) },
   }[saveState];
+  const head = (
+    <div>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"><span className="tabular-nums text-foreground">{String(step + 1).padStart(2, "0")}</span><span className="mx-2 text-silver-border">/</span>06 · {titles[step].short}</p>
+      <h1 id="onboarding-title" ref={heading} tabIndex={-1} className="mt-4 max-w-[760px] text-[32px] font-semibold leading-[1.14] tracking-[-0.03em] text-foreground outline-none sm:text-[40px]">{titles[step].title}</h1>
+      <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">{titles[step].lead}</p>
+    </div>
+  );
+  const body = role === "EXPORTER" ? <SellerStep step={step} api={api} actorName={actor!.name} actorEmail={actor!.email} /> : <BuyerStep step={step} api={api} actorName={actor!.name} actorEmail={actor!.email} locale={actor!.locale} timezone={actor!.timezone} />;
 
   return (
-    <div data-testid="onboarding" className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b bg-card/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-5 lg:px-10">
+    <div data-testid="onboarding" className="flex min-h-dvh flex-col bg-background" style={{ "--ob-top": "116px", "--ob-bar": "81px" } as React.CSSProperties}>
+      {/* Black header: wordmark, step, save state and exit stay put while the step body changes. */}
+      <header className="on-dark sticky top-0 z-30 border-b border-black-border bg-obsidian text-white">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-5 lg:px-10">
           <BrandMark href="/" />
-          <span className="hidden h-5 w-px bg-border md:block" aria-hidden />
-          <p className="hidden text-[14px] font-medium text-muted-foreground md:block">{role === "EXPORTER" ? tx({ ko: "브랜드 시작하기", en: "Brand setup", ja: "ブランド設定" }) : tx({ ko: "바이어 시작하기", en: "Buyer setup", ja: "バイヤー設定" })}</p>
+          <span className="hidden h-5 w-px bg-black-border md:block" aria-hidden />
+          <p className="hidden text-[14px] text-muted-foreground md:block">{role === "EXPORTER" ? tx({ ko: "브랜드 시작하기", en: "Brand setup", ja: "ブランド設定" }) : tx({ ko: "바이어 시작하기", en: "Buyer setup", ja: "バイヤー設定" })}</p>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <span className="hidden h-8 min-w-[150px] items-center justify-end overflow-hidden text-[13px] sm:inline-flex" aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
@@ -124,17 +135,17 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
             <Button variant="outline" size="sm" className="h-10" onClick={() => void saveAndExit()} disabled={busy} data-testid="onboarding-exit"><LogOut />{tx({ ko: "저장 후 나가기", en: "Save and exit", ja: "保存して終了" })}</Button>
           </div>
         </div>
-        <nav aria-label={tx({ ko: "설정 단계", en: "Setup steps", ja: "設定ステップ" })} className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <ol className="flex gap-1.5 pb-3">
+        <nav aria-label={tx({ ko: "설정 단계", en: "Setup steps", ja: "設定ステップ" })} className="mx-auto max-w-[1600px] px-5 md:h-[52px] lg:px-10">
+          <ol className="flex gap-1.5 pb-3 md:pb-0">
             {titles.map((t, i) => {
               const state = i === step ? "now" : isDone(keys[i]) || i < step ? "past" : "next";
               return (
                 <li key={keys[i]} aria-current={i === step ? "step" : undefined} className="min-w-0 flex-1">
-                  <div className="h-1 overflow-hidden rounded-full bg-border" aria-hidden>
-                    <ProgressFill value={state === "next" ? 0 : 1} className={cn("h-full rounded-full", state === "now" ? "bg-primary" : "bg-iris-soft")} />
+                  <div className="h-[3px] overflow-hidden rounded-full bg-black-border" aria-hidden>
+                    <ProgressFill value={state === "next" ? 0 : 1} className={cn("h-full rounded-full", state === "now" ? "bg-white" : "bg-silver/70")} />
                   </div>
-                  <p className={cn("mt-2 flex items-center gap-1.5 truncate text-[13px] transition-colors duration-200", state === "now" ? "font-semibold text-deep-iris" : "text-muted-foreground", "max-md:sr-only")}>
-                    {state === "past" ? <Check className="size-3.5 shrink-0 text-primary" aria-hidden /> : <span className="tabular-nums text-subtle-foreground">{String(i + 1).padStart(2, "0")}</span>}
+                  <p className={cn("mt-2 flex items-center gap-1.5 truncate text-[13px] transition-colors duration-200", state === "now" ? "font-medium text-white" : state === "past" ? "text-silver" : "text-subtle-foreground", "max-md:sr-only")}>
+                    {state === "past" ? <Check className="size-3.5 shrink-0" aria-hidden /> : <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>}
                     <span className="truncate">{t.short}</span>
                     {state === "past" && <span className="sr-only">{tx({ ko: "(완료)", en: "(done)", ja: "（完了）" })}</span>}
                   </p>
@@ -142,23 +153,30 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
               );
             })}
           </ol>
-          <p className="-mt-1 pb-3 text-[13px] font-semibold text-deep-iris md:hidden" aria-hidden><span className="tabular-nums text-subtle-foreground">{String(step + 1).padStart(2, "0")}</span> {titles[step].short}</p>
+          <p className="-mt-1 pb-3 text-[13px] font-medium text-white md:hidden" aria-hidden><span className="tabular-nums text-silver">{String(step + 1).padStart(2, "0")}</span> {titles[step].short}</p>
         </nav>
       </header>
       <ActionSlot.Provider value={slot}>
-        <main className={cn("mx-auto w-full flex-1 px-5 pb-16 pt-10 lg:px-10 lg:pt-14", width)} aria-labelledby="onboarding-title">
-          <IrisStage stepKey={step} direction={dir} onEntered={onSwapped}>
-            <p className="text-[13px] font-semibold tracking-[0.04em] text-primary">{tx({ ko: `${step + 1} / 6단계`, en: `Step ${step + 1} of 6`, ja: `ステップ ${step + 1} / 6` })}</p>
-            <h1 id="onboarding-title" ref={heading} tabIndex={-1} className="mt-3 max-w-[820px] text-[32px] font-bold leading-[1.2] tracking-[-0.02em] text-deep-iris outline-none sm:text-[38px]">{titles[step].title}</h1>
-            <p className="mt-3 max-w-[720px] text-[17px] leading-relaxed text-muted-foreground">{titles[step].lead}</p>
-            <div className="mt-10 lg:mt-12">
-              {role === "EXPORTER" ? <SellerStep step={step} api={api} actorName={actor!.name} actorEmail={actor!.email} /> : <BuyerStep step={step} api={api} actorName={actor!.name} actorEmail={actor!.email} locale={actor!.locale} timezone={actor!.timezone} />}
-            </div>
-          </IrisStage>
+        <main className="w-full flex-1" aria-labelledby="onboarding-title">
+          <ObsidianFocus stepKey={step} direction={dir} onEntered={onSwapped}>
+            {/* The title travels inside the animated pane, so the leaving step keeps its own title until it is gone. */}
+            <StepHead.Provider value={split ? head : null}>
+              {split ? body : (
+                <>
+                  {/* Full-width steps: the title sits on a black band that continues the header; the work stays on white. */}
+                  <div className="on-dark bg-obsidian"><div className={cn("mx-auto px-5 pb-12 pt-10 lg:px-10 lg:pb-14 lg:pt-14", width)}>{head}</div></div>
+                  <div className={cn("mx-auto px-5 pb-16 pt-10 lg:px-10", width)}>{body}</div>
+                </>
+              )}
+            </StepHead.Provider>
+          </ObsidianFocus>
         </main>
-        {/* Stays mounted across steps; each step portals its buttons in. */}
-        <div className="sticky bottom-0 z-20 border-t bg-card/95 backdrop-blur-md">
-          <div ref={setSlot} className={cn("mx-auto min-h-[80px] w-full px-4 py-3 sm:px-5 sm:py-3.5 lg:px-10", width)} />
+        {/* Stays mounted across steps; each step portals its buttons in. On editor steps it follows the white/black split. */}
+        <div className={cn("sticky bottom-0 z-20 grid", split && "lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]")}>
+          <div className="border-t bg-card/95 backdrop-blur-md">
+            <div ref={setSlot} className={cn("mx-auto min-h-[80px] w-full px-4 py-3 sm:px-8 sm:py-3.5", split ? "max-w-[888px] lg:px-12 xl:px-16" : cn("lg:px-10", width))} />
+          </div>
+          {split && <div className="hidden border-t border-black-border bg-obsidian lg:block" aria-hidden />}
         </div>
       </ActionSlot.Provider>
     </div>
@@ -168,11 +186,11 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
 function sellerTitles(tx: Tx) {
   return [
     { short: tx({ ko: "브랜드 프로필", en: "Brand profile", ja: "ブランド" }), title: tx({ ko: "당신의 브랜드를 소개해주세요.", en: "Introduce your brand.", ja: "あなたのブランドを紹介してください。" }), lead: tx({ ko: "해외 바이어가 브랜드를 발견할 수 있도록 첫 번째 비즈니스 프로필을 만들어보세요.", en: "Create your first business profile so overseas buyers can discover your brand.", ja: "海外バイヤーがブランドを見つけられるよう、最初のビジネスプロフィールを作成しましょう。" }) },
-    { short: tx({ ko: "첫 제품", en: "First product", ja: "最初の製品" }), title: tx({ ko: "세계 시장에 소개할 첫 제품을 등록하세요.", en: "Add the first product you'll show the world.", ja: "世界市場に紹介する最初の製品を登録しましょう。" }), lead: tx({ ko: "사진과 기본 거래 정보만 있으면 충분합니다. 나머지 정보는 나중에 채워도 됩니다.", en: "Photos and the basic trade terms are enough. Add the rest whenever you like.", ja: "写真と基本の取引情報だけで十分です。残りはあとで追加できます。" }) },
+    { short: tx({ ko: "첫 제품", en: "First product", ja: "最初の製品" }), title: tx({ ko: "세계에 소개할 첫 번째 제품.", en: "Your first global product.", ja: "世界に紹介する最初の製品。" }), lead: tx({ ko: "사진과 기본 거래 정보만 있으면 충분합니다. 나머지 정보는 나중에 채워도 됩니다.", en: "Photos and the basic trade terms are enough. Add the rest whenever you like.", ja: "写真と基本の取引情報だけで十分です。残りはあとで追加できます。" }) },
     { short: tx({ ko: "찾는 파트너", en: "Partners", ja: "パートナー" }), title: tx({ ko: "어떤 해외 파트너를 찾고 계신가요?", en: "What kind of overseas partner are you looking for?", ja: "どんな海外パートナーをお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 바이어를 추천해 드립니다.", en: "Tell us what's essential and what's a plus — we recommend buyers to match.", ja: "必須条件と希望条件を分けて教えていただくと、それに合わせてバイヤーを推薦します。" }) },
-    { short: tx({ ko: "바이어 탐색", en: "Discover buyers", ja: "バイヤー探索" }), title: tx({ ko: "조건에 맞는 해외 바이어", en: "Overseas buyers that fit", ja: "条件に合う海外バイヤー" }), lead: tx({ ko: "추천 근거를 보고 직접 고르세요. 마음에 드는 바이어는 저장하거나 바로 미팅을 준비할 수 있습니다.", en: "Read the reasons and choose for yourself. Save buyers or prepare a meeting right away.", ja: "根拠を見て自分で選んでください。" }) },
-    { short: tx({ ko: "첫 미팅", en: "First meeting", ja: "最初の商談" }), title: tx({ ko: "첫 미팅 요청을 준비하세요", en: "Prepare your first meeting request", ja: "最初の商談リクエストを準備" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
-    { short: tx({ ko: "완료", en: "Done", ja: "完了" }), title: tx({ ko: "준비가 끝났습니다", en: "You're all set", ja: "準備が整いました" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 이어서 바이어를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Continue finding buyers and managing meetings in your workspace.", ja: "ワークスペースで続けましょう。" }) },
+    { short: tx({ ko: "바이어 탐색", en: "Discover buyers", ja: "バイヤー探索" }), title: tx({ ko: "다음 파트너를 직접 발견하세요.", en: "Discover your next partner.", ja: "次のパートナーを見つけましょう。" }), lead: tx({ ko: "추천 근거를 보고 직접 고르세요. 마음에 드는 바이어는 저장하거나 바로 미팅을 준비할 수 있습니다.", en: "Read the reasons and choose for yourself. Save buyers or prepare a meeting right away.", ja: "根拠を見て自分で選んでください。" }) },
+    { short: tx({ ko: "첫 미팅", en: "First meeting", ja: "最初の商談" }), title: tx({ ko: "첫 번째 연결을 만들어 보세요.", en: "Make the first connection.", ja: "最初のつながりをつくりましょう。" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
+    { short: tx({ ko: "완료", en: "Done", ja: "完了" }), title: tx({ ko: "이제 세계와 연결되었습니다.", en: "Your world is now connected.", ja: "世界とつながりました。" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 이어서 바이어를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Continue finding buyers and managing meetings in your workspace.", ja: "ワークスペースで続けましょう。" }) },
   ];
 }
 function buyerTitles(tx: Tx) {
@@ -180,9 +198,9 @@ function buyerTitles(tx: Tx) {
     { short: tx({ ko: "회사 프로필", en: "Company Profile", ja: "会社プロフィール" }), title: tx({ ko: "어떤 회사인지 브랜드에게 알려 주세요.", en: "Tell Korean brands who you are.", ja: "韓国ブランドに御社を紹介してください。" }), lead: tx({ ko: "한국 브랜드가 귀사를 믿고 미팅을 수락할 수 있도록 첫 번째 회사 프로필을 만들어 보세요.", en: "Create the company profile Korean brands see before they accept a meeting.", ja: "ブランドが商談を受ける前に見る会社プロフィールを作成しましょう。" }) },
     { short: tx({ ko: "유통 정보", en: "Distribution Profile", ja: "流通情報" }), title: tx({ ko: "어디에서, 어떻게 판매하시나요?", en: "Where and how do you sell?", ja: "どこで、どう販売していますか？" }), lead: tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다. 공개 범위는 직접 정할 수 있습니다.", en: "This is what brands look at most. You decide what is public.", ja: "ブランドが最もよく見る情報です。公開範囲は自分で選べます。" }) },
     { short: tx({ ko: "소싱 조건", en: "Sourcing Preferences", ja: "仕入れ条件" }), title: tx({ ko: "어떤 제품을 찾고 계신가요?", en: "What are you looking to source?", ja: "どんな製品をお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 한국 브랜드를 추천해 드립니다.", en: "Separate must-haves from nice-to-haves and we'll recommend Korean brands to match.", ja: "必須条件と希望条件を分けていただくと、それに合わせてブランドを推薦します。" }) },
-    { short: tx({ ko: "AI 브랜드 탐색", en: "AI Brand Discovery", ja: "AIブランド探索" }), title: tx({ ko: "조건에 맞는 한국 브랜드", en: "Korean brands that fit your brief", ja: "条件に合う韓国ブランド" }), lead: tx({ ko: "실제로 등록된 제품을 보고 직접 고르세요. 마음에 드는 브랜드는 저장해 두세요.", en: "Browse real listed products and choose for yourself. Save the brands you like.", ja: "実際の製品を見て選んでください。" }) },
-    { short: tx({ ko: "첫 미팅", en: "First Meeting", ja: "最初の商談" }), title: tx({ ko: "첫 미팅 요청을 준비하세요", en: "Prepare your first meeting request", ja: "最初の商談リクエストを準備" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
-    { short: tx({ ko: "워크스페이스", en: "Workspace", ja: "ワークスペース" }), title: tx({ ko: "준비가 끝났습니다", en: "Your workspace is ready", ja: "ワークスペースの準備ができました" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 브랜드를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Find brands and manage meetings in your workspace.", ja: "ワークスペースでブランド探しと商談管理を続けましょう。" }) },
+    { short: tx({ ko: "AI 브랜드 탐색", en: "AI Brand Discovery", ja: "AIブランド探索" }), title: tx({ ko: "함께할 한국 브랜드를 발견하세요.", en: "Discover the brands you'll carry.", ja: "取り扱う韓国ブランドを見つけましょう。" }), lead: tx({ ko: "실제로 등록된 제품을 보고 직접 고르세요. 마음에 드는 브랜드는 저장해 두세요.", en: "Browse real listed products and choose for yourself. Save the brands you like.", ja: "実際の製品を見て選んでください。" }) },
+    { short: tx({ ko: "첫 미팅", en: "First Meeting", ja: "最初の商談" }), title: tx({ ko: "첫 번째 연결을 만들어 보세요.", en: "Make the first connection.", ja: "最初のつながりをつくりましょう。" }), lead: tx({ ko: "보내기 전에 마지막으로 확인합니다. 지금 보내지 않아도 괜찮습니다.", en: "You'll review everything before sending. You can also do this later.", ja: "送信前に確認します。あとでも大丈夫です。" }) },
+    { short: tx({ ko: "워크스페이스", en: "Workspace", ja: "ワークスペース" }), title: tx({ ko: "이제 세계와 연결되었습니다.", en: "Your world is now connected.", ja: "世界とつながりました。" }), lead: tx({ ko: "지금까지 입력한 내용입니다. 워크스페이스에서 브랜드를 찾고 미팅을 관리하세요.", en: "Here's what you've set up. Find brands and manage meetings in your workspace.", ja: "ワークスペースでブランド探しと商談管理を続けましょう。" }) },
   ];
 }
 

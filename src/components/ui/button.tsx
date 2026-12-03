@@ -4,15 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-[15px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-iris)] active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0",
+  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-[15px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-obsidian)] active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(48,38,91,0.18)] hover:bg-primary-hover active:bg-primary-active",
-        secondary: "bg-selected text-primary hover:bg-lavender",
-        navy: "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(48,38,91,0.18)] hover:bg-primary-hover active:bg-primary-active",
-        outline: "border border-input bg-card text-foreground hover:border-iris-soft hover:bg-pearl",
-        ghost: "text-foreground hover:bg-pearl",
+        default: "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.16)] hover:bg-primary-hover active:bg-primary-active",
+        secondary: "bg-selected text-primary hover:bg-mist",
+        obsidian: "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.16)] hover:bg-primary-hover active:bg-primary-active",
+        outline: "border border-input bg-card text-foreground hover:border-silver hover:bg-porcelain",
+        ghost: "text-foreground hover:bg-porcelain",
         destructive: "bg-danger text-white hover:bg-danger/90",
         link: "text-primary underline-offset-4 hover:underline px-0 h-auto active:scale-100",
       },

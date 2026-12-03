@@ -14,7 +14,7 @@ export function DiscoverTabs({ tab, onChange }: { tab: "ai" | "all"; onChange: (
     <div role="tablist" aria-label={tx({ ko: "보기 방식", en: "View", ja: "表示" })} className="inline-flex rounded-lg border bg-card p-1">
       {items.map((i) => (
         <button key={i.key} type="button" role="tab" aria-selected={tab === i.key} data-testid={`discover-tab-${i.key}`} onClick={() => onChange(i.key)}
-          className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-[15px] font-medium", tab === i.key ? "bg-navy text-white" : "text-muted-foreground hover:bg-muted")}>
+          className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-[15px] font-medium", tab === i.key ? "bg-obsidian text-white" : "text-muted-foreground hover:bg-muted")}>
           {i.key === "ai" && <Sparkles className="size-4" aria-hidden />}{i.label}
         </button>
       ))}

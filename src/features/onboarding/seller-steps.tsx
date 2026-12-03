@@ -7,13 +7,13 @@ import { AlertCircle, Boxes, Check, ChevronDown, Factory, Handshake, Package, Sh
 import { useMutate, useOp, useSession } from "@/components/providers/app-providers";
 import { EmptyState, LoadingRows, RawImg } from "@/components/shared";
 import { Button } from "@/components/ui/button";
-import { ChipMulti, Combobox, EASE_IRIS, FieldShell, GuidedTextarea, MoneyInput, NumberUnitInput, QuantityInput, Segmented, TagField, TextField, UrlField, parseAmountUnit } from "@/components/ui/fields";
+import { ChipMulti, Combobox, EASE_OBSIDIAN, FieldShell, GuidedTextarea, MoneyInput, NumberUnitInput, QuantityInput, Segmented, TagField, TextField, UrlField, parseAmountUnit } from "@/components/ui/fields";
 import { CoverUploader, DocUploader, LogoUploader, ProductGallery } from "@/components/ui/media";
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, countryName } from "@/config/catalog";
 import { companyToInput } from "@/features/companies/company-form";
 import { MeetingComposer } from "@/features/meetings/meeting-composer";
 import { BuyerExplorer } from "@/features/partners/buyer-explorer";
-import { BrandProfileCard, NoPhoto, ProductTile } from "@/features/partners/profile-cards";
+import { BrandProfileCard, ProductTile } from "@/features/partners/profile-cards";
 import { cn, normalizeUrl } from "@/lib/utils";
 import { companyUpdateSchema, productInputSchema } from "@/lib/validation/schemas";
 import type { BuyerType, Channel, Company, Currency, CompanyBusinessType, FileRef, Product, ProductCategory, Visibility } from "@/types/domain";
@@ -165,7 +165,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
           ]} />
           <AnimatePresence initial={false}>
             {exp === "YES" && (
-              <motion.div key="yes" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: EASE_IRIS }} className="overflow-hidden">
+              <motion.div key="yes" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: EASE_OBSIDIAN }} className="overflow-hidden">
                 <div className="grid gap-6 pt-6">
                   <FieldShell label={tx({ ko: "주요 수출 국가", en: "Main export countries", ja: "主な輸出国" })} tag="optional">
                     <CountryPicker label={tx({ ko: "주요 수출 국가", en: "Main export countries", ja: "主な輸出国" })} value={exportTo} onChange={setExportTo} />
@@ -299,14 +299,13 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   return (
     <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
       <Split aside={
-        <Aside title={tx({ ko: "바이어가 보게 될 모습", en: "What buyers will see", ja: "バイヤーに表示される内容" })}>
-          <div className="mb-3"><Segmented size="md" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalogue", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} /></div>
+        <Aside title={tx({ ko: "제품 미리보기", en: "Your product preview", ja: "製品プレビュー" })} action={<Segmented size="sm" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalogue", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} />}>
           {view === "catalog" ? <CatalogPreview p={draft} logo={company.logoUrl} lang={L} tx={tx} /> : <ProductTile p={draft} brandLogo={company.logoUrl} className="shadow-[var(--shadow-lift)]" />}
           {existing.length > 1 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개 · 나머지는 '제품 관리'에서 고칠 수 있습니다.`, en: `${existing.length} products listed · edit the rest under 'Products'.`, ja: `登録製品 ${existing.length}件` })}</p>}
         </Aside>
       }>
         <Block later title={tx({ ko: "제품 사진", en: "Product photos", ja: "製品写真" })} description={tx({ ko: "첫 번째 사진이 대표 사진입니다. 직접 촬영했거나 사용 권한이 있는 사진만 올려 주세요.", en: "The first photo is the main one. Only photos you own or may use.", ja: "1枚目がメイン写真です。自社撮影または使用権のある写真のみ。" })}>
-          <ProductGallery images={images} onChange={setImages} testId="ob-product-main" />
+          <ProductGallery compact images={images} onChange={setImages} testId="ob-product-main" />
         </Block>
 
         <Block required title={tx({ ko: "기본 정보", en: "Basics", ja: "基本情報" })}>
@@ -355,17 +354,17 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
         </Block>
 
         <section className="border-t border-border/80 py-10">
-          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} aria-controls="ob-more" className="group flex w-full items-center gap-3 text-left">
-            <span className="text-[22px] font-semibold tracking-[-0.01em] text-deep-iris">{tx({ ko: "추가 정보", en: "More details", ja: "追加情報" })}</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium leading-5 text-muted-foreground">{tx({ ko: "나중에 입력 가능", en: "Can add later", ja: "あとで入力可" })}</span>
-            <span className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-medium text-primary transition-colors group-hover:bg-pearl">
+          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} aria-controls="ob-more" className="group flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-left">
+            <span className="shrink-0 whitespace-nowrap text-[22px] font-semibold tracking-[-0.01em] text-deep">{tx({ ko: "추가 정보", en: "More details", ja: "追加情報" })}</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium leading-5 text-muted-foreground">{tx({ ko: "나중에 입력 가능", en: "Can add later", ja: "あとで入力可" })}</span>
+            <span className="inline-flex h-10 max-sm:-ml-3 max-sm:w-full sm:ml-auto items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-medium text-primary transition-colors group-hover:bg-porcelain">
               {more ? tx({ ko: "접기", en: "Hide", ja: "閉じる" }) : tx({ ko: "특징·성분·인증·카탈로그 추가", en: "Add features, ingredients, certificates, catalogue", ja: "特徴・成分・認証・カタログを追加" })}
               <ChevronDown className={cn("size-4 transition-transform duration-200", more && "rotate-180")} aria-hidden />
             </span>
           </button>
           <AnimatePresence initial={false}>
             {more && (
-              <motion.div id="ob-more" key="more" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.28, ease: EASE_IRIS }} className="overflow-hidden">
+              <motion.div id="ob-more" key="more" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.28, ease: EASE_OBSIDIAN }} className="overflow-hidden">
                 <div className="grid gap-7 pt-7">
                   <FieldShell label={tx({ ko: "제품 특징", en: "Product features", ja: "製品の特徴" })} tag="optional" aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${features.length}개 선택`, en: `${features.length} selected`, ja: `${features.length}件選択` })}</span>}>
                     <ChipMulti label={tx({ ko: "제품 특징", en: "Product features", ja: "製品の特徴" })} options={featureOpts} value={features} onChange={setFeatures} />
@@ -394,37 +393,49 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
 }
 
 type Draft = { name: string; nameEn?: string; brand: string; category?: ProductCategory; images: FileRef[]; volume: string; moq?: number; unitPrice: number | null; priceNegotiable: boolean; currency: Currency; certifications: string[]; keyIngredients: string[]; differentiators: string[]; leadTimeDays?: number };
-/** Editorial "catalogue page" preview: large photo, calm type, a spec table. */
+/**
+ * Catalogue-page preview on the black panel: a large photo, calm white type, a hairline spec table.
+ * Before a photo exists it shows a clearly labelled sample bottle; the brand's own photo replaces it in its real colours.
+ * Typing only changes text nodes — the photo keeps its key, so nothing re-enters while the user types.
+ */
 function CatalogPreview({ p, logo, lang: L, tx }: { p: Draft; logo?: string | null; lang: string; tx: Tx }) {
   const title = L === "ko" ? p.name : p.nameEn || p.name;
+  const second = L === "ko" ? p.nameEn : "";
   const img = p.images[0]?.url;
   const rows = [
     { k: tx({ ko: "용량", en: "Size", ja: "容量" }), v: p.volume },
     { k: "MOQ", v: p.moq ? `${p.moq.toLocaleString()} ${tx({ ko: "개", en: "units", ja: "個" })}` : "" },
     { k: tx({ ko: "공급 단가", en: "Unit price", ja: "単価" }), v: p.unitPrice != null ? `${p.currency} ${p.unitPrice.toFixed(2)}` : tx({ ko: "가격 협의", en: "On request", ja: "応相談" }) },
-    { k: tx({ ko: "리드타임", en: "Lead time", ja: "リードタイム" }), v: p.leadTimeDays ? tx({ ko: `${p.leadTimeDays}일`, en: `${p.leadTimeDays} days`, ja: `${p.leadTimeDays}日` }) : "" },
+    { k: tx({ ko: "생산·출고", en: "Lead time", ja: "リードタイム" }), v: p.leadTimeDays ? tx({ ko: `${p.leadTimeDays}일`, en: `${p.leadTimeDays} days`, ja: `${p.leadTimeDays}日` }) : "" },
   ];
+  const chips = [...p.differentiators.slice(0, 4), ...p.certifications.slice(0, 3)];
   return (
-    <article className="overflow-hidden rounded-[18px] border bg-card shadow-[var(--shadow-lift)]">
-      <div className="relative aspect-[4/5] bg-pearl">
-        {img ? <RawImg key={img.slice(-40)} src={img} alt="" className="img-fade absolute inset-0 size-full object-cover" /> : <NoPhoto category={p.category} className="absolute inset-0" />}
+    <article data-testid="product-preview">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-absolute lg:aspect-auto lg:h-[min(46vh,520px)]">
+        {img
+          ? <RawImg key={img.slice(-40)} src={img} alt="" className="img-fade absolute inset-0 size-full object-cover" />
+          : <>
+            <RawImg src="/images/obsidian/vessel.svg" alt={tx({ ko: "예시 이미지: 유광 블랙 세럼 병", en: "Sample image: glossy black serum bottle", ja: "サンプル画像：光沢のある黒いボトル" })} className="absolute inset-0 size-full object-cover" />
+            <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[12px] font-medium text-white backdrop-blur-sm">{tx({ ko: "예시 이미지 · 사진을 올리면 바뀝니다", en: "Sample image · replaced by your photo", ja: "サンプル画像 · 写真で置き換わります" })}</span>
+          </>}
       </div>
-      <div className="p-6">
+      <div className="pt-7">
         <div className="flex items-center gap-2.5">
-          <Initial name={p.brand} src={logo} className="size-7 rounded-md text-[12px]" />
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{p.brand}</p>
+          <Initial name={p.brand} src={logo} className="size-6 rounded-[5px] text-[11px]" />
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{p.brand}</p>
+          {p.category && <p className="ml-auto text-[13px] text-muted-foreground">{tx(CATEGORY_LABELS[p.category])}</p>}
         </div>
-        <h3 className="mt-3 text-[24px] font-semibold leading-tight tracking-[-0.015em] text-deep-iris">{title}</h3>
-        {p.category && <p className="mt-1 text-[14px] text-muted-foreground">{tx(CATEGORY_LABELS[p.category])}</p>}
-        <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border bg-border">
-          {rows.map((r) => <div key={r.k} className="bg-card px-3.5 py-3"><dt className="text-[12px] text-muted-foreground">{r.k}</dt><dd className="mt-0.5 text-[15px] font-medium tabular-nums">{r.v || "—"}</dd></div>)}
-        </dl>
-        {(p.differentiators.length > 0 || p.certifications.length > 0) && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {[...p.differentiators.slice(0, 4), ...p.certifications.slice(0, 3)].map((x) => <span key={x} className="rounded-full bg-pearl px-2.5 py-1 text-[13px] text-deep-iris">{x}</span>)}
-          </div>
+        <h3 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.025em] text-foreground xl:text-[32px]">{title}</h3>
+        {second && <p className="mt-1.5 text-[15px] text-muted-foreground">{second}</p>}
+        {chips.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={tx({ ko: "특징·인증", en: "Features and certificates", ja: "特徴・認証" })}>
+            {chips.map((x) => <li key={x} className="rounded-full border border-black-border px-3 py-1 text-[13px] text-foreground">{x}</li>)}
+          </ul>
         )}
-        {p.keyIngredients.length > 0 && <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">{tx({ ko: "주요 성분", en: "Key ingredients", ja: "主要成分" })}</span> · {p.keyIngredients.slice(0, 5).join(", ")}</p>}
+        <dl className="mt-7 grid grid-cols-2 gap-x-6 border-t border-black-border">
+          {rows.map((r) => <div key={r.k} className="border-b border-black-border py-3.5"><dt className="text-[12px] uppercase tracking-[0.08em] text-muted-foreground">{r.k}</dt><dd className="mt-1 text-[16px] font-medium tabular-nums text-foreground">{r.v || "—"}</dd></div>)}
+        </dl>
+        {p.keyIngredients.length > 0 && <p className="mt-5 text-[14px] leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">{tx({ ko: "주요 성분", en: "Key ingredients", ja: "主要成分" })}</span> · {p.keyIngredients.slice(0, 5).join(", ")}</p>}
       </div>
     </article>
   );
@@ -489,14 +500,14 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
   return (
     <div>
       <Split aside={
-        <Aside title={tx({ ko: "내 조건 요약", en: "Your criteria", ja: "条件のまとめ" })}>
-          <div className="overflow-hidden rounded-[16px] border bg-card shadow-[var(--shadow-soft)]" data-testid="strategy-summary">
-            <div className="border-b bg-pearl/60 px-5 py-4">
-              <p className="text-[13px] font-semibold text-primary">{tx({ ko: "꼭 맞아야 하는 조건", en: "Must match", ja: "必須条件" })}</p>
-              <div className="mt-3"><SummaryRow label={tx({ ko: "진출 국가", en: "Target countries", ja: "進出国" })} values={countries.map((c) => countryName(c, L))} empty={tx({ ko: "아직 고르지 않음", en: "Not chosen yet", ja: "未選択" })} /></div>
-            </div>
-            <div className="px-5 py-4">
-              <p className="mb-3 text-[13px] font-semibold text-muted-foreground">{tx({ ko: "맞으면 좋은 조건", en: "Nice to match", ja: "希望条件" })}</p>
+        <Aside title={tx({ ko: "매칭 프로필", en: "Your matching profile", ja: "マッチングプロフィール" })}>
+          <div data-testid="strategy-summary">
+            <p className="text-[13px] text-muted-foreground">{tx({ ko: "희망 시장", en: "Target markets", ja: "希望市場" })} · <span className="text-foreground">{tx({ ko: "꼭 맞아야 하는 조건", en: "must match", ja: "必須" })}</span></p>
+            <p className="mt-3 min-h-[2.4em] text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground xl:text-[30px]">
+              {countries.length ? countries.slice(0, 6).map((c) => countryName(c, L)).join(" · ") + (countries.length > 6 ? ` +${countries.length - 6}` : "") : <span className="text-subtle-foreground">{tx({ ko: "아직 고르지 않음", en: "Not chosen yet", ja: "未選択" })}</span>}
+            </p>
+            <p className="mt-8 text-[13px] text-muted-foreground">{tx({ ko: "맞으면 좋은 조건", en: "Nice to match", ja: "希望条件" })}</p>
+            <div className="mt-3 border-t border-black-border pt-3">
               <SummaryRow label={tx({ ko: "바이어 유형", en: "Buyer types", ja: "バイヤー種類" })} values={types.map((t) => tx(BUYER_TYPE_LABELS[t]))} empty={none} />
               <SummaryRow label={tx({ ko: "유통 채널", en: "Channels", ja: "チャネル" })} values={channels.map((c) => tx(CHANNEL_LABELS[c]))} empty={none} />
               <SummaryRow label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} values={categories.map((c) => tx(CATEGORY_LABELS[c]))} empty={none} />
@@ -514,7 +525,7 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
           <CountryPicker label={tx({ ko: "진출 국가", en: "Target countries", ja: "進出国" })} value={countries} onChange={(v) => { setCountries(v); if (v.length) setCountryErr(""); }} testId="ob-countries"
             toolbar={
               <button type="button" disabled={!newOnes.length} onClick={() => { setCountries([...countries, ...newOnes]); setCountryErr(""); }} title={newOnes.length ? newOnes.map((c) => countryName(c, L)).join(", ") : undefined}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-lavender bg-card px-3 text-[14px] font-medium text-primary transition-[background-color,border-color,transform] hover:border-iris-soft hover:bg-selected active:scale-[0.98] disabled:border-border disabled:text-subtle-foreground disabled:hover:bg-card">
+                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-mist bg-card px-3 text-[14px] font-medium text-primary transition-[background-color,border-color,transform] hover:border-silver hover:bg-selected active:scale-[0.98] disabled:border-border disabled:text-subtle-foreground disabled:hover:bg-card">
                 <Sparkles className="size-4" aria-hidden />{tx({ ko: "추천받기", en: "Suggest", ja: "おすすめ" })}
               </button>
             } />
@@ -612,11 +623,12 @@ export function SellerDone({ api, company }: { api: StepApi; company: Company })
 }
 
 /** Shared last step: what is really set up, with a way back to each part. */
-export function DoneView({ api, items, name, logo, photo, loading }: { api: StepApi; items: { key: string; ok: boolean; title: string; body: string; href: string }[]; name: string; logo?: string | null; photo: string; loading?: boolean }) {
+export function DoneView({ api, items, name, logo, loading }: { api: StepApi; items: { key: string; ok: boolean; title: string; body: string; href: string }[]; name: string; logo?: string | null; photo?: string; loading?: boolean }) {
   const { tx } = api;
   const { actor } = useSession();
+  const done = items.filter((it) => it.ok).length;
   return (
-    <div className="grid overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-soft)] lg:grid-cols-[minmax(0,1fr)_480px]">
+    <div className="grid overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-soft)] lg:grid-cols-[minmax(0,1fr)_440px]">
       <div className="p-6 sm:p-10">
         <div className="flex items-center gap-4">
           <Initial name={name} src={logo} className="size-14 text-xl" />
@@ -626,10 +638,10 @@ export function DoneView({ api, items, name, logo, photo, loading }: { api: Step
           </div>
         </div>
         {loading ? <div className="mt-8"><LoadingRows rows={5} /></div> : (
-          <ul className="mt-8 divide-y overflow-hidden rounded-[16px] border bg-card" data-testid="onboarding-summary">
+          <ul className="mt-8 divide-y overflow-hidden rounded-[14px] border bg-card" data-testid="onboarding-summary">
             {items.map((it, i) => (
-              <motion.li key={it.key} className="flex items-center gap-4 px-5 py-4" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, delay: 0.12 + i * 0.06, ease: EASE_IRIS }}>
-                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", it.ok ? "bg-primary text-white" : "border bg-background text-subtle-foreground")} aria-hidden>{it.ok ? <Check className="size-4" strokeWidth={2.5} /> : <span className="size-1.5 rounded-full bg-current" />}</span>
+              <motion.li key={it.key} className="flex items-center gap-4 px-5 py-4" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, delay: 0.12 + i * 0.06, ease: EASE_OBSIDIAN }}>
+                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", it.ok ? "bg-primary text-primary-foreground" : "border bg-background text-subtle-foreground")} aria-hidden>{it.ok ? <Check className="size-4" strokeWidth={2.5} /> : <span className="size-1.5 rounded-full bg-current" />}</span>
                 <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{it.title}</p><p className="truncate text-[14px] text-muted-foreground">{it.body}</p></div>
                 <Button variant="ghost" size="sm" disabled={api.busy} onClick={() => void api.run?.(() => api.next(false, it.href))}>{it.ok ? tx({ ko: "보기", en: "View", ja: "表示" }) : tx({ ko: "지금 하기", en: "Do it now", ja: "今すぐ" })}</Button>
               </motion.li>
@@ -639,10 +651,15 @@ export function DoneView({ api, items, name, logo, photo, loading }: { api: Step
         <p className="mt-5 text-[14px] text-muted-foreground">{tx({ ko: "입력한 정보는 모두 계정에 저장되었고 언제든 고칠 수 있습니다.", en: "Everything is saved to your account and can be changed any time.", ja: "入力内容はすべて保存され、いつでも変更できます。" })}</p>
         <Actions api={api} primary={tx({ ko: "내 워크스페이스 시작하기", en: "Open my workspace", ja: "ワークスペースを開く" })} primaryTestId="onboarding-finish" />
       </div>
-      <div className="relative hidden min-h-[520px] lg:block">
-        <Image src={photo} alt="" fill sizes="480px" className="object-cover" />
+      {/* Brand art: the two halves of the bridge meeting — the moment of connection. Decorative only. */}
+      <div className="on-dark relative hidden flex-col justify-between overflow-hidden bg-absolute p-10 lg:flex">
+        <Image src="/images/obsidian/bridge.svg" alt="" fill sizes="440px" className="object-cover opacity-90" aria-hidden />
+        <p className="relative text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">TradeBridge</p>
+        <div className="relative">
+          <p className="text-[44px] font-semibold leading-none tabular-nums tracking-[-0.03em]">{loading ? "–" : done}<span className="text-muted-foreground">/{items.length}</span></p>
+          <p className="mt-3 max-w-[280px] text-[15px] text-muted-foreground">{tx({ ko: "준비된 항목입니다. 나머지는 워크스페이스에서 언제든 이어서 할 수 있습니다.", en: "Steps ready. Finish the rest in your workspace whenever you like.", ja: "準備できた項目です。残りはワークスペースでいつでも続けられます。" })}</p>
+        </div>
       </div>
     </div>
   );
 }
-

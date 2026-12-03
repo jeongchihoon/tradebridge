@@ -40,7 +40,7 @@ export function BrandDetailView({ id }: { id: string }) {
             <p className="text-[15px] font-semibold">{c.brandName}</p>
             <p className="mt-1 text-[14px] text-muted-foreground">{tx({ ko: "관심이 있다면 저장하거나 첫 미팅을 요청하세요.", en: "Interested? Save the brand or request a first meeting.", ja: "保存するか、最初の商談をリクエストしてください。" })}</p>
             <div className="mt-4 flex flex-col gap-2">
-              {actor?.role === "BUYER" && actor.buyerId && <MeetingRequestDialog companyId={c.id} buyerId={actor.buyerId} counterpartName={c.brandName} trigger={<Button variant="navy" size="lg" className="w-full">{tx({ ko: "미팅 요청", en: "Request a meeting", ja: "商談をリクエスト" })}</Button>} />}
+              {actor?.role === "BUYER" && actor.buyerId && <MeetingRequestDialog companyId={c.id} buyerId={actor.buyerId} counterpartName={c.brandName} trigger={<Button variant="obsidian" size="lg" className="w-full">{tx({ ko: "미팅 요청", en: "Request a meeting", ja: "商談をリクエスト" })}</Button>} />}
               <SavePartnerButton kind="COMPANY" targetId={c.id} name={c.brandName} size="default" />
             </div>
           </div>

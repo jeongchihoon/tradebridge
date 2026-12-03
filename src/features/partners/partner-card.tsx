@@ -7,7 +7,7 @@ export function PartnerCard({ name, meta, tags = [], reasons, href, actions, tes
   return (
     <li className="flex flex-col rounded-xl border bg-card p-5" data-testid={testId}>
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-soft text-base font-semibold text-navy" aria-hidden>{name.slice(0, 1)}</span>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-porcelain text-base font-semibold text-obsidian" aria-hidden>{name.slice(0, 1)}</span>
         <div className="min-w-0 flex-1">
           {href ? <Link href={href} className="font-semibold hover:text-primary hover:underline">{name}</Link> : <p className="font-semibold">{name}</p>}
           <p className="text-sm text-muted-foreground">{meta}</p>

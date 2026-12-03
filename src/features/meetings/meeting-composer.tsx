@@ -94,22 +94,15 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
   if (buyer.isLoading || company.isLoading) return <LoadingRows rows={5} />;
   if (!b || !c) return null;
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-14">
       <div>
-        <Block title={tx({ ko: "미팅 상대", en: "Meeting with", ja: "商談相手" })} required>
-          <div className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
-            <Initial name={partnerName} src={side === "EXPORTER" ? b.logoUrl : c.logoUrl} className="size-12 text-[18px]" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold">{partnerName}</p>
-              <p className="text-[14px] text-muted-foreground">{side === "EXPORTER" ? `${tx(COUNTRIES[b.country] ?? { ko: b.country, en: b.country })} · ${tx(BUYER_TYPE_LABELS[b.buyerType])}` : `${lang === "ko" ? c.name : c.nameEn} · ${c.productCategories.slice(0, 2).map((k) => tx(CATEGORY_LABELS[k])).join(", ")}`}</p>
-            </div>
-            {candidates.length > 1 && (
-              <Select className="h-10 w-auto" aria-label={tx({ ko: "다른 상대 선택", en: "Choose another partner", ja: "別の相手を選ぶ" })} value={side === "EXPORTER" ? buyerId : companyId} onChange={(e) => { setTyped(null); setProductIds(null); setConfirmed(false); onChangeTarget(e.target.value); }}>
-                {candidates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </Select>
-            )}
-          </div>
-        </Block>
+        {candidates.length > 1 && (
+          <Block title={tx({ ko: "미팅 상대", en: "Meeting with", ja: "商談相手" })} required description={tx({ ko: "추천·저장한 상대 중에서 바꿀 수 있습니다.", en: "Switch to another recommended or saved partner.", ja: "推薦・保存した相手から変更できます。" })}>
+            <Select className="h-12 w-full sm:max-w-[420px]" aria-label={tx({ ko: "다른 상대 선택", en: "Choose another partner", ja: "別の相手を選ぶ" })} value={side === "EXPORTER" ? buyerId : companyId} onChange={(e) => { setTyped(null); setProductIds(null); setConfirmed(false); onChangeTarget(e.target.value); }}>
+              {candidates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </Select>
+          </Block>
+        )}
 
         <Block title={side === "EXPORTER" ? tx({ ko: "소개할 제품", en: "Products to introduce", ja: "紹介する製品" }) : tx({ ko: "관심 있는 제품", en: "Products you're interested in", ja: "関心のある製品" })} description={tx({ ko: "여러 개를 고를 수 있습니다.", en: "You can pick more than one.", ja: "複数選べます。" })}>
           {products.isLoading ? <LoadingRows rows={2} /> : list.length === 0 ? <p className="text-[15px] text-muted-foreground">{tx({ ko: "등록된 제품이 없습니다. 제품 없이도 요청할 수 있습니다.", en: "No products yet — you can still send the request.", ja: "製品は未登録です。製品なしでも依頼できます。" })}</p> : (
@@ -118,10 +111,10 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
                 const on = productIds.includes(p.id);
                 return (
                   <button key={p.id} type="button" role="checkbox" aria-checked={on} onClick={() => setProductIds(on ? productIds.filter((x) => x !== p.id) : [...productIds, p.id])}
-                    className={cn("flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left", on ? "border-primary ring-1 ring-primary" : "hover:border-navy/30")}>
+                    className={cn("flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left", on ? "border-primary ring-1 ring-primary" : "hover:border-obsidian/30")}>
                     <span className="relative size-14 shrink-0 overflow-hidden rounded-lg">{p.images[0]?.url ? (<RawImg src={p.images[0].url} alt="" className="absolute inset-0 size-full object-cover" />) : <NoPhoto category={p.category} className="absolute inset-0 [&_span:last-child]:hidden" />}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{lang === "ko" ? p.name : p.nameEn}</span><span className="block text-[13px] text-muted-foreground">MOQ {p.moq.toLocaleString()}</span></span>
-                    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded border", on && "border-primary bg-primary text-white")} aria-hidden>{on && <Check className="size-3.5" />}</span>
+                    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded border", on && "border-primary bg-primary text-primary-foreground")} aria-hidden>{on && <Check className="size-3.5" />}</span>
                   </button>
                 );
               })}
@@ -157,31 +150,36 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
           </div>
         </Block>
 
-        <div className="flex gap-3 rounded-xl bg-navy-soft p-4 text-[14px] text-navy">
+        <div className="flex gap-3 rounded-[12px] border bg-porcelain p-4 text-[14px] text-foreground">
           <Languages className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p>{tx({ ko: "미팅은 TradeBridge 화상 미팅에서 진행되며, 양측이 동의하면 AI 통역 자막을 켤 수 있습니다. 수량·가격 같은 숫자는 다시 확인하도록 표시됩니다.", en: "The meeting runs in TradeBridge video. With both sides' consent, AI interpretation captions can be turned on; numbers like quantities and prices are flagged for a second check.", ja: "商談はTradeBridgeのビデオで行い、双方が同意するとAI通訳字幕を使えます。数量・価格などの数字は再確認できるよう表示します。" })}</p>
         </div>
       </div>
 
-      <aside className="lg:sticky lg:top-[88px] lg:self-start" aria-label={tx({ ko: "요청 내용 확인", en: "Review request", ja: "依頼内容の確認" })}>
-        <div className="rounded-2xl border bg-card p-5">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-subtle-foreground">{tx({ ko: "요청 내용 확인", en: "Review", ja: "依頼内容の確認" })}</p>
-          <dl className="mt-4 space-y-3 text-[14px]">
-            <div><dt className="text-muted-foreground">{tx({ ko: "받는 곳", en: "To", ja: "宛先" })}</dt><dd className="font-semibold">{partnerName}</dd></div>
-            <div><dt className="text-muted-foreground">{tx({ ko: "제품", en: "Products", ja: "製品" })}</dt><dd>{chosen.length ? chosen.map((p) => (lang === "ko" ? p.name : p.nameEn)).join(", ") : "—"}</dd></div>
-            <div><dt className="text-muted-foreground">{tx({ ko: "목적", en: "Purpose", ja: "目的" })}</dt><dd>{tx(purposeText[purpose])}</dd></div>
-            <div><dt className="text-muted-foreground">{tx({ ko: "희망 일정", en: "Times", ja: "候補日時" })} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}</dt>
-              <dd><ul className="mt-1 space-y-1">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /><span>{fmt(s, myTz)}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대", en: "Them", ja: "相手" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
-          </dl>
-          <label className="mt-5 flex items-start gap-2.5 rounded-lg bg-background p-3 text-[14px]">
-            <input type="checkbox" className="mt-0.5 size-4" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="composer-confirm" />
-            <span>{tx({ ko: "내용을 확인했고, 이 요청을 상대에게 보냅니다.", en: "I've reviewed this and want to send it.", ja: "内容を確認し、この依頼を相手に送ります。" })}</span>
-          </label>
-          {err && <p role="alert" className="mt-3 text-[14px] text-danger">{err.text} {err.meetingId && <Link className="font-medium underline" href={`/app/meetings/${err.meetingId}`}>{tx({ ko: "요청 보기", en: "Open it", ja: "依頼を見る" })}</Link>}</p>}
-          <Button size="lg" variant="navy" className="mt-4 h-12 w-full" disabled={!confirmed || send.isPending} onClick={submit} data-testid="composer-send">{send.isPending ? tx({ ko: "보내는 중…", en: "Sending…", ja: "送信中…" }) : tx({ ko: "미팅 요청 보내기", en: "Send meeting request", ja: "商談リクエストを送る" })}</Button>
-          <p className="mt-3 flex items-start gap-1.5 text-[13px] text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />{tx({ ko: "보내기 전까지 상대에게 아무것도 전달되지 않습니다.", en: "Nothing reaches them until you press Send.", ja: "送信するまで相手には何も届きません。" })}</p>
-          {footer && <div className="mt-4 border-t pt-4">{footer}</div>}
+      {/* Black partner summary: who it goes to and exactly what they will receive. */}
+      <aside className="on-dark self-start rounded-[16px] bg-obsidian p-6 lg:sticky lg:top-[calc(var(--ob-top,64px)+24px)]" aria-label={tx({ ko: "요청 내용 확인", en: "Review request", ja: "依頼内容の確認" })}>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{tx({ ko: "미팅 상대", en: "Your partner", ja: "商談相手" })}</p>
+        <div className="mt-4 flex items-center gap-4">
+          <Initial name={partnerName} src={side === "EXPORTER" ? b.logoUrl : c.logoUrl} className="size-14 text-[20px]" />
+          <div className="min-w-0">
+            <p className="text-[20px] font-semibold leading-tight tracking-[-0.01em]" data-testid="composer-partner">{partnerName}</p>
+            <p className="mt-1 text-[14px] text-muted-foreground">{side === "EXPORTER" ? `${tx(COUNTRIES[b.country] ?? { ko: b.country, en: b.country })} · ${tx(BUYER_TYPE_LABELS[b.buyerType])}` : `${lang === "ko" ? c.name : c.nameEn} · ${c.productCategories.slice(0, 2).map((k) => tx(CATEGORY_LABELS[k])).join(", ")}`}</p>
+          </div>
         </div>
+        <dl className="mt-6 divide-y border-y text-[14px]">
+          <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "제품", en: "Products", ja: "製品" })}</dt><dd className="min-w-0">{chosen.length ? chosen.map((p) => (lang === "ko" ? p.name : p.nameEn)).join(", ") : "—"}</dd></div>
+          <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "목적", en: "Purpose", ja: "目的" })}</dt><dd>{tx(purposeText[purpose])}</dd></div>
+          <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "일정", en: "Times", ja: "日時" })}</dt>
+            <dd className="min-w-0"><ul className="space-y-2">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{fmt(s, myTz)} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대 시간", en: "Their time", ja: "相手の時間" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
+        </dl>
+        <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-[10px] border p-3.5 text-[14px]">
+          <input type="checkbox" className="mt-0.5 size-4 accent-white" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="composer-confirm" />
+          <span>{tx({ ko: "내용을 확인했고, 이 요청을 상대에게 보냅니다.", en: "I've reviewed this and want to send it.", ja: "内容を確認し、この依頼を相手に送ります。" })}</span>
+        </label>
+        {err && <p role="alert" className="mt-3 text-[14px] text-danger">{err.text} {err.meetingId && <Link className="font-medium underline" href={`/app/meetings/${err.meetingId}`}>{tx({ ko: "요청 보기", en: "Open it", ja: "依頼を見る" })}</Link>}</p>}
+        <Button size="xl" className="mt-4 w-full" disabled={!confirmed} loading={send.isPending} onClick={submit} data-testid="composer-send">{tx({ ko: "미팅 요청 보내기", en: "Send meeting request", ja: "商談リクエストを送る" })}</Button>
+        <p className="mt-3 flex items-start gap-1.5 text-[13px] text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />{tx({ ko: "확인하고 보내기 전까지 상대에게 아무것도 전달되지 않습니다.", en: "Nothing reaches them until you confirm and press Send.", ja: "確認して送信するまで相手には何も届きません。" })}</p>
+        {footer && <div className="mt-4 border-t pt-4">{footer}</div>}
       </aside>
     </div>
   );

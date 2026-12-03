@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Glossy black bottles on a white plinth">
+<defs>
+  <linearGradient id="pbody" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#020202"/><stop offset=".12" stop-color="#151515"/><stop offset=".2" stop-color="#2b2b2b"/>
+    <stop offset=".27" stop-color="#0c0c0c"/><stop offset=".62" stop-color="#050505"/><stop offset=".84" stop-color="#1a1a1a"/>
+    <stop offset=".93" stop-color="#2a2a2a"/><stop offset="1" stop-color="#030303"/>
+  </linearGradient>
+  <linearGradient id="pspec" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity=".72"/>
+    <stop offset=".55" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="prim" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".3" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pcap" x1="0" x2="1">
+    <stop offset="0" stop-color="#0a0a0a"/><stop offset=".22" stop-color="#3a3a3a"/><stop offset=".34" stop-color="#121212"/><stop offset=".8" stop-color="#202020"/><stop offset="1" stop-color="#050505"/>
+  </linearGradient>
+  <filter id="psoft" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="psofter" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+  <linearGradient id="pwall" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fbfaf8"/><stop offset=".6" stop-color="#f1efea"/><stop offset="1" stop-color="#e6e3dc"/></linearGradient>
+  <linearGradient id="pfloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#f6f4f0"/></linearGradient>
+  <linearGradient id="ptop" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f1ec"/></linearGradient>
+  <linearGradient id="pfront" x1="0" x2="1"><stop offset="0" stop-color="#f7f5f1"/><stop offset=".7" stop-color="#ebe8e1"/><stop offset="1" stop-color="#dedad2"/></linearGradient>
+  <linearGradient id="plight" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="pshadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1000" height="1000" fill="url(#pwall)"/>
+<path d="M0 0 L380 0 L180 1000 L0 1000 Z" fill="#fff" opacity=".35"/>
+<rect y="760" width="1000" height="240" fill="url(#pfloor)"/>
+<ellipse cx="520" cy="770" rx="330" ry="26" fill="#000" opacity=".16" filter="url(#pshadow)"/>
+<rect x="250" y="600" width="540" height="170" fill="url(#pfront)"/>
+<rect x="250" y="586" width="540" height="16" fill="url(#ptop)"/>
+<rect x="250" y="600" width="540" height="2" fill="#000" opacity=".05"/>
+<ellipse cx="470" cy="596" rx="150" ry="10" fill="#000" opacity=".28" filter="url(#pshadow)"/>
+<ellipse cx="655" cy="596" rx="90" ry="8" fill="#000" opacity=".25" filter="url(#pshadow)"/>
+
+  <g>
+    <rect x="439.5" y="227.5" width="51.0" height="34.8" rx="6.1" fill="url(#pcap)"/>
+    <path d="M488.5 235.2 h44.2 a5.6 5.6 0 0 1 0 11.1 h-44.2 z" fill="url(#pcap)"/>
+    <rect x="429.3" y="262.3" width="71.4" height="43.7" rx="5.7" fill="url(#pcap)"/>
+    <rect x="440.7" y="266.3" width="4.3" height="29.7" fill="#fff" opacity=".35" filter="url(#psoft)"/>
+    <rect x="380.0" y="300.0" width="170.0" height="290.0" rx="23.8" fill="url(#pbody)"/>
+    <rect x="405.5" y="314.5" width="12.8" height="261.0" rx="5.1" fill="url(#pspec)" filter="url(#psoft)"/>
+    <rect x="408.9" y="323.2" width="3.4" height="179.8" fill="#fff" opacity=".55" filter="url(#psoft)"/>
+    <rect x="526.2" y="323.2" width="6.0" height="232.0" fill="url(#prim)" filter="url(#psoft)"/>
+    <rect x="383.4" y="304.4" width="163.2" height="11.6" rx="17.0" fill="#fff" opacity=".07"/>
+    <text x="465.0" y="421.8" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12.8" letter-spacing="5.1" fill="#d8d8d8" opacity=".8">N°01</text>
+    <rect x="437.8" y="433.4" width="54.4" height="1" fill="#b8b8b8" opacity=".45"/>
+    <text x="465.0" y="450.8" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7.6" letter-spacing="3.4" fill="#b8b8b8" opacity=".6">SAMPLE · 50 ML</text>
+  </g>
+
+  <g>
+    <rect x="589.5" y="488.0" width="141.0" height="37.4" rx="7.5" fill="url(#pcap)"/>
+    <rect x="603.0" y="493.6" width="7.5" height="26.2" fill="#fff" opacity=".4" filter="url(#psoft)"/>
+    <rect x="585.0" y="523.4" width="150.0" height="68.6" rx="10.5" fill="url(#pbody)"/>
+    <rect x="604.5" y="530.6" width="9.0" height="53.2" fill="url(#pspec)" filter="url(#psoft)"/>
+    <rect x="714.0" y="530.6" width="4.5" height="53.2" fill="url(#prim)" filter="url(#psoft)"/>
+  </g>
+<rect x="250" y="603" width="540" height="40" fill="url(#plight)" opacity=".25"/>
+</svg>

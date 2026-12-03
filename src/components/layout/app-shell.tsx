@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <HelpProvider>
         <div className="min-h-dvh">
           <ModeBanner />
-          <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-10">
+          <header className="on-dark flex h-16 items-center justify-between border-b bg-obsidian px-4 md:px-10">
             <BrandMark href="/app" />
             <div className="flex items-center gap-2"><LocaleSwitch className="hidden sm:inline-flex" /><ProfileMenu /></div>
           </header>
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <ModeBanner />
       <div className="flex">
-        <aside className={cn("fixed inset-y-0 left-0 z-40 w-60 shrink-0 border-r bg-card transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
+        <aside className={cn("on-dark fixed inset-y-0 left-0 z-40 w-60 shrink-0 border-r bg-obsidian transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")} aria-label="Primary">
           <Sidebar onClose={() => setOpen(false)} />
         </aside>
         {open && <div className="fixed inset-0 z-30 bg-black/25 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
@@ -101,7 +101,7 @@ function Sidebar({ onClose }: { onClose: () => void }) {
   const groups = NAV[actor!.role];
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between px-4">
+      <div className="flex h-16 items-center justify-between px-5">
         <BrandMark href="/app" />
         <Button variant="ghost" size="icon" className="md:hidden" onClick={onClose} aria-label="Close menu"><X /></Button>
       </div>
@@ -115,7 +115,7 @@ function Sidebar({ onClose }: { onClose: () => void }) {
                 const active = item.href === "/app/admin" ? pathname === item.href : under(item.href) || (item.also ?? []).some(under);
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]", active ? "bg-primary-soft font-semibold text-navy" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                    <Link href={item.href} onClick={onClose} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]", active ? "bg-raised-black font-semibold text-foreground" : "text-muted-foreground hover:bg-soft-black hover:text-foreground")}>
                       <item.icon className={cn("size-[18px]", active && "text-primary")} aria-hidden />{t(item.key)}
                     </Link>
                   </li>

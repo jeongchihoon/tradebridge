@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample: glossy black serum bottle">
+<defs>
+  <linearGradient id="vbody" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#020202"/><stop offset=".12" stop-color="#151515"/><stop offset=".2" stop-color="#2b2b2b"/>
+    <stop offset=".27" stop-color="#0c0c0c"/><stop offset=".62" stop-color="#050505"/><stop offset=".84" stop-color="#1a1a1a"/>
+    <stop offset=".93" stop-color="#2a2a2a"/><stop offset="1" stop-color="#030303"/>
+  </linearGradient>
+  <linearGradient id="vspec" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity=".72"/>
+    <stop offset=".55" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="vrim" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".3" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="vcap" x1="0" x2="1">
+    <stop offset="0" stop-color="#0a0a0a"/><stop offset=".22" stop-color="#3a3a3a"/><stop offset=".34" stop-color="#121212"/><stop offset=".8" stop-color="#202020"/><stop offset="1" stop-color="#050505"/>
+  </linearGradient>
+  <filter id="vsoft" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="vsofter" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+  <radialGradient id="vbg" cx=".5" cy=".34" r=".75"><stop offset="0" stop-color="#2c2c2c"/><stop offset=".55" stop-color="#0f0f0f"/><stop offset="1" stop-color="#050505"/></radialGradient>
+  <linearGradient id="vfloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#141414"/><stop offset="1" stop-color="#050505"/></linearGradient>
+  <linearGradient id="vfade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="vrefl"><rect x="0" y="780" width="800" height="220" fill="url(#vfade)"/></mask>
+  <radialGradient id="vshadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="1000" fill="url(#vbg)"/>
+<rect y="780" width="800" height="220" fill="url(#vfloor)"/>
+<rect y="779" width="800" height="1.2" fill="#fff" opacity=".07"/>
+<ellipse cx="400" cy="782" rx="190" ry="18" fill="url(#vshadow)"/>
+
+  <g transform="translate(400 0) scale(.84 1.08) translate(-400 -60)">
+    <rect x="367.0" y="280.0" width="66.0" height="48.0" rx="7.9" fill="url(#vcap)"/>
+    <path d="M431.0 290.6 h57.2 a7.7 7.7 0 0 1 0 15.4 h-57.2 z" fill="url(#vcap)"/>
+    <rect x="353.8" y="328.0" width="92.4" height="58.0" rx="7.4" fill="url(#vcap)"/>
+    <rect x="368.6" y="332.0" width="5.5" height="44.0" fill="#fff" opacity=".35" filter="url(#vsoft)"/>
+    <rect x="290.0" y="380.0" width="220.0" height="400.0" rx="30.8" fill="url(#vbody)"/>
+    <rect x="323.0" y="400.0" width="16.5" height="360.0" rx="6.6" fill="url(#vspec)" filter="url(#vsoft)"/>
+    <rect x="327.4" y="412.0" width="4.4" height="248.0" fill="#fff" opacity=".55" filter="url(#vsoft)"/>
+    <rect x="479.2" y="412.0" width="7.7" height="320.0" fill="url(#vrim)" filter="url(#vsoft)"/>
+    <rect x="294.4" y="386.0" width="211.2" height="16.0" rx="22.0" fill="#fff" opacity=".07"/>
+    <text x="400.0" y="548.0" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16.5" letter-spacing="6.6" fill="#d8d8d8" opacity=".8">N°01</text>
+    <rect x="364.8" y="564.0" width="70.4" height="1" fill="#b8b8b8" opacity=".45"/>
+    <text x="400.0" y="588.0" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.9" letter-spacing="4.4" fill="#b8b8b8" opacity=".6">SAMPLE · 50 ML</text>
+  </g>
+<g mask="url(#vrefl)" transform="translate(0 1562) scale(1 -1)">
+  <g transform="translate(400 0) scale(.84 1.08) translate(-400 -60)">
+    <rect x="367.0" y="280.0" width="66.0" height="48.0" rx="7.9" fill="url(#vcap)"/>
+    <path d="M431.0 290.6 h57.2 a7.7 7.7 0 0 1 0 15.4 h-57.2 z" fill="url(#vcap)"/>
+    <rect x="353.8" y="328.0" width="92.4" height="58.0" rx="7.4" fill="url(#vcap)"/>
+    <rect x="368.6" y="332.0" width="5.5" height="44.0" fill="#fff" opacity=".35" filter="url(#vsoft)"/>
+    <rect x="290.0" y="380.0" width="220.0" height="400.0" rx="30.8" fill="url(#vbody)"/>
+    <rect x="323.0" y="400.0" width="16.5" height="360.0" rx="6.6" fill="url(#vspec)" filter="url(#vsoft)"/>
+    <rect x="327.4" y="412.0" width="4.4" height="248.0" fill="#fff" opacity=".55" filter="url(#vsoft)"/>
+    <rect x="479.2" y="412.0" width="7.7" height="320.0" fill="url(#vrim)" filter="url(#vsoft)"/>
+    <rect x="294.4" y="386.0" width="211.2" height="16.0" rx="22.0" fill="#fff" opacity=".07"/>
+  </g></g>
+</svg>

@@ -13,7 +13,8 @@ import { AlertCircle, Check, ChevronDown, Globe, Minus, Plus, Search, X } from "
 import { useTx } from "@/components/providers/app-providers";
 import { cn } from "@/lib/utils";
 
-export const EASE_IRIS = [0.22, 1, 0.36, 1] as const;
+export { EASE_OBSIDIAN } from "@/components/motion/tokens";
+import { EASE_OBSIDIAN } from "@/components/motion/tokens";
 type Tag = "required" | "optional" | "later";
 
 /** Shared look of every boxed control. `filled` slightly firms the border so a completed field reads as done. */
@@ -21,7 +22,7 @@ export const controlClass = (o: { filled?: boolean; invalid?: boolean; focusWith
   "w-full rounded-[11px] border bg-card text-[16px] text-foreground outline-none transition-[border-color,box-shadow,background-color] duration-150",
   "placeholder:text-subtle-foreground disabled:cursor-not-allowed disabled:bg-muted disabled:text-subtle-foreground",
   o.invalid ? "border-danger shadow-[0_0_0_4px_rgba(196,51,40,0.10)] focus-visible:shadow-[0_0_0_4px_rgba(196,51,40,0.18)]" : o.filled ? "border-filled-border" : "border-input",
-  !o.invalid && "hover:border-iris-soft",
+  !o.invalid && "hover:border-silver",
   o.focusWithin
     ? !o.invalid && "focus-within:border-primary focus-within:shadow-[var(--focus-ring)]"
     : !o.invalid && "focus-visible:border-primary focus-visible:shadow-[var(--focus-ring)] focus-visible:outline-none",
@@ -52,7 +53,7 @@ export function FieldShell({ label, htmlFor, tag, hint, error, counter, aside, c
         <AnimatePresence initial={false} mode="popLayout">
           {error ? (
             <motion.p key="e" id={errId} role="alert" className="mt-2 flex items-start gap-1.5 text-[14px] text-danger"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: EASE_IRIS }}>
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: EASE_OBSIDIAN }}>
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{error}
             </motion.p>
           ) : hint ? <motion.p key="h" className="mt-2 text-[14px] leading-snug text-muted-foreground" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>{hint}</motion.p> : null}
@@ -71,7 +72,7 @@ export function TextField({ className, invalid, value, ...props }: InputProps) {
   return (
     <div className="relative">
       <input value={value} aria-invalid={invalid || undefined} className={cn(controlClass({ filled, invalid }), "h-[52px] px-4", filled && !invalid && "pr-10", className)} {...props} />
-      {filled && !invalid && <Check className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-iris-soft" aria-hidden />}
+      {filled && !invalid && <Check className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-silver" aria-hidden />}
     </div>
   );
 }
@@ -103,9 +104,9 @@ export function GuidedTextarea({ value, onChange, prompts, max = 1000, rows = 5,
       <textarea ref={ref} rows={rows} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid || undefined}
         className="block w-full resize-y bg-transparent px-4 py-3.5 text-[16px] leading-relaxed outline-none placeholder:text-subtle-foreground" {...props} />
       {prompts && prompts.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-t bg-pearl/50 px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-t bg-porcelain/50 px-3 py-2.5">
           {prompts.map((p) => (
-            <button key={p.label} type="button" onClick={() => insert(p.start)} className="inline-flex h-8 items-center gap-1 rounded-full border bg-card px-3 text-[13px] font-medium text-deep-iris transition-[border-color,background-color] hover:border-iris-soft hover:bg-selected active:scale-[0.98]">
+            <button key={p.label} type="button" onClick={() => insert(p.start)} className="inline-flex h-8 items-center gap-1 rounded-full border bg-card px-3 text-[13px] font-medium text-deep transition-[border-color,background-color] hover:border-silver hover:bg-selected active:scale-[0.98]">
               <Plus className="size-3.5" aria-hidden />{p.label}
             </button>
           ))}
@@ -190,7 +191,7 @@ export function NumberUnitInput({ id, value, onChange, invalid, placeholder }: {
 
 /** Segmented control with a sliding indicator. Arrow keys move the choice. */
 export function Segmented<T extends string>({ value, onChange, options, label, size = "lg", testId }: {
-  value: T | null; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; size?: "md" | "lg"; testId?: string;
+  value: T | null; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; size?: "sm" | "md" | "lg"; testId?: string;
 }) {
   const id = React.useId();
   const reduce = useReducedMotion();
@@ -203,14 +204,14 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
     onChange(options[j].value); refs.current[j]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} data-testid={testId} className={cn("inline-flex w-full rounded-[12px] border bg-muted p-1 sm:w-auto", size === "lg" ? "min-h-[52px]" : "min-h-11")}>
+    <div role="radiogroup" aria-label={label} data-testid={testId} className={cn("inline-flex w-full rounded-[12px] border bg-muted p-1 sm:w-auto", size === "lg" ? "min-h-[52px]" : size === "md" ? "min-h-11" : "min-h-9 rounded-[10px] p-0.5")}>
       {options.map((o, i) => {
         const on = value === o.value;
         return (
           <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on || (value == null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)} onKeyDown={(e) => onKey(e, i)}
-            className={cn("relative flex-1 rounded-[9px] px-4 text-[15px] transition-colors duration-150 sm:flex-none sm:px-5", on ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
-            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-card shadow-[0_1px_3px_rgba(48,38,91,0.14)]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }} aria-hidden />}
+            className={cn("relative flex-1 rounded-[9px] px-4 text-[15px] transition-colors duration-150 sm:flex-none sm:px-5", size === "sm" && "rounded-[8px] px-3 text-[13px] sm:px-3.5", on ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
+            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-card shadow-[0_1px_3px_rgba(0,0,0,0.14)]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }} aria-hidden />}
             <span className="relative">{o.label}</span>
           </button>
         );
@@ -223,9 +224,9 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
 export function CheckDot({ on }: { on: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color] duration-150", on ? "border-primary bg-primary text-white" : "border-input bg-card")} aria-hidden>
+    <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color] duration-150", on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card")} aria-hidden>
       <AnimatePresence initial={false}>
-        {on && <motion.span initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.16, ease: EASE_IRIS }}><Check className="size-3.5" strokeWidth={3} /></motion.span>}
+        {on && <motion.span initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.16, ease: EASE_OBSIDIAN }}><Check className="size-3.5" strokeWidth={3} /></motion.span>}
       </AnimatePresence>
     </span>
   );
@@ -235,10 +236,10 @@ export function CheckDot({ on }: { on: boolean }) {
 export function Chip({ children, onRemove, removeLabel }: { children: React.ReactNode; onRemove?: () => void; removeLabel?: string }) {
   const reduce = useReducedMotion();
   return (
-    <motion.span layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.16, ease: EASE_IRIS }}
-      className="inline-flex h-8 items-center gap-1 rounded-full border border-lavender bg-selected pl-3 pr-1 text-[14px] font-medium text-deep-iris">
+    <motion.span layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.16, ease: EASE_OBSIDIAN }}
+      className="inline-flex h-8 items-center gap-1 rounded-full border border-mist bg-selected pl-3 pr-1 text-[14px] font-medium text-deep">
       {children}
-      {onRemove && <button type="button" onClick={onRemove} aria-label={removeLabel} className="flex size-6 items-center justify-center rounded-full text-primary transition-colors hover:bg-lavender"><X className="size-3.5" aria-hidden /></button>}
+      {onRemove && <button type="button" onClick={onRemove} aria-label={removeLabel} className="flex size-6 items-center justify-center rounded-full text-primary transition-colors hover:bg-mist"><X className="size-3.5" aria-hidden /></button>}
     </motion.span>
   );
 }
@@ -249,7 +250,7 @@ function PopSurface({ children, className, ...props }: React.ComponentProps<type
     <P.Portal>
       <P.Content sideOffset={6} align="start" collisionPadding={16} {...props}
         className={cn("z-50 w-[var(--radix-popover-trigger-width)] min-w-[260px] origin-[var(--radix-popover-content-transform-origin)] overflow-hidden rounded-[12px] border bg-card shadow-[var(--shadow-lift)] outline-none",
-          "data-[state=open]:animate-[pop-in_160ms_var(--ease-iris)] data-[state=closed]:animate-[pop-out_100ms_ease-in]", className)}>
+          "data-[state=open]:animate-[pop-in_160ms_var(--ease-obsidian)] data-[state=closed]:animate-[pop-out_100ms_ease-in]", className)}>
         {children}
       </P.Content>
     </P.Portal>
@@ -314,7 +315,7 @@ export function Combobox<T extends string>({ id, groups, value, onChange, multip
                   const on = value.includes(it.value);
                   return (
                     <div key={it.value} id={`${listId}-${i}`} role="option" aria-selected={on} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(it.value)}
-                      className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-[9px] px-2.5 text-[15px]", i === active && "bg-pearl", on && "font-semibold text-primary")}>
+                      className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-[9px] px-2.5 text-[15px]", i === active && "bg-porcelain", on && "font-semibold text-primary")}>
                       <span className="min-w-0 flex-1">{it.label}{it.hint && <span className="ml-2 text-[13px] font-normal text-muted-foreground">{it.hint}</span>}</span>
                       {on && <Check className="size-4 text-primary" aria-hidden />}
                     </div>
@@ -324,16 +325,16 @@ export function Combobox<T extends string>({ id, groups, value, onChange, multip
             ))}
             {custom && (
               <div id={`${listId}-${options.length - 1}`} role="option" aria-selected={false} onMouseEnter={() => setActive(options.length - 1)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(custom)}
-                className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[15px] text-primary", active === options.length - 1 && "bg-pearl")}>
+                className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[15px] text-primary", active === options.length - 1 && "bg-porcelain")}>
                 <Plus className="size-4" aria-hidden />{tx({ ko: `"${custom}" 추가`, en: `Add "${custom}"`, ja: `「${custom}」を追加` })}
               </div>
             )}
             {!options.length && <p className="px-3 py-6 text-center text-[14px] text-muted-foreground">{tx({ ko: "검색 결과가 없습니다", en: "No matches", ja: "該当なし" })}</p>}
           </div>
           {multiple && (
-            <div className="flex items-center justify-between border-t bg-pearl/40 px-3.5 py-2.5">
+            <div className="flex items-center justify-between border-t bg-porcelain/40 px-3.5 py-2.5">
               <span className="text-[13px] text-muted-foreground">{tx({ ko: `${value.length}개 선택`, en: `${value.length} selected`, ja: `${value.length}件選択` })}</span>
-              <P.Close className="h-9 rounded-[9px] bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover">{tx({ ko: "완료", en: "Done", ja: "完了" })}</P.Close>
+              <P.Close className="h-9 rounded-[9px] bg-primary px-4 text-[14px] font-medium text-primary-foreground hover:bg-primary-hover">{tx({ ko: "완료", en: "Done", ja: "完了" })}</P.Close>
             </div>
           )}
         </PopSurface>
@@ -379,7 +380,7 @@ export function TagField({ id, value, onChange, suggestions = [], placeholder, m
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[13px] text-muted-foreground">{tx({ ko: "추천", en: "Suggestions", ja: "候補" })}</span>
           {sugg.map((s) => (
-            <button key={s} type="button" onClick={() => add(s)} className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-[13px] text-muted-foreground transition-[border-color,color,background-color] hover:border-iris-soft hover:bg-pearl hover:text-primary active:scale-[0.98]">
+            <button key={s} type="button" onClick={() => add(s)} className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-[13px] text-muted-foreground transition-[border-color,color,background-color] hover:border-silver hover:bg-porcelain hover:text-primary active:scale-[0.98]">
               <Plus className="size-3" aria-hidden />{s}
             </button>
           ))}
@@ -398,7 +399,7 @@ export function ChipMulti<T extends string>({ options, value, onChange, label, t
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
             className={cn("inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[15px] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98]",
-              on ? "border-primary bg-selected font-medium text-primary" : "bg-card text-foreground hover:border-iris-soft hover:bg-pearl")}>
+              on ? "border-primary bg-selected font-medium text-primary" : "bg-card text-foreground hover:border-silver hover:bg-porcelain")}>
             {on && <Check className="size-4" aria-hidden />}{o.label}
           </button>
         );
@@ -419,7 +420,7 @@ export function RepeatableField({ value, onChange, placeholder, addLabel, max = 
     <div className="space-y-2">
       <AnimatePresence initial={false}>
         {rows.map((r, i) => (
-          <motion.div key={i} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16, ease: EASE_IRIS }} className="flex items-center gap-2">
+          <motion.div key={i} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16, ease: EASE_OBSIDIAN }} className="flex items-center gap-2">
             <span className="w-6 shrink-0 text-center text-[14px] tabular-nums text-subtle-foreground" aria-hidden>{i + 1}</span>
             <div className="flex-1"><TextField id={i === 0 ? idPrefix : `${idPrefix}-${i}`} value={r} placeholder={i === 0 ? placeholder : undefined} maxLength={120} onChange={(e) => set(i, e.target.value)} aria-label={`${addLabel} ${i + 1}`} /></div>
             <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i).filter((x, j, a) => a.length > 0 || x))} disabled={rows.length === 1 && !r}
@@ -429,7 +430,7 @@ export function RepeatableField({ value, onChange, placeholder, addLabel, max = 
       </AnimatePresence>
       {rows.length < max && (
         <button type="button" onClick={() => { pending.current = rows.length; onChange([...rows, ""]); }} disabled={!rows[rows.length - 1].trim()}
-          className="ml-8 inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-medium text-primary transition-colors hover:bg-pearl disabled:text-subtle-foreground disabled:hover:bg-transparent">
+          className="ml-8 inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-medium text-primary transition-colors hover:bg-porcelain disabled:text-subtle-foreground disabled:hover:bg-transparent">
           <Plus className="size-4" aria-hidden />{addLabel}
         </button>
       )}

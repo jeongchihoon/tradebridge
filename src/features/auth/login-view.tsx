@@ -45,6 +45,21 @@ export function LoginView() {
     { role: "ADMIN", icon: ShieldCheck, desc: { ko: "승인, 매칭, 보상, 용어 사전을 운영합니다.", en: "Run approvals, matching, rewards and the glossary." } },
   ];
 
+  // LIVE sign-in: white form + black brand image.
+  if (s.config.mode !== "demo") return (
+    <AuthFrame art="plinth" side={<p className="max-w-[340px] text-[22px] font-semibold leading-snug tracking-[-0.01em]">{tx({ ko: "다시 오신 것을 환영합니다. 하던 일을 이어서 하세요.", en: "Welcome back. Pick up where you left off.", ja: "おかえりなさい。続きから始めましょう。" })}</p>}>
+      <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[36px]">{t("login")}</h1>
+      <p className="mt-2 text-[16px] text-muted-foreground">{tx({ ko: "가입한 업무용 이메일로 로그인하세요.", en: "Sign in with your work email.", ja: "登録した業務用メールでログインしてください。" })}</p>
+      <form className="mt-10 space-y-6" onSubmit={submit}>
+        <Field label={t("email")} htmlFor="email"><Input id="email" type="email" autoComplete="email" required className="h-[52px] text-[16px]" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        <Field label={t("password")} htmlFor="password"><Input id="password" type="password" autoComplete="current-password" required className="h-[52px] text-[16px]" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Button type="submit" size="xl" className="h-[54px] w-full text-[16px]" loading={busy} disabled={!s.config.liveReady}>{t("login")}</Button>
+        <p className="text-center text-[15px] text-muted-foreground">{t("noAccount")} <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/signup">{t("signup")}</Link></p>
+      </form>
+      <LocalTestLogin />
+    </AuthFrame>
+  );
+
   return (
     <AuthFrame>
       {s.config.mode === "demo" ? (
@@ -75,20 +90,7 @@ export function LoginView() {
           </div>
           <p className="mt-6 text-xs text-muted-foreground">{tx({ ko: "여러 탭에서 서로 다른 역할로 입장해 거래 흐름 전체를 확인할 수 있습니다. 데이터는 이 브라우저의 localStorage에 저장됩니다.", en: "Open several tabs with different roles to walk through the whole deal flow. Data is stored in this browser's localStorage." })}</p>
         </div>
-      ) : (
-        <Card className="mx-auto max-w-md">
-          <CardHeader className="px-6 pt-8 sm:px-8"><h1 className="text-[24px] font-bold tracking-tight text-navy">{t("login")}</h1></CardHeader>
-          <CardContent className="px-6 pb-8 sm:px-8">
-            <form className="space-y-4" onSubmit={submit}>
-              <Field label={t("email")} htmlFor="email"><Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-              <Field label={t("password")} htmlFor="password"><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-              <Button type="submit" size="lg" className="w-full" disabled={busy || !s.config.liveReady}>{t("login")}</Button>
-              <p className="text-center text-sm text-muted-foreground">{t("noAccount")} <Link className="font-medium text-primary hover:underline" href="/signup">{t("signup")}</Link></p>
-            </form>
-            <LocalTestLogin />
-          </CardContent>
-        </Card>
-      )}
+      ) : null}
     </AuthFrame>
   );
 

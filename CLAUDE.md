@@ -36,14 +36,14 @@ tests/ e2e/ docs/
 
 ## 2. 디자인 원칙
 - **대상 사용자 = 옆에 도와줄 사람 없이 처음 쓰는 중소 수출기업 담당자.** 애플·구글 같은 정석적이고 차분한 UI. 유행하는(MZ) 표현·개발자스러운 화면 금지.
-- 팔레트 **IRIS & PEARL**(사용자 지시 2026-12-03, 12-02 Navy/Blue 대체): 행동 색 Iris #5945B5(`bg-primary`, hover #49379D·active #3D2D88), 보조 Soft Iris #9483D9, 선택·강조 Lavender Pearl #DCD5F8(`bg-lavender`)·Selected #EDE8FC(`bg-selected`), 보조 배경 Pearl Lavender #F0EDFF(`bg-pearl`), 브랜드 영역·제목 Deep Iris #30265B(`bg-navy`=`bg-deep-iris`), 글자 Midnight Ink #211A3D·Secondary Ink #655D80, 배경 Pearl White #FCFBFE + 흰 카드, 선 #E7E2F1. 비율 흰색 65 · 라벤더 20 · 딥 10 · 아이리스 5 — 화면을 보라색으로 도배하지 않고, 보라-파랑 AI 그라데이션 금지. 상태 색(성공·경고·오류)은 브랜드 색과 분리. 글꼴 Pretendard(한글)·Inter(영문). 색은 반드시 `globals.css` 토큰으로. 이미지는 라이선스가 확인된 것이나 직접 만든 SVG(`public/images/…`)만.
+- 팔레트 **OBSIDIAN**(사용자 지시 2026-12-03, Iris·Navy·Emerald·Cassis·회색 방향 폐기): 흑백 대비. 밝은 영역 55~60% · 블랙 40~45% — 다크 모드 사이트도, 전부 흰 화면도 아니다. 블랙 Absolute #050505·Obsidian #080808(`bg-obsidian`)·Deep #101010·Soft Black #171717·Black Border #303030, 라이트 White·Soft White #FAFAF9(배경)·Porcelain #F5F4F1(`bg-porcelain`)·Ink #111111(행동 색 `bg-primary`)·Secondary #5C5C5C·Silver Text #B8B8B8·Silver Border #D8D8D8·Divider #E7E7E7. 검은 영역은 `.on-dark` 스코프로 감싸면 같은 컴포넌트가 토큰 반전으로 그대로 동작한다(그 안에서는 `bg-primary/text-primary-foreground`를 쓰고 `bg-deep`·`text-obsidian`을 배경/글자로 쓰지 않는다). 광택(`surface-obsidian`, 브랜드 아트)은 히어로·제품 미리보기·로그인/역할 이미지에만, 작업 UI는 무광. 네온·글래스모피즘·크롬·보라 AI 그라데이션 금지. 상태 색(성공·경고·오류)은 분리. 글꼴 Pretendard·Inter. 색은 반드시 `globals.css` 토큰으로. 이미지는 라이선스 확인된 것이나 직접 만든 SVG(`public/images/obsidian/…`)만 — 예시 이미지는 화면에 "예시"로 표시하고, 실제 제품 사진은 원래 색 그대로 둔다.
   - 예외: 광고 검증 랜딩 `/buyer-meeting`(`src/features/landing`)은 사용자 지시(2026-12-02)로 아이보리·네이비·골드 전용 토큰(`.lp`, `bg-lp-*`)을 쓴다. 앱 화면에는 쓰지 않는다.
 - **발표 자료(PPT)처럼 보이지 않게, 실제 업무 앱처럼** (사용자 지시 2026-12-01): 큰 히어로 카드를 세로로 쌓지 말고 대시보드·목록·표 중심으로 구성한다. 화면 제목은 짧게, 그 아래 설명 문장은 넣지 않는다 (`PageHeader`의 부제는 "브랜드 · 제품명" 같은 데이터 한 줄만).
 - 본문 15px 이상, 버튼 36~40px 이상, 온보딩·주요 폼의 입력은 52~56px(`components/ui/fields.tsx`). 플레이스홀더를 라벨 대신 쓰지 않고 필수·선택·나중에 입력을 표시한다. `EXPORTER`, `UTC`, ID, "규칙 기반" 같은 내부 용어·코드를 화면에 노출하지 않는다 (역할은 `<RoleName>`).
 - 사용법은 작업 화면에 두지 않는다: '이 화면 사용법' 버튼·떠 있는 도움말 버튼·긴 안내 문장 금지. 사용법은 **설정 → 사용법**(`/app/settings`) 한 곳에 실제 화면 캡처 투어(`src/features/help/tours.ts`, GIF처럼 자동 반복) 위주로, 글은 한 줄 제목과 탭했을 때의 단계(`/app/help/[id]`)로만. 새 기능의 단계는 `src/features/help/guides.ts`에 추가한다 (AI 도우미 답변 근거). 화면을 바꾸면 `npm run build && npm run guides:capture`로 투어를 다시 캡처한다.
 - 새 UI는 `components/ui` + `components/shared`를 재사용. 버튼·입력·카드·배지·테이블·모달을 새로 만들지 않는다.
 - 모든 목록/상세는 로딩·빈 상태·오류 상태를 가진다 (`QueryState`, `EmptyState`, `ErrorState`).
-- 이모지·과한 그라데이션 금지. 움직임은 절제된 마이크로 인터랙션만(transform/opacity, `--ease-iris`, `transition: all` 금지, reduced-motion 지원). 단계 전환은 온보딩의 "Iris Focus"(`components/ui/iris-focus.tsx`)만 쓰고 업무 화면에는 큰 전환을 넣지 않는다. 가상 데이터는 `DemoBadge`로 표시.
+- 이모지·과한 그라데이션 금지. 움직임은 절제된 마이크로 인터랙션만(transform/opacity, `EASE_OBSIDIAN`·`MOTION` in `components/motion/tokens.ts`, `transition: all` 금지, reduced-motion 지원). 단계 전환은 온보딩의 "Obsidian Focus"(`components/motion/obsidian-focus.tsx`: 나가기 110ms opacity·scale .985·y −6·blur 2 → 들어오기 280ms scale .97·y 12·blur 4, 방향 인식, 저장 성공 후에만 이동)만 쓰고, 헤더·진행 표시·하단 버튼 바는 다시 마운트하지 않는다. 업무 화면에는 큰 전환을 넣지 않는다. 가상 데이터는 `DemoBadge`로 표시.
 - 접근성: 인터랙티브 요소에 label/aria, 키보드 포커스 가능, `focus-visible` 유지.
 - 문구: 공통 어휘는 `messages/*.json` + `useTranslations`, 화면 고유 문구는 `useTx()({ ko, en })`로 두 언어 모두 작성.
 

@@ -59,7 +59,7 @@ export function BrandExplorer({ onPrepareMeeting }: { onPrepareMeeting?: (compan
         <div className="flex items-center gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label={tx({ ko: "보기", en: "View", ja: "表示" })}>
           {([["ai", tx({ ko: "AI 맞춤 추천", en: "Picked for you", ja: "AIおすすめ" }), aiCount], ["all", tx({ ko: "전체 브랜드", en: "All brands", ja: "すべてのブランド" }), approved.length]] as const).map(([k, label, n]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => changeTab(k)} data-testid={`discover-tab-${k}`}
-              className={cn("rounded-lg px-4 py-2 text-[15px]", tab === k ? "bg-card font-semibold text-navy shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+              className={cn("rounded-lg px-4 py-2 text-[15px]", tab === k ? "bg-card font-semibold text-obsidian shadow-xs" : "text-muted-foreground hover:text-foreground")}>
               {label}<span className="ml-1.5 tabular-nums text-subtle-foreground">{loading ? "" : n}</span>
             </button>
           ))}
@@ -83,7 +83,7 @@ export function BrandExplorer({ onPrepareMeeting }: { onPrepareMeeting?: (compan
       <div className="flex gap-2 overflow-x-auto py-4" role="group" aria-label={tx({ ko: "제품 종류", en: "Category", ja: "カテゴリー" })}>
         {(["", ...cats] as const).map((c) => (
           <button key={c || "all"} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
-            className={cn("shrink-0 rounded-full border px-4 py-2 text-[14px]", category === c ? "border-navy bg-navy font-medium text-white" : "bg-card hover:bg-muted")}>
+            className={cn("shrink-0 rounded-full border px-4 py-2 text-[14px]", category === c ? "border-obsidian bg-obsidian font-medium text-white" : "bg-card hover:bg-muted")}>
             {c ? tx(CATEGORY_LABELS[c]) : tx({ ko: "전체", en: "All", ja: "すべて" })}
           </button>
         ))}
@@ -145,8 +145,8 @@ function BrandCard({ c, products, reasons, buyerId, onPrepareMeeting }: { c: Com
           <BrandDetailSheet c={c} products={products} reasons={reasons} trigger={<Button variant="ghost" size="sm">{tx({ ko: "브랜드 보기", en: "View brand", ja: "ブランドを見る" })}</Button>} />
           <span className="ml-auto">
             {onPrepareMeeting
-              ? <Button size="sm" variant="navy" onClick={() => { track("meeting_request_opened", { place: "setup", side: "BUYER" }); onPrepareMeeting(c.id); }} data-testid={`prepare-${c.id}`}>{tx({ ko: "미팅 준비", en: "Prepare meeting", ja: "商談を準備" })}<ArrowRight /></Button>
-              : buyerId && <MeetingRequestDialog companyId={c.id} buyerId={buyerId} counterpartName={c.brandName} trigger={<Button size="sm" variant="navy" onClick={() => track("meeting_request_opened", { side: "BUYER" })}>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談をリクエスト" })}</Button>} />}
+              ? <Button size="sm" variant="obsidian" onClick={() => { track("meeting_request_opened", { place: "setup", side: "BUYER" }); onPrepareMeeting(c.id); }} data-testid={`prepare-${c.id}`}>{tx({ ko: "미팅 준비", en: "Prepare meeting", ja: "商談を準備" })}<ArrowRight /></Button>
+              : buyerId && <MeetingRequestDialog companyId={c.id} buyerId={buyerId} counterpartName={c.brandName} trigger={<Button size="sm" variant="obsidian" onClick={() => track("meeting_request_opened", { side: "BUYER" })}>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談をリクエスト" })}</Button>} />}
           </span>
         </div>
       </div>

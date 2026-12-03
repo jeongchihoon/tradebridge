@@ -11,5 +11,5 @@ export const brand = {
   /** Path in /public. Replace with a real logo file when ready. */
   logo: "/logo.svg",
   supportEmail: "support@example.com",
-  colors: { primary: "#5945b5", primaryForeground: "#ffffff", accent: "#9483d9", navy: "#30265b" },
+  colors: { primary: "#111111", primaryForeground: "#ffffff", accent: "#5c5c5c", obsidian: "#080808" },
 } as const;

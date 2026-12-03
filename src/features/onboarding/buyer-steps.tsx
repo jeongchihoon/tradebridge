@@ -233,7 +233,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
       <Split aside={
         <Aside title={tx({ ko: "소싱 조건 요약", en: "Your sourcing brief", ja: "仕入れ条件のまとめ" })}>
           <div className="overflow-hidden rounded-[16px] border bg-card shadow-[var(--shadow-soft)]">
-            <div className="border-b bg-pearl/60 px-5 py-4">
+            <div className="border-b bg-porcelain/60 px-5 py-4">
               <p className="text-[13px] font-semibold text-primary">{tx({ ko: "꼭 맞아야 하는 조건", en: "Must match", ja: "必須条件" })}</p>
               <div className="mt-3"><SummaryRow label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} values={categories.map((c) => tx(CATEGORY_LABELS[c]))} empty={tx({ ko: "아직 고르지 않음", en: "Not chosen yet", ja: "未選択" })} /></div>
             </div>

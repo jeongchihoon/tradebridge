@@ -12,7 +12,7 @@ type L = (x: Localized) => string;
 
 /**
  * Public home. Editorial layout built around licensed photography (public/images/photos, see CREDITS.md).
- * Photos are atmosphere only — never presented as a listed company's products. No metrics, logos or scores.
+ * Photos are atmosphere only (shown in black & white) — never presented as a listed company's products. No metrics, logos or scores.
  */
 export default async function Home() {
   const t = await getTranslations("landing");
@@ -31,7 +31,7 @@ export default async function Home() {
   return (
     <div className="bg-card text-foreground">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{l({ ko: "본문으로 건너뛰기", en: "Skip to content", ja: "本文へスキップ" })}</a>
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-card/85 backdrop-blur-md">
+      <header className="on-dark sticky top-0 z-30 border-b bg-obsidian">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-8 px-5 lg:px-8">
           <BrandMark />
           <nav aria-label={l({ ko: "주요 메뉴", en: "Main", ja: "メインメニュー" })} className="hidden items-center gap-1 lg:flex">
@@ -40,31 +40,28 @@ export default async function Home() {
           <div className="ml-auto flex items-center gap-2">
             <LocaleSwitch className="hidden sm:inline-flex" />
             <Button variant="ghost" size="sm" asChild><Link href="/login">{ta("login")}</Link></Button>
-            <Button size="sm" variant="navy" asChild><TrackLink href="/signup" event="home_cta_click" props={{ place: "header" }}>{l({ ko: "시작하기", en: "Get started", ja: "はじめる" })}</TrackLink></Button>
+            <Button size="sm" asChild><TrackLink href="/signup" event="home_cta_click" props={{ place: "header" }}>{l({ ko: "시작하기", en: "Get started", ja: "はじめる" })}</TrackLink></Button>
           </div>
         </div>
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section className="relative overflow-hidden" aria-labelledby="hero-title">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-16 lg:px-8 lg:pb-28 lg:pt-20">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-[13px] font-medium text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-                {l({ ko: "K-뷰티 브랜드와 해외 바이어의 B2B 매칭 플랫폼", en: "B2B matching for K-beauty brands and global buyers", ja: "KビューティーブランドとグローバルバイヤーのB2Bマッチング" })}
-              </p>
-              <h1 id="hero-title" className="mt-6 whitespace-pre-line text-[40px] font-bold leading-[1.12] tracking-[-0.02em] text-navy sm:text-[52px] xl:text-[60px]">
-                {l({ ko: "당신의 브랜드와\n세계 시장을 연결합니다.", en: "Connecting your brand\nwith the world market.", ja: "あなたのブランドと\n世界市場をつなぎます。" })}
+        {/* Hero — black stage with the brand art (two forms meeting). Not a dark-mode site: everything after it returns to light. */}
+        <section className="on-dark relative overflow-hidden bg-absolute" aria-labelledby="hero-title">
+          <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pb-16 pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-24">
+            <div className="relative z-10">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">TradeBridge · The art of connection</p>
+              <h1 id="hero-title" className="mt-6 break-keep text-[42px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[56px] xl:text-[68px]">
+                {l({ ko: "당신이 원하는\n해외 바이어,\n비즈니스 미팅까지.", en: "The overseas buyers you want,\nall the way to the meeting.", ja: "望む海外バイヤーと、\n商談まで。" }).split("\n").map((x, i) => <span key={i} className="block">{i > 0 && " "}{x}</span>)}
               </h1>
-              <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.65] text-muted-foreground">
-                {l({ ko: "우리 브랜드에 맞는 해외 바이어를 발견하고, 원하는 파트너를 직접 선택하세요. 첫 비즈니스 미팅까지 함께합니다.", en: "Discover overseas buyers that fit your brand and choose the partners you want. We take you all the way to the first business meeting.", ja: "ブランドに合う海外バイヤーを見つけ、組みたい相手を自分で選べます。最初の商談まで伴走します。" })}
+              <p className="mt-7 max-w-[36rem] text-[17px] leading-[1.7] text-muted-foreground sm:text-[18px]">
+                {l({ ko: "우리 브랜드에 맞는 해외 비즈니스 파트너를 발견하고 직접 선택하세요. 매칭부터 실제 미팅까지 함께합니다.", en: "Discover overseas business partners that fit your brand and choose them yourself. We're with you from matching to the real meeting.", ja: "ブランドに合う海外のビジネスパートナーを見つけ、自分で選べます。マッチングから実際の商談まで伴走します。" })}
               </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Button size="lg" variant="navy" className="h-12 px-6 text-[16px]" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "hero", role: "EXPORTER" }} data-testid="home-cta-brand">{seller}<ArrowRight /></TrackLink></Button>
-                <Button size="lg" variant="outline" className="h-12 px-6 text-[16px]" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "hero", role: "BUYER" }} data-testid="home-cta-buyer">{buyer}</TrackLink></Button>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Button size="xl" className="px-7 text-[16px]" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "hero", role: "EXPORTER" }} data-testid="home-cta-brand">{seller}<ArrowRight /></TrackLink></Button>
+                <Button size="xl" variant="outline" className="px-7 text-[16px]" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "hero", role: "BUYER" }} data-testid="home-cta-buyer">{buyer}</TrackLink></Button>
               </div>
-              <dl className="mt-12 grid max-w-[34rem] grid-cols-3 gap-6 border-t pt-6 text-[14px]">
+              <dl className="mt-14 grid max-w-[36rem] grid-cols-3 gap-6 border-t pt-6 text-[14px]">
                 <Fact icon={BadgeCheck} term={l({ ko: "운영팀 확인 후 공개", en: "Reviewed listings", ja: "運営確認後に公開" })} />
                 <Fact icon={Languages} term={l({ ko: "AI 통역 화상 미팅", en: "AI-interpreted meetings", ja: "AI通訳つき商談" })} />
                 <Fact icon={Globe2} term={l({ ko: "한국어 · English · 日本語", en: "Korean · English · 日本語", ja: "韓国語・English・日本語" })} />
@@ -72,19 +69,16 @@ export default async function Home() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-pearl sm:aspect-[5/4] lg:aspect-auto lg:h-[600px]">
-                <Image src="/images/photos/hero-serums.jpg" alt="" fill priority sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-[50%_60%]" />
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] sm:aspect-[5/4] lg:aspect-auto lg:h-[620px]">
+                <Image src="/images/obsidian/bridge.svg" alt="" fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
               </div>
-              <div className="absolute -bottom-8 -left-4 hidden w-[46%] overflow-hidden rounded-2xl border-[6px] border-card shadow-[0_30px_60px_-30px_rgba(16,24,40,0.45)] sm:block lg:-left-10">
-                <div className="relative aspect-[4/3]"><Image src="/images/photos/retail-shelves.jpg" alt="" fill sizes="300px" className="object-cover" /></div>
-              </div>
-              <figure className="absolute right-4 top-6 w-[min(320px,78%)] rounded-2xl border bg-card/95 p-4 shadow-[0_24px_48px_-24px_rgba(16,24,40,0.4)] backdrop-blur sm:right-6 sm:top-8">
+              <figure className="absolute bottom-5 left-5 right-5 rounded-[14px] border bg-soft-black/90 p-4 sm:left-auto sm:w-[340px]">
                 <figcaption className="flex items-center justify-between text-[12px] font-medium text-subtle-foreground">
-                  <span className="inline-flex items-center gap-1.5"><Languages className="size-3.5 text-primary" aria-hidden />{l({ ko: "미팅 중 AI 통역", en: "AI interpretation in a meeting", ja: "商談中のAI通訳" })}</span>
+                  <span className="inline-flex items-center gap-1.5"><Languages className="size-3.5" aria-hidden />{l({ ko: "미팅 중 AI 통역", en: "AI interpretation in a meeting", ja: "商談中のAI通訳" })}</span>
                   <span>{l({ ko: "예시", en: "Example", ja: "例" })}</span>
                 </figcaption>
                 <p className="mt-3 text-[15px] font-medium leading-snug">“이 세럼은 비건 인증을 받았고, 최소 주문 수량은 1,000개입니다.”</p>
-                <p className="mt-2 border-l-2 border-primary pl-3 text-[14px] leading-snug text-muted-foreground">“This serum is vegan certified, and the minimum order is 1,000 units.”</p>
+                <p className="mt-2 border-l-2 border-white/40 pl-3 text-[14px] leading-snug text-muted-foreground">“This serum is vegan certified, and the minimum order is 1,000 units.”</p>
               </figure>
             </div>
           </div>
@@ -94,11 +88,11 @@ export default async function Home() {
         <section id="brands" className="scroll-mt-16 border-t bg-background" aria-labelledby="brands-title">
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-20 lg:px-8 lg:py-28">
             <div className="relative order-2 min-h-[360px] overflow-hidden rounded-[24px] lg:order-1 lg:min-h-[560px]">
-              <Image src="/images/photos/brand-stone.jpg" alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <Image src="/images/photos/brand-stone.jpg" alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover grayscale" />
             </div>
             <div className="order-1 flex flex-col justify-center lg:order-2">
               <Kicker>{l({ ko: "브랜드 · 수출기업", en: "For brands", ja: "ブランド・輸出企業" })}</Kicker>
-              <h2 id="brands-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-navy lg:text-[40px]">
+              <h2 id="brands-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">
                 {l({ ko: "우리 브랜드를 찾는\n해외 바이어를 만나세요", en: "Meet the overseas buyers\nlooking for a brand like yours", ja: "あなたのブランドを求める\n海外バイヤーと出会う" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}
               </h2>
               <ol className="mt-10 space-y-8">
@@ -106,13 +100,13 @@ export default async function Home() {
                 <Point n="02" title={l({ ko: "원하는 상대를 직접 선택", en: "Choose partners yourself", ja: "相手を自分で選ぶ" })} body={l({ ko: "추천은 출발점일 뿐입니다. 전체 바이어를 살펴보고 마음에 드는 곳을 저장하세요.", en: "Recommendations are a starting point. Browse every partner buyer and save the ones you like.", ja: "推薦は出発点にすぎません。すべてのバイヤーを見て、気になる相手を保存できます。" })} />
                 <Point n="03" title={l({ ko: "첫 비즈니스 미팅 요청", en: "Request the first meeting", ja: "最初の商談をリクエスト" })} body={l({ ko: "소개할 제품과 가능한 시간을 골라 요청하면, 상대가 수락하는 대로 일정이 확정됩니다.", en: "Pick the product to introduce and times that work; the meeting is set once they accept.", ja: "紹介する製品と候補日時を選んで依頼し、相手が承諾すると日程が確定します。" })} />
               </ol>
-              <div className="mt-10"><Button size="lg" variant="navy" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "brands", role: "EXPORTER" }}>{seller}<ArrowRight /></TrackLink></Button></div>
+              <div className="mt-10"><Button size="lg" variant="obsidian" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "brands", role: "EXPORTER" }}>{seller}<ArrowRight /></TrackLink></Button></div>
             </div>
           </div>
         </section>
 
         {/* For buyers */}
-        <section id="buyers" className="scroll-mt-16 bg-navy text-navy-foreground" aria-labelledby="buyers-title">
+        <section id="buyers" className="scroll-mt-16 bg-obsidian text-obsidian-foreground" aria-labelledby="buyers-title">
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20 lg:px-8 lg:py-28">
             <div className="flex flex-col justify-center">
               <Kicker light>{l({ ko: "해외 바이어", en: "For buyers", ja: "海外バイヤー" })}</Kicker>
@@ -125,12 +119,12 @@ export default async function Home() {
                 <DarkPoint icon={Bookmark} title={l({ ko: "관심 브랜드 저장", en: "Save what you like", ja: "気になるブランドを保存" })} body={l({ ko: "마음에 드는 브랜드를 모아 두고 비교한 뒤 연락하세요.", en: "Keep a shortlist and compare before you reach out.", ja: "候補を集めて比較してから連絡できます。" })} />
                 <DarkPoint icon={CalendarClock} title={l({ ko: "내 시간대로 미팅", en: "Meet in your time zone", ja: "自分のタイムゾーンで商談" })} body={l({ ko: "일정은 각자의 시간대로 표시되고, 통역은 미팅 안에서 제공됩니다.", en: "Times show in your own zone; interpretation runs inside the call.", ja: "時間は各自のタイムゾーンで表示、通訳は通話内で提供。" })} />
               </ul>
-              <div className="mt-10"><Button size="lg" className="bg-white text-navy hover:bg-white/90" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "buyers", role: "BUYER" }}>{buyer}<ArrowRight /></TrackLink></Button></div>
+              <div className="mt-10"><Button size="lg" className="bg-white text-obsidian hover:bg-white/90" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "buyers", role: "BUYER" }}>{buyer}<ArrowRight /></TrackLink></Button></div>
             </div>
             <div className="grid grid-cols-5 grid-rows-[auto_auto] gap-4">
-              <div className="relative col-span-3 row-span-2 min-h-[420px] overflow-hidden rounded-[24px]"><Image src="/images/photos/retail-shelves.jpg" alt="" fill sizes="(min-width: 1024px) 420px, 60vw" className="object-cover" /></div>
-              <div className="relative col-span-2 min-h-[200px] overflow-hidden rounded-[24px]"><Image src="/images/photos/serum-gold.jpg" alt="" fill sizes="280px" className="object-cover" /></div>
-              <div className="relative col-span-2 min-h-[200px] overflow-hidden rounded-[24px]"><Image src="/images/photos/brand-botanical.jpg" alt="" fill sizes="280px" className="object-cover" /></div>
+              <div className="relative col-span-3 row-span-2 min-h-[420px] overflow-hidden rounded-[24px]"><Image src="/images/photos/retail-shelves.jpg" alt="" fill sizes="(min-width: 1024px) 420px, 60vw" className="object-cover grayscale" /></div>
+              <div className="relative col-span-2 min-h-[200px] overflow-hidden rounded-[24px]"><Image src="/images/photos/serum-gold.jpg" alt="" fill sizes="280px" className="object-cover grayscale" /></div>
+              <div className="relative col-span-2 min-h-[200px] overflow-hidden rounded-[24px]"><Image src="/images/photos/brand-botanical.jpg" alt="" fill sizes="280px" className="object-cover grayscale" /></div>
             </div>
           </div>
         </section>
@@ -141,7 +135,7 @@ export default async function Home() {
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
               <div>
                 <Kicker>{l({ ko: "파트너 탐색", en: "Partner discovery", ja: "パートナー探索" })}</Kicker>
-                <h2 id="discover-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-navy lg:text-[40px]">{l({ ko: "점수가 아니라\n근거로 고릅니다", en: "Choose on evidence,\nnot on a score", ja: "スコアではなく\n根拠で選ぶ" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
+                <h2 id="discover-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "점수가 아니라\n근거로 고릅니다", en: "Choose on evidence,\nnot on a score", ja: "スコアではなく\n根拠で選ぶ" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
                 <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "TradeBridge는 확인되지 않은 매칭률이나 실적 숫자를 보여주지 않습니다. 상대가 실제로 등록한 정보와, 내 조건과 맞는 부분·확인이 필요한 부분을 나란히 보여줍니다.", en: "We never show unverified match rates or performance numbers. You see what the partner actually registered — what fits your conditions, and what still needs checking.", ja: "未確認のマッチ率や実績の数字は表示しません。相手が実際に登録した情報と、条件に合う点・確認が必要な点を並べて示します。" })}</p>
                 <ul className="mt-8 space-y-3 text-[15px]">
                   {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "운영팀 확인 상태와 미팅 가능 여부", en: "Review status and meeting availability", ja: "確認状況と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits — and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
@@ -158,7 +152,7 @@ export default async function Home() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <Kicker>{l({ ko: "서비스 이용 방법", en: "How it works", ja: "ご利用の流れ" })}</Kicker>
-                <h2 id="how-title" className="mt-3 text-[32px] font-bold tracking-[-0.01em] text-navy lg:text-[40px]">{l({ ko: "가입부터 첫 미팅까지", en: "From sign-up to the first meeting", ja: "登録から最初の商談まで" })}</h2>
+                <h2 id="how-title" className="mt-3 text-[32px] font-bold tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "가입부터 첫 미팅까지", en: "From sign-up to the first meeting", ja: "登録から最初の商談まで" })}</h2>
               </div>
               <p className="max-w-md text-[15px] text-muted-foreground">{l({ ko: "가입 직후 6단계 안내를 따라가면 프로필이 완성되고, 맞는 상대를 바로 살펴볼 수 있습니다.", en: "A six-step setup right after sign-up completes your profile and takes you straight to partners that fit.", ja: "登録直後の6ステップでプロフィールが完成し、合う相手をすぐに確認できます。" })}</p>
             </div>
@@ -183,7 +177,7 @@ export default async function Home() {
         <section aria-labelledby="meet-title">
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20 lg:px-8 lg:py-28">
             <div className="relative min-h-[380px] overflow-hidden rounded-[24px] lg:min-h-[520px]">
-              <Image src="/images/photos/meeting-table.jpg" alt="" fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
+              <Image src="/images/photos/meeting-table.jpg" alt="" fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover grayscale" />
               <div className="absolute inset-x-4 bottom-4 grid gap-2 sm:inset-x-6 sm:bottom-6 sm:max-w-md">
                 <Bubble lang="EN" text="Could you share the lead time for 3,000 units?" />
                 <Bubble lang="KO" text="3,000개 리드타임을 알려주실 수 있을까요?" translated />
@@ -191,7 +185,7 @@ export default async function Home() {
             </div>
             <div className="flex flex-col justify-center">
               <Kicker>{l({ ko: "비즈니스 미팅", en: "Business meetings", ja: "ビジネス商談" })}</Kicker>
-              <h2 id="meet-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-navy lg:text-[40px]">{l({ ko: "언어가 달라도\n대화는 그대로", en: "Different languages,\none conversation", ja: "言語が違っても\n会話はそのまま" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
+              <h2 id="meet-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "언어가 달라도\n대화는 그대로", en: "Different languages,\none conversation", ja: "言語が違っても\n会話はそのまま" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "화상 미팅 안에서 상대의 말이 내 언어 자막으로 바로 나옵니다. 수량·가격 같은 숫자는 다시 확인할 수 있게 표시하고, 미팅이 끝나면 회의록이 정리됩니다.", en: "Inside the video call, what the other side says appears as captions in your language. Numbers like quantities and prices are flagged for a second check, and notes are drafted when the call ends.", ja: "ビデオ商談の中で、相手の発言が自分の言語の字幕で表示されます。数量・価格などの数字は再確認できるよう表示し、終了後は議事録をまとめます。" })}</p>
               <p className="mt-6 text-[14px] text-subtle-foreground">{l({ ko: "TradeBridge는 상대 연결과 미팅 진행까지 돕습니다. 가격 협상·계약·발주는 양측이 직접 결정합니다.", en: "TradeBridge connects you and runs the meeting. Pricing, contracts and orders are decided by both sides directly.", ja: "TradeBridgeは相手との接続と商談の進行までを支援します。価格交渉・契約・発注は双方が直接決めます。" })}</p>
             </div>
@@ -201,7 +195,7 @@ export default async function Home() {
         {/* FAQ */}
         <section id="faq" className="scroll-mt-16 border-t bg-background" aria-labelledby="faq-title">
           <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-20 lg:px-8 lg:py-24">
-            <h2 id="faq-title" className="text-[32px] font-bold tracking-[-0.01em] text-navy">{t("faqTitle")}</h2>
+            <h2 id="faq-title" className="text-[32px] font-bold tracking-[-0.01em] text-obsidian">{t("faqTitle")}</h2>
             <div className="divide-y border-y">
               {faqs.map((n) => (
                 <details key={n} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
@@ -217,16 +211,16 @@ export default async function Home() {
 
         {/* CTA */}
         <section className="px-5 py-16 lg:px-8 lg:py-20" aria-labelledby="cta-title">
-          <div className="relative mx-auto grid max-w-[1280px] overflow-hidden rounded-[28px] bg-navy text-navy-foreground lg:grid-cols-2">
+          <div className="relative mx-auto grid max-w-[1280px] overflow-hidden rounded-[28px] bg-obsidian text-obsidian-foreground lg:grid-cols-2">
             <div className="relative z-10 p-8 sm:p-12 lg:p-16">
               <h2 id="cta-title" className="text-[30px] font-bold leading-tight tracking-[-0.01em] lg:text-[40px]">{l({ ko: "첫 해외 미팅,\n오늘 준비를 시작하세요", en: "Start preparing your\nfirst global meeting today", ja: "最初の海外商談の準備を\n今日から始めましょう" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
               <p className="mt-4 max-w-md text-[16px] text-white/75">{l({ ko: "가입은 이름과 이메일이면 충분합니다. 나머지는 단계별로 안내해 드립니다.", en: "All you need to sign up is your name and email. We'll guide you through the rest.", ja: "登録は名前とメールだけ。残りは順番にご案内します。" })}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button size="lg" className="bg-white text-navy hover:bg-white/90" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "footer_cta", role: "EXPORTER" }}>{seller}</TrackLink></Button>
+                <Button size="lg" className="bg-white text-obsidian hover:bg-white/90" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "footer_cta", role: "EXPORTER" }}>{seller}</TrackLink></Button>
                 <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "footer_cta", role: "BUYER" }}>{buyer}</TrackLink></Button>
               </div>
             </div>
-            <div className="relative min-h-[240px] lg:min-h-0"><Image src="/images/photos/brand-botanical.jpg" alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" /></div>
+            <div className="relative min-h-[240px] lg:min-h-0"><Image src="/images/obsidian/plinth.svg" alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" /></div>
           </div>
         </section>
       </main>
@@ -256,11 +250,11 @@ export default async function Home() {
 }
 
 function Kicker({ children, light }: { children: React.ReactNode; light?: boolean }) {
-  return <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] ${light ? "text-lavender" : "text-primary"}`}>{children}</p>;
+  return <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] ${light ? "text-silver" : "text-primary"}`}>{children}</p>;
 }
 
 function Fact({ icon: Icon, term }: { icon: React.ComponentType<{ className?: string }>; term: string }) {
-  return <div><Icon className="size-5 text-navy" aria-hidden /><dt className="mt-2 font-medium leading-snug text-foreground">{term}</dt></div>;
+  return <div><Icon className="size-5 text-foreground" aria-hidden /><dt className="mt-2 font-medium leading-snug text-foreground">{term}</dt></div>;
 }
 
 function Point({ n, title, body }: { n: string; title: string; body: string }) {
@@ -275,7 +269,7 @@ function Point({ n, title, body }: { n: string; title: string; body: string }) {
 function DarkPoint({ icon: Icon, title, body }: { icon: React.ComponentType<{ className?: string }>; title: string; body: string }) {
   return (
     <li>
-      <Icon className="size-5 text-lavender" aria-hidden />
+      <Icon className="size-5 text-silver" aria-hidden />
       <p className="mt-3 text-[17px] font-semibold">{title}</p>
       <p className="mt-1.5 text-[15px] leading-relaxed text-white/70">{body}</p>
     </li>
@@ -284,7 +278,7 @@ function DarkPoint({ icon: Icon, title, body }: { icon: React.ComponentType<{ cl
 
 function Bubble({ lang, text, translated }: { lang: string; text: string; translated?: boolean }) {
   return (
-    <div className={`flex items-start gap-3 rounded-xl px-4 py-3 text-[14px] shadow-lg backdrop-blur ${translated ? "bg-navy/90 text-white" : "bg-card/95 text-foreground"}`}>
+    <div className={`flex items-start gap-3 rounded-xl px-4 py-3 text-[14px] shadow-lg backdrop-blur ${translated ? "bg-obsidian/90 text-white" : "bg-card/95 text-foreground"}`}>
       <span className={`mt-0.5 rounded px-1.5 py-0.5 text-[11px] font-semibold ${translated ? "bg-white/15" : "bg-muted text-muted-foreground"}`}>{lang}</span>
       <span>{text}</span>
     </div>
@@ -305,10 +299,10 @@ function ProfileAnatomy({ l }: { l: L }) {
   return (
     <div aria-hidden className="relative">
       <div className="overflow-hidden rounded-[24px] border bg-card shadow-[0_40px_80px_-40px_rgba(16,24,40,0.35)]">
-        <div className="relative h-36 bg-pearl"><Image src="/images/photos/texture-gel.jpg" alt="" fill sizes="700px" className="object-cover opacity-90" /></div>
+        <div className="relative h-36 bg-porcelain"><Image src="/images/photos/texture-gel.jpg" alt="" fill sizes="700px" className="object-cover grayscale opacity-90" /></div>
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
           <div className="-mt-9 flex items-end justify-between gap-4">
-            <span className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-navy text-[22px] font-bold text-white">N</span>
+            <span className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-obsidian text-[22px] font-bold text-white">N</span>
             <span className="mb-1 rounded-full bg-muted px-3 py-1 text-[12px] font-medium text-muted-foreground">{l({ ko: "화면 예시", en: "Example screen", ja: "画面例" })}</span>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">

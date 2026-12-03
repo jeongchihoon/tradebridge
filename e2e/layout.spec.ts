@@ -6,7 +6,7 @@ test("landing, login and dashboard render without horizontal overflow", async ({
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await noHorizontalOverflow(page);
   await page.getByRole("button", { name: "EN" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Connecting your brand");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("The overseas buyers you want");
   // Sign-up asks for the role first; a homepage CTA preselects it.
   await page.getByTestId("home-cta-buyer").click();
   await expect(page.getByTestId("signup-role-chosen")).toContainText("Buyer");
