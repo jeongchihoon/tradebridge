@@ -7,7 +7,7 @@ import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { TrackLink } from "@/components/shared/track-link";
 import { Button } from "@/components/ui/button";
 import { localize, type Localized } from "@/i18n/locales";
-import { PanelVisual } from "@/features/brand/visuals";
+import { AgendaExample, HomeCards } from "@/features/brand/visuals";
 
 type L = (x: Localized) => string;
 
@@ -70,8 +70,8 @@ export default async function Home() {
             </div>
 
             <div className="relative">
-              <figure className="on-dark surface-graphite flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "통역 자막이 나오는 화상 미팅 화면 예시", en: "Example of a video meeting with interpreted captions", ja: "通訳字幕つきビデオ商談の画面例" })}>
-                <div className="mx-auto w-full max-w-[500px]"><PanelVisual id="captions" caption /></div>
+              <figure className="on-dark surface-graphite flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "TradeBridge 소개 카드", en: "About TradeBridge", ja: "TradeBridgeの紹介カード" })}>
+                <HomeCards />
               </figure>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default async function Home() {
                 <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "footer_cta", role: "BUYER" }}>{buyer}</TrackLink></Button>
               </div>
             </div>
-            <div className="on-dark surface-graphite flex items-center justify-center px-6 py-10 sm:px-12" aria-hidden><PanelVisual id="agenda" /></div>
+            <div className="on-dark surface-graphite flex items-center justify-center px-6 py-10 sm:px-12" aria-hidden><AgendaExample /></div>
           </div>
         </section>
       </main>

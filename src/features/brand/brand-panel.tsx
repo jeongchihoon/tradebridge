@@ -9,8 +9,8 @@ import { PanelVisual, Phrases } from "./visuals";
 /**
  * The right-hand brand panel on semi-gloss graphite (user directive 2026-12-04).
  * Like a billboard read in passing: a headline of about 7 words or fewer, ONE sentence of body at a comfortable
- * line length, and one example screen drawn in code (visuals.tsx) in the viewer's language with fictional data.
- * Nothing moves, so it never pulls attention from the form. On phones (noShot) only the words are shown.
+ * line length, and under it a row of photo cards for this step that moves one card to the right (visuals.tsx).
+ * On phones (noShot) only the words are shown.
  */
 export function BrandPanel({ scene, className, children, compact, noShot }: { scene: SceneId; className?: string; children?: React.ReactNode; compact?: boolean; noShot?: boolean }) {
   const tx = useTx();
@@ -28,7 +28,7 @@ export function BrandPanel({ scene, className, children, compact, noShot }: { sc
           {!small && (
             <figure className="mt-6 flex min-h-0 flex-1 flex-col">
               <Fit>
-                <PanelVisual id={visual} caption />
+                <PanelVisual id={visual} />
               </Fit>
             </figure>
           )}
@@ -51,7 +51,7 @@ export function BrandPanel({ scene, className, children, compact, noShot }: { sc
   );
 }
 
-/** Smallest scale at which the example screen stays readable (14px text → about 10px). Below it, only words show. */
+/** Smallest scale at which the cards stay readable (13px text → about 9.5px). Below it, only words show. */
 const MIN_SCALE = 0.72;
 
 /**

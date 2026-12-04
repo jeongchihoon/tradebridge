@@ -3,369 +3,256 @@
 import * as React from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
-import { AlertCircle, Bookmark, CalendarDays, Check, ChevronRight, Languages, ShieldCheck } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
 import { cn } from "@/lib/utils";
 
 /**
- * Example screens for the brand panel, drawn in code with the app's own tokens (user directives 2026-12-04, 12-05).
- * Each shows one idea at a readable size, in the viewer's language, with fictional companies and licensed photos
- * (public/images/photos, Unsplash License, see CREDITS.md). Text is always in the viewer's language, so a buyer
- * never sees a Korean conversation they can't read.
+ * Picture cards for the brand panel and the home page (user directives 2026-12-04, 12-05, 12-06).
  *
- * Every example is a carousel (user directive 2026-12-05): the first card is a short encouraging line on a
- * licensed photo, then example screens follow. Cards move to the right as they change (out to the right, in from
- * the left) every 3.2 seconds. It stops while the pointer or focus is on it and does not move at all when the
- * device asks for reduced motion. No play/pause button by request; the dots switch cards by hand.
+ * - Every step has its own set of cards: a licensed photo that fits the step and one short line about TradeBridge.
+ *   The first sign-up screens and the exporter's company step mix a sense of going global with what we do;
+ *   buyer steps speak to what buyers need (no "dream" lines there); the home page promotes the platform.
+ * - No photo is used twice anywhere on the site (also not in the home page sections). Photos: public/images/photos,
+ *   Unsplash License, listed in CREDITS.md. tests/brand-cards.test.ts checks this.
+ * - The cards sit side by side and the row moves one card to the right every 3.2 seconds: a new card comes in from
+ *   the left, the right-most one leaves. It stops while the pointer or focus is on it and does not move at all when
+ *   the device asks for reduced motion. No play/pause button by request; the dots switch cards by hand.
+ * - Copy names only features that exist; no guaranteed deals, numbers or customers.
+ * - "|" marks where a title may break. Each phrase must fit one card line (about 11 Korean or Japanese characters,
+ *   24 Latin characters); the test checks it.
  */
-export type VisualId = "brandCard" | "brandList" | "compare" | "buyerCard" | "captions" | "agenda";
 
 type T3 = { ko: string; en: string; ja: string };
+export type Card = { photo: string; kicker: T3; title: T3 };
 
 const PHOTO = (f: string) => `/images/photos/${f}.jpg`;
 
-function Frame({ children, className }: { children: React.ReactNode; className?: string }) {
+export const CARD_SETS = {
+  /** Home page hero: what the platform does. */
+  home: [
+    { photo: "promo-video-call", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted video meetings", ja: "AI通訳ビデオ商談" },
+      title: { ko: "말이 달라도|바로 이어지는 미팅", en: "Different languages,|one conversation", ja: "言葉が違っても、|そのまま商談" } },
+    { photo: "promo-seoul-dusk", kicker: { ko: "한국 브랜드", en: "Korean brands", ja: "韓国ブランド" },
+      title: { ko: "서울의 브랜드를|세계 바이어 앞으로", en: "Seoul's brands,|in front of|global buyers", ja: "ソウルのブランドを、|世界のバイヤーへ" } },
+    { photo: "promo-singapore", kicker: { ko: "조건 맞춤 추천", en: "Matched on your terms", ja: "条件で推薦" },
+      title: { ko: "조건이 맞는 상대를|이유와 함께 추천", en: "The right partners,|with the reasons", ja: "条件に合う相手を、|理由とともに" } },
+    { photo: "promo-handshake", kicker: { ko: "미팅 이후까지", en: "After the meeting", ja: "商談のあとも" },
+      title: { ko: "회의록과 견적·샘플을|한곳에서", en: "Notes, quotes, samples|in one place", ja: "議事録・見積・|サンプルを、|ひとつの場所で" } },
+  ],
+  /** Sign-in: returning users, the work that waits for them. */
+  login: [
+    { photo: "login-laptop-coffee", kicker: { ko: "오늘의 일정", en: "Today", ja: "今日の予定" },
+      title: { ko: "미팅 일정과 할 일을|홈에서 바로", en: "Meetings and to-dos,|right on Home", ja: "商談の予定と|やることを、|ホームですぐに" } },
+    { photo: "login-video", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted meetings", ja: "AI通訳ビデオ商談" },
+      title: { ko: "통역 자막을 켜고|바로 미팅", en: "Turn on captions|and start talking", ja: "通訳字幕をつけて、|すぐ商談" } },
+    { photo: "login-window-city", kicker: { ko: "회의록", en: "Meeting notes", ja: "議事録" },
+      title: { ko: "미팅이 끝나면|회의록이 정리됩니다", en: "Notes are ready|when the meeting ends", ja: "商談が終わると、|議事録がまとまります" } },
+    { photo: "login-desk-window", kicker: { ko: "견적·샘플", en: "Quotes and samples", ja: "見積・サンプル" },
+      title: { ko: "진행 중인 거래를|이어서 관리", en: "Pick up|your open deals", ja: "進行中の取引を、|続けて管理" } },
+  ],
+  /** First sign-up screen (both roles): going global, blended with what TradeBridge does. */
+  role: [
+    { photo: "role-plane-window", kicker: { ko: "TradeBridge", en: "TradeBridge", ja: "TradeBridge" },
+      title: { ko: "비행기 대신|화상 미팅으로 세계와", en: "Meet the world|without the flight", ja: "飛行機に乗らずに、|世界と商談" } },
+    { photo: "role-han-river", kicker: { ko: "한국에서 세계로", en: "From Korea to the world", ja: "韓国から世界へ" },
+      title: { ko: "한국 브랜드와|해외 바이어가|만나는 곳", en: "Where Korean brands|meet global buyers", ja: "韓国ブランドと|海外バイヤーが|出会う場所" } },
+    { photo: "role-ocean", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
+      title: { ko: "언어의 벽 너머|새 거래처를", en: "New partners beyond|the language barrier", ja: "言葉の壁の向こうに、|新しい取引先" } },
+    { photo: "global-port", kicker: { ko: "국경을 넘는 거래", en: "Trade across borders", ja: "国境を越える取引" },
+      title: { ko: "첫 미팅부터 견적까지|한 화면에서", en: "From first meeting|to quote, on one screen", ja: "最初の商談から|見積まで、|ひとつの画面で" } },
+  ],
+  /** Exporter account: going global, and how we help. */
+  accountSeller: [
+    { photo: "global-wing", kicker: { ko: "수출의 시작", en: "Start exporting", ja: "輸出の第一歩" },
+      title: { ko: "우리 브랜드의|다음 무대,|세계 시장", en: "Your brand's|next stage:|the world", ja: "ブランドの次の舞台は、|世界の市場" } },
+    { photo: "seller-sea-gold", kicker: { ko: "바이어 추천", en: "Buyer recommendations", ja: "バイヤー推薦" },
+      title: { ko: "희망 국가의 바이어를|먼저 만나 보세요", en: "Meet buyers in|the markets you want", ja: "希望する国の|バイヤーと、|まず出会う" } },
+    { photo: "seller-namsan", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
+      title: { ko: "서울에서|해외 바이어와 미팅", en: "Meet overseas buyers|from Seoul", ja: "ソウルから、|海外バイヤーと商談" } },
+    { photo: "seller-ship-sun", kicker: { ko: "미팅 이후", en: "After the meeting", ja: "商談のあと" },
+      title: { ko: "견적·샘플·주문까지|이어서 관리", en: "Carry on with quotes,|samples and orders", ja: "見積・サンプル・|注文まで、|続けて管理" } },
+  ],
+  /** Exporter's first company step: full of going global, mixed with our promise. */
+  sellerCompany: [
+    { photo: "global-ship", kicker: { ko: "TradeBridge", en: "TradeBridge", ja: "TradeBridge" },
+      title: { ko: "한국 브랜드,|세계 시장으로", en: "Korean brands,|to the world", ja: "韓国ブランドを、|世界の市場へ" } },
+    { photo: "company-cargo-dusk", kicker: { ko: "브랜드 소개", en: "Your brand page", ja: "ブランド紹介" },
+      title: { ko: "회사 정보가|바이어에게 보내는|첫인사", en: "Your company details|are your first hello", ja: "会社情報が、|バイヤーへの|最初のあいさつ" } },
+    { photo: "company-seoul-night", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
+      title: { ko: "확인된 회사로|신뢰를 먼저", en: "A checked company|earns trust first", ja: "確認済みの会社として、|まず信頼を" } },
+    { photo: "company-takeoff", kicker: { ko: "다음 시장", en: "Your next market", ja: "次の市場" },
+      title: { ko: "오늘 입력한 정보로|내일의 시장을", en: "Today's details,|tomorrow's markets", ja: "今日の入力が、|明日の市場へ" } },
+  ],
+  /** Exporter product step: product photography, what buyers look at. */
+  sellerProduct: [
+    { photo: "hero-serums", kicker: { ko: "대표 제품", en: "Lead product", ja: "代表製品" },
+      title: { ko: "좋은 제품은|분명한 조건에서|돋보입니다", en: "Good products stand out|on clear terms", ja: "良い製品は、|明確な条件で際立つ" } },
+    { photo: "product-serum-plates", kicker: { ko: "제형과 특징", en: "Texture and features", ja: "テクスチャーと特徴" },
+      title: { ko: "제품의 강점을|한눈에 보이게", en: "Show your strengths|at a glance", ja: "製品の強みを、|ひと目で" } },
+    { photo: "product-droppers", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
+      title: { ko: "성분과 인증 정보로|신뢰를 더합니다", en: "Ingredients and|certifications|build trust", ja: "成分と認証で、|信頼を高める" } },
+    { photo: "product-cream", kicker: { ko: "단가·최소 수량", en: "Price and MOQ", ja: "単価・最小数量" },
+      title: { ko: "단가와 최소 수량을|바이어가 바로 비교", en: "Buyers compare|price and MOQ at once", ja: "単価と最小数量を、|バイヤーがすぐ比較" } },
+  ],
+  /** Exporter market step: the markets themselves. */
+  sellerMarket: [
+    { photo: "market-tokyo", kicker: { ko: "일본", en: "Japan", ja: "日本" },
+      title: { ko: "희망 국가의 바이어를|먼저 추천", en: "Buyers in your markets|come first", ja: "希望する国の|バイヤーを、|先に推薦" } },
+    { photo: "market-la", kicker: { ko: "미국", en: "United States", ja: "アメリカ" },
+      title: { ko: "판매 채널이 맞는|바이어부터", en: "Starting with buyers|on matching channels", ja: "販売チャネルが合う|バイヤーから" } },
+    { photo: "market-dubai", kicker: { ko: "중동", en: "Middle East", ja: "中東" },
+      title: { ko: "할랄 등|필요한 인증도|함께 확인", en: "Certifications|such as Halal,|checked too", ja: "ハラールなど|必要な認証も、|あわせて確認" } },
+    { photo: "market-paris", kicker: { ko: "유럽", en: "Europe", ja: "ヨーロッパ" },
+      title: { ko: "추천 이유를 보고|미팅을 요청", en: "See why they fit,|then request a meeting", ja: "推薦理由を見て、|商談を依頼" } },
+    { photo: "market-hcmc", kicker: { ko: "동남아시아", en: "Southeast Asia", ja: "東南アジア" },
+      title: { ko: "전 세계|195개국에서|희망 시장을 선택", en: "Choose target markets|from 195 countries", ja: "世界195か国から、|希望市場を選択" } },
+  ],
+  /** Buyer account: what buyers get, no "dream" lines. */
+  accountBuyer: [
+    { photo: "buyer-seoul-mountains", kicker: { ko: "한국 브랜드", en: "Korean brands", ja: "韓国ブランド" },
+      title: { ko: "한국 화장품 브랜드를|직접 만납니다", en: "Meet Korean beauty|brands directly", ja: "韓国コスメブランドと、|直接つながる" } },
+    { photo: "buyer-cream-marble", kicker: { ko: "조건 검색", en: "Search by terms", ja: "条件で検索" },
+      title: { ko: "제품 종류와 단가로|브랜드 찾기", en: "Find brands by|category and price", ja: "製品の種類と単価で、|ブランドを探す" } },
+    { photo: "buyer-serum-leaves", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
+      title: { ko: "브랜드마다|회사 확인 상태 표시", en: "See each brand's|company check", ja: "ブランドごとに、|会社確認の状況を表示" } },
+    { photo: "buyer-handshake", kicker: { ko: "AI 통역 미팅", en: "AI-interpreted meetings", ja: "AI通訳商談" },
+      title: { ko: "통역 자막으로|바로 상담", en: "Talk right away with|interpreted captions", ja: "通訳字幕で、|すぐ商談" } },
+  ],
+  /** Buyer company step. */
+  buyerCompany: [
+    { photo: "bcompany-seoul-aerial", kicker: { ko: "한국 소싱", en: "Sourcing from Korea", ja: "韓国からの仕入れ" },
+      title: { ko: "한국 뷰티 소싱을|한곳에서", en: "Korean beauty sourcing|in one place", ja: "韓国コスメの仕入れを、|ひとつの場所で" } },
+    { photo: "bcompany-team", kicker: { ko: "회사 소개", en: "Company profile", ja: "会社紹介" },
+      title: { ko: "회사 정보를 보고|브랜드가|미팅을 요청합니다", en: "Brands see your profile|and ask to meet", ja: "会社情報を見て、|ブランドから|商談依頼が届きます" } },
+    { photo: "bcompany-office-view", kicker: { ko: "미팅 요청", en: "Meeting requests", ja: "商談依頼" },
+      title: { ko: "원하는 요청만|골라서 수락", en: "Accept only|the requests you want", ja: "受けたい依頼だけを、|選んで承諾" } },
+    { photo: "bcompany-sydney", kicker: { ko: "세계 어디서나", en: "From anywhere", ja: "世界のどこからでも" },
+      title: { ko: "어느 나라에서든|화상으로 미팅", en: "Meet on video|from any country", ja: "どの国からでも、|ビデオで商談" } },
+  ],
+  /** Buyer sales-channel step: the channels. */
+  buyerDistribution: [
+    { photo: "channel-store", kicker: { ko: "오프라인 매장", en: "Retail stores", ja: "実店舗" },
+      title: { ko: "매장에 맞는|브랜드를 추천", en: "Brands that fit|your stores", ja: "店舗に合う|ブランドを推薦" } },
+    { photo: "channel-parcel", kicker: { ko: "온라인 판매", en: "Online", ja: "オンライン販売" },
+      title: { ko: "온라인 판매처에|공급할 수 있는|브랜드", en: "Brands that supply|online sellers", ja: "オンライン販売先に|供給できるブランド" } },
+    { photo: "channel-warehouse", kicker: { ko: "도매·유통", en: "Wholesale", ja: "卸・流通" },
+      title: { ko: "유통 규모에 맞는|최소 주문 수량", en: "MOQs that fit|your volume", ja: "流通規模に合う|最小注文数量" } },
+    { photo: "channel-spa", kicker: { ko: "살롱·스파", en: "Salons and spas", ja: "サロン・スパ" },
+      title: { ko: "전문 채널용|제품도 찾습니다", en: "Find products|for professional use", ja: "業務用チャネル向けの|製品も探せます" } },
+    { photo: "channel-boutique", kicker: { ko: "편집숍·백화점", en: "Boutiques and department stores", ja: "セレクトショップ・百貨店" },
+      title: { ko: "판매 국가와 채널을|함께 보고 추천", en: "Matched on country|and channel together", ja: "販売国とチャネルを、|あわせて推薦" } },
+  ],
+  /** Buyer sourcing step: the products. */
+  buyerSourcing: [
+    { photo: "sourcing-gels", kicker: { ko: "스킨케어", en: "Skincare", ja: "スキンケア" },
+      title: { ko: "찾는 제품에 맞는|브랜드만 추천", en: "Only brands that make|what you need", ja: "探している製品に合う|ブランドだけを推薦" } },
+    { photo: "sourcing-cream", kicker: { ko: "단가", en: "Unit price", ja: "単価" },
+      title: { ko: "희망 단가 안에서|비교", en: "Compare within|your price range", ja: "希望単価の範囲で、|比較" } },
+    { photo: "sourcing-aloe", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
+      title: { ko: "필요한 인증이 있는|제품만", en: "Only products with|the certifications|you need", ja: "必要な認証がある|製品だけ" } },
+    { photo: "sourcing-powders", kicker: { ko: "메이크업", en: "Makeup", ja: "メイクアップ" },
+      title: { ko: "목록에 없는 제품은|기타로 입력", en: "Not on the list?|Add it under Other", ja: "一覧にない製品は、|その他に入力" } },
+    { photo: "sourcing-leaves", kicker: { ko: "샘플", en: "Samples", ja: "サンプル" },
+      title: { ko: "샘플 가능 여부를|미리 확인", en: "Check sample|availability up front", ja: "サンプルの可否を、|事前に確認" } },
+  ],
+} satisfies Record<string, Card[]>;
+
+export type VisualId = keyof typeof CARD_SETS;
+
+/* ───────────── Card ───────────── */
+
+function PhotoCard({ card, priority }: { card: Card; priority?: boolean }) {
+  const tx = useTx();
   return (
-    <div className={cn("on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.06),0_32px_64px_-28px_rgba(0,0,0,0.6)] ring-1 ring-white/10", className)}>
-      {children}
+    <div className="relative h-full w-full overflow-hidden rounded-[18px] bg-[#141518] text-white shadow-[0_2px_4px_rgba(0,0,0,0.08),0_28px_56px_-28px_rgba(0,0,0,0.7)] ring-1 ring-white/12">
+      <Image src={PHOTO(card.photo)} alt="" fill sizes="320px" priority={priority} className="object-cover" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.38)_58%,rgba(0,0,0,0.82)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 px-5 pb-6">
+        <p className="text-[13px] font-medium text-white/80">{tx(card.kicker)}</p>
+        <p className="mt-1.5 font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-white"><Phrases text={tx(card.title)} /></p>
+      </div>
     </div>
   );
 }
 
-function Monogram({ letter, className }: { letter: string; className?: string }) {
-  return <span className={cn("relative z-[1] grid size-11 shrink-0 place-items-center rounded-[12px] bg-primary text-[17px] font-semibold text-primary-foreground", className)} aria-hidden>{letter}</span>;
-}
+/* ───────────── Moving row ───────────── */
 
-function Pill({ children, tone = "neutral", className }: { children: React.ReactNode; tone?: "neutral" | "success" | "warning" | "light"; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-medium",
-      tone === "success" && "bg-success-soft text-success", tone === "warning" && "bg-warning-soft text-warning", tone === "neutral" && "bg-muted text-muted-foreground",
-      tone === "light" && "bg-white/90 text-success shadow-sm backdrop-blur", className)}>
-      {children}
-    </span>
-  );
-}
+/** Card size inside the 440px design width (the panel's Fit scales the whole row). */
+const CARD_W = 290, GAP = 16, STEP = CARD_W + GAP, CARD_H = 330;
 
-function FakeButton({ children, primary }: { children: React.ReactNode; primary?: boolean }) {
-  return <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-medium", primary ? "bg-primary text-primary-foreground" : "border bg-card text-foreground")}>{children}</span>;
-}
-
-function Photo({ src, className, sizes = "440px" }: { src: string; className?: string; sizes?: string }) {
-  return <div className={cn("relative overflow-hidden bg-muted", className)}><Image src={src} alt="" fill sizes={sizes} className="object-cover" /></div>;
-}
-
-/* ───────────── Carousel ───────────── */
-
-function Rotator({ slides, caption, every = 3200 }: { slides: React.ReactNode[]; caption?: React.ReactNode; every?: number }) {
+/**
+ * Cards side by side; every `every` ms the whole row moves one card to the right.
+ * Card k sits in slot (t - k) mod n: slot 0 is the left (main) card, slot 1 peeks on the right, higher slots have
+ * left on the right, and the last slot waits just off the left edge to come in next. Moving from "left on the right"
+ * to "waiting on the left" happens off-screen without a transition, so no card ever flies across the row.
+ */
+function CardTrack({ cards, every = 3200, width = 440 }: { cards: Card[]; every?: number; width?: number }) {
   const tx = useTx();
   const reduce = useReducedMotion();
-  const [i, setI] = React.useState(0);
-  const [hover, setHover] = React.useState(false);
-  const n = slides.length;
-  const still = hover || !!reduce;
+  const [t, setT] = React.useState(0);
+  const [hold, setHold] = React.useState(false);
+  const n = cards.length;
+  const still = hold || !!reduce;
   React.useEffect(() => {
-    if (still || n < 2) return;
-    const t = window.setInterval(() => setI((x) => (x + 1) % n), every);
-    return () => window.clearInterval(t);
+    if (still || n < 3) return;
+    const id = window.setInterval(() => setT((x) => x + 1), every);
+    return () => window.clearInterval(id);
   }, [still, n, every]);
-  const prev = (i - 1 + n) % n;
+  const current = ((t % n) + n) % n;
+  const slotOf = (k: number) => (((t - k) % n) + n) % n;
+  const xOf = (slot: number) => (slot === n - 1 ? -STEP : slot * STEP);
+
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setHover(true)} onBlurCapture={() => setHover(false)}>
-      {/* All cards share one grid cell, so the frame keeps the height of the tallest card and nothing jumps. */}
-      <div className="grid" aria-hidden>
-        {slides.map((s, k) => (
-          <div key={k} className="flex items-start [grid-area:1/1] *:w-full transition-[transform,opacity] duration-[600ms] ease-[var(--ease-obsidian)] motion-reduce:transition-none"
-            style={{ opacity: k === i ? 1 : 0, transform: `translateX(${k === i ? 0 : k === prev ? 56 : -56}px)` }}>
-            {s}
-          </div>
-        ))}
+    <div onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}>
+      {/* Clipped only on the left: the peeking card runs on to the edge of the dark panel, which clips it there. */}
+      <div className="relative" style={{ width, height: CARD_H, clipPath: "inset(-40px -100vw -40px 0)" }} aria-hidden data-testid="card-track">
+        {cards.map((c, k) => {
+          const slot = slotOf(k);
+          return (
+            <div key={c.photo} data-slot={slot}
+              className={cn("absolute left-0 top-0", slot !== n - 1 && "transition-[transform,opacity] duration-[700ms] ease-[var(--ease-obsidian)] motion-reduce:transition-none")}
+              style={{ width: CARD_W, height: CARD_H, transform: `translateX(${xOf(slot)}px)`, opacity: slot <= 1 ? 1 : 0 }}>
+              <PhotoCard card={c} priority={k < 2} />
+            </div>
+          );
+        })}
       </div>
-      <div className="mt-3 flex items-center gap-0.5" data-testid="visual-dots">
-        {slides.map((_, k) => (
-          <button key={k} type="button" onClick={() => setI(k)} aria-label={tx({ ko: `예시 ${k + 1}/${n} 보기`, en: `Show example ${k + 1} of ${n}`, ja: `例 ${k + 1}/${n} を表示` })} aria-current={k === i}
-            className="group grid h-7 min-w-7 place-items-center">
-            <span className={cn("block h-1.5 rounded-full transition-[width,background-color] duration-300", k === i ? "w-6 bg-white" : "w-1.5 bg-white/35 group-hover:bg-white/60")} />
+      <div className="mt-2 flex items-center" data-testid="visual-dots">
+        {cards.map((c, k) => (
+          <button key={c.photo} type="button" onClick={() => setT(k)} aria-current={k === current}
+            aria-label={tx({ ko: `카드 ${k + 1}/${n}: ${plain(tx(c.title))}`, en: `Card ${k + 1} of ${n}: ${plain(tx(c.title))}`, ja: `カード ${k + 1}/${n}：${plain(tx(c.title))}` })}
+            className="group grid h-9 min-w-9 place-items-center">
+            <span className={cn("block h-1.5 rounded-full transition-[width,background-color] duration-300", k === current ? "w-6 bg-white" : "w-1.5 bg-white/35 group-hover:bg-white/60")} />
           </button>
         ))}
-        {caption && <span className="ml-auto">{caption}</span>}
       </div>
     </div>
   );
 }
 
-/* ───────────── Opening card: one encouraging line on a photo ───────────── */
+const plain = (s: string) => s.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
 
-type Ad = { photo: string; title: T3; body: T3 };
-const ADS: Record<VisualId, Ad> = {
-  brandCard: { photo: "global-ship",
-    title: { ko: "한국 브랜드,|세계 시장으로", en: "Your brand,|on the world stage", ja: "韓国ブランドを、|世界の市場へ" },
-    body: { ko: "브랜드 카드가 해외 바이어에게 보내는 첫인사입니다.", en: "Your brand card is how overseas buyers first meet you.", ja: "ブランドカードが海外バイヤーへの最初のあいさつです。" } },
-  compare: { photo: "hero-serums",
-    title: { ko: "제품의 강점을|숫자로 보여 줍니다", en: "Let your numbers|speak for you", ja: "製品の強みを、|数字で伝える" },
-    body: { ko: "좋은 제품은 분명한 조건에서 먼저 눈에 띕니다.", en: "Good products stand out on clear terms.", ja: "良い製品は、明確な条件でこそ際立ちます。" } },
-  buyerCard: { photo: "global-port",
-    title: { ko: "다음 수출 시장을|열어 보세요", en: "Open your next|export market", ja: "次の輸出市場を、|ひらこう" },
-    body: { ko: "새 시장의 첫 미팅을 여기서 준비합니다.", en: "Your first meeting in a new market starts here.", ja: "新しい市場での最初の商談を、ここから。" } },
-  captions: { photo: "global-wing",
-    title: { ko: "언어가 달라도|바로 만납니다", en: "Meet across borders,|no flight needed", ja: "言葉が違っても、|すぐに会える" },
-    body: { ko: "언어보다 제품 이야기에 집중합니다.", en: "Focus on the product, not the language.", ja: "言葉の壁より、製品の話に集中できます。" } },
-  brandList: { photo: "global-skyline",
-    title: { ko: "다음 인기 상품을|한국에서 찾습니다", en: "Find your next|bestseller in Korea", ja: "次のヒット商品を、|韓国で見つける" },
-    body: { ko: "서울과 부산의 새 브랜드를 먼저 만나 보세요.", en: "Meet new brands from Seoul and Busan first.", ja: "ソウルや釜山の新しいブランドにいち早く出会えます。" } },
-  agenda: { photo: "global-skyline",
-    title: { ko: "세계로 가는 일정을|이어 갑니다", en: "Pick up your|global deals", ja: "世界との商談を、|続きから" },
-    body: { ko: "오늘의 미팅이 다음 시장으로 이어집니다.", en: "Today's meeting could open your next market.", ja: "今日の商談が、次の市場につながります。" } },
-};
+/* ───────────── Example screen (home page call-to-action only) ───────────── */
 
-function AdCard({ ad }: { ad: Ad }) {
+/** A static example of the home screen after sign-in: fictional companies, no photos. */
+export function AgendaExample() {
   const tx = useTx();
-  return (
-    <Frame className="relative min-h-[300px] self-stretch bg-[#141518] text-white ring-white/15">
-      <Photo src={PHOTO(ad.photo)} className="absolute inset-0" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_20%,rgba(0,0,0,0.35)_55%,rgba(0,0,0,0.78)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 p-7">
-        <p className="text-[12.5px] font-medium tracking-[0.08em] text-white/75">TRADEBRIDGE</p>
-        <p className="mt-2 font-display text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] text-white"><Phrases text={tx(ad.title)} /></p>
-        <p className="mt-2.5 text-[15px] leading-snug text-white/85">{tx(ad.body)}</p>
-      </div>
-    </Frame>
-  );
-}
-
-/* ───────────── Brand card (what a buyer sees) ───────────── */
-
-type Brand = { letter: string; name: string; photo: string; field: T3; city: T3; intro: T3; markets: T3; certs: string; moq: T3; products: number };
-const BRANDS: Brand[] = [
-  { letter: "S", name: "SEORIDAM", photo: "brand-botanical", field: { ko: "스킨케어", en: "Skincare", ja: "スキンケア" }, city: { ko: "서울", en: "Seoul", ja: "ソウル" },
-    intro: { ko: "제주 식물 원료로 만든 민감 피부용 스킨케어입니다.", en: "Sensitive-skin care made with Jeju botanicals.", ja: "済州の植物原料でつくる敏感肌向けスキンケアです。" },
-    markets: { ko: "일본, 베트남", en: "Japan, Vietnam", ja: "日本、ベトナム" }, certs: "CGMP, ISO 22716", moq: { ko: "500개부터", en: "From 500 units", ja: "500個から" }, products: 4 },
-  { letter: "H", name: "HANUL LAB", photo: "brand-white", field: { ko: "민감 피부 케어", en: "Sensitive-skin care", ja: "敏感肌ケア" }, city: { ko: "성남", en: "Seongnam", ja: "城南" },
-    intro: { ko: "시카 크림과 토너를 만드는 피부과 연구 기반 브랜드입니다.", en: "Dermatology-led cica creams and toners.", ja: "皮膚科の研究にもとづくシカクリームとトナーのブランドです。" },
-    markets: { ko: "미국, 캐나다", en: "US, Canada", ja: "アメリカ、カナダ" }, certs: "CGMP, Vegan", moq: { ko: "1,000개부터", en: "From 1,000 units", ja: "1,000個から" }, products: 6 },
-  { letter: "B", name: "SUNDAY BRICK", photo: "brand-stone", field: { ko: "선케어", en: "Sun care", ja: "日焼け止め" }, city: { ko: "부산", en: "Busan", ja: "釜山" },
-    intro: { ko: "가볍게 바르는 데일리 선크림과 선스틱을 만듭니다.", en: "Lightweight daily sunscreens and sun sticks.", ja: "軽い使い心地のデイリー日焼け止めとサンスティック。" },
-    markets: { ko: "태국, 싱가포르", en: "Thailand, Singapore", ja: "タイ、シンガポール" }, certs: "ISO 22716, FDA", moq: { ko: "2,000개부터", en: "From 2,000 units", ja: "2,000個から" }, products: 3 },
-];
-
-function BrandCardSlide({ b }: { b: Brand }) {
-  const tx = useTx();
-  const facts: [T3, string][] = [
-    [{ ko: "주요 시장", en: "Main markets", ja: "主な市場" }, tx(b.markets)],
-    [{ ko: "인증", en: "Certifications", ja: "認証" }, b.certs],
-    [{ ko: "최소 주문", en: "Minimum order", ja: "最小注文" }, tx(b.moq)],
-  ];
-  return (
-    <Frame>
-      <div className="relative">
-        <Photo src={PHOTO(b.photo)} className="h-[96px]" />
-        <Pill tone="light" className="absolute right-4 top-4"><ShieldCheck className="size-3.5" aria-hidden />{tx({ ko: "기업 확인 완료", en: "Verified company", ja: "企業確認済み" })}</Pill>
-      </div>
-      <div className="px-6 pb-4">
-        <Monogram letter={b.letter} className="-mt-6 size-12 rounded-[13px] text-[18px] ring-4 ring-card" />
-        <div className="mt-2.5 flex items-baseline gap-2">
-          <p className="font-display text-[19px] font-semibold tracking-[-0.01em]">{b.name}</p>
-          <p className="text-muted-foreground">{tx(b.field)} · {tx(b.city)}</p>
-        </div>
-        <p className="mt-1.5 text-[15px] leading-snug">{tx(b.intro)}</p>
-      </div>
-      <dl className="grid grid-cols-3 border-y">
-        {facts.map(([k, v], i) => (
-          <div key={i} className={cn("px-5 py-3", i > 0 && "border-l")}>
-            <dt className="text-[12.5px] text-muted-foreground">{tx(k)}</dt>
-            <dd className="mt-1 whitespace-nowrap font-medium">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex items-center justify-between px-6 py-3">
-        <span className="text-muted-foreground">{tx({ ko: `공개 제품 ${b.products}개`, en: `${b.products} public products`, ja: `公開製品 ${b.products}件` })}</span>
-        <FakeButton primary>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談を依頼" })}</FakeButton>
-      </div>
-    </Frame>
-  );
-}
-
-/* ───────────── Recommended buyer (what a brand sees) ───────────── */
-
-type Buyer = { letter: string; name: string; photo: string; sub: T3; reasons: T3[]; check: T3 };
-const BUYERS: Buyer[] = [
-  { letter: "M", name: "Maple Glow Distribution", photo: "retail-shelves", sub: { ko: "캐나다 · 유통사 · 드럭스토어 120곳", en: "Canada · Distributor · 120 drugstores", ja: "カナダ・卸売・ドラッグストア120店" },
-    reasons: [
-      { ko: "찾는 제품군이 스킨케어입니다", en: "Sources skincare", ja: "スキンケアを仕入れています" },
-      { ko: "희망 국가 캐나다와 일치합니다", en: "Sells in Canada, your target market", ja: "希望国のカナダで販売しています" },
-      { ko: "희망 가격대 US$3~6에 맞습니다", en: "Fits your price range of US$3–6", ja: "希望価格帯 US$3〜6 に合います" },
-    ], check: { ko: "확인 필요: 첫 주문 수량", en: "To confirm: first order size", ja: "要確認：初回の注文数量" } },
-  { letter: "L", name: "Lumen Retail GmbH", photo: "office-lobby", sub: { ko: "독일 · 유통사 · 드럭스토어와 온라인", en: "Germany · Distributor · Drugstores and online", ja: "ドイツ・卸売・ドラッグストアとEC" },
-    reasons: [
-      { ko: "스킨케어와 선케어를 찾고 있습니다", en: "Sources skincare and sun care", ja: "スキンケアと日焼け止めを仕入れています" },
-      { ko: "희망 국가 독일과 일치합니다", en: "Sells in Germany, your target market", ja: "希望国のドイツで販売しています" },
-      { ko: "1,000개부터 주문합니다", en: "Orders from 1,000 units", ja: "1,000個から発注します" },
-    ], check: { ko: "확인 필요: CPNP 등록", en: "To confirm: CPNP registration", ja: "要確認：CPNP登録" } },
-  { letter: "S", name: "Saigon Glow Co.", photo: "meeting-room", sub: { ko: "베트남 · 온라인 판매 · 쇼핑몰 3곳", en: "Vietnam · Online retailer · 3 marketplaces", ja: "ベトナム・EC販売・モール3か所" },
-    reasons: [
-      { ko: "마스크팩을 찾고 있습니다", en: "Sources sheet masks", ja: "シートマスクを仕入れています" },
-      { ko: "희망 국가 베트남과 일치합니다", en: "Sells in Vietnam, your target market", ja: "希望国のベトナムで販売しています" },
-      { ko: "희망 가격대 US$2~4에 맞습니다", en: "Fits your price range of US$2–4", ja: "希望価格帯 US$2〜4 に合います" },
-    ], check: { ko: "확인 필요: 베트남어 라벨", en: "To confirm: Vietnamese labels", ja: "要確認：ベトナム語ラベル" } },
-];
-
-function BuyerCardSlide({ b }: { b: Buyer }) {
-  const tx = useTx();
-  return (
-    <Frame>
-      <div className="relative">
-        <Photo src={PHOTO(b.photo)} className="h-[84px]" />
-        <Pill tone="light" className="absolute right-4 top-3.5"><Check className="size-3.5" aria-hidden />{tx({ ko: "추천", en: "Good fit", ja: "おすすめ" })}</Pill>
-      </div>
-      <div className="flex items-end gap-3.5 px-6">
-        <Monogram letter={b.letter} className="-mt-6 size-12 rounded-[13px] text-[18px] ring-4 ring-card" />
-        <div className="min-w-0 pt-2.5">
-          <p className="truncate font-display text-[18px] font-semibold leading-tight tracking-[-0.01em]">{b.name}</p>
-        </div>
-      </div>
-      <p className="mt-1.5 px-6 text-muted-foreground">{tx(b.sub)}</p>
-      <div className="mx-6 mt-3.5 rounded-[12px] bg-muted px-5 py-3.5">
-        <p className="text-[13px] font-semibold">{tx({ ko: "추천 이유", en: "Why it fits", ja: "推薦の理由" })}</p>
-        <ul className="mt-2 space-y-1.5">
-          {b.reasons.map((r, i) => <li key={i} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-success" aria-hidden />{tx(r)}</li>)}
-          <li className="flex items-center gap-2 text-warning"><AlertCircle className="size-4 shrink-0" aria-hidden />{tx(b.check)}</li>
-        </ul>
-      </div>
-      <div className="flex items-center justify-between px-6 py-4">
-        <FakeButton><Bookmark className="size-4" aria-hidden />{tx({ ko: "저장", en: "Save", ja: "保存" })}</FakeButton>
-        <FakeButton primary>{tx({ ko: "미팅 요청", en: "Request meeting", ja: "商談を依頼" })}</FakeButton>
-      </div>
-    </Frame>
-  );
-}
-
-/* ───────────── Product comparison ───────────── */
-
-function Compare() {
-  const tx = useTx();
-  const rows: { name: T3; brand: string; photo: string; price: string; moq: string; cert: string; fit?: boolean }[] = [
-    { name: { ko: "시카 진정 세럼", en: "Cica Calming Serum", ja: "シカ鎮静セラム" }, brand: "HANUL LAB", photo: "serum-gold", price: "US$4.20", moq: "1,000", cert: "CGMP", fit: true },
-    { name: { ko: "인삼 앰플", en: "Ginseng Ampoule", ja: "高麗人参アンプル" }, brand: "SEORIDAM", photo: "serum-amber", price: "US$7.80", moq: "500", cert: "Halal", fit: true },
-    { name: { ko: "하이드라 젤 크림", en: "Hydra Gel Cream", ja: "ハイドラジェルクリーム" }, brand: "SUNDAY BRICK", photo: "texture-gel", price: "US$3.30", moq: "2,000", cert: "FDA" },
-  ];
-  return (
-    <Frame>
-      <div className="flex items-center justify-between px-6 pb-3 pt-5">
-        <p className="text-[16px] font-semibold">{tx({ ko: "제품 비교", en: "Compare products", ja: "製品の比較" })}</p>
-        <Pill>{tx({ ko: "스킨케어 · 3개", en: "Skincare · 3", ja: "スキンケア・3件" })}</Pill>
-      </div>
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-y bg-muted text-[12.5px] text-muted-foreground">
-            <th scope="col" className="px-6 py-2.5 font-medium">{tx({ ko: "제품", en: "Product", ja: "製品" })}</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">{tx({ ko: "공급가", en: "Price", ja: "価格" })}</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">MOQ</th>
-            <th scope="col" className="py-2.5 pl-3 pr-6 font-medium">{tx({ ko: "인증", en: "Cert.", ja: "認証" })}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.brand} className="border-b last:border-b-0">
-              <td className="py-3 pl-6 pr-3">
-                <div className="flex items-center gap-3">
-                  <Photo src={PHOTO(r.photo)} className="size-11 shrink-0 rounded-[10px]" sizes="44px" />
-                  <div className="min-w-0"><p className="font-medium leading-snug">{tx(r.name)}</p><p className="mt-0.5 text-[12.5px] text-muted-foreground">{r.brand}</p></div>
-                </div>
-              </td>
-              <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{r.price}</td>
-              <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{r.moq}</td>
-              <td className="whitespace-nowrap py-3 pl-3 pr-6">{r.fit ? <Pill tone="success"><Check className="size-3.5" aria-hidden />{r.cert}</Pill> : <Pill>{r.cert}</Pill>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Frame>
-  );
-}
-
-/* ───────────── Recommended brands for a buyer ───────────── */
-
-function BrandList() {
-  const tx = useTx();
-  const match: Record<string, T3[]> = {
-    SEORIDAM: [{ ko: "판매 국가", en: "Your countries", ja: "販売国" }, { ko: "드럭스토어", en: "Drugstores", ja: "ドラッグストア" }],
-    "HANUL LAB": [{ ko: "판매 국가", en: "Your countries", ja: "販売国" }, { ko: "가격대", en: "Price range", ja: "価格帯" }],
-    "SUNDAY BRICK": [{ ko: "온라인 채널", en: "Online channel", ja: "オンライン" }],
-  };
-  return (
-    <Frame>
-      <p className="px-6 pb-3 pt-5 text-[16px] font-semibold">{tx({ ko: "추천 브랜드", en: "Recommended brands", ja: "おすすめのブランド" })}</p>
-      <ul className="border-t">
-        {BRANDS.map((b) => (
-          <li key={b.name} className="flex items-center gap-3.5 border-b px-6 py-3.5 last:border-b-0">
-            <Photo src={PHOTO(b.photo)} className="size-12 shrink-0 rounded-[12px]" sizes="48px" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate"><span className="font-semibold">{b.name}</span><span className="text-[13px] text-muted-foreground"> · {tx(b.field)}</span></p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">{match[b.name].map((m, i) => <Pill key={i} tone="success"><Check className="size-3" aria-hidden />{tx(m)}</Pill>)}</div>
-            </div>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          </li>
-        ))}
-      </ul>
-    </Frame>
-  );
-}
-
-/* ───────────── Interpreted captions ───────────── */
-
-type Moment = { text: T3; flag?: { kind: "number" | "term"; value: T3 } };
-const MOMENTS: Moment[] = [
-  { text: { ko: "첫 주문은 1,500개로 하고 싶습니다.|단가는 3.20달러가 맞나요?", en: "Our minimum order is 1,500 units,|at US$3.20 each, FOB Busan.", ja: "最小注文数量は1,500個で、|単価はFOB釜山で3.20ドルです。" },
-    flag: { kind: "number", value: { ko: "1,500 · 3.20", en: "1,500 · 3.20", ja: "1,500・3.20" } } },
-  { text: { ko: "샘플은 5영업일 안에|받아 볼 수 있을까요?", en: "Samples can ship|within 5 business days.", ja: "サンプルは|5営業日以内に発送できます。" },
-    flag: { kind: "number", value: { ko: "5", en: "5", ja: "5" } } },
-  { text: { ko: "성분표와 CPNP 등록 서류를|미리 받아 볼 수 있을까요?", en: "This line is certified|for CGMP and ISO 22716.", ja: "この製品は|CGMPとISO 22716の認証を取得しています。" },
-    flag: { kind: "term", value: { ko: "CPNP", en: "ISO 22716", ja: "ISO 22716" } } },
-];
-
-function CaptionSlide({ m }: { m: Moment }) {
-  const tx = useTx();
-  const from = tx({ ko: "영어 → 한국어", en: "Korean → English", ja: "韓国語 → 日本語" });
-  const term = m.flag?.kind === "term";
-  return (
-    <Frame className="bg-[#141518] text-white ring-white/15">
-      <div className="relative h-[168px]">
-        <Photo src={PHOTO("meeting-table")} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0.05)_45%,rgba(0,0,0,0.55)_100%)]" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 text-[12px] font-medium tabular-nums text-white backdrop-blur"><span className="size-1.5 rounded-full bg-[#e5484d]" aria-hidden />12:04</span>
-        <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[12.5px] font-medium text-white backdrop-blur"><Languages className="size-3.5" aria-hidden />{tx({ ko: "AI 통역", en: "AI interpreting", ja: "AI通訳" })} · {from}</span>
-        <span className="absolute bottom-3 left-4 rounded-[8px] bg-black/55 px-2.5 py-1 text-[12.5px] text-white backdrop-blur">{tx({ ko: "Olivia · Maple Glow", en: "Jihyun · HANUL LAB", ja: "Jihyun・HANUL LAB" })}</span>
-      </div>
-      <div className="bg-[#0d0e10] px-5 py-4">
-        <p className="text-[16px] font-medium leading-snug text-white"><Phrases text={tx(m.text)} /></p>
-        {m.flag && (
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#fbf1e1] px-2.5 py-1 text-[12.5px] font-medium text-[#9a5b0b]"><AlertCircle className="size-3.5" aria-hidden />
-            {term ? tx({ ko: "용어 확인: ", en: "Check term: ", ja: "用語を確認：" }) : tx({ ko: "숫자 확인: ", en: "Check numbers: ", ja: "数字を確認：" })}{tx(m.flag.value)}
-          </span>
-        )}
-      </div>
-    </Frame>
-  );
-}
-
-/* ───────────── After sign-in ───────────── */
-
-function Agenda() {
-  const tx = useTx();
-  const meetings: { d: string; who: string; photo: string; when: T3 }[] = [
-    { d: "12/5", who: "Saigon Glow Co.", photo: "meeting-room", when: { ko: "목 오후 10:00 · 화상 미팅", en: "Thu 10:00 PM · Video meeting", ja: "木 22:00・ビデオ商談" } },
-    { d: "12/6", who: "Lion City Beauty Hub", photo: "retail-shelves", when: { ko: "금 오전 10:00 · 화상 미팅", en: "Fri 10:00 AM · Video meeting", ja: "金 10:00・ビデオ商談" } },
+  const meetings: { d: string; who: string; when: T3 }[] = [
+    { d: "12/5", who: "Saigon Glow Co.", when: { ko: "목 오후 10:00 · 화상 미팅", en: "Thu 10:00 PM · Video meeting", ja: "木 22:00・ビデオ商談" } },
+    { d: "12/6", who: "Lion City Beauty Hub", when: { ko: "금 오전 10:00 · 화상 미팅", en: "Fri 10:00 AM · Video meeting", ja: "金 10:00・ビデオ商談" } },
   ];
   const todos: T3[] = [
     { ko: "견적서 보내기 · Maple Glow", en: "Send a quote · Maple Glow", ja: "見積書を送る・Maple Glow" },
     { ko: "샘플 배송 정보 입력", en: "Add sample shipping details", ja: "サンプルの発送情報を入力" },
   ];
   return (
-    <Frame>
+    <div className="on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.06),0_32px_64px_-28px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
       <p className="px-6 pb-3 pt-5 text-[16px] font-semibold">{tx({ ko: "다가오는 미팅", en: "Upcoming meetings", ja: "今後の商談" })}</p>
       <ul className="border-t">
         {meetings.map((m) => (
           <li key={m.who} className="flex items-center gap-3.5 border-b px-6 py-3.5">
-            <Photo src={PHOTO(m.photo)} className="size-11 shrink-0 rounded-[10px]" sizes="44px" />
+            <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-primary text-[17px] font-semibold text-primary-foreground" aria-hidden>{m.who[0]}</span>
             <div className="min-w-0 flex-1"><p className="font-medium">{m.who}</p><p className="mt-0.5 text-[13px] text-muted-foreground">{tx(m.when)}</p></div>
             <span className="rounded-[8px] border px-2 py-1 text-[12.5px] font-medium tabular-nums text-muted-foreground">{m.d}</span>
           </li>
@@ -375,11 +262,12 @@ function Agenda() {
       <ul className="px-6 pb-5">
         {todos.map((t, i) => <li key={i} className="flex items-center gap-2.5 py-1.5"><CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />{tx(t)}</li>)}
       </ul>
-    </Frame>
+      <p className="border-t px-6 py-2.5 text-[12px] text-subtle-foreground">{tx({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</p>
+    </div>
   );
 }
 
-/** Text whose lines may break only between the phrases marked with "|" in scenes.ts. */
+/** Text whose lines may break only between the phrases marked with "|". */
 export function Phrases({ text }: { text: string }) {
   const parts = text.split("|");
   // Japanese has no spaces between words: phrases join directly (<wbr> still allows the break).
@@ -387,15 +275,28 @@ export function Phrases({ text }: { text: string }) {
   return <>{parts.map((p, i) => <React.Fragment key={i}>{i > 0 && (cjk.test(parts[i - 1]) ? <wbr /> : " ")}<span className="inline-block">{p}</span></React.Fragment>)}</>;
 }
 
-/** One example screen. Carousels carry their own labelled controls; the drawn screens themselves are hidden from screen readers. */
-export function PanelVisual({ id, caption }: { id: VisualId; caption?: boolean }) {
-  const tx = useTx();
-  const note = caption ? <span className="text-[12px] text-subtle-foreground">{tx({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</span> : undefined;
-  const examples: React.ReactNode[] = id === "brandCard" ? BRANDS.map((b) => <BrandCardSlide key={b.name} b={b} />)
-    : id === "buyerCard" ? BUYERS.map((b) => <BuyerCardSlide key={b.name} b={b} />)
-    : id === "captions" ? MOMENTS.map((m, i) => <CaptionSlide key={i} m={m} />)
-    : id === "brandList" ? [<BrandList key="list" />]
-    : id === "compare" ? [<Compare key="compare" />]
-    : [<Agenda key="agenda" />];
-  return <Rotator caption={note} slides={[<AdCard key="ad" ad={ADS[id]} />, ...examples]} />;
+/** Home page hero: the platform cards, scaled down to fit narrow screens (the row is laid out at 440px). */
+export function HomeCards() {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [scale, setScale] = React.useState(1);
+  React.useLayoutEffect(() => {
+    const b = box.current;
+    if (!b) return;
+    const update = () => setScale(Math.min(1, b.clientWidth / 440));
+    const ro = new ResizeObserver(update);
+    ro.observe(b);
+    update();
+    return () => ro.disconnect();
+  }, []);
+  return (
+    // The 440px row is positioned absolutely so it never widens the page on phones; only its scaled size takes space.
+    <div ref={box} className="relative mx-auto w-full max-w-[440px]" style={{ height: (CARD_H + 40) * scale }}>
+      <div className="absolute left-0 top-0 w-[440px] origin-top-left" style={{ transform: `scale(${scale})` }}><CardTrack cards={CARD_SETS.home} /></div>
+    </div>
+  );
+}
+
+/** The moving card row for one step (or the home page). The pictures are decorative; the dots carry the text for screen readers. */
+export function PanelVisual({ id, width }: { id: VisualId; width?: number }) {
+  return <CardTrack cards={CARD_SETS[id]} width={width} />;
 }
