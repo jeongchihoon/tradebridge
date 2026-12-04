@@ -1,7 +1,7 @@
 /**
  * Company registration numbers by country (pure; shared by browser DEMO and LIVE server).
  *
- * Why (user directive 2026-12-06): buyers must be checked as real, active companies without extra hassle. Asking
+ * Why (user directive 2026-12-05): buyers must be checked as real, active companies without extra hassle. Asking
  * "the number your country uses", by its local name and format, is the fastest check: buyers know it by heart or
  * have it on every invoice. Check digits catch typos on the spot; where the country has a free official lookup the
  * server checks it in seconds (see lib/server/business-registry.ts), otherwise our team checks it in the country's
@@ -13,7 +13,7 @@ type T3 = { ko: string; en: string; ja: string };
 /** Automatic official lookups the LIVE server can run. NONE = our team checks the official register. */
 export type RegistrySource = "VIES" | "FR_SIRENE" | "GB_COMPANIES_HOUSE" | "NONE";
 // Japan (NTA 法人番号 Web-API, free app ID) and Australia (ABN Lookup, free GUID) also have official APIs, but their
-// response fields were not confirmed from the specs (2026-12-06), so they stay with our team for now; both have
+// response fields were not confirmed from the specs (2026-12-05), so they stay with our team for now; both have
 // public search sites that answer in seconds. See docs/VERIFICATION.md §7.
 
 export interface NumberScheme {

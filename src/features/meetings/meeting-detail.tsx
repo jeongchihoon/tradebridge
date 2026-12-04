@@ -171,7 +171,7 @@ function RequestCard({ m }: { m: Meeting }) {
 
 /**
  * A buyer accepts only after the company check (business + "works there") is at least in review — checked again on
- * the server. The check opens here, at the moment it matters, so sign-up stays short (user directive 2026-12-06).
+ * the server. The check opens here, at the moment it matters, so sign-up stays short (user directive 2026-12-05).
  */
 function AcceptButton({ m, proposalId, startsAt }: { m: Meeting; proposalId: string; startsAt: string }) {
   const tx = useTx();

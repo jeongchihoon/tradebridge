@@ -163,7 +163,7 @@ export async function actOnMeeting(ctx: ServiceContext, input: MeetingActionInpu
       if (!p) throw new AppError("VALIDATION", "Choose one of the proposed times");
       if (new Date(p.startsAt) <= ctx.now()) throw new AppError("VALIDATION", "That time has already passed; propose a new time");
       assertTransition(m.status, "ACCEPTED");
-      // Buyers are checked too (user directive 2026-12-06): business + "works there" at least in review before accepting.
+      // Buyers are checked too (user directive 2026-12-05): business + "works there" at least in review before accepting.
       if (role === "BUYER" && !admin) await assertCanRequest(ctx, "buyer", m.buyerId);
       await markBuyerResponded(ctx, m, role);
       Object.assign(patch, { status: "ACCEPTED", scheduledAt: p.startsAt, durationMin: p.durationMin });

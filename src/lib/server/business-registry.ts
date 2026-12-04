@@ -6,7 +6,7 @@ import "server-only";
  *   Korea  — NTS 사업자등록정보 상태조회(status) + 진위확인(validate), data.go.kr dataset 15081808.
  *   EU     — VIES VAT number check (European Commission REST API).
  *   Global — GLEIF LEI record (only when the buyer gives an LEI).
- *   France — API Recherche d'entreprises (SIREN; keyless; fields confirmed with a live request 2026-12-06).
+ *   France — API Recherche d'entreprises (SIREN; keyless; fields confirmed with a live request 2026-12-05).
  *   UK     — Companies House company profile (needs COMPANIES_HOUSE_API_KEY; fields from the official spec).
  * Anything else returns null → ops review with the official registry of that country.
  */
