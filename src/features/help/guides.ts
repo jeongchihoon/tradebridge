@@ -105,7 +105,8 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: { ko: "'제품 등록' 누르기", en: "Press Add product" }, body: { ko: "제품 화면 오른쪽 위의 '제품 등록' 버튼을 누릅니다.", en: "Press Add product at the top right of Products." }, href: "/app/products/new", action: { ko: "제품 등록하기", en: "Add product" } },
       { title: { ko: "이름·설명", en: "Name & description" }, body: { ko: "한글 제품명과 영문 제품명을 모두 적습니다. 바이어는 영문명을 봅니다.", en: "Enter both Korean and English names; buyers see the English one." } },
-      { title: { ko: "MOQ·단가", en: "MOQ & price" }, body: { ko: "MOQ는 한 번에 주문받을 수 있는 최소 개수입니다. 공급 단가는 개당 가격(USD 권장)입니다.", en: "MOQ is the smallest quantity per order. Unit price is per piece (USD recommended)." } },
+      { title: { ko: "MOQ·단가", en: "MOQ & price" }, body: { ko: "MOQ는 일반 주문의 최소 개수입니다. 공급 단가는 개당 가격(USD 권장)입니다.", en: "MOQ is the minimum for regular orders. Unit price is per piece (USD recommended)." } },
+      { title: { ko: "샘플과 시험 주문 구분", en: "Separate samples and trial orders" }, body: { ko: "'샘플 제공 가능'을 고른 뒤 '소량 시험 주문'에서 가능·수량 협의·불가를 따로 선택하세요. 가능하면 '시험 주문 최소 수량'을 적을 수 있습니다.", en: "Set Samples available separately from Small trial orders. Choose Available, Quantity negotiable or Unavailable. If available, enter a Trial minimum if known." } },
       { title: { ko: "사진·서류", en: "Photos & documents" }, body: { ko: "제품 사진과 성분표·인증서를 올립니다. 사진은 JPG·PNG, 서류는 PDF를 권장합니다.", en: "Upload product photos and ingredient lists/certificates. JPG/PNG for photos, PDF for documents." } },
       { title: { ko: "공개 여부", en: "Visibility" }, body: { ko: "'공개'를 켜야 바이어 제품 목록에 보입니다. 준비 중이면 꺼 두세요.", en: "Turn on Public to show it to buyers. Leave it off while preparing." } },
     ],
@@ -127,7 +128,8 @@ export const GUIDES: Guide[] = [
     summary: { ko: "가능한 시간을 여러 개 보내면 바이어가 하나를 고릅니다. 바이어는 정해진 기한 안에 답해야 하며, 답이 없으면 비슷한 다른 바이어를 추천해 드립니다.", en: "Send several times; the buyer picks one. If they don't reply by the deadline, we suggest similar buyers." },
     keywords: ["미팅", "요청", "일정", "시간", "수락", "거절", "변경", "취소", "기한", "meeting", "request", "schedule", "time", "cancel"],
     steps: [
-      { title: { ko: "요청 보내기", en: "Send a request" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 소개할 제품과 가능한 시간, 요청 메시지를 적습니다. 한글 입력을 마친 뒤 '요청 보내기'를 누릅니다. 자음과 모음이 나뉘어 보이면 '한글 조합'을 눌러 내용을 확인합니다.", en: "On a buyer, press Request meeting, choose products and times, and write your message. Finish composing the message before pressing Send request. If Korean letters appear separately, press Combine Korean letters and check the result." } },
+      { title: { ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 제품·시간·메시지를 적은 뒤 '미팅·사전 채팅 신청'을 누릅니다. 데모는 모의 결제로 열리고, 운영에서는 결제 확인 후 상대에게 전달됩니다.", en: "On a buyer, press Request meeting, enter products, times and a message, then press Request meeting and pre-chat. Demo opens with simulated payment; live sends the request after payment verification." } },
+      { title: { ko: "미팅 전 번역 채팅", en: "Translated chat before the meeting" }, body: { ko: "요청이 전달되면 상세의 '메시지'에서 '답장 쓰기'와 '보내기'로 인사와 조건을 나눌 수 있습니다. 상대 언어 번역과 원문을 확인하세요.", en: "After the request is released, use Write a reply and Send under Messages to introduce yourself and discuss terms. Check the translation and original." }, href: "/app/messages", action: { ko: "메시지 열기", en: "Open messages" } },
       { title: { ko: "원문과 번역 확인", en: "Check the original and translation" }, body: { ko: "상세의 '요청 내용'에서 원문과 상대방이 읽을 번역을 확인합니다. 바이어 국가에 맞는 언어가 기본으로 선택되며 '번역 언어'에서 바꿀 수 있습니다. '번역 다시 시도'로 실패한 번역을 다시 불러옵니다.", en: "Under Request, check the original and the translation. The default follows the buyer's country. Choose Translation language to change it, or Retry translation if it fails." } },
       { title: { ko: "답 기다리기", en: "Wait for the reply" }, body: { ko: "바이어가 시간을 고르면 알림이 옵니다. 다른 시간을 제안하면 '미팅'에서 수락하거나 다시 제안할 수 있습니다.", en: "You get a notification when the buyer picks a time. If they suggest another time, accept or counter under Meetings." }, href: "/app/meetings", action: { ko: "미팅 보기", en: "View meetings" } },
       { title: { ko: "일정 확정", en: "Confirm" }, body: { ko: "시간이 정해지면 '일정 확정'을 누릅니다. 확정된 미팅은 '예정 미팅'에 나옵니다.", en: "Press Confirm once a time is agreed. It then shows under Upcoming meetings." } },
@@ -218,7 +220,7 @@ export const GUIDES: Guide[] = [
     keywords: ["demand", "need", "sourcing", "looking", "quantity", "timing", "수요"],
     steps: [
       { title: { ko: "Add need", en: "Add need" }, body: { ko: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty.", en: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty." }, href: "/app/profile", action: { ko: "Open profile", en: "Open profile" } },
-      { title: { ko: "Quantity and price", en: "Quantity and price" }, body: { ko: "Choose 'Not decided' if you don't know the quantity yet. Your target price can be hidden in 'Who can see sensitive details'.", en: "Choose 'Not decided' if you don't know the quantity yet. Your target price can be hidden in 'Who can see sensitive details'." } },
+      { title: { ko: "구매 목적과 수량", en: "Purchase purpose and quantity" }, body: { ko: "'수요 추가'에서 샘플·소량 시험 주문·일반 주문 중 하나를 고르세요. 시험 주문은 희망 수량과, 반드시 지켜야 할 때만 '시험 주문 절대 상한'을 따로 적습니다.", en: "Under Add need, choose Sample, Small trial order or Regular order. For trial orders, enter a preferred quantity and an Absolute trial order limit only if you cannot exceed it." } },
       { title: { ko: "Keep it current", en: "Keep it current" }, body: { ko: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands.", en: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands." } },
     ],
   },
@@ -249,7 +251,7 @@ export const GUIDES: Guide[] = [
     summary: { ko: "Use filters to find products, save favourites, and request a quote, sample or meeting from the product page.", en: "Use filters to find products, save favourites, and request a quote, sample or meeting from the product page." },
     keywords: ["product", "browse", "filter", "favorite", "favourite", "save", "quote", "sample"],
     steps: [
-      { title: { ko: "Filter", en: "Filter" }, body: { ko: "Narrow by category, price, MOQ and certification.", en: "Narrow by category, price, MOQ and certification." }, href: "/app/marketplace", action: { ko: "Browse", en: "Browse" } },
+      { title: { ko: "구매 목적 필터", en: "Purchase purpose filter" }, body: { ko: "제품 탐색의 '구매 목적'에서 샘플·소량 시험 주문·일반 주문을 고르세요. 소량 시험 주문에서 '수량 협의' 또는 미정 제품은 희망 수량만으로 숨기지 않습니다.", en: "Use Purchase purpose in product discovery to choose Sample, Small trial order or Regular order. Negotiable or undecided trial supply stays visible when you enter a preferred quantity." }, href: "/app/marketplace", action: { ko: "제품 탐색", en: "Browse products" } },
       { title: { ko: "Save", en: "Save" }, body: { ko: "Press the heart to keep a product in Saved.", en: "Press the heart to keep a product in Saved." } },
       { title: { ko: "Act", en: "Act" }, body: { ko: "On a product page: request a meeting, a quote or a sample.", en: "On a product page: request a meeting, a quote or a sample." } },
     ],

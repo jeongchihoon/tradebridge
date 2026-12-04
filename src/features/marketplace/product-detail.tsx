@@ -49,6 +49,7 @@ export function ProductDetailView({ id }: { id: string }) {
               <Kv k="MOQ" v={tx({ ko: `${f.num(p.moq)}개`, en: `${f.num(p.moq)} units`, ja: `${f.num(p.moq)}個` })} />
               <Kv k={tx({ ko: "생산·납기", en: "Lead time" })} v={`${p.leadTimeDays} days`} />
               <Kv k={tx({ ko: "샘플", en: "Samples" })} v={p.sampleAvailable ? tx({ ko: "제공 가능", en: "Available" }) : tx({ ko: "불가", en: "Not offered" })} />
+              <Kv k={tx({ ko: "소량 시험 주문", en: "Small trial orders" })} v={p.trialSupply === "AVAILABLE" ? (p.trialMinimum ? tx({ ko: `${f.num(p.trialMinimum)}개부터`, en: `From ${f.num(p.trialMinimum)} units`, ja: `${f.num(p.trialMinimum)}個から` }) : tx({ ko: "가능 · 최소 수량 확인", en: "Available · ask minimum" })) : p.trialSupply === "NEGOTIABLE" ? tx({ ko: "수량 협의", en: "Quantity negotiable" }) : p.trialSupply === "UNAVAILABLE" ? tx({ ko: "불가", en: "Unavailable" }) : tx({ ko: "확인 필요", en: "Ask supplier" })} />
               <Kv k={tx({ ko: "용량", en: "Volume" })} v={p.volume} />
               <Kv k={tx({ ko: "인코텀즈", en: "Incoterms" })} v={p.tradeTerms.incoterms.join(", ")} />
               <Kv k={tx({ ko: "결제조건", en: "Payment" })} v={p.tradeTerms.paymentTerms || "-"} />

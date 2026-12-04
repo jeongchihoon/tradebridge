@@ -47,6 +47,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
   const name = (id: string) => i.buyerName(id);
 
   for (const m of i.meetings) {
+    if (m.bundlePayment === "PENDING") continue;
     const at = m.scheduledAt ? new Date(m.scheduledAt).getTime() : null;
     const counterpart = name(m.buyerId);
     if (m.status === "IN_PROGRESS" || (m.status === "SCHEDULED" && at !== null && at - t <= 15 * 60_000 && t - at <= m.durationMin * 60_000)) {

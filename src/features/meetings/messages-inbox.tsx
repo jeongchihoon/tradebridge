@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Meeting } from "@/types/domain";
 import { MeetingMessagesCard } from "./messages-card";
+import { awaitingBundlePayment, chatAvailable } from "./bundle";
 
 export function MessagesInbox() {
   const tx = useTx();
@@ -20,7 +21,7 @@ export function MessagesInbox() {
   const companies = useOp("companies.list", undefined, { enabled: !exporter });
   const [picked, setPicked] = React.useState<string | null>(null);
   const name = (m: Meeting) => exporter ? buyers.data?.find((b) => b.id === m.buyerId)?.companyName : companies.data?.find((c) => c.id === m.companyId)?.brandName;
-  const list = [...(meetings.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const list = [...(meetings.data ?? [])].filter((m) => !awaitingBundlePayment(m) && chatAvailable(m)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const current = list.find((m) => m.id === picked) ?? list[0];
 
   return (

@@ -9,6 +9,7 @@ import { ADMIN_RECIPIENT, assertPartyOrAdmin, audit, isAdmin, iso, notify, ownsB
 import { getSettings } from "./admin";
 import { ensureDealForMeeting } from "./deals";
 import { buyerRequestLanguage, type RequestLanguage } from "@/config/request-languages";
+import { awaitingBundlePayment } from "@/features/meetings/bundle";
 
 const counterpartOf = (r: Role): Role => (r === "EXPORTER" ? "BUYER" : "EXPORTER");
 const recipientFor = (m: Meeting, r: Role) => ({ role: r, id: r === "EXPORTER" ? m.companyId : m.buyerId });
@@ -23,7 +24,7 @@ export async function sweepMeetings(ctx: ServiceContext) {
   let expired = 0;
   let reminded = 0;
   for (const m of all) {
-    if (PENDING_RESPONSE.includes(m.status) && new Date(m.respondBy) < now) {
+    if (!awaitingBundlePayment(m) && PENDING_RESPONSE.includes(m.status) && new Date(m.respondBy) < now) {
       await ctx.repos.meetings.update(m.id, { status: "EXPIRED" });
       expired++;
       const pending = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
@@ -50,7 +51,7 @@ export async function listMeetings(ctx: ServiceContext) {
   if (ctx.mode === "demo") await sweepMeetings(ctx);
   const all = await ctx.repos.meetings.list();
   return all
-    .filter((m) => isAdmin(a) || ownsCompany(a, m.companyId) || ownsBuyer(a, m.buyerId))
+    .filter((m) => isAdmin(a) || (awaitingBundlePayment(m) ? (m.requestedBy === "EXPORTER" ? ownsCompany(a, m.companyId) : ownsBuyer(a, m.buyerId)) : ownsCompany(a, m.companyId) || ownsBuyer(a, m.buyerId)))
     .sort((x, y) => (y.scheduledAt ?? y.createdAt).localeCompare(x.scheduledAt ?? x.createdAt));
 }
 
@@ -58,6 +59,7 @@ export async function getMeeting(ctx: ServiceContext, { id }: { id: string }) {
   const a = requireActor(ctx);
   const m = await ctx.repos.meetings.get(id);
   if (!m) throw new AppError("NOT_FOUND", "Meeting not found");
+  if (awaitingBundlePayment(m) && !isAdmin(a) && !(m.requestedBy === "EXPORTER" ? ownsCompany(a, m.companyId) : ownsBuyer(a, m.buyerId))) throw new AppError("NOT_FOUND", "Meeting not found");
   assertPartyOrAdmin(a, m);
   return m;
 }
@@ -87,17 +89,46 @@ export async function requestMeeting(ctx: ServiceContext, input: MeetingRequestI
   const hours = role === "EXPORTER" ? buyer.responseDeadlineHours || settings.defaultResponseHours : settings.defaultResponseHours;
   const m: Meeting = {
     id: newId(), companyId: input.companyId, buyerId: input.buyerId, productIds: input.productIds, requestedBy: role, requestedByUserId: a.userId,
-    message: input.message, status: "REQUESTED",
+    message: input.message, status: "REQUESTED", bundlePayment: ctx.meetingBundleOnRequest,
     proposals: input.proposals.map((p) => ({ id: newId(), startsAt: p.startsAt, durationMin: p.durationMin, proposedBy: role })),
     scheduledAt: null, durationMin: input.proposals[0].durationMin, respondBy: new Date(now.getTime() + hours * 3600_000).toISOString(),
     attendance: { exporter: null, buyer: null }, roomName: `tb-${newId().slice(0, 8)}`, replacementForMeetingId: input.replacementForMeetingId ?? null,
     isDemo: ctx.mode === "demo", ...stamp(ctx),
   };
   await ctx.repos.meetings.insert(m);
-  if (role === "EXPORTER") await ctx.repos.buyers.update(buyer.id, { stats: { ...buyer.stats, requestsReceived: buyer.stats.requestsReceived + 1 } });
-  const from = role === "EXPORTER" ? company.brandName : buyer.companyName;
-  await notify(ctx, recipientFor(m, counterpartOf(role)), "MEETING_REQUESTED", { ko: "신규 미팅 요청", en: "New meeting request" }, { ko: `${from}에서 미팅을 요청했습니다.`, en: `${from} requested a meeting.` }, `/app/meetings/${m.id}`);
+  if (awaitingBundlePayment(m)) {
+    await notify(ctx, ADMIN_RECIPIENT, "MEETING_REQUESTED", { ko: "미팅 상품 결제 확인 필요", en: "Meeting payment needs review" }, { ko: `${role === "EXPORTER" ? company.brandName : buyer.companyName}의 결제 확인 대기`, en: `Payment pending for ${role === "EXPORTER" ? company.brandName : buyer.companyName}` }, `/app/meetings/${m.id}`);
+  } else await releaseRequest(ctx, m, company.brandName, buyer.companyName);
   return m;
+}
+
+async function releaseRequest(ctx: ServiceContext, m: Meeting, companyName: string, buyerName: string) {
+  if (m.requestedBy === "EXPORTER") {
+    const buyer = await ctx.repos.buyers.get(m.buyerId);
+    if (buyer) await ctx.repos.buyers.update(buyer.id, { stats: { ...buyer.stats, requestsReceived: buyer.stats.requestsReceived + 1 } });
+  }
+  const from = m.requestedBy === "EXPORTER" ? companyName : buyerName;
+  await notify(ctx, recipientFor(m, counterpartOf(m.requestedBy)), "MEETING_REQUESTED", { ko: "신규 미팅 요청", en: "New meeting request" }, { ko: `${from}에서 미팅을 요청했습니다.`, en: `${from} requested a meeting.` }, `/app/meetings/${m.id}`);
+}
+
+/** Admin records a payment already verified outside the app; this never charges a card. */
+export async function confirmMeetingPayment(ctx: ServiceContext, { id, reference }: { id: string; reference: string }) {
+  const a = requireActor(ctx);
+  if (!isAdmin(a)) throw new AppError("FORBIDDEN", "운영자만 결제를 확인할 수 있습니다.");
+  const m = await ctx.repos.meetings.get(id);
+  if (!m || !awaitingBundlePayment(m) || m.status !== "REQUESTED") throw new AppError("CONFLICT", "결제 확인을 기다리는 미팅 요청이 아닙니다.");
+  if (!m.proposals.some((p) => new Date(p.startsAt) > ctx.now())) throw new AppError("CONFLICT", "제안한 시간이 모두 지났습니다. 신청자가 이 요청을 취소하고 새 시간으로 다시 신청해야 합니다.");
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(reference.trim())))).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if ((await ctx.repos.meetings.list()).some((other) => other.bundlePaymentDigest === digest)) throw new AppError("CONFLICT", "이미 사용한 결제 확인 번호입니다.");
+  const buyer = await ctx.repos.buyers.get(m.buyerId);
+  const company = await ctx.repos.companies.get(m.companyId);
+  if (!buyer || !company) throw new AppError("NOT_FOUND", "Counterpart not found");
+  const settings = await getSettings(ctx);
+  const hours = m.requestedBy === "EXPORTER" ? buyer.responseDeadlineHours || settings.defaultResponseHours : settings.defaultResponseHours;
+  const updated = await ctx.repos.meetings.update(id, { bundlePayment: "PAID", bundlePaymentDigest: digest, respondBy: new Date(ctx.now().getTime() + hours * 3600_000).toISOString() }, { bundlePayment: "PENDING", status: "REQUESTED" });
+  await audit(ctx, "MEETING_PAYMENT_CONFIRMED", "meeting", id);
+  await releaseRequest(ctx, updated, company.brandName, buyer.companyName);
+  return updated;
 }
 
 async function markBuyerResponded(ctx: ServiceContext, m: Meeting, role: Role) {
@@ -114,6 +145,7 @@ export async function actOnMeeting(ctx: ServiceContext, input: MeetingActionInpu
   const role = partyOf(a, m);
   const admin = isAdmin(a);
   if (!role && !admin) throw new AppError("FORBIDDEN", "Not a participant");
+  if (awaitingBundlePayment(m) && (input.action !== "cancel" || role !== m.requestedBy)) throw new AppError("CONFLICT", "결제 확인 후 진행할 수 있습니다.");
   const lastProposer = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
   const t = iso(ctx);
   const patch: Partial<Meeting> = {};
@@ -199,9 +231,9 @@ export async function actOnMeeting(ctx: ServiceContext, input: MeetingActionInpu
     }
   }
 
-  const updated = await ctx.repos.meetings.update(m.id, patch);
+  const updated = await ctx.repos.meetings.update(m.id, patch, awaitingBundlePayment(m) ? { bundlePayment: "PENDING", status: "REQUESTED" } : undefined);
   if (admin) await audit(ctx, `meeting.${input.action}`, "meeting", m.id, input.reason);
-  if (notifyType) {
+  if (notifyType && !awaitingBundlePayment(m)) {
     const actorRole: Role = role ?? "ADMIN";
     const targets: Role[] = admin && !role ? ["EXPORTER", "BUYER"] : [counterpartOf(actorRole)];
     for (const r of targets) await notify(ctx, recipientFor(m, r), notifyType, { ko: msg.ko.split(".")[0], en: msg.en.split(".")[0] }, msg, `/app/meetings/${m.id}`);

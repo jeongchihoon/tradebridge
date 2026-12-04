@@ -14,6 +14,7 @@ import { MeetingMessagesCard } from "./messages-card";
 import { FEEDBACK_STATUSES, MeetingFeedbackCard } from "./feedback-card";
 import { PENDING_RESPONSE } from "./state-machine";
 import { RequestMessage } from "./request-message";
+import { awaitingBundlePayment, chatAvailable } from "./bundle";
 import type { Meeting, MeetingConsent, Role } from "@/types/domain";
 
 export function MeetingDetailView({ id }: { id: string }) {
@@ -32,7 +33,7 @@ export function MeetingDetailView({ id }: { id: string }) {
   const myRole: Role | null = actor!.role === "ADMIN" ? null : actor!.role;
   const counterpart = myRole === "EXPORTER" ? buyer?.companyName : myRole === "BUYER" ? company?.brandName : `${company?.brandName} × ${buyer?.companyName}`;
   const meetingProducts = (products.data ?? []).filter((p) => m.productIds.includes(p.id));
-  const pending = PENDING_RESPONSE.includes(m.status) || m.status === "ACCEPTED";
+  const pending = !awaitingBundlePayment(m) && (PENDING_RESPONSE.includes(m.status) || m.status === "ACCEPTED");
   const after = m.status === "IN_PROGRESS" || m.status === "COMPLETED";
   const when = m.scheduledAt ?? m.proposals.at(-1)?.startsAt;
 
@@ -43,7 +44,7 @@ export function MeetingDetailView({ id }: { id: string }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate text-[22px] font-semibold tracking-tight">{counterpart ?? "…"}</h1>
-            <MeetingStatusBadge status={m.status} /><DemoBadge show={m.isDemo} />
+            {awaitingBundlePayment(m) && m.status === "REQUESTED" ? <Badge tone="warning">{tx({ ko: "결제 확인 대기", en: "Awaiting payment", ja: "お支払い確認待ち" })}</Badge> : <MeetingStatusBadge status={m.status} />}<DemoBadge show={m.isDemo} />
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
             <CalendarCheck className="size-4" aria-hidden />
@@ -57,23 +58,26 @@ export function MeetingDetailView({ id }: { id: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
+          {awaitingBundlePayment(m) && m.status === "REQUESTED" && <Card className="p-5 text-[15px]" data-testid="payment-pending"><p className="font-semibold">{tx({ ko: "미팅·사전 번역 채팅 결제 확인 대기", en: "Meeting and pre-meeting chat: payment pending", ja: "商談と事前翻訳チャットのお支払い確認待ち" })}</p><p className="mt-2 text-muted-foreground">{tx({ ko: "운영팀이 외부 결제를 확인하면 상대에게 미팅 요청이 전달되고 채팅이 열립니다. 아직 상대에게 알림이 가지 않았습니다.", en: "After the team verifies your external payment, your request is sent and chat opens. The other party has not been notified yet.", ja: "運営チームが外部決済を確認した後、相手に依頼が届き、チャットが開きます。" })}</p></Card>}
+          {actor!.role === "ADMIN" && awaitingBundlePayment(m) && m.status === "REQUESTED" && <PaymentConfirmation m={m} />}
           {pending && <TimesCard m={m} myRole={myRole} />}
           {after ? (
             <Tabs defaultValue="notes">
               <TabsList className="mb-4">
                 <TabsTrigger value="notes">{tx({ ko: "회의록", en: "Notes" })}</TabsTrigger>
-                {m.status === "COMPLETED" && <TabsTrigger value="messages">{tx({ ko: "메시지", en: "Messages" })}</TabsTrigger>}
+                {chatAvailable(m) && <TabsTrigger value="messages">{tx({ ko: "메시지", en: "Messages" })}</TabsTrigger>}
                 <TabsTrigger value="request">{tx({ ko: "요청 내용", en: "Request" })}</TabsTrigger>
                 {myRole && FEEDBACK_STATUSES.includes(m.status) && <TabsTrigger value="feedback">{tx({ ko: "미팅 평가", en: "Feedback" })}</TabsTrigger>}
               </TabsList>
               <TabsContent value="notes"><PostMeetingPanels meeting={m} /></TabsContent>
-              {m.status === "COMPLETED" && <TabsContent value="messages"><MeetingMessagesCard meeting={m} /></TabsContent>}
+              {chatAvailable(m) && <TabsContent value="messages"><MeetingMessagesCard meeting={m} /></TabsContent>}
               <TabsContent value="request"><RequestCard m={m} /></TabsContent>
               {myRole && FEEDBACK_STATUSES.includes(m.status) && <TabsContent value="feedback"><MeetingFeedbackCard m={m} myRole={myRole} /></TabsContent>}
             </Tabs>
           ) : (
             <>
               <RequestCard m={m} />
+              {chatAvailable(m) && <MeetingMessagesCard meeting={m} />}
               {myRole && FEEDBACK_STATUSES.includes(m.status) && <MeetingFeedbackCard m={m} myRole={myRole} />}
             </>
           )}
@@ -114,6 +118,18 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
+}
+
+function PaymentConfirmation({ m }: { m: Meeting }) {
+  const tx = useTx();
+  const [reference, setReference] = React.useState("");
+  const confirm = useMutate("meetings.confirmPayment", { success: tx({ ko: "결제 확인을 기록하고 요청을 전달했습니다", en: "Payment verified and request released" }) });
+  return <Card className="space-y-3 p-5">
+    <p className="font-semibold">{tx({ ko: "운영팀: 외부 결제 확인", en: "Team: verify external payment" })}</p>
+    <p className="text-sm text-muted-foreground">{tx({ ko: "실제 입금·결제 내역을 별도로 확인한 뒤 고유 거래번호를 입력하세요. 이 버튼은 결제를 실행하지 않습니다.", en: "Check the actual external payment first, then enter its unique reference. This button does not charge anyone." })}</p>
+    <Field label={tx({ ko: "외부 거래번호", en: "External payment reference" })} htmlFor="payment-reference"><Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} minLength={6} maxLength={120} /></Field>
+    <Button type="button" disabled={confirm.isPending || reference.trim().length < 6} onClick={() => confirm.mutate({ id: m.id, reference: reference.trim() })}>{tx({ ko: "결제 확인 후 요청 전달", en: "Confirm payment and send request" })}</Button>
+  </Card>;
 }
 
 /** Proposed times; the receiver picks one here. */
@@ -164,7 +180,7 @@ function Actions({ m, myRole }: { m: Meeting; myRole: Role | null }) {
   const act = useMutate("meetings.act");
   const now = useNow();
   const lastProposer = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
-  const receiver = !!myRole && myRole !== lastProposer && PENDING_RESPONSE.includes(m.status);
+  const receiver = !awaitingBundlePayment(m) && !!myRole && myRole !== lastProposer && PENDING_RESPONSE.includes(m.status);
   const scheduledPast = m.scheduledAt ? new Date(m.scheduledAt).getTime() + m.durationMin * 60_000 < now : false;
   const canCancel = ["REQUESTED", "RESCHEDULE_REQUESTED", "ACCEPTED", "SCHEDULED"].includes(m.status) && (myRole === lastProposer || ["ACCEPTED", "SCHEDULED"].includes(m.status) || !myRole);
   // Order: quiet actions first, the one main action last (rightmost).

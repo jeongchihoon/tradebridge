@@ -17,14 +17,14 @@ import type { ExtractedProduct } from "@/features/profiles/extraction";
 
 export const emptyProduct = (brand: string): ProductInput => ({
   name: "", nameEn: "", brand, category: "SKINCARE", description: "", descriptionEn: "", keyIngredients: [], fullIngredients: "", differentiators: [], volume: "",
-  unitPrice: null, priceNegotiable: false, currency: "USD", moq: 1000, leadTimeDays: 30, sampleAvailable: true, targetCountries: [], certifications: [], documents: [],
+  unitPrice: null, priceNegotiable: false, currency: "USD", moq: 1000, trialSupply: null, trialMinimum: null, leadTimeDays: 30, sampleAvailable: true, targetCountries: [], certifications: [], documents: [],
   tradeTerms: { incoterms: ["FOB"], paymentTerms: "" }, images: [], isPublic: true,
 });
 
 export const productToInput = (p: Product): ProductInput => ({
   name: p.name, nameEn: p.nameEn, brand: p.brand, category: p.category, description: p.description, descriptionEn: p.descriptionEn ?? "", keyIngredients: p.keyIngredients,
   fullIngredients: p.fullIngredients ?? "", differentiators: p.differentiators, volume: p.volume, unitPrice: p.unitPrice ?? null, priceNegotiable: p.priceNegotiable, currency: p.currency,
-  moq: p.moq, leadTimeDays: p.leadTimeDays, sampleAvailable: p.sampleAvailable, targetCountries: p.targetCountries, certifications: p.certifications, documents: p.documents,
+  moq: p.moq, trialSupply: p.trialSupply ?? null, trialMinimum: p.trialMinimum ?? null, leadTimeDays: p.leadTimeDays, sampleAvailable: p.sampleAvailable, targetCountries: p.targetCountries, certifications: p.certifications, documents: p.documents,
   tradeTerms: { incoterms: p.tradeTerms.incoterms, paymentTerms: p.tradeTerms.paymentTerms ?? "" }, images: p.images, isPublic: p.isPublic,
 });
 
@@ -61,10 +61,11 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
   const images = useWatch({ control, name: "images" });
   const docs = useWatch({ control, name: "documents" });
   const negotiable = useWatch({ control, name: "priceNegotiable" });
+  const trialSupply = useWatch({ control, name: "trialSupply" });
   const invalid = useInvalidNotice();
   const busy = create.isPending || update.isPending;
   const onSubmit = (v: ProductInput) => {
-    const payload = { ...v, unitPrice: v.priceNegotiable ? null : v.unitPrice };
+    const payload = { ...v, unitPrice: v.priceNegotiable ? null : v.unitPrice, trialMinimum: v.trialSupply === "AVAILABLE" ? v.trialMinimum : null };
     if (product) update.mutate({ ...payload, id: product.id }); else create.mutate(payload);
   };
   void actor;
@@ -126,6 +127,8 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
             <Field label={tx({ ko: "공급 단가", en: "Unit price" })} htmlFor="price" error={errors.unitPrice?.message}><Input id="price" type="number" step="0.01" disabled={negotiable} {...register("unitPrice", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "통화", en: "Currency" })} htmlFor="cur"><Select id="cur" {...register("currency")}>{["USD", "KRW", "JPY", "EUR", "CAD", "AED", "VND"].map((c) => <option key={c}>{c}</option>)}</Select></Field>
             <Field label="MOQ" htmlFor="moq" error={errors.moq?.message}><Input id="moq" type="number" {...register("moq", { setValueAs: (v) => Number(v) })} /></Field>
+            <Field label={tx({ ko: "소량 시험 주문", en: "Small trial orders" })} htmlFor="trial-supply"><Select id="trial-supply" {...register("trialSupply", { setValueAs: (v) => v || null })}><option value="">{tx({ ko: "아직 미정", en: "Not decided" })}</option><option value="AVAILABLE">{tx({ ko: "가능", en: "Available" })}</option><option value="NEGOTIABLE">{tx({ ko: "수량 협의", en: "Quantity negotiable" })}</option><option value="UNAVAILABLE">{tx({ ko: "불가", en: "Unavailable" })}</option></Select></Field>
+            {trialSupply === "AVAILABLE" && <Field label={tx({ ko: "시험 주문 최소 수량 (선택)", en: "Trial minimum (optional)" })} htmlFor="trial-min"><Input id="trial-min" type="number" min={1} {...register("trialMinimum", { setValueAs: num })} /></Field>}
             <Field label={tx({ ko: "생산·납기 (일)", en: "Lead time (days)" })} htmlFor="lead" error={errors.leadTimeDays?.message}><Input id="lead" type="number" {...register("leadTimeDays", { setValueAs: (v) => Number(v) })} /></Field>
             <Controller control={control} name="sampleAvailable" render={({ field }) => (
               <label className="flex items-center gap-2 text-sm"><Switch checked={field.value} onCheckedChange={field.onChange} aria-label="sample" />{tx({ ko: "샘플 제공 가능", en: "Samples available" })}</label>

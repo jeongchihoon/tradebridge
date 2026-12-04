@@ -41,10 +41,10 @@ export function createMemoryRepositories(store: SnapshotStore): Repositories {
       store.write(data);
       return clone(item);
     },
-    async update(id, patch) {
+    async update(id, patch, where) {
       const data = store.read();
       const list = rows(data);
-      const idx = list.findIndex((i) => i.id === id);
+      const idx = list.findIndex((i) => i.id === id && matches(i, where));
       if (idx < 0) throw new AppError("NOT_FOUND", `${name} ${id} not found`);
       const next = { ...list[idx], ...clone(patch), id, updatedAt: new Date().toISOString() } as Collections[K];
       const arr = [...list];

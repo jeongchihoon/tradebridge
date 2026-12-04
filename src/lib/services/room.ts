@@ -10,12 +10,15 @@ import { buildMeetingGlossary } from "@/features/glossary/build";
 import { isLikelyVocabularyDump } from "@/features/translation/specialist-vocab";
 import { runAgent } from "./agent";
 import { translateFor } from "./message-translation";
+import { awaitingBundlePayment, chatAvailable } from "@/features/meetings/bundle";
 import { assertPartyOrAdmin, enforceDailyCap, logUsage, notify, partyOf, requireActor, stamp, type ServiceContext } from "./context";
 
 async function meetingFor(ctx: ServiceContext, meetingId: string, participantsOnly = false) {
   const a = requireActor(ctx);
   const m = await ctx.repos.meetings.get(meetingId);
   if (!m) throw new AppError("NOT_FOUND", "Meeting not found");
+  if (awaitingBundlePayment(m) && a.role !== "ADMIN" && !(m.requestedBy === "EXPORTER" ? a.companyId === m.companyId : a.buyerId === m.buyerId)) throw new AppError("NOT_FOUND", "Meeting not found");
+  if (awaitingBundlePayment(m)) throw new AppError("CONFLICT", "결제 확인 후 이용할 수 있습니다.");
   if (participantsOnly) { if (!partyOf(a, m)) throw new AppError("FORBIDDEN", "Participants only"); }
   else assertPartyOrAdmin(a, m);
   return { a, m };
@@ -23,11 +26,13 @@ async function meetingFor(ctx: ServiceContext, meetingId: string, participantsOn
 
 // ── Chat ────────────────────────────────────────────────────
 export async function listMessages(ctx: ServiceContext, { meetingId }: { meetingId: string }) {
-  await meetingFor(ctx, meetingId);
+  const { m } = await meetingFor(ctx, meetingId);
+  if (awaitingBundlePayment(m)) throw new AppError("CONFLICT", "결제 확인 후 이용할 수 있습니다.");
   return (await ctx.repos.meeting_messages.list({ meetingId })).sort((x, y) => x.createdAt.localeCompare(y.createdAt));
 }
 export async function sendMessage(ctx: ServiceContext, { meetingId, body }: { meetingId: string; body: string }) {
   const { a, m } = await meetingFor(ctx, meetingId, true);
+  if (!chatAvailable(m)) throw new AppError("CONFLICT", "이 미팅에서는 채팅을 이용할 수 없습니다.");
   const to = a.role === "EXPORTER" ? { role: "BUYER" as const, id: m.buyerId } : { role: "EXPORTER" as const, id: m.companyId };
   // Written in Korean → the buyer gets their language; written in English → the exporter gets Korean.
   const translation = await translateFor(ctx, m, to.role, body);

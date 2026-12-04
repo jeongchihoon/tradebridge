@@ -106,7 +106,7 @@ export async function getProduct(ctx: ServiceContext, { id }: { id: string }) {
 export async function createProduct(ctx: ServiceContext, input: ProductInput) {
   const a = requireRole(ctx, "EXPORTER");
   if (!a.companyId) throw new AppError("FORBIDDEN", "Create your company profile first");
-  const p: Product = { id: newId(), companyId: a.companyId, industry: "COSMETICS", ...input, isDemo: ctx.mode === "demo", ...stamp(ctx) };
+  const p: Product = { id: newId(), companyId: a.companyId, industry: "COSMETICS", ...input, trialMinimum: input.trialSupply === "AVAILABLE" ? input.trialMinimum ?? null : null, isDemo: ctx.mode === "demo", ...stamp(ctx) };
   return ctx.repos.products.insert(p);
 }
 
@@ -116,7 +116,7 @@ export async function updateProduct(ctx: ServiceContext, input: ProductInput & {
   if (!p) throw new AppError("NOT_FOUND", "Product not found");
   if (!ownsCompany(a, p.companyId) && !isAdmin(a)) throw new AppError("FORBIDDEN", "Not your product");
   const { id, ...patch } = input;
-  return ctx.repos.products.update(id, patch);
+  return ctx.repos.products.update(id, { ...patch, trialMinimum: input.trialSupply === "AVAILABLE" ? input.trialMinimum ?? null : null });
 }
 
 export async function deleteProduct(ctx: ServiceContext, { id }: { id: string }) {

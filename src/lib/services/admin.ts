@@ -246,7 +246,7 @@ export async function platformStats(ctx: ServiceContext) {
       products: products.length,
       meetingRequests: meetings.length,
       ordersConfirmed: confirmedOrders.length,
-      unanswered: meetings.filter((m) => m.status === "REQUESTED" || m.status === "RESCHEDULE_REQUESTED").length,
+      unanswered: meetings.filter((m) => m.bundlePayment !== "PENDING" && (m.status === "REQUESTED" || m.status === "RESCHEDULE_REQUESTED")).length,
       expired: meetings.filter((m) => m.status === "EXPIRED").length,
     },
     rates: {

@@ -2,11 +2,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useMutate, useOp, useTx } from "@/components/providers/app-providers";
-import { Card, Input, Select, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, Card, Input, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { MeetingStatusBadge, PageHeader, QueryState, useFmt } from "@/components/shared";
 import { MEETING_STATUS_LABELS } from "@/config/catalog";
 import type { MeetingStatus } from "@/types/domain";
+import { awaitingBundlePayment } from "@/features/meetings/bundle";
 
 export function AdminMeetingsView() {
   const tx = useTx();
@@ -31,7 +32,7 @@ export function AdminMeetingsView() {
             <tr key={m.id}>
               <Td>{companies.data?.find((c) => c.id === m.companyId)?.brandName}</Td>
               <Td>{buyers.data?.find((b) => b.id === m.buyerId)?.companyName}</Td>
-              <Td><MeetingStatusBadge status={m.status} /></Td>
+              <Td>{awaitingBundlePayment(m) && m.status === "REQUESTED" ? <Badge tone="warning">{tx({ ko: "결제 확인 대기", en: "Awaiting payment" })}</Badge> : <MeetingStatusBadge status={m.status} />}</Td>
               <Td className="text-xs">{m.scheduledAt ? f.dt(m.scheduledAt) : `→ ${f.dt(m.respondBy)}`}</Td>
               <Td className="text-xs">E {m.attendance?.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"} / B {m.attendance?.buyer == null ? "?" : m.attendance.buyer ? "✓" : "✗"}</Td>
               <Td className="max-w-56 text-xs">{(feedback.data ?? []).filter((x) => x.meetingId === m.id).map((x) => (

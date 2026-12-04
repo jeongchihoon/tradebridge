@@ -43,10 +43,17 @@ test("end-to-end demo deal flow", async ({ page }) => {
   await page.getByTestId("submit-meeting-request").click();
   await expect(page).toHaveURL(/\/app\/meetings\/[0-9a-f-]+$/);
   const meetingUrl = page.url();
+  const preChat = page.getByTestId("meeting-messages");
+  await expect(preChat).toBeVisible();
+  await preChat.getByLabel("답장 쓰기").fill("안녕하세요. 미팅 전에 조건을 확인하고 싶습니다.");
+  await preChat.getByRole("button", { name: "보내기", exact: true }).click();
+  await expect(preChat).toContainText("안녕하세요. 미팅 전에 조건을 확인하고 싶습니다.");
 
   // 7–9. buyer accepts and confirms; records consent
   await loginAs(page, "BUYER", IDS.buyerLionCity);
   await page.goto(meetingUrl);
+  await expect(page.getByTestId("meeting-messages")).toContainText("안녕하세요. 미팅 전에 조건을 확인하고 싶습니다.");
+  await expect(page.getByTestId("meeting-messages")).toContainText("Demo shows the original text without translation.");
   await page.getByTestId("accept-proposal").first().click();
   await page.getByTestId("confirm-schedule").click();
   await expect(page.getByText("Scheduled").first()).toBeVisible();

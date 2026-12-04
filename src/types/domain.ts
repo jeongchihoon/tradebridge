@@ -72,6 +72,8 @@ export interface ExclusiveTerritory { country: string; note?: string }
 export type Visibility = "PUBLIC" | "MATCHED" | "PRIVATE";
 export interface VisibilitySettings { pricing: Visibility; trackRecord: Visibility; evidence: Visibility }
 export type PurchaseTiming = "NOW" | "WITHIN_3M" | "WITHIN_6M" | "UNDECIDED";
+export type OrderPurpose = "SAMPLE" | "TRIAL" | "STANDARD";
+export type TrialSupply = "AVAILABLE" | "NEGOTIABLE" | "UNAVAILABLE";
 /** Where a profile value came from. AI-extracted values stay "AI_EXTRACTED" until the user confirms them. */
 export type FieldOrigin = "USER" | "AI_EXTRACTED" | "AI_CONFIRMED";
 
@@ -88,6 +90,9 @@ export interface BuyerDemand {
   /** null min/max with quantityUndecided=true means "not decided yet". */
   quantity: { min?: number | null; max?: number | null };
   quantityUndecided: boolean;
+  orderPurpose?: OrderPurpose | null;
+  /** An absolute ceiling for a trial order, separate from the preferred quantity. */
+  trialQuantityLimit?: number | null;
   timing: PurchaseTiming | null;
   requiredCertifications: string[];
   notes: string;
@@ -265,6 +270,8 @@ export interface Product {
   priceNegotiable: boolean;
   currency: Currency;
   moq: number;
+  trialSupply?: TrialSupply | null;
+  trialMinimum?: number | null;
   leadTimeDays: number;
   sampleAvailable: boolean;
   targetCountries: string[];
@@ -363,6 +370,9 @@ export interface Meeting {
   requestedByUserId: string;
   message: string;
   status: MeetingStatus;
+  bundlePayment?: "PENDING" | "PAID" | "SIMULATED" | null;
+  /** One-way digest of the external payment reference, for duplicate detection. */
+  bundlePaymentDigest?: string | null;
   proposals: TimeProposal[];
   scheduledAt?: string | null;
   durationMin: number;

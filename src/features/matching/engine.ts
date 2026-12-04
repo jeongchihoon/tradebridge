@@ -15,6 +15,7 @@
  */
 import { APPROX_USD_RATE, DEFAULT_MATCHING_WEIGHTS } from "@/config/matching";
 import type { Buyer, BuyerDemand, Company, MatchReason, MatchingWeights, Product } from "@/types/domain";
+import { orderQuantityFit } from "./order-quantity";
 
 /** Demand not re-confirmed for this long is shown as "needs follow-up". */
 export const STALE_DEMAND_DAYS = 90;
@@ -65,7 +66,7 @@ const intersects = (a: string[], b: string[]) => { const s = new Set(lower(b)); 
 /** Countries the buyer actually sells in. */
 export const buyerMarkets = (buyer: Buyer) => [...new Set([buyer.country, ...buyer.distributionCountries])];
 
-export function checkHardRequirements(buyer: Buyer, company: Company, product: Product | null): MatchReason[] {
+export function checkHardRequirements(buyer: Buyer, company: Company, product: Product | null, demand: BuyerDemand | null = null): MatchReason[] {
   const fails: MatchReason[] = [];
   const exclusive = new Set((company.exclusiveTerritories ?? []).map((t) => t.country));
   const markets = buyerMarkets(buyer);
@@ -76,11 +77,17 @@ export function checkHardRequirements(buyer: Buyer, company: Company, product: P
   for (const c of buyer.mustHave.certifications ?? []) {
     if (!certs.includes(c.toLowerCase())) fails.push(r(`HARD_CERT_${c}`, "mismatch", `필수 인증 미보유: ${c}`, `Required certification missing: ${c}`));
   }
-  if (product && buyer.mustHave.maxMoq != null && product.moq > buyer.mustHave.maxMoq && company.moqNegotiable !== true) {
+  if (product && demand?.orderPurpose === "TRIAL" && orderQuantityFit(product, demand) === "exclude") {
+    fails.push(r("HARD_TRIAL", "mismatch", "소량 시험 주문 조건이 명확히 맞지 않음", "Trial order conditions clearly do not fit"));
+  }
+  if (product && demand?.orderPurpose === "SAMPLE" && !product.sampleAvailable) {
+    fails.push(r("HARD_SAMPLE", "mismatch", "샘플 제공 불가", "Samples unavailable"));
+  }
+  if (product && demand?.orderPurpose !== "SAMPLE" && demand?.orderPurpose !== "TRIAL" && buyer.mustHave.maxMoq != null && product.moq > buyer.mustHave.maxMoq && company.moqNegotiable !== true) {
     fails.push(r("HARD_MOQ", "mismatch", `MOQ ${product.moq}개가 바이어 최대 허용치(${buyer.mustHave.maxMoq}개) 초과`, `MOQ ${product.moq} exceeds buyer's maximum (${buyer.mustHave.maxMoq})`));
   }
   const samples = product ? product.sampleAvailable : company.sampleAvailable;
-  if (buyer.mustHave.sampleRequired && samples === false) {
+  if (demand?.orderPurpose !== "TRIAL" && buyer.mustHave.sampleRequired && samples === false && !fails.some((f) => f.code === "HARD_SAMPLE")) {
     fails.push(r("HARD_SAMPLE", "mismatch", "바이어가 샘플 제공을 필수로 요구", "Buyer requires samples; not available"));
   }
   return fails;
@@ -154,7 +161,14 @@ export function computeMatch(
     else { priceFrac = 0; reasons.push(r("PRICE_OUT", "mismatch", "희망 가격대 벗어남", "Outside target price range")); }
   }
   let moqFrac: number | null = null;
-  if (!product || qtyMax == null) {
+  if (product && demand?.orderPurpose === "SAMPLE") {
+    moqFrac = product.sampleAvailable ? 1 : 0;
+    reasons.push(r("SAMPLE_SEPARATE", product.sampleAvailable ? "match" : "mismatch", "샘플은 일반 주문 최소 수량과 별도로 확인", "Samples checked separately from regular minimum order"));
+  } else if (product && demand?.orderPurpose === "TRIAL") {
+    const fit = orderQuantityFit(product, demand);
+    moqFrac = fit === "fit" ? 1 : fit === "check" ? 0.5 : 0;
+    reasons.push(r("TRIAL_SUPPLY", fit === "fit" ? "match" : fit === "check" ? "check" : "mismatch", fit === "fit" ? "소량 시험 주문 수량이 맞음" : fit === "check" ? "소량 시험 주문 수량·조건 협의 필요" : "소량 시험 주문 조건 불일치", fit === "fit" ? "Trial order quantity fits" : fit === "check" ? "Check trial order quantity and terms" : "Trial order conditions do not fit"));
+  } else if (!product || qtyMax == null) {
     reasons.push(demand?.quantityUndecided
       ? r("MOQ_QTY_UNDECIDED", "check", "바이어 예상 주문량 미정 – 미팅에서 확인", "Buyer's order quantity not decided – confirm in meeting")
       : r("MOQ_MISSING", "missing", "MOQ 비교 정보 부족", "Not enough MOQ data to compare"));
@@ -254,11 +268,11 @@ export function computeMatch(
   if (buyer.purchasesDirectly === false) {
     reasons.push(r("BUYER_NOT_DIRECT", "check", `직접 매입하지 않음${buyer.orderingEntity ? ` – 발주 주체: ${buyer.orderingEntity}` : ""}`, `Does not buy directly${buyer.orderingEntity ? ` – orders via ${buyer.orderingEntity}` : ""}`));
   }
-  if (product && buyer.mustHave.maxMoq != null && product.moq > buyer.mustHave.maxMoq && company.moqNegotiable === true) {
+  if (product && demand?.orderPurpose !== "TRIAL" && demand?.orderPurpose !== "SAMPLE" && buyer.mustHave.maxMoq != null && product.moq > buyer.mustHave.maxMoq && company.moqNegotiable === true) {
     reasons.push(r("HARD_MOQ_NEGOTIABLE", "check", `바이어 최대 MOQ(${buyer.mustHave.maxMoq}개) 초과 – 수출기업이 MOQ 협의 가능`, `Above buyer's max MOQ (${buyer.mustHave.maxMoq}) – exporter can negotiate`));
   }
 
-  const hardFailures = checkHardRequirements(buyer, company, product);
+  const hardFailures = checkHardRequirements(buyer, company, product, demand);
   const score = Math.round(components.reduce((a, c) => a + c.points, 0));
   const evaluatedWeight = components.reduce((a, c) => a + c.weight * c.share, 0);
   return {

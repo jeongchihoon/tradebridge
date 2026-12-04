@@ -172,12 +172,13 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
           <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "일정", en: "Times", ja: "日時" })}</dt>
             <dd className="min-w-0"><ul className="space-y-2">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{fmt(s, myTz)} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대 시간", en: "Their time", ja: "相手の時間" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
         </dl>
+        <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "이 신청에는 상대와의 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 진행하고, 운영에서는 결제 확인 후 요청과 채팅이 열립니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "This request includes translated chat before the meeting. Demo uses simulated payment; live requests and chat open after payment verification. Our team sends payment instructions separately.", ja: "事前翻訳チャットが含まれます。デモは模擬決済、運用では決済確認後に依頼とチャットが開きます。" })}</p>
         <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-[10px] border p-3.5 text-[14px]">
           <input type="checkbox" className="mt-0.5 size-4 accent-white" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="composer-confirm" />
-          <span>{tx({ ko: "내용을 확인했고, 이 요청을 상대에게 보냅니다.", en: "I've reviewed this and want to send it.", ja: "内容を確認し、この依頼を相手に送ります。" })}</span>
+          <span>{tx({ ko: "내용을 확인했고, 미팅·사전 채팅을 신청합니다.", en: "I reviewed this and request the meeting and pre-chat.", ja: "内容を確認し、商談と事前チャットを申し込みます。" })}</span>
         </label>
         {err && <p role="alert" className="mt-3 text-[14px] text-danger">{err.text} {err.meetingId && <Link className="font-medium underline" href={`/app/meetings/${err.meetingId}`}>{tx({ ko: "요청 보기", en: "Open it", ja: "依頼を見る" })}</Link>}</p>}
-        <Button size="xl" className="mt-4 w-full" disabled={!confirmed} loading={send.isPending} onClick={submit} data-testid="composer-send">{tx({ ko: "미팅 요청 보내기", en: "Send meeting request", ja: "商談リクエストを送る" })}</Button>
+        <Button size="xl" className="mt-4 w-full" disabled={!confirmed} loading={send.isPending} onClick={submit} data-testid="composer-send">{tx({ ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat", ja: "商談と事前チャットを申し込む" })}</Button>
         <p className="mt-3 flex items-start gap-1.5 text-[13px] text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />{tx({ ko: "확인하고 보내기 전까지 상대에게 아무것도 전달되지 않습니다.", en: "Nothing reaches them until you confirm and press Send.", ja: "確認して送信するまで相手には何も届きません。" })}</p>
         {footer && <div className="mt-4 border-t pt-4">{footer}</div>}
       </aside>

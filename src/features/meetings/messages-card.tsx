@@ -11,13 +11,13 @@ import { ErrorState, LoadingRows, RoleName, useFmt } from "@/components/shared";
 import type { Meeting } from "@/types/domain";
 import { cn } from "@/lib/utils";
 import type { MeetingMessage } from "@/types/domain";
-import { pickVersion } from "./message-lang";
+import { hasHangul, pickVersion } from "./message-lang";
 
 export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
   const tx = useTx();
   const f = useFmt();
   const { actor } = useSession();
-  const q = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 30_000 });
+  const q = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 5_000 });
   const send = useMutate("messages.send", { success: tx({ ko: "보냈어요", en: "Sent" }) });
   const [body, setBody] = React.useState("");
   const canWrite = actor?.role === "EXPORTER" || actor?.role === "BUYER";
@@ -25,8 +25,9 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
   if (!q.isLoading && !q.error && !list.length && !canWrite) return null;
   return (
     <Card data-testid="meeting-messages">
-      <CardHeader><CardTitle>{tx({ ko: "메시지", en: "Messages" })}</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{meeting.status === "REQUESTED" || meeting.status === "ACCEPTED" || meeting.status === "SCHEDULED" ? tx({ ko: "미팅 전 메시지", en: "Before-meeting messages", ja: "商談前のメッセージ" }) : tx({ ko: "메시지", en: "Messages" })}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
+        {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "데모에서는 메시지 번역 없이 원문을 보여 줍니다. 실제 연결에서는 상대 언어로 번역을 시도합니다.", en: "Demo shows the original text without translation. Live mode attempts translation into the recipient's language.", ja: "デモでは翻訳せず原文を表示します。実際の接続では相手の言語への翻訳を試みます。" })}</p>}
         {q.isLoading && <LoadingRows rows={2} />}
         {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
         {!q.isLoading && !list.length && <p className="text-[15px] text-muted-foreground">{tx({ ko: "아직 주고받은 메시지가 없어요.", en: "No messages yet." })}</p>}
@@ -58,6 +59,7 @@ function MessageText({ m, mine }: { m: MeetingMessage; mine: boolean }) {
   return (
     <div className="mt-1">
       <p className="whitespace-pre-line">{v.text}</p>
+      {!mine && !m.translation && ((actor?.role === "BUYER" && hasHangul(m.body)) || (actor?.role === "EXPORTER" && !hasHangul(m.body))) && <p className="mt-1 text-xs text-warning">{tx({ ko: "번역되지 않아 원문을 표시합니다", en: "Translation unavailable; showing the original", ja: "翻訳できなかったため原文を表示しています" })}</p>}
       {v.other && (
         <>
           <button type="button" className="mt-1 text-sm font-medium text-accent" aria-expanded={showOther} onClick={() => setShowOther(!showOther)}>

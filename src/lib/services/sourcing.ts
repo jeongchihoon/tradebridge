@@ -31,7 +31,7 @@ export async function createDemand(ctx: ServiceContext, input: BuyerDemandInput 
   if (!isAdmin(a) && !ownsBuyer(a, input.buyerId)) throw new AppError("FORBIDDEN", "You can only add demand for your own company");
   if (!(await ctx.repos.buyers.get(input.buyerId))) throw new AppError("NOT_FOUND", "Buyer not found");
   const t = iso(ctx);
-  const d: BuyerDemand = { id: newId(), ...input, lastConfirmedAt: t, createdAt: t, updatedAt: t };
+  const d: BuyerDemand = { id: newId(), ...input, trialQuantityLimit: input.orderPurpose === "TRIAL" ? input.trialQuantityLimit ?? null : null, lastConfirmedAt: t, createdAt: t, updatedAt: t };
   return ctx.repos.buyer_demands.insert(d);
 }
 
@@ -43,7 +43,7 @@ export async function updateDemand(ctx: ServiceContext, input: Partial<BuyerDema
   if (!isAdmin(a) && !ownsBuyer(a, d.buyerId)) throw new AppError("FORBIDDEN", "Not your demand");
   const { id, reconfirm, ...patch } = input;
   void reconfirm;
-  return ctx.repos.buyer_demands.update(id, { ...patch, lastConfirmedAt: iso(ctx) });
+  return ctx.repos.buyer_demands.update(id, { ...patch, trialQuantityLimit: (patch.orderPurpose ?? d.orderPurpose) === "TRIAL" ? (patch.trialQuantityLimit !== undefined ? patch.trialQuantityLimit : d.trialQuantityLimit ?? null) : null, lastConfirmedAt: iso(ctx) });
 }
 
 // ── Verification ───────────────────────────────────────────

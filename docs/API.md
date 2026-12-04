@@ -65,7 +65,7 @@
 | `POST` | `/api/assistant` | `assistant.ask` | question, page, history |
 | `POST` | `/api/profile-extract` | `profiles.extract` | kind, url \| file — 제안만 반환, 저장 안 함 |
 | `GET` | `/api/buyer-demands` | `demands.list` | buyerId? |
-| `POST` | `/api/buyer-demands` | `demands.create` | buyerId, title, categories, countries, channels, priceRange, quantity, quantityUndecided, timing, requiredCertifications, notes, status |
+| `POST` | `/api/buyer-demands` | `demands.create` | buyerId, title, categories, countries, channels, priceRange, quantity, quantityUndecided, orderPurpose, trialQuantityLimit, timing, requiredCertifications, notes, status |
 | `PATCH` | `/api/buyer-demands/:id` | `demands.update` | 위 필드 일부, reconfirm |
 | `GET` | `/api/verifications` | `verifications.list` | subjectType?, subjectId? |
 | `POST` | `/api/verifications` | `verifications.upsert` | subjectType, subjectId, item, status, source, evidence, note — 소유자는 SELF_REPORTED/EVIDENCE_SUBMITTED만 |
@@ -73,6 +73,7 @@
 | `POST` | `/api/meeting-feedback` | `feedback.submit` | meetingId, meetingHeld, matchFit, translationQuality, translationProblems, comment |
 | `PATCH` | `/api/admin/meetings/:id/ops-cost` | `meetings.opsCost` | opsCostUsd (관리자) |
 | `POST` | `/api/meeting-requests` | `meetings.request` | companyId, buyerId, productIds, message, proposals, replacementForMeetingId |
+| `POST` | `/api/meetings/:id/confirm-payment` | `meetings.confirmPayment` | id, reference (관리자만, 실제 외부 결제 확인 뒤 입력) |
 | `POST` | `/api/meetings/:id/request-translation` | `meetings.translateRequest` | id, language(선택). 참가자·관리자만 원문 번역 조회 |
 | `POST` | `/api/auth/local-test-login` | `auth.localTestLogin` | account, password. 명시적으로 활성화한 로컬 서버의 임시 테스트 로그인 |
 | `POST` | `/api/testing/quick-meeting` | `testing.quickMeeting` | (없음) — 임시 로그인이 켜진 서버에서만, 테스트 계정 두 개(한울랩↔Maple Glow)가 바로 들어갈 확정 회의를 찾거나 만들어 반환 |

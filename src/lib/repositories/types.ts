@@ -8,7 +8,7 @@ export interface Repo<T extends { id: string }> {
   list(where?: Partial<T>): Promise<T[]>;
   get(id: string): Promise<T | null>;
   insert(item: T): Promise<T>;
-  update(id: string, patch: Partial<T>): Promise<T>;
+  update(id: string, patch: Partial<T>, where?: Partial<T>): Promise<T>;
   remove(id: string): Promise<void>;
 }
 

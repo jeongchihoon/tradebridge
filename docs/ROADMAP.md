@@ -34,6 +34,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
+| 미팅 상품+사전 번역 채팅, 샘플·시험 주문 구분(2026-12-04 로컬 구현) | `services/meetings.ts`, `features/meetings`, `features/matching/order-quantity.ts`, migration `20261204150000_meeting_bundle_trial_orders.sql` | ✅ DEMO: `npm run check`(Vitest 173개)·Playwright E2E 22개·사용법 캡처 4개·제품 화면 캡처 1개 통과. 결제 대기 전 상대 차단·관리자 확인·사전 채팅, 샘플/시험/일반 MOQ 분리를 자동 검사. ⚠️ 운영 DB 마이그레이션·배포 미실행. 실제 결제사/요금/외부 입금 확인·LIVE 채팅 번역·실제 사용자 시험은 미검증 |
 | 온보딩 다중 제품 등록(2026-12-04, `feature/graphite-experience`) | `features/onboarding/seller-steps.tsx`, `step-kit.tsx` | ✅ DEMO: 제품 2개 연속 저장, 저장 후 나가기·재진입, 등록 목록, 빈 폼에서 다음 단계 진행, 320·390·1440px 넘침 없음. `npm run check` Vitest 168개·Playwright E2E 21개 통과. 2026-12-04 기존 Vercel production 배포 READY(`13865f6`); 공개 페이지 200·비로그인 온보딩 API 401. ⚠️ 로그인 후 LIVE 신규 계정의 다중 제품 저장은 미검증. 기존 `products.create/update` 사용, DB 변경 없음 |
 | Graphite 인증·온보딩(2026-12-03, `feature/graphite-experience`) | `features/auth`, `features/brand`, `features/onboarding`, `scripts/guides/product-shots.spec.ts` | ✅ DEMO 자동 검사: 인증 화면 미리보기·가입 입력 검증(발송 없음), 320~1920px 가로 넘침, 제품 기본값 제거·미리보기·저장 후 재진입, 실제 DEMO 화면 한·영 10장과 시나리오 자막. `npm run check` Vitest 168개, Playwright E2E 20개(1440/390 시각 회귀·키보드·접근성 포함) 통과. 2026-12-04 운영 배포 READY·새 로그인 문구 HTTP 확인. ⚠️ LIVE 실제 가입·메일·재설정·두 사람 통역 청취는 미검증. 운영 DB 변경 없음. 로컬 초안의 다른 기기 동기화는 서버 초안 저장 설계 필요 |
 | Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
@@ -57,7 +58,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 6. 전문 통역(ASR → 용어집 번역 → TTS)은 구현됨. ASR 용어목록 유출은 production 미팅 화면에서 숨김을 확인. 2026-11-30 자막을 해당 TTS 재생 시작에 맞추고 순차 재생하도록 수정, 자동 검사 통과. 수정 이후 사람 발화에 동기화가 맞는지 검증하고, 빠른 모드와 정확도·지연을 비교할 것
 7. 회의 중 실시간 거래조건 패널 자동 하이라이트, 통역 정정 자막 상대방 동기화
 8. 산업 확장(식품·패션·생활용품): `industry` 컬럼과 카테고리 설정 분리
-9. 결제·해외송금·전자계약·물류·통관 연동 (MVP 범위 외)
+9. 미팅 1건에 사전 번역 채팅을 묶는 MVP 결제 상태는 로컬 구현. 실제 온라인 결제·요금 확정·해외송금·전자계약·물류·통관 연동은 아직 없음
 10. OBSIDIAN 디자인(2026-12-03, 로컬 검증·미배포): 메시지·미팅 상세·화상회의실 세부 재디자인, 1920 전체 점검, 실제 휴대폰·reduced-motion 실제 설정 확인, 사용법 투어 재캡처(`npm run build && npm run guides:capture`), LIVE 실제 가입 후 설정 흐름 확인
 11. Graphite 온보딩 초안(제안, 미구현·미적용): 현재 미완성 입력은 사용자별 브라우저에만 임시 저장된다. 다른 기기에서도 이어가려면 `onboarding_progress`에 사용자 소유 `draft jsonb` 컬럼을 새 마이그레이션으로 추가하고, 기존 RLS·권한·`updated_at` 트리거를 검토한 뒤 서비스의 `onboarding.save/get`에서 크기·허용 필드를 검증해 저장해야 한다. 운영 DB 적용은 별도 결정 후 진행한다. 가입 전 정식 이용약관·개인정보처리방침, Supabase Redirect URL·PKCE 이메일 템플릿·커스텀 SMTP 설정도 확인이 필요하다.
 

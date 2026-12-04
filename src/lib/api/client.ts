@@ -20,7 +20,7 @@ export function createDemoClient(getActor: () => Actor | null): ApiClient {
       const parsed = def.input.safeParse(input ?? {});
       if (!parsed.success) throw new AppError("VALIDATION", "Invalid input", parsed.error.flatten());
       const ctx: ServiceContext = {
-        repos, actor: getActor(), mode: "demo", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, assistant: ruleAssistantProvider, extractor: demoProfileExtractor, requestTranslator: demoRequestTranslator, planner: ruleAgentPlanner,
+        repos, actor: getActor(), mode: "demo", meetingBundleOnRequest: "SIMULATED", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, assistant: ruleAssistantProvider, extractor: demoProfileExtractor, requestTranslator: demoRequestTranslator, planner: ruleAgentPlanner,
         now: () => new Date(), limits: { translationDaily: 1000, summaryDaily: 1000 },
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

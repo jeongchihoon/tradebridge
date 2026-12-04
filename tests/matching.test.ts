@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeMatch, normalizeWeights, rankBuyers } from "@/features/matching/engine";
 import { createSeed } from "@/lib/demo/seed";
 import type { Buyer, Company, Product } from "@/types/domain";
+import { orderQuantityFit } from "@/features/matching/order-quantity";
 
 const seed = createSeed(new Date("2026-12-01T00:00:00Z"));
 const hanul = seed.companies[0] as Company;
@@ -9,6 +10,25 @@ const cica = seed.products[0] as Product;
 const maple = seed.buyers[0] as Buyer;
 
 describe("matching engine", () => {
+  it("separates samples, trial orders, preferred quantity and an absolute cap", () => {
+    const trial = { orderPurpose: "TRIAL" as const, quantityUndecided: false, quantity: { min: 100, max: 100 }, trialQuantityLimit: null };
+    const product = { ...cica, moq: 10_000, sampleAvailable: false, trialSupply: "NEGOTIABLE" as const, trialMinimum: null };
+    expect(orderQuantityFit(product, trial)).toBe("check");
+    expect(orderQuantityFit({ ...product, trialSupply: "AVAILABLE", trialMinimum: 500 }, trial)).toBe("check");
+    expect(orderQuantityFit({ ...product, trialSupply: "AVAILABLE", trialMinimum: 80 }, trial)).toBe("fit");
+    expect(orderQuantityFit({ ...product, trialSupply: "AVAILABLE", trialMinimum: 500 }, { ...trial, trialQuantityLimit: 200 })).toBe("exclude");
+    expect(orderQuantityFit({ ...product, trialSupply: "UNAVAILABLE" }, trial)).toBe("exclude");
+    expect(orderQuantityFit(product, { ...trial, orderPurpose: "SAMPLE" })).toBe("exclude");
+    expect(orderQuantityFit({ ...product, sampleAvailable: true }, { ...trial, orderPurpose: "SAMPLE" })).toBe("fit");
+  });
+
+  it("does not reject trial demand solely because regular MOQ exceeds the buyer profile limit", () => {
+    const strict = { ...maple, mustHave: { ...maple.mustHave, maxMoq: 100 } };
+    const demand = { id: "trial", buyerId: maple.id, title: "Trial", categories: ["SKINCARE" as const], countries: [], channels: [], priceRange: { currency: "USD" as const, min: null, max: null }, quantity: { min: 100, max: 100 }, quantityUndecided: false, orderPurpose: "TRIAL" as const, trialQuantityLimit: null, timing: null, requiredCertifications: [], notes: "", status: "ACTIVE" as const, lastConfirmedAt: "2026-12-01T00:00:00Z", createdAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z" };
+    const result = computeMatch(strict, hanul, { ...cica, moq: 10_000, trialSupply: "NEGOTIABLE" }, undefined, { demands: [demand], now: new Date("2026-12-01T00:00:00Z") });
+    expect(result.eligible).toBe(true);
+    expect(result.reasons.find((reason) => reason.code === "TRIAL_SUPPLY")?.kind).toBe("check");
+  });
   it("scores a strong fit high and explains why", () => {
     const r = computeMatch(maple, hanul, cica);
     expect(r.eligible).toBe(true);

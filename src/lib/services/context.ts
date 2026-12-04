@@ -8,6 +8,8 @@ export interface ServiceContext {
   repos: Repositories;
   actor: Actor | null;
   mode: "demo" | "live";
+  /** Configured by the provider: demo checkout or external payment confirmation. */
+  meetingBundleOnRequest: "SIMULATED" | "PENDING";
   notifier: NotificationProvider;
   summarizer: SummaryProvider | null;
   /** In-app help assistant. DEMO: guide retrieval; LIVE: OpenAI grounded on the guides (null if not configured). */

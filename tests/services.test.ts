@@ -57,6 +57,55 @@ describe("local test login service", () => {
   });
 });
 
+describe("meeting package and pre-meeting chat", () => {
+  const request = (w: ReturnType<typeof makeWorld>) => ({
+    companyId: w.exporter().actor!.companyId!, buyerId: w.buyer().actor!.buyerId!, productIds: [],
+    message: "안녕하세요", proposals: [{ startsAt: "2026-12-05T00:00:00.000Z", durationMin: 30 }],
+  });
+
+  it("opens the same translated chat with the demo meeting package", async () => {
+    const w = makeWorld();
+    const m = await meetings.requestMeeting(w.exporter(), request(w));
+    expect(m.bundlePayment).toBe("SIMULATED");
+    const ex = w.exporter();
+    ex.requestTranslator = { translate: vi.fn().mockResolvedValue("Hello, can we talk before the meeting?") };
+    const sent = await room.sendMessage(ex, { meetingId: m.id, body: "안녕하세요. 미팅 전에 이야기할까요?" });
+    expect(sent.translation?.text).toBe("Hello, can we talk before the meeting?");
+    const received = await room.listMessages(w.buyer(), { meetingId: m.id });
+    expect(received[0].body).toBe("안녕하세요. 미팅 전에 이야기할까요?");
+    expect(received[0].translation?.lang).toBe("en");
+  });
+
+  it("keeps live requests hidden and chat closed until an admin verifies external payment", async () => {
+    const w = makeWorld();
+    const ex = w.exporter(); ex.meetingBundleOnRequest = "PENDING";
+    const beforeRequests = (await w.repos.buyers.get(w.buyer().actor!.buyerId!))!.stats.requestsReceived;
+    const m = await meetings.requestMeeting(ex, request(w));
+    expect(m.bundlePayment).toBe("PENDING");
+    expect((await w.repos.buyers.get(m.buyerId))?.stats.requestsReceived).toBe(beforeRequests);
+    expect((await meetings.listMeetings(w.buyer())).some((row) => row.id === m.id)).toBe(false);
+    await expect(meetings.getMeeting(w.buyer(), { id: m.id })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(room.sendMessage(ex, { meetingId: m.id, body: "Before payment" })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(meetings.actOnMeeting(w.buyer(), { id: m.id, action: "accept", proposalId: m.proposals[0].id })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(meetings.confirmMeetingPayment(ex, { id: m.id, reference: "external-001" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const paid = await meetings.confirmMeetingPayment(w.admin(), { id: m.id, reference: "external-001" });
+    expect(paid.bundlePayment).toBe("PAID");
+    expect((await w.repos.buyers.get(m.buyerId))?.stats.requestsReceived).toBe(beforeRequests + 1);
+    expect((await meetings.listMeetings(w.buyer())).some((row) => row.id === m.id)).toBe(true);
+    await expect(meetings.confirmMeetingPayment(w.admin(), { id: m.id, reference: "external-001" })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("lets the buyer request the same package, but cannot release a cancelled draft", async () => {
+    const w = makeWorld();
+    const buyer = w.buyer(); buyer.meetingBundleOnRequest = "PENDING";
+    const m = await meetings.requestMeeting(buyer, request(w));
+    expect((await meetings.listMeetings(w.exporter())).some((row) => row.id === m.id)).toBe(false);
+    expect((await meetings.listMeetings(buyer)).some((row) => row.id === m.id)).toBe(true);
+    await meetings.actOnMeeting(buyer, { id: m.id, action: "cancel" });
+    await expect(meetings.confirmMeetingPayment(w.admin(), { id: m.id, reference: "external-cancel" })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+});
+
 const productInput = {
   name: "테스트 앰플", nameEn: "Test Ampoule", brand: "HANUL LAB", category: "SKINCARE" as const, description: "desc", keyIngredients: ["Niacinamide"], differentiators: ["x"],
   volume: "30ml", unitPrice: 4, priceNegotiable: false, currency: "USD" as const, moq: 1000, leadTimeDays: 30, sampleAvailable: true, targetCountries: ["CA"],

@@ -36,6 +36,7 @@ export function ProductCard({ p, favorited }: { p: Product; favorited: boolean }
         <div className="mt-2 grid grid-cols-2 gap-x-2 text-xs">
           <span className="text-muted-foreground">{tx({ ko: "공급가", en: "Price" })}</span><span className="text-right font-medium tabular-nums">{p.unitPrice != null ? f.money(p.unitPrice, p.currency) : tx({ ko: "협의 필요", en: "On request" })}</span>
           <span className="text-muted-foreground">MOQ</span><span className="text-right tabular-nums">{f.num(p.moq)}</span>
+          {p.trialSupply && <><span className="text-muted-foreground">{tx({ ko: "소량 시험 주문", en: "Small trial order", ja: "少量試験注文" })}</span><span className="text-right">{p.trialSupply === "AVAILABLE" ? p.trialMinimum ? tx({ ko: `${f.num(p.trialMinimum)}개부터`, en: `From ${f.num(p.trialMinimum)}`, ja: `${f.num(p.trialMinimum)}個から` }) : tx({ ko: "가능", en: "Available" }) : p.trialSupply === "NEGOTIABLE" ? tx({ ko: "수량 협의", en: "Negotiable" }) : tx({ ko: "불가", en: "Unavailable" })}</span></>}
         </div>
         <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">{p.keyIngredients.join(" · ")}</p>
         <div className="mt-2 flex flex-wrap gap-1">{p.certifications.slice(0, 3).map((c) => <Badge key={c} tone="outline">{c}</Badge>)}</div>

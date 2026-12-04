@@ -99,6 +99,7 @@ export const ops = {
   "agent.run": op("POST", "/api/meetings/:meetingId/agent", S.agentRunSchema, (ctx, i) => agent.rerunAgent(ctx, i)),
   "assistant.ask": op("POST", "/api/assistant", S.assistantAskSchema, (ctx, i) => assistant.askAssistant(ctx, i)),
   "meetings.request": op("POST", "/api/meeting-requests", S.meetingRequestSchema, (ctx, i) => meetings.requestMeeting(ctx, i)),
+  "meetings.confirmPayment": op("POST", "/api/meetings/:id/confirm-payment", z.object({ id: z.string().uuid(), reference: z.string().trim().min(6).max(120) }), (ctx, i) => meetings.confirmMeetingPayment(ctx, i)),
   "meetings.act": op("POST", "/api/meetings/:id/actions", S.meetingActionSchema, (ctx, i) => meetings.actOnMeeting(ctx, i)),
   "meetings.replacements": op("GET", "/api/meetings/:id/replacements", id, (ctx, i) => meetings.suggestReplacements(ctx, i)),
 

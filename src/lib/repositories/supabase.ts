@@ -22,6 +22,7 @@ export function domainToRow(obj: Record<string, unknown>): Record<string, unknow
 function fail(name: string, error: { message: string; code?: string }): never {
   // Do not include row data in errors (may contain personal info).
   if (error.code === "PGRST116") throw new AppError("NOT_FOUND", `${name} not found`);
+  if (error.code === "23505") throw new AppError("CONFLICT", `${name} already exists`);
   if (error.code === "42501") throw new AppError("FORBIDDEN", `Access to ${name} denied by policy`);
   throw new AppError("UPSTREAM", `Database error on ${name}: ${error.message}`);
 }
@@ -45,11 +46,17 @@ export function createSupabaseRepositories(client: SupabaseClient): Repositories
       if (error) fail(name, error);
       return rowToDomain<Collections[K]>(data);
     },
-    async update(id, patch) {
+    async update(id, patch, where) {
       const row = domainToRow({ ...(patch as Record<string, unknown>), updatedAt: new Date().toISOString() });
       delete row.id;
-      const { data, error } = await client.from(name).update(row).eq("id", id).select("*").single();
+      let q = client.from(name).update(row).eq("id", id);
+      if (where) for (const [k, v] of Object.entries(where)) {
+        if (v === null) q = q.is(toSnake(k), null);
+        else if (v !== undefined) q = q.eq(toSnake(k), v as string);
+      }
+      const { data, error } = await q.select("*").maybeSingle();
       if (error) fail(name, error);
+      if (!data) throw new AppError("NOT_FOUND", `${name} ${id} not found`);
       return rowToDomain<Collections[K]>(data);
     },
     async remove(id) {

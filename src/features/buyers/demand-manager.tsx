@@ -13,7 +13,7 @@ import type { BuyerDemand, Channel, ProductCategory, PurchaseTiming } from "@/ty
 import type { BuyerDemandInput } from "@/lib/validation/schemas";
 
 const STATUS_LABEL = { ACTIVE: { ko: "찾는 중", en: "Active" }, PAUSED: { ko: "잠시 멈춤", en: "Paused" }, CLOSED: { ko: "종료", en: "Closed" } } as const;
-const blank = (): BuyerDemandInput => ({ title: "", categories: [], countries: [], channels: [], priceRange: { min: null, max: null, currency: "USD" }, quantity: { min: null, max: null }, quantityUndecided: true, timing: null, requiredCertifications: [], notes: "", status: "ACTIVE" });
+const blank = (): BuyerDemandInput => ({ title: "", categories: [], countries: [], channels: [], priceRange: { min: null, max: null, currency: "USD" }, quantity: { min: null, max: null }, quantityUndecided: true, orderPurpose: "STANDARD", trialQuantityLimit: null, timing: null, requiredCertifications: [], notes: "", status: "ACTIVE" });
 
 export function DemandManager({ buyerId, editable }: { buyerId: string; editable?: boolean }) {
   const tx = useTx();
@@ -68,6 +68,7 @@ function DemandRow({ d, editable, onEdit }: { d: BuyerDemand; editable?: boolean
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
         <div><dt className="text-muted-foreground">{tx({ ko: "희망 단가", en: "Target price" })}</dt><dd>{price}</dd></div>
         <div><dt className="text-muted-foreground">{tx({ ko: "예상 수량", en: "Quantity" })}</dt><dd>{qty}</dd></div>
+        <div><dt className="text-muted-foreground">{tx({ ko: "구매 목적", en: "Purpose" })}</dt><dd>{d.orderPurpose === "SAMPLE" ? tx({ ko: "샘플", en: "Sample" }) : d.orderPurpose === "TRIAL" ? tx({ ko: "소량 시험 주문", en: "Small trial order" }) : tx({ ko: "일반 주문", en: "Regular order" })}{d.orderPurpose === "TRIAL" && d.trialQuantityLimit ? ` · ${tx({ ko: `최대 ${d.trialQuantityLimit}개`, en: `Max ${d.trialQuantityLimit}`, ja: `上限${d.trialQuantityLimit}個` })}` : ""}</dd></div>
         <div><dt className="text-muted-foreground">{tx({ ko: "구매 시기", en: "Timing" })}</dt><dd>{d.timing ? tx(PURCHASE_TIMING_LABELS[d.timing]) : tx({ ko: "미정", en: "Not decided" })}</dd></div>
         <div><dt className="text-muted-foreground">{tx({ ko: "마지막 확인", en: "Last confirmed" })}</dt><dd>{f.d(d.lastConfirmedAt)}</dd></div>
       </dl>
@@ -90,17 +91,18 @@ const num = (v: string) => (v.trim() === "" ? null : Number(v));
 function DemandDialog({ buyerId, demand, onClose }: { buyerId: string; demand: BuyerDemand | null; onClose: () => void }) {
   const tx = useTx();
   const loc = tx({ ko: "ko", en: "en", ja: "ja" });
-  const [v, setV] = React.useState<BuyerDemandInput>(() => demand ? { title: demand.title, categories: demand.categories, countries: demand.countries, channels: demand.channels, priceRange: demand.priceRange, quantity: demand.quantity, quantityUndecided: demand.quantityUndecided, timing: demand.timing, requiredCertifications: demand.requiredCertifications, notes: demand.notes, status: demand.status } : blank());
+  const [v, setV] = React.useState<BuyerDemandInput>(() => demand ? { title: demand.title, categories: demand.categories, countries: demand.countries, channels: demand.channels, priceRange: demand.priceRange, quantity: demand.quantity, quantityUndecided: demand.quantityUndecided, orderPurpose: demand.orderPurpose ?? "STANDARD", trialQuantityLimit: demand.trialQuantityLimit ?? null, timing: demand.timing, requiredCertifications: demand.requiredCertifications, notes: demand.notes, status: demand.status } : blank());
   const create = useMutate("demands.create", { success: tx({ ko: "구매 수요를 등록했습니다", en: "Sourcing need added" }), onSuccess: onClose });
   const update = useMutate("demands.update", { success: tx({ ko: "저장했습니다", en: "Saved" }), onSuccess: onClose });
   const set = <K extends keyof BuyerDemandInput>(k: K, val: BuyerDemandInput[K]) => setV((x) => ({ ...x, [k]: val }));
   const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) }));
-  const submit = (e: React.FormEvent) => { e.preventDefault(); e.stopPropagation(); if (demand) update.mutate({ id: demand.id, ...v }); else create.mutate({ buyerId, ...v }); };
+  const submit = (e: React.FormEvent) => { e.preventDefault(); e.stopPropagation(); const payload = { ...v, trialQuantityLimit: v.orderPurpose === "TRIAL" ? v.trialQuantityLimit : null }; if (demand) update.mutate({ id: demand.id, ...payload }); else create.mutate({ buyerId, ...payload }); };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl" title={demand ? tx({ ko: "구매 수요 수정", en: "Edit sourcing need" }) : tx({ ko: "구매 수요 추가", en: "Add sourcing need" })} description={tx({ ko: "모르는 항목은 비워 두세요. '미정'으로 처리됩니다.", en: "Leave anything you don't know empty — it counts as 'not decided'." })}>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
           <Field className="sm:col-span-2" label={tx({ ko: "한 줄 설명", en: "One-line summary" })} htmlFor="dt"><Input id="dt" required value={v.title} placeholder={tx({ ko: "예: 드럭스토어용 진정 크림", en: "e.g. Soothing creams for drugstores" })} onChange={(e) => set("title", e.target.value)} /></Field>
+          <Field className="sm:col-span-2" label={tx({ ko: "현재 구매 목적", en: "Current purchase purpose" })} htmlFor="dpurpose"><Select id="dpurpose" value={v.orderPurpose ?? "STANDARD"} onChange={(e) => set("orderPurpose", e.target.value as BuyerDemandInput["orderPurpose"])}><option value="SAMPLE">{tx({ ko: "샘플 확인", en: "Sample evaluation" })}</option><option value="TRIAL">{tx({ ko: "소량 시험 판매 주문", en: "Small trial order" })}</option><option value="STANDARD">{tx({ ko: "일반 주문", en: "Regular order" })}</option></Select></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "제품군", en: "Categories" })}><ChipSelect label="dcat" value={v.categories} onChange={(x) => set("categories", x)} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], loc) }))} /></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "판매할 나라 (비우면 전체)", en: "Markets (empty = all)" })}><ChipSelect label="dctry" value={v.countries} onChange={(x) => set("countries", x)} options={countryOpts} /></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><ChipSelect label="dch" value={v.channels} onChange={(x) => set("channels", x)} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], loc) }))} /></Field>
@@ -118,6 +120,7 @@ function DemandDialog({ buyerId, demand, onClose }: { buyerId: string; demand: B
               <Field label={tx({ ko: "최대", en: "Max" })} htmlFor="dqmax"><Input id="dqmax" type="number" value={v.quantity.max ?? ""} onChange={(e) => set("quantity", { ...v.quantity, max: num(e.target.value) })} /></Field>
             </div>
           ) : <div />}
+          {v.orderPurpose === "TRIAL" && <Field className="sm:col-span-2" label={tx({ ko: "시험 주문 절대 상한 (선택)", en: "Absolute trial order limit (optional)" })} htmlFor="dtrialcap" hint={tx({ ko: "이 수량을 넘기면 구매할 수 없을 때만 입력하세요. 희망 수량보다 공급 최소 수량이 많아도 협의 가능하면 추천에 남습니다.", en: "Only enter a limit you cannot exceed. A supplier above your preferred amount can still appear for negotiation." })}><Input id="dtrialcap" type="number" min={1} value={v.trialQuantityLimit ?? ""} onChange={(e) => set("trialQuantityLimit", num(e.target.value))} /></Field>}
           <Field label={tx({ ko: "구매 시기", en: "Timing" })} htmlFor="dtm">
             <Select id="dtm" value={v.timing ?? ""} onChange={(e) => set("timing", (e.target.value || null) as PurchaseTiming | null)}>
               <option value="">{tx({ ko: "미정", en: "Not decided" })}</option>

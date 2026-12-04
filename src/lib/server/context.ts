@@ -40,6 +40,7 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     repos: createSupabaseRepositories(service),
     actor,
     mode: "live",
+    meetingBundleOnRequest: "PENDING",
     notifier: configured("resend") ? createResendProvider() : noEmailProvider,
     summarizer: configured("openaiSummary") ? createOpenAISummaryProvider() : null,
     assistant: configured("openaiSummary") ? createOpenAIAssistantProvider() : null,

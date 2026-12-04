@@ -211,11 +211,13 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
       const now = ctx.now();
       const slots = ((p.slots as string[]) ?? []).filter((x) => new Date(x) > now);
       if (!slots.length) throw new AppError("VALIDATION", "제안할 시간이 지났어요. '다시 살펴보기'를 눌러 주세요.");
-      await requestMeeting(ctx, {
+      const followup = await requestMeeting(ctx, {
         companyId: s.companyId, buyerId: s.buyerId, productIds: meeting.productIds,
         message: msg || "Follow-up meeting", proposals: slots.map((startsAt) => ({ startsAt, durationMin: Number(p.durationMin) || 30 })),
       });
-      return { ko: "후속 미팅을 제안했어요", en: "Follow-up meeting proposed" };
+      return followup.bundlePayment === "PENDING"
+        ? { ko: "후속 미팅 신청을 저장했어요. 결제 확인 후 상대에게 전달됩니다.", en: "Follow-up request saved. It reaches the other party after payment verification." }
+        : { ko: "후속 미팅을 제안했어요", en: "Follow-up meeting proposed" };
     }
     default:
       return { ko: "완료했어요", en: "Done" };

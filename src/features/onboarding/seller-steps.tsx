@@ -252,12 +252,14 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   const [category, setCategory] = React.useState<ProductCategory[]>(p0?.category ? [p0.category] : []);
   const [currency, setCurrency] = React.useState<Currency>(p0?.currency ?? "USD");
   const [sample, setSample] = React.useState<"YES" | "NO" | null>(p0 ? (p0.sampleAvailable ? "YES" : "NO") : null);
+  const [trialSupply, setTrialSupply] = React.useState<"AVAILABLE" | "NEGOTIABLE" | "UNAVAILABLE" | null>(p0?.trialSupply ?? null);
+  const [trialMinimum, setTrialMinimum] = React.useState(p0?.trialMinimum?.toString() ?? "");
   const [incoterms, setIncoterms] = React.useState<Incoterm[]>(p0?.tradeTerms.incoterms ?? []);
   const [ingredients, setIngredients] = React.useState<string[]>(p0?.keyIngredients ?? []);
   const [features, setFeatures] = React.useState<string[]>(p0?.differentiators ?? []);
   const [certs, setCerts] = React.useState<string[]>(p0?.certifications ?? []);
   const [catalog, setCatalog] = React.useState<FileRef | null>(company.catalogFile ?? null);
-  useStepDraft(api, { activeId, f, category, currency, ingredients, features, certs, sample, incoterms }, (d) => {
+  useStepDraft(api, { activeId, f, category, currency, ingredients, features, certs, sample, trialSupply, trialMinimum, incoterms }, (d) => {
     if ("activeId" in d) setActiveId(typeof d.activeId === "string" ? d.activeId : null);
     if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
     if (Array.isArray(d.category)) setCategory(d.category as ProductCategory[]);
@@ -266,6 +268,8 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     if (Array.isArray(d.features)) setFeatures(d.features as string[]);
     if (Array.isArray(d.certs)) setCerts(d.certs as string[]);
     if (d.sample === "YES" || d.sample === "NO") setSample(d.sample);
+    if (d.trialSupply === "AVAILABLE" || d.trialSupply === "NEGOTIABLE" || d.trialSupply === "UNAVAILABLE") setTrialSupply(d.trialSupply);
+    if (typeof d.trialMinimum === "string") setTrialMinimum(d.trialMinimum);
     if (Array.isArray(d.incoterms)) setIncoterms(d.incoterms as Incoterm[]);
   });
   const [more, setMore] = React.useState(!!(ingredients.length || features.length || certs.length || catalog));
@@ -295,6 +299,8 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     setCategory([]);
     setCurrency("USD");
     setSample(null);
+    setTrialSupply(null);
+    setTrialMinimum("");
     setIncoterms([]);
     setIngredients([]);
     setFeatures([]);
@@ -315,11 +321,12 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     if (price != null && !(price > 0)) local["ob-p-price"] = msg["ob-p-price"];
     if (!(Number(f.lead) >= 1 && Number(f.lead) <= 365)) local["ob-p-lead"] = msg["ob-p-lead"];
     if (!sample) local["ob-p-sample"] = msg["ob-p-sample"];
+    if (trialSupply === "AVAILABLE" && trialMinimum && !(Number(trialMinimum) >= 1)) local["ob-p-trial-min"] = tx({ ko: "시험 주문 최소 수량을 1개 이상으로 입력해 주세요.", en: "Enter a trial minimum of at least 1.", ja: "試験注文の最小数量は1以上を入力してください。" });
     if (Object.keys(local).length) { setErrs(local); focusFirst(local, ORDER); return; }
     try {
       const input = productInputSchema.parse({
         name: f.name.trim(), nameEn: f.nameEn.trim(), brand: company.brandName, category: category[0], description: f.description, keyIngredients: ingredients, differentiators: features, volume: f.volume,
-        unitPrice: price, priceNegotiable: price == null, currency, moq: Number(f.moq), leadTimeDays: Number(f.lead), sampleAvailable: sample === "YES",
+        unitPrice: price, priceNegotiable: price == null, currency, moq: Number(f.moq), trialSupply, trialMinimum: trialSupply === "AVAILABLE" ? num(trialMinimum) : null, leadTimeDays: Number(f.lead), sampleAvailable: sample === "YES",
         targetCountries: p0?.targetCountries ?? [], certifications: certs, documents: p0?.documents ?? [], tradeTerms: { ...(p0?.tradeTerms ?? {}), incoterms }, images, isPublic: p0?.isPublic ?? true,
       });
       if (p0) await update.mutateAsync({ ...input, id: p0.id });
@@ -342,7 +349,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   const groups = CATEGORY_TREE.map((g) => ({ label: tx(g.label), items: g.items.map((it) => ({ value: it.v, label: tx(CATEGORY_LABELS[it.v]), hint: tx(it.hint) })) }));
   const featureOpts = [...FEATURE_PRESETS.map((x) => tx(x)), ...features.filter((x) => !FEATURE_PRESETS.some((p) => tx(p) === x))].map((x) => ({ value: x, label: x }));
   const draft = { name: f.name || tx({ ko: "제품명", en: "Product name", ja: "製品名" }), nameEn: f.nameEn, brand: company.brandName, category: category[0], images, volume: f.volume, moq: num(f.moq) ?? undefined, unitPrice: price, priceNegotiable: price == null, currency, certifications: certs, keyIngredients: ingredients, differentiators: features, leadTimeDays: num(f.lead) ?? undefined };
-  const blankNew = !activeId && !images.length && !Object.values(f).some((value) => value.trim()) && !category.length && !ingredients.length && !features.length && !certs.length && !sample && !incoterms.length && (catalog?.url ?? null) === (company.catalogFile?.url ?? null);
+  const blankNew = !activeId && !images.length && !Object.values(f).some((value) => value.trim()) && !category.length && !ingredients.length && !features.length && !certs.length && !sample && !trialSupply && !trialMinimum && !incoterms.length && (catalog?.url ?? null) === (company.catalogFile?.url ?? null);
 
   return (
     <form id={api.formId} onSubmit={(event) => {
@@ -410,6 +417,10 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
             <FieldShell label={tx({ ko: "샘플 제공", en: "Samples", ja: "サンプル提供" })} tag="required" error={errs["ob-p-sample"]}>
               <Segmented testId="ob-p-sample" label={tx({ ko: "샘플 제공 여부", en: "Sample availability", ja: "サンプル提供の可否" })} value={sample} onChange={(v) => { setSample(v); clear("ob-p-sample"); }} options={[{ value: "YES", label: tx({ ko: "가능", en: "Available", ja: "可能" }) }, { value: "NO", label: tx({ ko: "불가", en: "Unavailable", ja: "不可" }) }]} />
             </FieldShell>
+            <FieldShell label={tx({ ko: "소량 시험 주문", en: "Small trial orders", ja: "少量試験注文" })} tag="optional" hint={tx({ ko: "샘플과 일반 주문 수량은 별개입니다. 모르면 비워 두세요.", en: "Separate from samples and regular orders. Leave blank if undecided.", ja: "サンプルや通常注文とは別です。未定なら空欄で構いません。" })}>
+              <Segmented label={tx({ ko: "소량 시험 주문", en: "Small trial orders", ja: "少量試験注文" })} value={trialSupply} onChange={setTrialSupply} options={[{ value: "AVAILABLE", label: tx({ ko: "가능", en: "Available", ja: "可能" }) }, { value: "NEGOTIABLE", label: tx({ ko: "수량 협의", en: "Negotiate", ja: "数量相談" }) }, { value: "UNAVAILABLE", label: tx({ ko: "불가", en: "Unavailable", ja: "不可" }) }]} />
+            </FieldShell>
+            {trialSupply === "AVAILABLE" && <FieldShell label={tx({ ko: "시험 주문 최소 수량", en: "Trial order minimum", ja: "試験注文の最小数量" })} htmlFor="ob-p-trial-min" tag="optional" error={errs["ob-p-trial-min"]}><QuantityInput id="ob-p-trial-min" value={trialMinimum} onChange={setTrialMinimum} min={1} step={10} unit={tx({ ko: "개", en: "units", ja: "個" })} /></FieldShell>}
           </div>
           <FieldShell label={tx({ ko: "거래 조건", en: "Trade terms", ja: "取引条件" })} tag="optional" hint={tx({ ko: "아직 정하지 않았다면 비워 두세요. 거래 조건은 상대와 협의할 수 있습니다.", en: "Leave blank if undecided. You can agree on terms with your partner later.", ja: "未定なら空欄のままにしてください。後から相談できます。" })}>
             <ChipMulti<Incoterm> label={tx({ ko: "거래 조건", en: "Trade terms", ja: "取引条件" })} value={incoterms} onChange={setIncoterms} options={(["EXW", "FOB", "CIF", "DDP", "DAP", "CFR"] as Incoterm[]).map((v) => ({ value: v, label: v }))} />
