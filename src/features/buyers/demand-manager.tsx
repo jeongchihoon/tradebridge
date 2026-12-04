@@ -32,7 +32,7 @@ export function DemandManager({ buyerId, editable }: { buyerId: string; editable
         {editable && <Button type="button" size="sm" onClick={() => setEditing("new")}><Plus />{tx({ ko: "수요 추가", en: "Add need" })}</Button>}
       </CardHeader>
       <CardContent className="space-y-3">
-        <QueryState q={{ ...q, data: visible }} empty={<EmptyState title={tx({ ko: "등록된 구매 수요가 없습니다", en: "No sourcing needs listed" })} description={editable ? tx({ ko: "없어도 추천은 되지만, 등록하면 훨씬 잘 맞는 브랜드를 찾을 수 있습니다.", en: "Matching still works without it, but adding one makes matches much better." }) : undefined} />}>
+        <QueryState q={{ ...q, data: visible }} empty={<EmptyState title={tx({ ko: "등록된 구매 수요가 없습니다", en: "No sourcing needs listed" })} description={editable ? tx({ ko: "없어도 추천은 되지만, 등록하면 훨씬 잘 맞는 브랜드를 찾을 수 있습니다.", en: "Matching works without it, but adding one improves your matches." }) : undefined} />}>
           {(rows) => rows.map((d) => <DemandRow key={d.id} d={d} editable={editable} onEdit={() => setEditing(d)} />)}
         </QueryState>
       </CardContent>
@@ -99,7 +99,7 @@ function DemandDialog({ buyerId, demand, onClose }: { buyerId: string; demand: B
   const submit = (e: React.FormEvent) => { e.preventDefault(); e.stopPropagation(); const payload = { ...v, trialQuantityLimit: v.orderPurpose === "TRIAL" ? v.trialQuantityLimit : null }; if (demand) update.mutate({ id: demand.id, ...payload }); else create.mutate({ buyerId, ...payload }); };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl" title={demand ? tx({ ko: "구매 수요 수정", en: "Edit sourcing need" }) : tx({ ko: "구매 수요 추가", en: "Add sourcing need" })} description={tx({ ko: "모르는 항목은 비워 두세요. '미정'으로 처리됩니다.", en: "Leave anything you don't know empty — it counts as 'not decided'." })}>
+      <DialogContent className="max-w-2xl" title={demand ? tx({ ko: "구매 수요 수정", en: "Edit sourcing need" }) : tx({ ko: "구매 수요 추가", en: "Add sourcing need" })} description={tx({ ko: "모르는 항목은 비워 두세요. '미정'으로 처리됩니다.", en: "Leave anything you don't know empty. It counts as 'not decided'." })}>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
           <Field className="sm:col-span-2" label={tx({ ko: "한 줄 설명", en: "One-line summary" })} htmlFor="dt"><Input id="dt" required value={v.title} placeholder={tx({ ko: "예: 드럭스토어용 진정 크림", en: "e.g. Soothing creams for drugstores" })} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "현재 구매 목적", en: "Current purchase purpose" })} htmlFor="dpurpose"><Select id="dpurpose" value={v.orderPurpose ?? "STANDARD"} onChange={(e) => set("orderPurpose", e.target.value as BuyerDemandInput["orderPurpose"])}><option value="SAMPLE">{tx({ ko: "샘플 확인", en: "Sample evaluation" })}</option><option value="TRIAL">{tx({ ko: "소량 시험 판매 주문", en: "Small trial order" })}</option><option value="STANDARD">{tx({ ko: "일반 주문", en: "Regular order" })}</option></Select></Field>

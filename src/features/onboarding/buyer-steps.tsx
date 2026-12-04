@@ -56,7 +56,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
     if (!f.name.trim()) e["ob-b-name"] = tx({ ko: "회사명을 입력해 주세요.", en: "Enter your company name.", ja: "会社名を入力してください。" });
     if (f.website.trim() && !normalizeUrl(f.website)) e["ob-b-web"] = tx({ ko: "주소 형식을 확인해 주세요. 예: company.com", en: "Check the address, e.g. company.com", ja: "アドレスを確認してください。" });
     if (!country.length) e["ob-b-hq"] = tx({ ko: "본사가 있는 나라를 골라 주세요.", en: "Choose the country your head office is in.", ja: "本社所在国を選んでください。" });
-    if (!type.length) e["ob-b-typeerr"] = tx({ ko: "회사 유형을 하나 골라 주세요. 브랜드가 거래 방식을 판단하는 기준입니다.", en: "Choose your business type — brands use it to understand how you trade.", ja: "事業タイプを選んでください。" });
+    if (!type.length) e["ob-b-typeerr"] = tx({ ko: "회사 유형을 하나 골라 주세요. 브랜드가 거래 방식을 판단하는 기준입니다.", en: "Choose your business type. Brands use it to understand how you trade.", ja: "事業タイプを選んでください。" });
     if (!f.contactName.trim()) e["ob-b-contact"] = tx({ ko: "담당자 이름을 입력해 주세요.", en: "Enter your name.", ja: "氏名を入力してください。" });
     if (!EMAIL_RE.test(f.email.trim())) e["ob-b-email"] = tx({ ko: "이메일 형식이 올바르지 않습니다. 예: name@company.com", en: "That email doesn't look right, e.g. name@company.com", ja: "メール形式が正しくありません。" });
     if (Object.keys(e).length) {
@@ -109,7 +109,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
                 <UrlField id="ob-b-web" placeholder="company.com" maxLength={300} value={f.website} onChange={setV("website", "ob-b-web")} invalid={!!errs["ob-b-web"]} />
               </FieldShell>
               <FieldShell className="sm:col-span-2" label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="ob-b-reg" tag="optional"
-                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나를 입력합니다. 상대에게는 보이지 않습니다.", en: "Company number, VAT number or LEI — whichever you have. We check it with the official registry; partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
+                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나를 입력합니다. 상대에게는 보이지 않습니다.", en: "Your company number, VAT number or LEI. Partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
                 <TextField id="ob-b-reg" autoComplete="off" maxLength={40} value={reg} onChange={(e) => setReg(e.target.value)} />
               </FieldShell>
             </div>
@@ -144,7 +144,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
         </Block>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} first form primary={tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })} hint={tx({ ko: "입력한 내용은 계정에 저장되어 다른 기기에서도 이어집니다.", en: "Saved to your account — continue on any device.", ja: "アカウントに保存されます。" })} />
+      <Actions api={api} first form primary={tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })} hint={tx({ ko: "입력한 내용은 계정에 저장되어 다른 기기에서도 이어집니다.", en: "Saved to your account. Continue on any device.", ja: "アカウントに保存されます。" })} />
     </form>
   );
 }
@@ -260,7 +260,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const { error, saveAndNext } = useBuyerSave(api, buyer);
   const submit = async () => {
     const lo = num(price.min), hi = num(price.max);
-    if (lo != null && hi != null && lo > hi) { setPriceErr(tx({ ko: "최소 단가가 최대 단가보다 큽니다. 두 값을 확인해 주세요.", en: "The minimum is higher than the maximum — please check both.", ja: "下限が上限を上回っています。" })); document.getElementById("ob-b-pmin")?.focus(); return; }
+    if (lo != null && hi != null && lo > hi) { setPriceErr(tx({ ko: "최소 단가가 최대 단가보다 큽니다. 두 값을 확인해 주세요.", en: "The minimum is higher than the maximum. Check both values.", ja: "下限が上限を上回っています。" })); document.getElementById("ob-b-pmin")?.focus(); return; }
     setPriceErr("");
     await saveAndNext({ preferredCategories: categories, preferredAttributes: attrs, priceRange: { min: lo, max: hi, currency }, moqRange: { ...buyer.moqRange, max: num(moqMax) }, requiredCertifications: certs, purchaseTiming: timing[0] ?? null, sourcingPurpose: purpose });
   };

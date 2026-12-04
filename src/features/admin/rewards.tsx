@@ -14,7 +14,7 @@ export function AdminRewardsView() {
   const act = useMutate("rewards.act", { success: tx({ ko: "보상 상태를 변경했습니다(감사 로그)", en: "Reward updated (audited)" }) });
   return (
     <div>
-      <PageHeader title={tx({ ko: "바이어 보상 관리", en: "Buyer rewards" })} description={tx({ ko: "실제 송금은 플랫폼 밖에서 수동으로 진행하고, 여기에는 지급 기록만 남깁니다.", en: "Payouts happen manually outside the platform; this records approvals and payment references only." })} actions={<Button variant="outline" asChild><Link href="/app/admin/settings">{tx({ ko: "보상 정책", en: "Reward policy" })}</Link></Button>} />
+      <PageHeader title={tx({ ko: "바이어 보상 관리", en: "Buyer rewards" })} description={tx({ ko: "실제 송금은 플랫폼 밖에서 수동으로 진행하고, 여기에는 지급 기록만 남깁니다.", en: "Payouts are made manually outside the platform. This records approvals and payment references only." })} actions={<Button variant="outline" asChild><Link href="/app/admin/settings">{tx({ ko: "보상 정책", en: "Reward policy" })}</Link></Button>} />
       <Card><QueryState q={q}>{(list) => (
         <Table>
           <thead><tr><Th>{tx({ ko: "바이어", en: "Buyer" })}</Th><Th>{tx({ ko: "미팅", en: "Meeting" })}</Th><Th>{tx({ ko: "금액", en: "Amount" })}</Th><Th>{tx({ ko: "상태", en: "Status" })}</Th><Th>{tx({ ko: "지급 기록", en: "Payment record" })}</Th><Th></Th></tr></thead>

@@ -62,7 +62,7 @@ function SettingsForm({ s }: { s: PlatformSettings }) {
         <Card className="lg:col-span-2" data-testid="guarantee-policy">
           <CardHeader>
             <CardTitle>{tx({ ko: "미팅 보장 정책", en: "Meeting guarantee policy" })}</CardTitle>
-            <p className="text-sm text-muted-foreground">{tx({ ko: "보장 기간·재주선 횟수·환불 조건은 사업 정책이 정해지면 입력합니다. 비워 두면 '미정'으로 저장되고 고객 화면에 보장 문구가 나가지 않습니다.", en: "Fill in once the business policy is decided. Empty values are saved as 'not defined' and no guarantee is shown to customers." })}</p>
+            <p className="text-sm text-muted-foreground">{tx({ ko: "보장 기간·재주선 횟수·환불 조건은 사업 정책이 정해지면 입력합니다. 비워 두면 '미정'으로 저장되고 고객 화면에 보장 문구가 나가지 않습니다.", en: "Fill this in once the policy is decided. Empty values are saved as 'not defined', and no guarantee is shown to customers." })}</p>
           </CardHeader>
           <CardContent className="grid gap-4 text-sm sm:grid-cols-3">
             <label className="flex items-center justify-between sm:col-span-3">{tx({ ko: "보장 정책 사용", en: "Use guarantee policy" })}<Switch checked={g.enabled} onCheckedChange={(v) => setG({ ...g, enabled: v })} /></label>

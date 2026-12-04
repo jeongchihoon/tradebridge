@@ -123,7 +123,7 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
       {compactHeader}
       <p className="mt-4 text-[14px] text-muted-foreground">
         {tab === "ai"
-          ? tx({ ko: "입력한 국가·채널·제품 조건과 바이어가 등록한 정보를 비교해 맞는 곳을 먼저 보여줍니다. 점수나 성사 가능성이 아니라, 맞는 근거와 확인이 필요한 조건을 함께 보여줍니다.", en: "Buyers whose registered details fit your countries, channels and products come first — shown with the reasons and what still needs confirming, not a score.", ja: "入力した国・チャネル・製品と、バイヤーが登録した情報を比べて合う相手を先に表示します。スコアではなく、合う根拠と確認が必要な条件を示します。" })
+          ? tx({ ko: "입력한 국가·채널·제품 조건과 바이어가 등록한 정보를 비교해 맞는 곳을 먼저 보여줍니다. 점수나 성사 가능성이 아니라, 맞는 근거와 확인이 필요한 조건을 함께 보여줍니다.", en: "Buyers whose registered details fit your countries, channels and products come first, with the reasons and what still needs confirming.", ja: "入力した国・チャネル・製品と、バイヤーが登録した情報を比べて合う相手を先に表示します。スコアではなく、合う根拠と確認が必要な条件を示します。" })
           : tx({ ko: "추천과 상관없이 모든 협력 바이어를 직접 살펴보고 고를 수 있습니다.", en: "Browse every partner buyer and choose for yourself, recommended or not.", ja: "推薦に関係なく、すべてのバイヤーを見て自分で選べます。" })}
       </p>
       <div className="mt-5">
@@ -208,7 +208,7 @@ function DetailFacts({ b, tx }: { b: Buyer; tx: Tx }) {
   ];
   return (
     <dl className="divide-y rounded-xl border text-[14px]">
-      {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className={cn("text-right font-medium", !v && "font-normal text-subtle-foreground")}>{v ?? tx({ ko: "미입력 · 미팅에서 확인", en: "Not given — confirm in the meeting", ja: "未入力・商談で確認" })}</dd></div>)}
+      {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className={cn("text-right font-medium", !v && "font-normal text-subtle-foreground")}>{v ?? tx({ ko: "미입력 · 미팅에서 확인", en: "Not given. Confirm in the meeting", ja: "未入力・商談で確認" })}</dd></div>)}
     </dl>
   );
 }

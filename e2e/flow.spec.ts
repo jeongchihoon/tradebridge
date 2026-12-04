@@ -53,7 +53,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
   await loginAs(page, "BUYER", IDS.buyerLionCity);
   await page.goto(meetingUrl);
   await expect(page.getByTestId("meeting-messages")).toContainText("안녕하세요. 미팅 전에 조건을 확인하고 싶습니다.");
-  await expect(page.getByTestId("meeting-messages")).toContainText("Demo shows the original text without translation.");
+  await expect(page.getByTestId("meeting-messages")).toContainText("In the trial, messages stay untranslated.");
   await page.getByTestId("accept-proposal").first().click();
   await page.getByTestId("confirm-schedule").click();
   await expect(page.getByText("Scheduled").first()).toBeVisible();
@@ -70,7 +70,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
   // camera preview works with the fake device
   await expect.poll(() => page.evaluate(() => !!document.querySelector("video")?.srcObject)).toBe(true);
   await page.getByTestId("enter-room").click();
-  await expect(page.getByTestId("video-state")).toContainText("DEMO");
+  await expect(page.getByTestId("video-state")).toHaveAttribute("data-demo-mark", ""); // local-only preview in the trial
   await page.getByTestId("toggle-translation").click();
   await expect(page.getByTestId("translation-state")).toContainText(/통역 (연결 중|준비됨|중)/);
   await expect(page.getByTestId("segment")).toHaveCount(15, { timeout: 90_000 });

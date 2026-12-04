@@ -156,7 +156,7 @@ const SUGGESTED: Record<string, { ko: string; en: string }[]> = {
     { ko: "미팅 요청에 어떻게 답하나요?", en: "How do I answer a meeting request?" },
     { ko: "견적이나 샘플은 어떻게 요청하나요?", en: "How do I request a quote or sample?" },
   ],
-  ADMIN: [{ ko: "수출기업은 처음에 무엇을 하나요?", en: "What does an exporter do first?" }],
+  ADMIN: [{ ko: "수출기업은 처음에 무엇을 하나요?", en: "Where does a brand start?" }],
 };
 
 function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {

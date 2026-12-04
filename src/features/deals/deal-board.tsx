@@ -22,7 +22,7 @@ export function DealBoardView() {
   const counterpart = (d: Deal) => actor!.role === "EXPORTER" ? buyers.data?.find((b) => b.id === d.buyerId)?.companyName : actor!.role === "BUYER" ? companies.data?.find((c) => c.id === d.companyId)?.brandName : d.title;
   const move = (d: Deal, s: DealStage) => {
     if (s === d.stage) return;
-    if (s === "CLOSED") { const r = window.prompt(tx({ ko: "종료 사유: WON 또는 LOST", en: "Close reason: WON or LOST" }), "WON")?.toUpperCase(); if (r !== "WON" && r !== "LOST") return; stage.mutate({ id: d.id, stage: s, closedReason: r }); return; }
+    if (s === "CLOSED") { const r = window.prompt(tx({ ko: "종료 사유: WON 또는 LOST", en: "Close reason: won or lost" }), "WON")?.toUpperCase(); if (r !== "WON" && r !== "LOST") return; stage.mutate({ id: d.id, stage: s, closedReason: r }); return; }
     stage.mutate({ id: d.id, stage: s });
   };
   const canMove = actor!.role !== "ADMIN";

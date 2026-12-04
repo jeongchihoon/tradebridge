@@ -121,7 +121,7 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
             {tx({ ko: "이 마이크에서 소리가 들어오지 않습니다. 말하면서 위의 마이크 목록에서 실제로 쓰는 마이크(예: 외부 마이크·헤드셋 이름)를 골라 보세요.", en: "No sound from this microphone. Keep talking and pick the microphone you actually use (e.g. your headset) from the list above.", ja: "このマイクから音が入っていません。話しながら、上のリストから実際に使うマイク（ヘッドセット名など）を選んでください。" })}
           </p>
         )}
-        {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning" data-demo-mark>{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
+        {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning" data-demo-mark>{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "In the trial, your camera and microphone stay on this device and nothing is sent. The other participant is simulated." })}</p>}
       </div>
       <div className="space-y-4">
         <ConsentCard m={meeting} myRole={actor!.role} />
@@ -138,7 +138,7 @@ const VIDEO_STATE_LABEL = {
   IDLE: { ko: "연결 대기", en: "Waiting to connect" },
   CONNECTING: { ko: "연결 중", en: "Connecting" },
   CONNECTED: { ko: "연결됨", en: "Connected" },
-  LOCAL_ONLY: { ko: "DEMO · 로컬 미리보기", en: "DEMO · local preview" },
+  LOCAL_ONLY: { ko: "체험 · 이 기기에서만 미리보기", en: "Trial · preview on this device only" },
   RECONNECTING: { ko: "다시 연결 중", en: "Reconnecting" },
   DISCONNECTED: { ko: "연결 끊김", en: "Disconnected" },
   ERROR: { ko: "연결 오류", en: "Connection error" },
@@ -269,7 +269,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     if (config.mode === "demo") {
       const existing = await client.call("transcripts.list", { meetingId: meeting.id });
       persistRef.current = existing.length === 0;
-      if (!persistRef.current) toast.message(tx({ ko: "이미 저장된 자막이 있어 이번 재생은 저장하지 않습니다.", en: "Transcript already stored; this replay won't be saved." }));
+      if (!persistRef.current) toast.message(tx({ ko: "이미 저장된 자막이 있어 이번 재생은 저장하지 않습니다.", en: "The transcript is already stored. This replay won't be saved." }));
     }
     if (transP.current !== tp) return;
     tp.on("state", setTState);
@@ -386,7 +386,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative flex min-h-[320px] flex-1 flex-col gap-2 p-3">
           <div className="grid flex-1 gap-2 md:grid-cols-2">
-            <Tile p={remote} status={activity[partnerRole]} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 · 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
+            <Tile p={remote} status={activity[partnerRole]} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 · 실제 영상 없음", en: "Simulated participant (no real video)" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
             <Tile p={local} status={activity[myRole]} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
           </div>
           {/* Subtitle strip under the videos (never over faces): two lines at most, stays until the next piece. */}

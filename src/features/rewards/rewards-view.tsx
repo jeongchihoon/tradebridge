@@ -17,7 +17,7 @@ export function BuyerRewardsView() {
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <StatCard label={tx({ ko: "지급 예정", en: "Pending" })} value={f.money(sum(["PENDING_ATTENDANCE", "ELIGIBLE", "APPROVED"]), "USD")} />
         <StatCard label={tx({ ko: "지급 완료", en: "Paid" })} value={f.money(sum(["PAID"]), "USD")} />
-        <StatCard label={tx({ ko: "현재 정책", en: "Current policy" })} value={settings.data ? (settings.data.rewardPolicy.enabled ? `${f.money(settings.data.rewardPolicy.amountPerMeeting, settings.data.rewardPolicy.currency)} ${tx({ ko: "/ 미팅당", en: "/ meeting", ja: "/ 1商談" })}` : tx({ ko: "비활성", en: "Disabled" })) : "–"} hint={tx({ ko: "협력 바이어(ACTIVE)에게만 적용", en: "Partner (ACTIVE) buyers only" })} />
+        <StatCard label={tx({ ko: "현재 정책", en: "Current policy" })} value={settings.data ? (settings.data.rewardPolicy.enabled ? `${f.money(settings.data.rewardPolicy.amountPerMeeting, settings.data.rewardPolicy.currency)} ${tx({ ko: "/ 미팅당", en: "/ meeting", ja: "/ 1商談" })}` : tx({ ko: "비활성", en: "Disabled" })) : "–"} hint={tx({ ko: "협력 바이어(ACTIVE)에게만 적용", en: "Partner buyers only" })} />
       </div>
       <Card>
         <QueryState q={q}>{(list) => (

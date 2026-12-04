@@ -92,7 +92,7 @@ function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-3xl" title={tx({ ko: "자료로 자동 입력", en: "Fill from your documents" })}
-        description={tx({ ko: "카탈로그·회사소개서(PDF)나 홈페이지 주소를 주시면 AI가 읽고 채울 수 있는 칸을 찾아 드립니다. 확인하고 고른 항목만 입력란에 들어가며, 저장은 직접 누르셔야 합니다.", en: "Give us a catalog / company deck (PDF) or website. AI finds what it can fill; only the items you tick go into the form, and you still press Save yourself." })}>
+        description={tx({ ko: "카탈로그·회사소개서(PDF)나 홈페이지 주소를 주시면 AI가 읽고 채울 수 있는 칸을 찾아 드립니다. 확인하고 고른 항목만 입력란에 들어가며, 저장은 직접 누르셔야 합니다.", en: "Add a catalog, company deck (PDF) or website. AI finds what it can fill in. Only the items you tick go into the form, and nothing is saved until you press Save." })}>
         {!result && (
           <div className="space-y-4">
             <Field label={tx({ ko: "PDF 또는 이미지 올리기", en: "Upload a PDF or image" })}>
@@ -112,7 +112,7 @@ function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind
           <div className="space-y-4">
             {result.notes.map((n, i) => <p key={i} className="rounded-md bg-warning-soft p-3 text-sm text-warning">{n}</p>)}
             {result.fields.length === 0
-              ? <p className="text-[15px] text-muted-foreground">{tx({ ko: "자료에서 확실하게 찾은 정보가 없습니다. 직접 입력해 주세요.", en: "Nothing could be found with certainty. Please fill in manually." })}</p>
+              ? <p className="text-[15px] text-muted-foreground">{tx({ ko: "자료에서 확실하게 찾은 정보가 없습니다. 직접 입력해 주세요.", en: "Nothing could be found with confidence. Fill it in manually." })}</p>
               : (
                 <ul className="divide-y rounded-lg border">
                   {result.fields.map((f) => (
@@ -130,7 +130,7 @@ function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind
             {result.unknown.length > 0 && <p className="text-sm text-muted-foreground">{tx({ ko: "자료에 없어서 비워 둔 항목", en: "Not in the source (left empty)" })}: {result.unknown.map((f) => tx(FIELD_LABELS[f] ?? { ko: f, en: f })).join(", ")}</p>}
             {result.products.length > 0 && (
               <div>
-                <p className="mb-2 text-sm font-medium">{tx({ ko: "찾은 제품(누르면 제품 등록 화면에 미리 채웁니다)", en: "Products found — open the product form pre-filled" })}</p>
+                <p className="mb-2 text-sm font-medium">{tx({ ko: "찾은 제품(누르면 제품 등록 화면에 미리 채웁니다)", en: "Products found. Open the product form with them filled in" })}</p>
                 <div className="flex flex-wrap gap-2">{result.products.map((p, i) => <Button key={i} type="button" size="sm" variant="outline" onClick={() => toProductForm(p)}>{p.name}</Button>)}</div>
               </div>
             )}

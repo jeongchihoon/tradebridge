@@ -96,9 +96,9 @@ export default async function Home() {
                 {l({ ko: "조건에 맞는 해외 바이어 추천", en: "Overseas buyers that fit your terms", ja: "条件に合う海外バイヤーの推薦" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}
               </h2>
               <ol className="mt-10 space-y-8">
-                <Point n="01" title={l({ ko: "조건이 맞는 바이어 발견", en: "Discover buyers that fit", ja: "条件に合うバイヤーを発見" })} body={l({ ko: "진출하려는 국가, 유통 채널, 제품 카테고리를 기준으로 추천하고 왜 맞는지 근거를 함께 보여줍니다.", en: "Recommendations by target country, channel and category — each with the reasons it fits.", ja: "進出国・流通チャネル・カテゴリーをもとに推薦し、合う理由もあわせて表示します。" })} />
+                <Point n="01" title={l({ ko: "조건이 맞는 바이어 발견", en: "Discover buyers that fit", ja: "条件に合うバイヤーを発見" })} body={l({ ko: "진출하려는 국가, 유통 채널, 제품 카테고리를 기준으로 추천하고 왜 맞는지 근거를 함께 보여줍니다.", en: "Recommendations by target country, channel and category, each with the reasons it fits.", ja: "進出国・流通チャネル・カテゴリーをもとに推薦し、合う理由もあわせて表示します。" })} />
                 <Point n="02" title={l({ ko: "원하는 상대를 직접 선택", en: "Choose partners yourself", ja: "相手を自分で選ぶ" })} body={l({ ko: "추천 목록 외에 전체 바이어 목록도 볼 수 있고, 관심 있는 곳은 저장해 둘 수 있습니다.", en: "Besides recommendations, you can browse every partner buyer and save the ones you like.", ja: "推薦以外にすべてのバイヤーを見ることができ、気になる相手は保存できます。" })} />
-                <Point n="03" title={l({ ko: "첫 비즈니스 미팅 요청", en: "Request the first meeting", ja: "最初の商談をリクエスト" })} body={l({ ko: "소개할 제품과 가능한 시간을 골라 요청하면, 상대가 수락하는 대로 일정이 확정됩니다.", en: "Pick the product to introduce and times that work; the meeting is set once they accept.", ja: "紹介する製品と候補日時を選んで依頼し、相手が承諾すると日程が確定します。" })} />
+                <Point n="03" title={l({ ko: "첫 비즈니스 미팅 요청", en: "Request the first meeting", ja: "最初の商談をリクエスト" })} body={l({ ko: "소개할 제품과 가능한 시간을 골라 요청하면, 상대가 수락하는 대로 일정이 확정됩니다.", en: "Pick the product to introduce and times that work. The meeting is set once they accept.", ja: "紹介する製品と候補日時を選んで依頼し、相手が承諾すると日程が確定します。" })} />
               </ol>
               <div className="mt-10"><Button size="lg" variant="obsidian" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "brands", role: "EXPORTER" }}>{seller}<ArrowRight /></TrackLink></Button></div>
             </div>
@@ -117,7 +117,7 @@ export default async function Home() {
                 <DarkPoint icon={Search} title={l({ ko: "제품 중심 브랜드 탐색", en: "Browse by product", ja: "製品から探す" })} body={l({ ko: "제품 사진, 성분, MOQ, 인증을 한 화면에서 비교합니다.", en: "Compare product photos, ingredients, MOQ and certifications in one view.", ja: "製品写真・成分・MOQ・認証を一画面で比較。" })} />
                 <DarkPoint icon={ShieldCheck} title={l({ ko: "운영팀이 확인한 브랜드", en: "Reviewed brands only", ja: "確認済みブランドのみ" })} body={l({ ko: "가입한 브랜드는 운영팀 확인을 거친 뒤에만 공개됩니다.", en: "Brands appear only after our team has reviewed them.", ja: "運営チームの確認後にのみ公開されます。" })} />
                 <DarkPoint icon={Bookmark} title={l({ ko: "관심 브랜드 저장", en: "Save what you like", ja: "気になるブランドを保存" })} body={l({ ko: "마음에 드는 브랜드를 모아 두고 비교한 뒤 연락하세요.", en: "Keep a shortlist and compare before you reach out.", ja: "候補を集めて比較してから連絡できます。" })} />
-                <DarkPoint icon={CalendarClock} title={l({ ko: "내 시간대로 미팅", en: "Meet in your time zone", ja: "自分のタイムゾーンで商談" })} body={l({ ko: "일정은 각자의 시간대로 표시되고, 통역은 미팅 안에서 제공됩니다.", en: "Times show in your own zone; interpretation runs inside the call.", ja: "時間は各自のタイムゾーンで表示、通訳は通話内で提供。" })} />
+                <DarkPoint icon={CalendarClock} title={l({ ko: "내 시간대로 미팅", en: "Meet in your time zone", ja: "自分のタイムゾーンで商談" })} body={l({ ko: "일정은 각자의 시간대로 표시되고, 통역은 미팅 안에서 제공됩니다.", en: "Times show in your own time zone. Interpretation runs inside the call.", ja: "時間は各自のタイムゾーンで表示、通訳は通話内で提供。" })} />
               </ul>
               <div className="mt-10"><Button size="lg" className="bg-white text-obsidian hover:bg-white/90" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "buyers", role: "BUYER" }}>{buyer}<ArrowRight /></TrackLink></Button></div>
             </div>
@@ -136,9 +136,9 @@ export default async function Home() {
               <div>
                 <Kicker>{l({ ko: "파트너 탐색", en: "Partner discovery", ja: "パートナー探索" })}</Kicker>
                 <h2 id="discover-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "추천마다 이유를 함께 보여 줍니다", en: "Every recommendation shows its reasons", ja: "推薦ごとに理由を表示します" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
-                <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "TradeBridge는 확인되지 않은 매칭률이나 실적 숫자를 보여주지 않습니다. 상대가 실제로 등록한 정보와, 내 조건과 맞는 부분·확인이 필요한 부분을 나란히 보여줍니다.", en: "We never show unverified match rates or performance numbers. You see what the partner actually registered — what fits your conditions, and what still needs checking.", ja: "未確認のマッチ率や実績の数字は表示しません。相手が実際に登録した情報と、条件に合う点・確認が必要な点を並べて示します。" })}</p>
+                <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "TradeBridge는 확인되지 않은 매칭률이나 실적 숫자를 보여주지 않습니다. 상대가 실제로 등록한 정보와, 내 조건과 맞는 부분·확인이 필요한 부분을 나란히 보여줍니다.", en: "We never show unverified match rates or performance numbers. You see what the partner actually registered: what fits your conditions and what still needs checking.", ja: "未確認のマッチ率や実績の数字は表示しません。相手が実際に登録した情報と、条件に合う点・確認が必要な点を並べて示します。" })}</p>
                 <ul className="mt-8 space-y-3 text-[15px]">
-                  {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "운영팀 확인 상태와 미팅 가능 여부", en: "Review status and meeting availability", ja: "確認状況と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits — and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
+                  {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "운영팀 확인 상태와 미팅 가능 여부", en: "Review status and meeting availability", ja: "確認状況と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
                 </ul>
               </div>
               <ProfileAnatomy l={l} />
@@ -154,14 +154,14 @@ export default async function Home() {
                 <Kicker>{l({ ko: "서비스 이용 방법", en: "How it works", ja: "ご利用の流れ" })}</Kicker>
                 <h2 id="how-title" className="mt-3 text-[32px] font-bold tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "가입부터 첫 미팅까지", en: "From sign-up to the first meeting", ja: "登録から最初の商談まで" })}</h2>
               </div>
-              <p className="max-w-md text-[15px] text-muted-foreground">{l({ ko: "가입 후 안내에 따라 프로필을 만들면 맞는 상대를 바로 볼 수 있습니다. 수출기업은 6단계, 바이어는 3단계입니다.", en: "Follow the setup after sign-up and see partners that fit right away: six steps for brands, three for buyers.", ja: "登録後の案内に沿ってプロフィールを作ると、合う相手をすぐに確認できます。ブランドは6ステップ、バイヤーは3ステップです。" })}</p>
+              <p className="max-w-md text-[15px] text-muted-foreground">{l({ ko: "가입 후 안내에 따라 프로필을 만들면 맞는 상대를 바로 볼 수 있습니다. 수출기업은 6단계, 바이어는 3단계입니다.", en: "After sign-up, a short setup shows partners that fit right away: six steps for brands, three for buyers.", ja: "登録後の案内に沿ってプロフィールを作ると、合う相手をすぐに確認できます。ブランドは6ステップ、バイヤーは3ステップです。" })}</p>
             </div>
             <ol className="mt-14 grid gap-10 border-t pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {[
-                { t: l({ ko: "브랜드 프로필", en: "Build your profile", ja: "プロフィール作成" }), b: l({ ko: "회사와 대표 제품을 등록하면 상대에게 보일 프로필이 바로 만들어집니다.", en: "Add your company and lead product — the profile partners will see builds as you type.", ja: "会社と代表製品を登録すると、相手に見えるプロフィールがすぐにできあがります。" }) },
+                { t: l({ ko: "브랜드 프로필", en: "Build your profile", ja: "プロフィール作成" }), b: l({ ko: "회사와 대표 제품을 등록하면 상대에게 보일 프로필이 바로 만들어집니다.", en: "Add your company and lead product. The profile partners see updates as you type.", ja: "会社と代表製品を登録すると、相手に見えるプロフィールがすぐにできあがります。" }) },
                 { t: l({ ko: "조건 설정", en: "Set your conditions", ja: "条件を設定" }), b: l({ ko: "진출 국가, 바이어 유형, 유통 채널을 고르면 추천의 기준이 됩니다.", en: "Target countries, partner types and channels become the basis of your recommendations.", ja: "進出国・相手のタイプ・流通チャネルが推薦の基準になります。" }) },
                 { t: l({ ko: "파트너 발견", en: "Discover partners", ja: "パートナー発見" }), b: l({ ko: "추천과 전체 목록을 오가며 상대를 살펴보고 저장합니다.", en: "Move between recommendations and the full list, and save the ones you like.", ja: "推薦と全リストを行き来して相手を確認・保存します。" }) },
-                { t: l({ ko: "첫 미팅", en: "First meeting", ja: "最初の商談" }), b: l({ ko: "직접 확인한 요청만 상대에게 전달되고, AI 통역과 함께 미팅합니다.", en: "Only requests you confirm are sent; then you meet with AI interpretation.", ja: "確認した依頼だけが相手に届き、AI通訳つきで商談します。" }) },
+                { t: l({ ko: "첫 미팅", en: "First meeting", ja: "最初の商談" }), b: l({ ko: "직접 확인한 요청만 상대에게 전달되고, AI 통역과 함께 미팅합니다.", en: "Only requests you confirm are sent. You then meet with AI interpretation.", ja: "確認した依頼だけが相手に届き、AI通訳つきで商談します。" }) },
               ].map((s, i) => (
                 <li key={s.t}>
                   <span className="text-[13px] font-semibold tabular-nums text-primary">STEP {String(i + 1).padStart(2, "0")}</span>

@@ -54,7 +54,7 @@ export function DealDetailView({ id }: { id: string }) {
         }}>{DEAL_STAGES.map((s) => <option key={s} value={s}>{tx(DEAL_STAGE_LABELS[s])}</option>)}</Select>}
         {isParty && d.stage !== "ORDER_CONFIRMED" && d.stage !== "CLOSED" && <Button onClick={() => stage.mutate({ id: d.id, stage: "ORDER_CONFIRMED" })} disabled={myConfirmed} data-testid="confirm-order"><CheckCircle2 />{myConfirmed ? tx({ ko: "상대방 확인 대기", en: "Waiting for other party" }) : tx({ ko: "주문 확정 확인", en: "Confirm order" })}</Button>}
       </>} />
-      <p className="mb-4 text-xs text-muted-foreground">{tx({ ko: "주문 확정 확인", en: "Order confirmed by" })}: EXPORTER {(d.orderConfirmedBy ?? []).includes("EXPORTER") ? "✓" : "–"} · BUYER {(d.orderConfirmedBy ?? []).includes("BUYER") ? "✓" : "–"} · {tx({ ko: "결제·통관·전자계약은 이 MVP 범위가 아닙니다.", en: "Payments, customs and e-contracts are out of MVP scope." })}</p>
+      <p className="mb-4 text-xs text-muted-foreground">{tx({ ko: "주문 확정 확인", en: "Order confirmed by" })}: EXPORTER {(d.orderConfirmedBy ?? []).includes("EXPORTER") ? "✓" : "–"} · BUYER {(d.orderConfirmedBy ?? []).includes("BUYER") ? "✓" : "–"} · {tx({ ko: "결제·통관·전자계약은 이 MVP 범위가 아닙니다.", en: "Payments, customs and e-contracts are not part of the service yet." })}</p>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>

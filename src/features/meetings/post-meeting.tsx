@@ -54,7 +54,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
   const s = q.data;
   const party = actor!.role !== "ADMIN";
   if (!s) return (
-    <EmptyState title={tx({ ko: "아직 회의록이 없습니다", en: "No notes yet" })} description={tx({ ko: "저장된 자막을 바탕으로 생성합니다. 양측의 자막 저장·AI 회의록 동의가 필요합니다.", en: "Generated from stored subtitles. Requires both parties' transcript & AI-notes consent." })}
+    <EmptyState title={tx({ ko: "아직 회의록이 없습니다", en: "No notes yet" })} description={tx({ ko: "저장된 자막을 바탕으로 생성합니다. 양측의 자막 저장·AI 회의록 동의가 필요합니다.", en: "Generated from stored subtitles. Both parties must consent to the transcript and AI notes." })}
       action={party && <Button onClick={() => gen.mutate({ meetingId: meeting.id })} disabled={gen.isPending} data-testid="generate-summary"><Sparkles />{tx({ ko: "AI 회의록 생성", en: "Generate notes" })}</Button>} />
   );
   return (
@@ -62,7 +62,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Badge tone={s.status === "APPROVED" ? "success" : "warning"}>{s.status === "APPROVED" ? tx({ ko: "양측 승인 완료", en: "Approved by both" }) : tx({ ko: "초안", en: "Draft" })}</Badge>
-          <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반(DEMO)", en: "Rule-based (DEMO)" })}</Badge>
+          <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "체험용 요약", en: "Trial summary" })}</Badge>
           <span className="flex gap-1 text-xs text-muted-foreground">
             {tx({ ko: "승인", en: "Approved by" })}:
             {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role, i) => <React.Fragment key={role}>{i > 0 && " · "}<RoleName role={role} /></React.Fragment>)}
@@ -76,7 +76,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
           {party && !s.approvedBy.includes(actor!.role) && <Button size="sm" onClick={() => approve.mutate({ id: s.id })} data-testid="approve-summary"><Check />{tx({ ko: "승인", en: "Approve" })}</Button>}
         </div>
       </div>
-      <p className="rounded-md bg-muted p-2 text-xs text-muted-foreground">{tx({ ko: "AI 회의록은 자막에 명시된 내용만 정리하며, 언급되지 않은 가격·수량·합의를 만들지 않습니다. 각 항목의 '출처'로 원문을 확인하세요.", en: "Notes only restate what the transcript says — no invented prices, quantities or agreements. Use 'source' to check the original." })}</p>
+      <p className="rounded-md bg-muted p-2 text-xs text-muted-foreground">{tx({ ko: "AI 회의록은 자막에 명시된 내용만 정리하며, 언급되지 않은 가격·수량·합의를 만들지 않습니다. 각 항목의 '출처'로 원문을 확인하세요.", en: "Notes only restate what the transcript says and never add prices, quantities or agreements. Use 'source' to check the original." })}</p>
       {editing ? <SummaryEditor s={s} lang={lang} onDone={() => setEditing(false)} /> : (
         <>
           <dl className="grid gap-2 sm:grid-cols-3">
@@ -159,7 +159,7 @@ export function SegmentRow({ seg, issues, highlight, onIssue }: { seg: Transcrip
         <div key={i.id} className={cn("mt-2 flex items-start gap-2 rounded bg-danger-soft p-2 text-xs text-danger", i.status === "DISMISSED" && "opacity-50")} data-testid="issue">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           <div className="flex-1"><p className="font-medium">{tx(i.message)}</p><p className="text-danger/80">{tx({ ko: "원문", en: "Source" })}: {i.sourceValue} · {tx({ ko: "번역", en: "Translation" })}: {i.translatedValue}{i.suggestion ? ` · ${tx({ ko: "제안", en: "Suggest" })}: ${i.suggestion}` : ""}</p>
-            <p className="mt-0.5 text-[10px] text-danger/70">{tx({ ko: "오류 후보입니다. 확정된 사실이 아니므로 당사자 재확인이 필요합니다.", en: "Candidate only — please re-confirm with the other party." })}</p></div>
+            <p className="mt-0.5 text-[10px] text-danger/70">{tx({ ko: "오류 후보입니다. 확정된 사실이 아니므로 당사자 재확인이 필요합니다.", en: "Candidate only. Confirm it with the other party." })}</p></div>
           {onIssue && i.status === "OPEN" && <div className="flex gap-1"><Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "CONFIRMED_ERROR")}>{tx({ ko: "오역 확인", en: "Is error" })}</Button><Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "DISMISSED")}>{tx({ ko: "무시", en: "Dismiss" })}</Button></div>}
           {i.status !== "OPEN" && <Badge tone="outline">{i.status}</Badge>}
         </div>
@@ -198,7 +198,7 @@ export function TermsPanel({ meetingId, onJump, compact }: { meetingId: string; 
   return (
     <div className="space-y-2" data-testid="terms">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">{tx({ ko: "AI가 추출한 후보입니다. 계약 조건으로 자동 확정되지 않으며, 양측이 모두 확인해야 '확정'됩니다.", en: "AI-extracted candidates. Never auto-finalized — both parties must confirm." })}</p>
+        <p className="text-xs text-muted-foreground">{tx({ ko: "AI가 추출한 후보입니다. 계약 조건으로 자동 확정되지 않으며, 양측이 모두 확인해야 '확정'됩니다.", en: "Candidates extracted by AI. Nothing is final until both parties confirm." })}</p>
         {party && !compact && <Button size="sm" variant="outline" onClick={() => extract.mutate({ meetingId })}><Sparkles />{tx({ ko: "다시 추출", en: "Re-extract" })}</Button>}
       </div>
       {grouped.length === 0 && <EmptyState title={tx({ ko: "추출된 조건이 없습니다", en: "No terms yet" })} />}

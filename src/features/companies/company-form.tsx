@@ -113,7 +113,7 @@ function CompanyForm({ company }: { company: Company }) {
         <Card className="lg:col-span-3" data-testid="company-match-details">
           <CardHeader>
             <CardTitle>{tx({ ko: "매칭에 쓰이는 추가 정보(선택)", en: "Extra details used for matching (optional)" })}</CardTitle>
-            <p className="text-sm text-muted-foreground">{tx({ ko: "지금 몰라도 괜찮습니다. 모르는 항목은 '미정'으로 두면 바이어 추천에서 '확인 필요'로만 표시되고 제외되지 않습니다.", en: "Leave anything you don't know as 'not decided' — it shows as 'to confirm' in matching, never as a reason to exclude you." })}</p>
+            <p className="text-sm text-muted-foreground">{tx({ ko: "지금 몰라도 괜찮습니다. 모르는 항목은 '미정'으로 두면 바이어 추천에서 '확인 필요'로만 표시되고 제외되지 않습니다.", en: "Leave anything you don't know as 'not decided'. It shows as 'to confirm' in matching and never excludes you." })}</p>
           </CardHeader>
           <CardContent className="grid gap-5 md:grid-cols-2">
             <Field label={tx({ ko: "회사 유형", en: "Business type" })} htmlFor="businessType">
@@ -133,7 +133,7 @@ function CompanyForm({ company }: { company: Company }) {
             <Field label={tx({ ko: "희망 바이어 유형", en: "Preferred buyer types" })} hint={tx({ ko: "고르지 않으면 모든 유형과 매칭합니다.", en: "None selected = all types." })}>
               <Controller control={control} name="preferredBuyerTypes" render={({ field }) => <ChipSelect label="buyerTypes" value={field.value ?? []} onChange={field.onChange} options={(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => ({ value: k, label: label(BUYER_TYPE_LABELS[k], locale) }))} />} />
             </Field>
-            <Field label={tx({ ko: "이미 독점 유통 계약이 있는 나라", en: "Countries under existing exclusive distribution" })} hint={tx({ ko: "이 나라에서만 판매하는 바이어는 추천에서 제외되고, 일부만 겹치면 '판매 지역 협의 필요'로 표시됩니다.", en: "Buyers selling only there are excluded; partial overlap shows 'agree on territory'." })}>
+            <Field label={tx({ ko: "이미 독점 유통 계약이 있는 나라", en: "Countries under existing exclusive distribution" })} hint={tx({ ko: "이 나라에서만 판매하는 바이어는 추천에서 제외되고, 일부만 겹치면 '판매 지역 협의 필요'로 표시됩니다.", en: "Buyers selling only there are excluded. Partial overlap shows 'agree on territory'." })}>
               <Controller control={control} name="exclusiveTerritories" render={({ field }) => (
                 <ChipSelect label="exclusive" value={(field.value ?? []).map((t) => t.country)} onChange={(cs) => field.onChange(cs.map((country) => ({ country })))} options={allCountryOpts} />)} />
             </Field>

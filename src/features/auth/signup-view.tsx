@@ -94,14 +94,14 @@ export function SignupView() {
 
   const demoNotice = demo && !previewVerify && (
     <div className="mb-8"><AuthNotice tone="info" action={<Button size="sm" variant="outline" asChild><Link href="/login">{t("demoTitle")}</Link></Button>}>
-      {tx({ ko: "DEMO 모드에서는 실제 회원가입이 꺼져 있습니다. 데모 계정으로 입장하세요.", en: "Real sign-up is off in DEMO mode. Use a demo account instead.", ja: "DEMOモードでは実際の会員登録はできません。デモアカウントでお入りください。" })}
+      {tx({ ko: "DEMO 모드에서는 실제 회원가입이 꺼져 있습니다. 데모 계정으로 입장하세요.", en: "Sign-up is off in the trial. Use a demo account instead.", ja: "DEMOモードでは実際の会員登録はできません。デモアカウントでお入りください。" })}
     </AuthNotice></div>
   );
 
   // 3. Check your email
   if (sent && current) return (
     <AuthFrame scene="verify">
-      {previewVerify && <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 확인 메일 안내 화면입니다. DEMO에서는 메일을 보내지 않습니다.", en: "This is the live service's confirmation screen. No email is sent in DEMO.", ja: "実際のサービスの確認メール案内画面です。DEMOではメールを送りません。" })}</AuthNotice></div>}
+      {previewVerify && <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 확인 메일 안내 화면입니다. DEMO에서는 메일을 보내지 않습니다.", en: "This is the full service's confirmation screen. No email is sent in the trial.", ja: "実際のサービスの確認メール案内画面です。DEMOではメールを送りません。" })}</AuthNotice></div>}
       <span className="flex size-12 items-center justify-center rounded-full bg-muted text-foreground"><Mail className="size-5" aria-hidden /></span>
       <h1 ref={heading} tabIndex={-1} className="mt-6 text-[32px] font-semibold tracking-[-0.03em] outline-none" data-testid="signup-verify">{tx({ ko: "메일을 확인해 주세요", en: "Check your email", ja: "メールをご確認ください" })}</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">{tx({ ko: "아래 주소로 확인 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝나고 회사 정보 입력으로 이어집니다.", en: "We sent a confirmation email to the address below. Open the link to finish signing up and continue to your company details.", ja: "下のアドレスに確認メールを送りました。リンクを開くと登録が完了し、会社情報の入力に進みます。" })}</p>
@@ -192,7 +192,7 @@ export function SignupView() {
             label={tx({ ko: "[선택] 새 기능과 행사 소식을 이메일로 받겠습니다. 언제든 끌 수 있습니다.", en: "[Optional] Email me about new features and events. You can turn this off anytime.", ja: "【任意】新機能やイベントのお知らせをメールで受け取ります。いつでも停止できます。" })} />
         </fieldset>
 
-        {demoValidated && <AuthNotice tone="info">{tx({ ko: "입력 형식을 확인했습니다. DEMO에서는 계정이나 메일을 만들지 않습니다.", en: "The form looks ready. DEMO does not create an account or send email.", ja: "入力形式を確認しました。DEMOではアカウント作成やメール送信はしません。" })}</AuthNotice>}
+        {demoValidated && <AuthNotice tone="info">{tx({ ko: "입력 형식을 확인했습니다. DEMO에서는 계정이나 메일을 만들지 않습니다.", en: "The form is complete. The trial doesn't create an account or send email.", ja: "入力形式を確認しました。DEMOではアカウント作成やメール送信はしません。" })}</AuthNotice>}
         <Button type="submit" size="xl" className="h-[54px] w-full text-[16px]" loading={busy} disabled={!demo && !s.config.liveReady} data-testid="signup-submit">{demo ? tx({ ko: "입력 확인하기", en: "Check my entries", ja: "入力を確認" }) : tx({ ko: "가입하고 확인 메일 받기", en: "Create account", ja: "登録して確認メールを受け取る" })}</Button>
         <p className="text-[15px] text-muted-foreground">{t("haveAccount")} <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/login">{t("login")}</Link></p>
       </form>

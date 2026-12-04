@@ -82,7 +82,7 @@ export const SCENES = {
   buyerCompany: {
     eyebrow: { ko: "미팅 화면", en: "In the meeting", ja: "商談画面" },
     title: { ko: "각자 언어의 통역 자막", en: "Captions in each language", ja: "それぞれの言語で通訳字幕" },
-    body: { ko: "화상 미팅에서 서로의 말을 자막으로 보고, 숫자나 전문 용어가 다르게 번역되면 표시합니다.", en: "See each other's words as captions on video; mismatched numbers or terms are flagged.", ja: "ビデオ商談で相手の発言を字幕で確認し、数字や専門用語の訳の違いを表示します。" },
+    body: { ko: "화상 미팅에서 서로의 말을 자막으로 보고, 숫자나 전문 용어가 다르게 번역되면 표시합니다.", en: "See each other's words as captions on video. Mismatched numbers or terms are flagged.", ja: "ビデオ商談で相手の発言を字幕で確認し、数字や専門用語の訳の違いを表示します。" },
     focus: "captions",
   },
   buyerDistribution: {

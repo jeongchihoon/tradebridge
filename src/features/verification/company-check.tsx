@@ -130,7 +130,7 @@ function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
           </div>
         </>
       ) : (
-        <FieldShell label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="vf-number" tag="required" error={err.number} hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 가지고 있는 것 하나", en: "Company number, VAT number or LEI — whichever you have. EU VAT and LEI are checked instantly.", ja: "法人番号・VAT番号・LEIのいずれか" })}>
+        <FieldShell label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="vf-number" tag="required" error={err.number} hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 가지고 있는 것 하나", en: "Your company number, VAT number or LEI. EU VAT and LEI are checked instantly.", ja: "法人番号・VAT番号・LEIのいずれか" })}>
           <TextField id="vf-number" autoComplete="off" maxLength={40} value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} invalid={!!err.number} />
         </FieldShell>
       )}
@@ -189,7 +189,7 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
     try { await confirm.mutateAsync({ challengeId: sent.challengeId, code }); }
     catch (x) {
       const err = x as AppError & { details?: { left?: number; expired?: boolean } };
-      setError(err.details?.expired ? tx({ ko: "코드 유효시간(10분)이 지났습니다. 새 코드를 받아 주세요.", en: "The code expired (10 min). Get a new one.", ja: "コードの有効期限が切れました。" })
+      setError(err.details?.expired ? tx({ ko: "코드 유효시간(10분)이 지났습니다. 새 코드를 받아 주세요.", en: "The code has expired (codes last 10 minutes). Get a new one.", ja: "コードの有効期限が切れました。" })
         : typeof err.details?.left === "number" ? (err.details.left > 0 ? tx({ ko: `코드가 맞지 않습니다. ${err.details.left}번 더 시도할 수 있습니다.`, en: `That code doesn't match. ${err.details.left} tries left.`, ja: `コードが違います。残り${err.details.left}回。` }) : tx({ ko: "여러 번 틀려서 이 코드는 더 쓸 수 없습니다. 새 코드를 받아 주세요.", en: "Too many wrong tries. Get a new code.", ja: "新しいコードを取得してください。" }))
         : err.message);
     }
@@ -213,7 +213,7 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
           </FieldShell>
           {sent.previewCode && config.mode === "demo" && (
             <p className="rounded-[10px] border border-warning/30 bg-warning-soft px-3 py-2 text-[14px] text-warning" data-testid="check-email-demo-code">
-              {tx({ ko: "체험 모드라 메일 대신 여기에 코드를 표시합니다:", en: "Demo mode shows the code here instead of emailing it:", ja: "体験モードのためコードをここに表示します：" })} <strong className="tabular-nums tracking-[0.2em]">{sent.previewCode}</strong>
+              {tx({ ko: "체험 모드라 메일 대신 여기에 코드를 표시합니다:", en: "In the trial, the code is shown here instead of being emailed:", ja: "体験モードのためコードをここに表示します：" })} <strong className="tabular-nums tracking-[0.2em]">{sent.previewCode}</strong>
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">

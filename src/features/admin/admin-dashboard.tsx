@@ -49,7 +49,7 @@ export function AdminDashboard() {
       <Card className="mt-6" data-testid="validation-metrics">
         <CardHeader>
           <CardTitle>{tx({ ko: "서비스 검증 지표", en: "Service validation metrics" })}</CardTitle>
-          <p className="text-sm text-muted-foreground">{tx({ ko: "표본이 적으면 참고용입니다. 운영비는 미팅 관리에서 미팅별로 입력합니다.", en: "Small samples are indicative only. Enter ops cost per meeting in Meeting oversight." })}</p>
+          <p className="text-sm text-muted-foreground">{tx({ ko: "표본이 적으면 참고용입니다. 운영비는 미팅 관리에서 미팅별로 입력합니다.", en: "Small samples are indicative only. Enter the operating cost per meeting in Meeting oversight." })}</p>
         </CardHeader>
         <Table>
           <thead><tr><Th>{tx({ ko: "지표", en: "Metric" })}</Th><Th>{tx({ ko: "값", en: "Value" })}</Th><Th>{tx({ ko: "표본", en: "Sample" })}</Th><Th>{tx({ ko: "정의", en: "Definition" })}</Th></tr></thead>

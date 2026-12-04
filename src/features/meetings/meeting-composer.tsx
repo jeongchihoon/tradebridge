@@ -88,7 +88,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
     setErr(null);
     const text = message.normalize("NFC").trim();
     if (!text) { setErr({ text: tx({ ko: "첫 메시지를 입력하세요.", en: "Write a first message.", ja: "最初のメッセージを入力してください。" }) }); return; }
-    if (/[ㄱ-ㅎ][ㅏ-ㅣ]/.test(text)) { setErr({ text: tx({ ko: "한글이 자음과 모음으로 나뉘어 있습니다. 확인한 뒤 보내 주세요.", en: "Some Korean letters are split; please check the message.", ja: "ハングルが分かれています。確認してから送信してください。" }) }); return; }
+    if (/[ㄱ-ㅎ][ㅏ-ㅣ]/.test(text)) { setErr({ text: tx({ ko: "한글이 자음과 모음으로 나뉘어 있습니다. 확인한 뒤 보내 주세요.", en: "Some Korean characters are split. Check the message before sending.", ja: "ハングルが分かれています。確認してから送信してください。" }) }); return; }
     const proposals = slots.filter(Boolean).map((s) => ({ startsAt: new Date(s).toISOString(), durationMin: duration }));
     if (!proposals.length) { setErr({ text: tx({ ko: "희망 시간을 1개 이상 제안하세요.", en: "Propose at least one time.", ja: "候補日時を1つ以上提案してください。" }) }); return; }
     if (proposals.some((p) => new Date(p.startsAt) <= new Date())) { setErr({ text: tx({ ko: "미래 시간만 제안할 수 있습니다.", en: "Times must be in the future.", ja: "未来の日時のみ提案できます。" }) }); return; }
@@ -111,7 +111,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
         )}
 
         <Block title={side === "EXPORTER" ? tx({ ko: "소개할 제품", en: "Products to introduce", ja: "紹介する製品" }) : tx({ ko: "관심 있는 제품", en: "Products you're interested in", ja: "関心のある製品" })} description={tx({ ko: "여러 개를 고를 수 있습니다.", en: "You can pick more than one.", ja: "複数選べます。" })}>
-          {products.isLoading ? <LoadingRows rows={2} /> : list.length === 0 ? <p className="text-[15px] text-muted-foreground">{tx({ ko: "등록된 제품이 없습니다. 제품 없이도 요청할 수 있습니다.", en: "No products yet — you can still send the request.", ja: "製品は未登録です。製品なしでも依頼できます。" })}</p> : (
+          {products.isLoading ? <LoadingRows rows={2} /> : list.length === 0 ? <p className="text-[15px] text-muted-foreground">{tx({ ko: "등록된 제품이 없습니다. 제품 없이도 요청할 수 있습니다.", en: "No products yet. You can still send the request.", ja: "製品は未登録です。製品なしでも依頼できます。" })}</p> : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {list.map((p) => {
                 const on = productIds.includes(p.id);
@@ -133,7 +133,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
             options={(Object.keys(purposeText) as Purpose[]).map((k) => ({ value: k, title: tx(purposeText[k]) }))} />
         </Block>
 
-        <Block title={tx({ ko: "첫 메시지", en: "First message", ja: "最初のメッセージ" })} required description={side === "EXPORTER" ? tx({ ko: "영어 초안을 만들어 두었습니다. 필요한 부분만 고쳐서 보내면 됩니다.", en: "We drafted it in English for the buyer. Edit freely.", ja: "バイヤー向けに英語で下書きしました。自由に編集できます。" }) : tx({ ko: "브랜드가 읽기 쉽게 초안을 만들어 두었습니다. 자유롭게 고치세요.", en: "We drafted it for the brand (in Korean). Edit freely — they can translate it.", ja: "ブランド向けに下書きしました。自由に編集できます。" })}>
+        <Block title={tx({ ko: "첫 메시지", en: "First message", ja: "最初のメッセージ" })} required description={side === "EXPORTER" ? tx({ ko: "영어 초안을 만들어 두었습니다. 필요한 부분만 고쳐서 보내면 됩니다.", en: "We drafted it in English for the buyer. Edit it as you like.", ja: "バイヤー向けに英語で下書きしました。自由に編集できます。" }) : tx({ ko: "브랜드가 읽기 쉽게 초안을 만들어 두었습니다. 자유롭게 고치세요.", en: "We drafted it in Korean for the brand. Edit it as you like.", ja: "ブランド向けに下書きしました。自由に編集できます。" })}>
           <Textarea id="composer-msg" rows={8} maxLength={2000} value={message} onChange={(e) => setTyped(e.target.value)} className="text-[15px] leading-relaxed" />
           <p className="mt-1.5 text-right text-[13px] text-subtle-foreground">{message.length}/2000</p>
         </Block>

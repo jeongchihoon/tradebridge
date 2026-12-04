@@ -62,7 +62,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
       if (!mine?.transcription && at - t <= 48 * H) {
         out.push({ id: `consent-${m.id}`, kind: "GIVE_CONSENT", priority: 85, counterpart, dueAt: m.scheduledAt,
           title: { ko: "미팅 전에 통역 동의를 해 주세요", en: "Give interpreting consent before the meeting" },
-          detail: { ko: "한 번만 누르면 됩니다. 동의해야 AI 통역과 회의록을 쓸 수 있습니다.", en: "One tap. Needed for AI interpreting and minutes." },
+          detail: { ko: "한 번만 누르면 됩니다. 동의해야 AI 통역과 회의록을 쓸 수 있습니다.", en: "One tap. Needed for AI interpreting and notes." },
           cta: { ko: "동의하기", en: "Give consent" }, href: `/app/meetings/${m.id}` });
       }
       out.push({ id: `upcoming-${m.id}`, kind: "UPCOMING_MEETING", priority: at - t <= 24 * H ? 45 : 20, counterpart, dueAt: m.scheduledAt,

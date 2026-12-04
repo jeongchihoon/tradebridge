@@ -60,7 +60,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
       <DialogTrigger asChild>{trigger ?? <Button size="sm"><CalendarPlus />{tx({ ko: "미팅 요청", en: "Request meeting" })}</Button>}</DialogTrigger>
       <DialogContent title={tx({ ko: `${counterpartName}에 미팅 요청`, en: `Request a meeting with ${counterpartName}`, ja: `${counterpartName}に商談を依頼` })} description={tx({ ko: "가능한 시간을 제안해 주세요. 상대방에게는 현지 시간으로 표시됩니다.", en: "Propose times that work for you. The other person sees them in their local time." })}>
         <form className="space-y-4" onSubmit={submit}>
-          <p className="rounded-md bg-muted p-3 text-sm">{tx({ ko: "미팅 신청에 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 열리고, 운영에서는 결제 확인 후 상대에게 요청이 전달됩니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "Pre-meeting translated chat is included with the meeting. Demo requests use simulated payment; live requests reach the other side after payment is verified. Our team will send payment instructions separately.", ja: "商談には事前翻訳チャットが含まれます。デモでは模擬決済、運用では決済確認後に相手へ依頼が届きます。" })}</p>
+          <p className="rounded-md bg-muted p-3 text-sm">{tx({ ko: "미팅 신청에 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 열리고, 운영에서는 결제 확인 후 상대에게 요청이 전달됩니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "Translated chat before the meeting is included. The request reaches the other side once payment is confirmed. Our team sends payment instructions separately.", ja: "商談には事前翻訳チャットが含まれます。デモでは模擬決済、運用では決済確認後に相手へ依頼が届きます。" })}</p>
           <Field label={tx({ ko: "상담 희망 제품", en: "Products to discuss" })}>
             <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border p-2">
               {(products.data ?? []).map((p) => (
@@ -76,7 +76,7 @@ export function MeetingRequestDialog({ companyId, buyerId, counterpartName, defa
             <Textarea ref={messageInput} id="req-msg" name="message" defaultValue="" onChange={(event) => setNeedsComposition(/[ㄱ-ㅎ][ㅏ-ㅣ]/.test(event.target.value))} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={(event) => { composing.current = false; setNeedsComposition(/[ㄱ-ㅎ][ㅏ-ㅣ]/.test(event.currentTarget.value)); }} maxLength={2000} placeholder={tx({ ko: "미팅 목적과 관심 조건을 간단히 적어주세요.", en: "Briefly describe the purpose and terms of interest." })} />
           </Field>
           {needsComposition && <div className="space-y-2 rounded-md bg-muted p-3 text-[15px]">
-            <p>{tx({ ko: "한글이 자음과 모음으로 나뉘어 보이나요? 조합한 뒤 내용을 확인해 주세요.", en: "Are Korean letters appearing separately? Combine them, then check your message." })}</p>
+            <p>{tx({ ko: "한글이 자음과 모음으로 나뉘어 보이나요? 조합한 뒤 내용을 확인해 주세요.", en: "Some Korean characters look split. Fix them, then check your message." })}</p>
             <Button type="button" variant="outline" onClick={() => {
               if (composing.current || !messageInput.current) return;
               messageInput.current.value = messageInput.current.value.replace(/[ㄱ-ㅎㅏ-ㅣ]+/g, (letters) => assemble([...letters]));

@@ -41,7 +41,7 @@ function FeedbackForm({ m, existing }: { m: Meeting; existing?: MeetingFeedback 
     <Card data-testid="meeting-feedback">
       <CardHeader>
         <CardTitle>{tx({ ko: "미팅은 어떠셨나요?", en: "How was the meeting?" })}</CardTitle>
-        <p className="text-sm text-muted-foreground">{tx({ ko: "1분이면 됩니다. 더 잘 맞는 상대를 찾고 통역을 고치는 데 씁니다.", en: "Takes a minute. We use it to find better matches and improve interpreting." })}{existing ? ` ${tx({ ko: "(이미 보냈습니다. 고쳐서 다시 보낼 수 있습니다)", en: "(sent — you can update it)" })}` : ""}</p>
+        <p className="text-sm text-muted-foreground">{tx({ ko: "1분이면 됩니다. 더 잘 맞는 상대를 찾고 통역을 고치는 데 씁니다.", en: "Takes a minute. We use it to find better matches and improve interpreting." })}{existing ? ` ${tx({ ko: "(이미 보냈습니다. 고쳐서 다시 보낼 수 있습니다)", en: "(sent; you can update it)" })}` : ""}</p>
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate({ meetingId: m.id, meetingHeld: held, matchFit: fit, translationQuality: tq, translationProblems: problems, comment }); }}>
@@ -51,7 +51,7 @@ function FeedbackForm({ m, existing }: { m: Meeting; existing?: MeetingFeedback 
               <Button type="button" size="sm" variant={!held ? "default" : "outline"} onClick={() => setHeld(false)}>{tx({ ko: "아니요", en: "No" })}</Button>
             </div>
           </Field>
-          <div><p id={`fit-${m.id}`} className="mb-1.5 text-sm font-medium">{tx({ ko: "상대가 우리와 잘 맞았나요?", en: "Was the counterpart a good fit?" })}</p><Scale id={`fit-${m.id}`} value={fit} onChange={setFit} /></div>
+          <div><p id={`fit-${m.id}`} className="mb-1.5 text-sm font-medium">{tx({ ko: "상대가 우리와 잘 맞았나요?", en: "Was this partner a good fit?" })}</p><Scale id={`fit-${m.id}`} value={fit} onChange={setFit} /></div>
           <div><p id={`tq-${m.id}`} className="mb-1.5 text-sm font-medium">{tx({ ko: "AI 통역은 어땠나요?", en: "How was the AI interpreting?" })}</p><Scale id={`tq-${m.id}`} value={tq} onChange={setTq} /></div>
           <Field label={tx({ ko: "통역이 틀렸던 부분(선택)", en: "What did the interpreting get wrong? (optional)" })} htmlFor={`tp-${m.id}`} hint={tx({ ko: "예: '1,500개'를 '15,000개'로 들음, 성분명이 이상하게 번역됨", en: "e.g. heard 1,500 as 15,000; ingredient name translated oddly" })}>
             <Textarea id={`tp-${m.id}`} rows={2} value={problems} onChange={(e) => setProblems(e.target.value)} />

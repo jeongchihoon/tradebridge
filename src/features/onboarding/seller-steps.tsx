@@ -79,7 +79,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
   const setV = (k: keyof typeof f) => (v: string) => { setF({ ...f, [k]: v }); if (errs[`ob-${k}`]) setErrs({ ...errs, [`ob-${k}`]: "" }); };
   const ORDER = ["ob-brand", "ob-name", "ob-nameEn", "ob-website", "ob-bno", "ob-rep", "ob-opened", "ob-contactName", "ob-email"];
   const messages: Record<string, string> = {
-    "ob-brand": tx({ ko: "브랜드명을 입력해 주세요. 바이어 화면에 가장 크게 보이는 이름입니다.", en: "Enter your brand name — it's the largest name buyers see.", ja: "ブランド名を入力してください。" }),
+    "ob-brand": tx({ ko: "브랜드명을 입력해 주세요. 바이어 화면에 가장 크게 보이는 이름입니다.", en: "Enter your brand name. It's the name buyers see first.", ja: "ブランド名を入力してください。" }),
     "ob-name": tx({ ko: "사업자등록증에 적힌 회사명을 입력해 주세요.", en: "Enter your registered company name.", ja: "登録上の会社名を入力してください。" }),
     "ob-nameEn": tx({ ko: "영문 회사명을 입력해 주세요. 해외 바이어와 계약서에 쓰입니다.", en: "Enter the company name in English (used with overseas buyers).", ja: "英語の会社名を入力してください。" }),
     "ob-website": tx({ ko: "주소 형식을 확인해 주세요. 예: brand.com", en: "Check the address, e.g. brand.com", ja: "アドレスを確認してください（例：brand.com）" }),
@@ -238,7 +238,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
         </Block>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} first form primary={tx({ ko: "저장하고 제품 등록", en: "Save and add a product", ja: "保存して製品登録へ" })} hint={tx({ ko: "입력한 내용은 계정에 저장되어 다른 기기에서도 이어집니다.", en: "Saved to your account — continue on any device.", ja: "アカウントに保存され、他の端末でも続けられます。" })} />
+      <Actions api={api} first form primary={tx({ ko: "저장하고 제품 등록", en: "Save and add a product", ja: "保存して製品登録へ" })} hint={tx({ ko: "입력한 내용은 계정에 저장되어 다른 기기에서도 이어집니다.", en: "Saved to your account. Continue on any device.", ja: "アカウントに保存され、他の端末でも続けられます。" })} />
     </form>
   );
 }
@@ -325,7 +325,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     "ob-p-vol": tx({ ko: "용량을 숫자로 입력해 주세요. 예: 50 ml", en: "Enter the size as a number, e.g. 50 ml", ja: "容量を数字で入力してください。" }),
     "ob-p-desc": tx({ ko: "제품을 한두 문장으로 소개해 주세요.", en: "Describe the product in a sentence or two.", ja: "製品を1〜2文で紹介してください。" }),
     "ob-p-moq": tx({ ko: "최소 주문 수량을 1개 이상으로 입력해 주세요.", en: "Enter a minimum order of at least 1.", ja: "最小注文数量を1以上で入力してください。" }),
-    "ob-p-price": tx({ ko: "단가는 0보다 커야 합니다. 협의하려면 비워 두세요.", en: "Price must be above 0 — leave it empty to show 'Price on request'.", ja: "単価は0より大きくしてください。" }),
+    "ob-p-price": tx({ ko: "단가는 0보다 커야 합니다. 협의하려면 비워 두세요.", en: "Price must be above 0. Leave it empty to show 'Price on request'.", ja: "単価は0より大きくしてください。" }),
     "ob-p-lead": tx({ ko: "생산 기간은 1~365일 사이로 입력해 주세요.", en: "Lead time must be 1–365 days.", ja: "リードタイムは1〜365日で入力してください。" }),
     "ob-p-sample": tx({ ko: "샘플 제공 여부를 골라 주세요. 정하지 않았다면 저장 후 나중에 입력해도 됩니다.", en: "Choose whether you can provide samples. If unsure, save a draft and return later.", ja: "サンプル提供の可否を選んでください。未定なら下書きで保存できます。" }),
   };
@@ -395,7 +395,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
       submitWith(api, () => submit(destination))(event);
     }} noValidate>
       <Split scene="sellerProduct" aside={
-        <Aside title={tx({ ko: "제품 미리보기", en: "Your product preview", ja: "製品プレビュー" })} action={<Segmented size="sm" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalogue", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} />}>
+        <Aside title={tx({ ko: "제품 미리보기", en: "Your product preview", ja: "製品プレビュー" })} action={<Segmented size="sm" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalog", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} />}>
           {view === "catalog" ? <CatalogPreview p={draft} logo={company.logoUrl} lang={L} tx={tx} /> : <ProductTile p={draft} brandLogo={company.logoUrl} className="shadow-[var(--shadow-lift)]" />}
           {existing.length > 0 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개`, en: `${existing.length} products saved`, ja: `登録製品 ${existing.length}件` })}</p>}
         </Aside>
@@ -474,7 +474,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
             <span className="shrink-0 whitespace-nowrap text-[22px] font-semibold tracking-[-0.01em] text-deep">{tx({ ko: "추가 정보", en: "More details", ja: "追加情報" })}</span>
             <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium leading-5 text-muted-foreground">{tx({ ko: "나중에 입력 가능", en: "Can add later", ja: "あとで入力可" })}</span>
             <span className="inline-flex h-10 max-sm:-ml-3 max-sm:w-full sm:ml-auto items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-medium text-primary transition-colors group-hover:bg-porcelain">
-              {more ? tx({ ko: "접기", en: "Hide", ja: "閉じる" }) : tx({ ko: "특징·성분·인증·카탈로그 추가", en: "Add features, ingredients, certificates, catalogue", ja: "特徴・成分・認証・カタログを追加" })}
+              {more ? tx({ ko: "접기", en: "Hide", ja: "閉じる" }) : tx({ ko: "특징·성분·인증·카탈로그 추가", en: "Add features, ingredients, certificates, catalog", ja: "特徴・成分・認証・カタログを追加" })}
               <ChevronDown className={cn("size-4 transition-transform duration-200", more && "rotate-180")} aria-hidden />
             </span>
           </button>
@@ -493,8 +493,8 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
                       groups={[{ label: tx({ ko: "자주 쓰는 인증", en: "Common certifications", ja: "主な認証" }), items: CERTIFICATIONS.map((c) => ({ value: c, label: c })) }]}
                       placeholder={tx({ ko: "인증 검색·선택", en: "Search and choose", ja: "認証を検索・選択" })} searchPlaceholder={tx({ ko: "예: CPNP, Vegan", en: "e.g. CPNP, Vegan", ja: "例：CPNP" })} />
                   </FieldShell>
-                  <FieldShell label={tx({ ko: "제품 카탈로그", en: "Product catalogue", ja: "製品カタログ" })} tag="optional" hint={tx({ ko: "브랜드 전체에 하나씩 저장되며, 미팅이 확정된 바이어가 내려받을 수 있습니다.", en: "One per brand. Buyers with a confirmed meeting can download it.", ja: "ブランドごとに1つ保存されます。" })}>
-                    <DocUploader value={catalog} onChange={setCatalog} label={tx({ ko: "카탈로그 파일을 올려 주세요", en: "Upload your catalogue", ja: "カタログをアップロード" })} />
+                  <FieldShell label={tx({ ko: "제품 카탈로그", en: "Product catalog", ja: "製品カタログ" })} tag="optional" hint={tx({ ko: "브랜드 전체에 하나씩 저장되며, 미팅이 확정된 바이어가 내려받을 수 있습니다.", en: "One per brand. Buyers with a confirmed meeting can download it.", ja: "ブランドごとに1つ保存されます。" })}>
+                    <DocUploader value={catalog} onChange={setCatalog} label={tx({ ko: "카탈로그 파일을 올려 주세요", en: "Upload your catalog", ja: "カタログをアップロード" })} />
                   </FieldShell>
                 </div>
               </motion.div>
@@ -603,7 +603,7 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
   const [countryErr, setCountryErr] = React.useState("");
   const submit = async () => {
     setError("");
-    if (!countries.length) { setCountryErr(tx({ ko: "진출하고 싶은 나라를 한 곳 이상 골라 주세요. 바이어 추천의 기준이 됩니다.", en: "Choose at least one country — recommendations start from here.", ja: "国を1つ以上選んでください。" })); document.getElementById("ob-countries-anchor")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    if (!countries.length) { setCountryErr(tx({ ko: "진출하고 싶은 나라를 한 곳 이상 골라 주세요. 바이어 추천의 기준이 됩니다.", en: "Choose at least one country. Recommendations start from here.", ja: "国を1つ以上選んでください。" })); document.getElementById("ob-countries-anchor")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     try {
       await update.mutateAsync({ ...companyToInput(company), id: company.id, targetCountries: countries, preferredBuyerTypes: types, targetChannels: channels, productCategories: categories, certifications: certs, monthlyCapacityUnits: num(capacity), moqNegotiable: moqFlex == null ? null : moqFlex === "YES", sampleAvailable: sample == null ? null : sample === "YES" });
       await api.next();
@@ -642,8 +642,8 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
           </div>
           <UsageNotes title={tx({ ko: "이 조건은 이렇게 쓰입니다", en: "How we use this", ja: "条件の使われ方" })} items={[
             { k: tx({ ko: "꼭 맞아야 하는 조건", en: "Must match", ja: "必須条件" }), v: tx({ ko: "고른 나라의 바이어만 추천합니다.", en: "Only buyers in these countries are recommended.", ja: "選んだ国のバイヤーのみ推薦します。" }) },
-            { k: tx({ ko: "맞으면 좋은 조건", en: "Nice to match", ja: "希望条件" }), v: tx({ ko: "맞는 바이어를 먼저 보여 주고, 다르면 확인할 점으로 알려 드립니다.", en: "Matching buyers come first; differences are shown as things to check.", ja: "合うバイヤーを先に表示し、違いは確認点として示します。" }) },
-            { k: tx({ ko: "언제든 수정", en: "Change any time", ja: "いつでも変更" }), v: tx({ ko: "설정의 '바이어 조건'에서 고칠 수 있습니다.", en: "Edit under 'Buyer Criteria'.", ja: "「バイヤー条件」で変更できます。" }) },
+            { k: tx({ ko: "맞으면 좋은 조건", en: "Nice to match", ja: "希望条件" }), v: tx({ ko: "맞는 바이어를 먼저 보여 주고, 다르면 확인할 점으로 알려 드립니다.", en: "Matching buyers come first. Differences are shown as things to check.", ja: "合うバイヤーを先に表示し、違いは確認点として示します。" }) },
+            { k: tx({ ko: "언제든 수정", en: "Change any time", ja: "いつでも変更" }), v: tx({ ko: "설정의 '바이어 조건'에서 고칠 수 있습니다.", en: "Edit under 'Buyer criteria'.", ja: "「バイヤー条件」で変更できます。" }) },
           ]} />
         </Aside>
       }>
@@ -665,7 +665,7 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
         <Block title={tx({ ko: "만나고 싶은 바이어 유형", en: "Buyer types you want to meet", ja: "会いたいバイヤー" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
           <AnyCards label={tx({ ko: "바이어 유형", en: "Buyer types", ja: "バイヤー種類" })} all={Object.keys(BUYER_TYPE_LABELS) as BuyerType[]} value={types} onChange={setTypes} labels={BUYER_TYPE_LABELS} icons={BUYER_TYPE_ICONS} bodies={BUYER_TYPE_BODY} tx={tx} columns={3} />
         </Block>
-        <Block title={tx({ ko: "원하는 유통 채널", en: "Channels you want", ja: "希望チャネル" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })} description={tx({ ko: "바이어 유형과 따로 저장됩니다. 예: 유통사 + 드럭스토어 채널", en: "Saved separately from buyer type — e.g. distributor + drugstore channel.", ja: "バイヤー種類とは別に保存されます。" })}>
+        <Block title={tx({ ko: "원하는 유통 채널", en: "Channels you want", ja: "希望チャネル" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })} description={tx({ ko: "바이어 유형과 따로 저장됩니다. 예: 유통사 + 드럭스토어 채널", en: "Saved separately from buyer type, e.g. a distributor selling through drugstores.", ja: "バイヤー種類とは別に保存されます。" })}>
           <AnyCards compact label={tx({ ko: "유통 채널", en: "Channels", ja: "チャネル" })} all={Object.keys(CHANNEL_LABELS) as Channel[]} value={channels} onChange={setChannels} labels={CHANNEL_LABELS} icons={CHANNEL_ICONS} tx={tx} columns={3} />
         </Block>
         <Block title={tx({ ko: "취급 제품 종류", en: "Your product categories", ja: "取扱製品" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
@@ -699,7 +699,7 @@ export function SellerDiscovery({ api, company }: { api: StepApi; company: Compa
     <div className="space-y-6">
       {company.approvalStatus !== "APPROVED" && <PendingNote tx={tx} />}
       <BuyerExplorer companyId={company.id} onPrepareMeeting={(id) => { api.setTarget?.(id); void api.next(); }} />
-      <Actions api={api} onSkip={() => api.skipTo?.("complete") ?? api.next(true)} primary={tx({ ko: "다음: 미팅 준비", en: "Next: prepare a meeting", ja: "次へ：商談準備" })} hint={tx({ ko: "마음에 드는 바이어는 저장해 두세요. 저장한 바이어는 언제든 다시 볼 수 있습니다.", en: "Save buyers you like — find them again under 'Saved buyers'.", ja: "気になるバイヤーは保存しておきましょう。" })} />
+      <Actions api={api} onSkip={() => api.skipTo?.("complete") ?? api.next(true)} primary={tx({ ko: "다음: 미팅 준비", en: "Next: prepare a meeting", ja: "次へ：商談準備" })} hint={tx({ ko: "마음에 드는 바이어는 저장해 두세요. 저장한 바이어는 언제든 다시 볼 수 있습니다.", en: "Save buyers you like. Find them again under 'Saved buyers'.", ja: "気になるバイヤーは保存しておきましょう。" })} />
     </div>
   );
 }
@@ -766,7 +766,7 @@ export function DoneView({ api, items, name, logo, scene, loading }: { api: Step
             <p className="text-[20px] font-semibold">{name}</p>
           </div>
         </div>
-        {!loading && <p className="mt-8 rounded-[12px] border bg-porcelain px-5 py-4 text-[15px] font-medium">{nextItem ? tx({ ko: `다음에 할 일: ${nextItem.title}`, en: `Suggested next: ${nextItem.title}`, ja: `次に行うこと：${nextItem.title}` }) : tx({ ko: "다음에 할 일: 워크스페이스에서 파트너 살펴보기", en: "Suggested next: explore partners in your workspace", ja: "次に行うこと：ワークスペースでパートナーを探す" })}</p>}
+        {!loading && <p className="mt-8 rounded-[12px] border bg-porcelain px-5 py-4 text-[15px] font-medium">{nextItem ? tx({ ko: `다음에 할 일: ${nextItem.title}`, en: `Suggested next: ${nextItem.title}`, ja: `次に行うこと：${nextItem.title}` }) : tx({ ko: "다음에 할 일: 워크스페이스에서 파트너 살펴보기", en: "Next: explore partners in your workspace", ja: "次に行うこと：ワークスペースでパートナーを探す" })}</p>}
         {loading ? <div className="mt-8"><LoadingRows rows={5} /></div> : (
           <ul className="mt-8 divide-y overflow-hidden rounded-[14px] border bg-card" data-testid="onboarding-summary">
             {items.map((it, i) => (

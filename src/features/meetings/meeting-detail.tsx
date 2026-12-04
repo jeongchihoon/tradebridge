@@ -243,7 +243,7 @@ export function ConsentCard({ m, myRole }: { m: Meeting; myRole: Role }) {
   const { config } = useSession();
   const q = useOp("consents.list", { meetingId: m.id });
   const set = useMutate("consents.set", { success: tx({ ko: "동의 설정을 저장했습니다", en: "Consent saved" }) });
-  const sim = useMutate("demo.simulateCounterpartConsent", { success: tx({ ko: "DEMO: 상대방 동의를 시뮬레이션했습니다", en: "DEMO: counterpart consent simulated" }) });
+  const sim = useMutate("demo.simulateCounterpartConsent", { success: tx({ ko: "DEMO: 상대방 동의를 시뮬레이션했습니다", en: "Trial: the other side's consent is simulated" }) });
   const mine = q.data?.find((c) => c.role === myRole);
   const other = q.data?.find((c) => c.role !== myRole);
   if (q.isLoading) return null;
@@ -259,7 +259,7 @@ function ConsentForm({ mine, other, onSave, onSimulate }: { m: Meeting; mine?: M
   const [v, setV] = React.useState({ transcription: mine?.transcription ?? false, storeTranscript: mine?.storeTranscript ?? false, aiSummary: mine?.aiSummary ?? false });
   const [detail, setDetail] = React.useState(false);
   const items = [
-    { k: "transcription" as const, l: tx({ ko: "음성 인식·자막·AI 통역 처리", en: "Speech recognition, subtitles & AI interpretation" }) },
+    { k: "transcription" as const, l: tx({ ko: "음성 인식·자막·AI 통역 처리", en: "Speech recognition, subtitles and AI interpretation" }) },
     { k: "storeTranscript" as const, l: tx({ ko: "자막(텍스트) 저장", en: "Store transcript text" }) },
     { k: "aiSummary" as const, l: tx({ ko: "AI 회의록 생성", en: "Generate AI meeting notes" }) },
   ];
@@ -288,7 +288,7 @@ function ConsentForm({ mine, other, onSave, onSimulate }: { m: Meeting; mine?: M
           {all(mine) && !detail ? tx({ ko: "동의 바꾸기", en: "Change", ja: "変更する" }) : tx({ ko: "항목별로 고르기", en: "Choose per item", ja: "項目ごとに選ぶ" })}
           <ChevronDown className={detail ? "size-4 rotate-180" : "size-4"} aria-hidden />
         </button>
-        {onSimulate && !other && <Button size="sm" variant="outline" className="w-full" onClick={onSimulate} data-testid="simulate-consent" data-demo-mark>{tx({ ko: "DEMO: 상대방 동의 시뮬레이션", en: "DEMO: simulate counterpart consent" })}</Button>}
+        {onSimulate && !other && <Button size="sm" variant="outline" className="w-full" onClick={onSimulate} data-testid="simulate-consent" data-demo-mark>{tx({ ko: "DEMO: 상대방 동의 시뮬레이션", en: "Trial: simulate the other side's consent" })}</Button>}
       </div>
     </Card>
   );

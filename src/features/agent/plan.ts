@@ -332,7 +332,7 @@ export function rulePlan(w: AgentWorld): RawProposal[] {
   // Follow-up meeting.
   const nextSeg = w.segments.find((x) => /다음\s*미팅|추가\s*미팅|follow[- ]up|next (meeting|call)/i.test(x.sourceText));
   if (w.summary.followUpMeetingNeeded || nextSeg) {
-    out.push({ tool: "propose_meeting", args: { message_en: "Thank you for today. We'd like to continue our discussion — would one of these times work for you?", message_ko: "오늘 감사했습니다. 이어서 이야기 나누고 싶은데, 아래 시간 중 괜찮으신 때가 있을까요?", duration_min: 30, ...cite(nextSeg, "다음 미팅 이야기가 나왔어요.", "A follow-up meeting came up.") } });
+    out.push({ tool: "propose_meeting", args: { message_en: "Thank you for today. We'd like to continue our discussion. Would one of these times work for you?", message_ko: "오늘 감사했습니다. 이어서 이야기 나누고 싶은데, 아래 시간 중 괜찮으신 때가 있을까요?", duration_min: 30, ...cite(nextSeg, "다음 미팅 이야기가 나왔어요.", "A follow-up meeting came up.") } });
   }
 
   // Exporter's own promises from the notes → to-dos.

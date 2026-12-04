@@ -9,30 +9,30 @@
     "dashboard": "Home", "company": "Company info", "products": "Products", "buyers": "Find buyers", "marketplace": "Browse products", "favorites": "Saved",
     "profile": "Company profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
     "admin": "Operations", "approvals": "Approvals", "adminMeetings": "Meetings", "adminMatches": "Manual matching", "adminRewards": "Rewards", "glossary": "Glossary",
-    "accountSettings": "Settings", "settings": "Settings", "integrations": "Integrations", "dataExport": "Data export", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification", "ourCompany": "Our company", "discoverBuyers": "Discover Buyers", "savedBuyers": "Saved Buyers", "matchManagement": "Match Management", "messages": "Messages", "meetingsShort": "Meetings", "productManagement": "Products", "companyProfile": "Company Profile", "matchConditions": "Buyer Criteria", "discoverBrands": "Discover Brands", "savedBrands": "Saved Brands", "matches": "Matches", "distributionProfile": "Distribution Profile", "sourcingPreferences": "Sourcing Preferences", "grow": "Deals", "manage": "Manage", "browseProducts": "Browse products"
+    "accountSettings": "Settings", "settings": "Settings", "integrations": "Integrations", "dataExport": "Data export", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification", "ourCompany": "Our company", "discoverBuyers": "Discover buyers", "savedBuyers": "Saved buyers", "matchManagement": "Match management", "messages": "Messages", "meetingsShort": "Meetings", "productManagement": "Products", "companyProfile": "Company profile", "matchConditions": "Buyer criteria", "discoverBrands": "Discover brands", "savedBrands": "Saved brands", "matches": "Matches", "distributionProfile": "Distribution profile", "sourcingPreferences": "Sourcing preferences", "grow": "Deals", "manage": "Manage", "browseProducts": "Browse products"
   },
-  "roles": { "EXPORTER": "Exporter", "BUYER": "Buyer", "ADMIN": "Admin" },
+  "roles": { "EXPORTER": "Korean brand", "BUYER": "Buyer", "ADMIN": "Admin" },
   "banner": {
     "demo": "This is a trial. All companies, buyers and products are fictional, and video, AI interpretation and email are not connected. No real payments are made.",
-    "liveMissing": "LIVE configuration error — missing environment variables: {vars}. Fake data is never substituted."
+    "liveMissing": "Configuration error: missing environment variables {vars}. Sample data is never used in their place."
   },
   "landing": {
     "eyebrow": "Export meetings for K-beauty",
-    "title": "Export meetings with vetted global buyers,\nwithout the language barrier.",
-    "subtitle": "TradeBridge connects Korean beauty brands with partner buyers worldwide, then runs the meeting with cosmetics- and trade-aware AI interpretation and tracks quotes, samples and orders in one place.",
+    "title": "Export meetings with overseas buyers, without the language barrier.",
+    "subtitle": "TradeBridge connects Korean beauty brands with partner buyers worldwide, runs the meeting with AI interpretation that knows cosmetics and trade terms, and tracks quotes, samples and orders in one place.",
     "ctaExporter": "Start as a Korean brand", "ctaBuyer": "Start as a buyer", "ctaDemo": "Try the demo",
-    "howTitle": "How it works", "how1": "List company & products", "how1d": "Specs, MOQ, unit price and certifications in one standard format.", "how2": "Get matched", "how2d": "Rule-based matching on category, country, price, channel — with the reasons shown.", "how3": "Schedule", "how3d": "Propose, accept or reschedule with automatic time-zone conversion.", "how4": "Interpreted video call", "how4d": "Korean↔English interpretation with flagged number, price and terminology errors.", "how5": "Notes & follow-up", "how5d": "Meeting notes, trade terms, quotes, samples and confirmed orders.",
-    "f1t": "Partner buyer network", "f1d": "Not a scraped contact list: buyers who partner with the platform and actually respond. Hard requirements are checked first and every recommendation explains itself.",
-    "f2t": "Interpretation built for beauty trade", "f2d": "Each participant's original audio is translated in its own per-direction session. A glossary and trade-term checker flag errors like 'MOQ 1,500 → 15,000' as they happen.",
-    "f3t": "Deal tracking", "f3d": "Kanban from meeting to quote, sample, contract review and order. Orders count only when both sides confirm.",
+    "howTitle": "How it works", "how1": "List company & products", "how1d": "Specs, MOQ, unit price and certifications in one standard format.", "how2": "Get matched", "how2d": "Matching on category, country, price and channel, with the reasons shown.", "how3": "Schedule", "how3d": "Propose, accept or reschedule with automatic time-zone conversion.", "how4": "Interpreted video call", "how4d": "Korean↔English interpretation with flagged number, price and terminology errors.", "how5": "Notes & follow-up", "how5d": "Meeting notes, trade terms, quotes, samples and confirmed orders.",
+    "f1t": "Partner buyer network", "f1d": "Not a scraped contact list. These are buyers who partner with us and actually respond. Hard requirements are checked first, and every recommendation shows its reasons.",
+    "f2t": "Interpretation built for beauty trade", "f2d": "Each speaker's audio is translated separately. A glossary and trade-term checker flag errors like 'MOQ 1,500 → 15,000' as they happen.",
+    "f3t": "Deal tracking", "f3d": "A board that follows each deal from meeting to quote, sample, contract review and order. Orders count only when both sides confirm.",
     "faqTitle": "FAQ",
     "q1": "Which languages are supported?", "a1": "Korean and English, both directions, at launch.",
-    "q2": "What if the interpretation is wrong?", "a2": "Prices, quantities, dates, Incoterms and key terms are compared with the original speech and flagged as candidates for both parties to re-confirm. AI never finalizes trade terms.",
+    "q2": "What if the interpretation is wrong?", "a2": "Prices, quantities, dates, Incoterms and key terms are compared with the original speech and flagged for both sides to confirm. AI never finalizes trade terms.",
     "q3": "Is the meeting recorded?", "a3": "Subtitles are stored and summarized only if both parties consent. Audio and video recordings are not stored by default.",
-    "q4": "How are buyer rewards paid?", "a4": "This MVP does not move money. Admins confirm attendance, approve the reward and record the manual payout.",
-    "q5": "Are the companies on this site real?", "a5": "No. In demo mode every company, buyer and product is fictional.",
-    "noClaims": "TradeBridge is a pre-launch MVP. We don't publish match counts, GMV or partner logos yet.",
-    "footer": "© TradeBridge. Pre-launch MVP. No payments, remittance, e-contracts or customs services."
+    "q4": "How are buyer rewards paid?", "a4": "TradeBridge doesn't send money itself. Our team confirms attendance, approves the reward and records the payout made outside the service.",
+    "q5": "Are the companies on this site real?", "a5": "No. Every company, buyer and product in the trial is fictional.",
+    "noClaims": "TradeBridge has not launched yet. We don't publish match counts, deal volume or partner logos.",
+    "footer": "© TradeBridge. Not yet launched. No payments, remittance, e-contracts or customs services."
   },
   "auth": {
     "login": "Sign in", "signup": "Create account", "email": "Email", "password": "Password", "fullName": "Full name", "role": "Account type", "noAccount": "No account yet?", "haveAccount": "Already have an account?",

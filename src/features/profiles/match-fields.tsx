@@ -47,7 +47,7 @@ export function VisibilityFields({ value, onChange, buyer }: { value: Visibility
 export function RegistrationReadinessFields({ countries, value, onChange }: { countries: string[]; value: CountryReadiness[] | undefined; onChange: (v: CountryReadiness[]) => void }) {
   const tx = useTx();
   const locale = tx({ ko: "ko", en: "en", ja: "ja" });
-  if (countries.length === 0) return <p className="text-sm text-muted-foreground">{tx({ ko: "희망 수출 국가를 먼저 고르면 나라별로 표시됩니다.", en: "Pick target countries first; each will be listed here." })}</p>;
+  if (countries.length === 0) return <p className="text-sm text-muted-foreground">{tx({ ko: "희망 수출 국가를 먼저 고르면 나라별로 표시됩니다.", en: "Pick target countries first. Each one is listed here." })}</p>;
   const get = (c: string) => value?.find((x) => x.country === c)?.status ?? "UNKNOWN";
   const set = (c: string, status: ReadinessStatus) => onChange([...(value ?? []).filter((x) => x.country !== c), { country: c, status }]);
   return (

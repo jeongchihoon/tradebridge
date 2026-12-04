@@ -48,7 +48,7 @@ export function BuyerDetailView({ id }: { id: string }) {
               <Item k={tx({ ko: "희망 공급가", en: "Target unit price" })} v={b.priceRange.min == null && b.priceRange.max == null ? tx({ ko: "비공개 또는 미정", en: "Hidden or not set" }) : `${b.priceRange.min ?? "?"} – ${b.priceRange.max ?? "?"} ${b.priceRange.currency}`} />
               <Item k="MOQ" v={`${b.moqRange.min ?? "?"} – ${b.moqRange.max ?? "?"}`} />
               <Item k={tx({ ko: "요구 인증·서류", en: "Required certifications" })} v={b.requiredCertifications.join(", ") || "-"} />
-              <Item k={tx({ ko: "필수 조건", en: "Hard requirements" })} v={[...(b.mustHave.certifications ?? []), b.mustHave.maxMoq ? `MOQ ≤ ${b.mustHave.maxMoq}` : "", b.mustHave.sampleRequired ? "sample" : ""].filter(Boolean).join(", ") || "-"} />
+              <Item k={tx({ ko: "필수 조건", en: "Hard requirements" })} v={[...(b.mustHave.certifications ?? []), b.mustHave.maxMoq ? tx({ ko: `MOQ ${b.mustHave.maxMoq}개 이하`, en: `MOQ up to ${b.mustHave.maxMoq}`, ja: `MOQ ${b.mustHave.maxMoq}個以下` }) : "", b.mustHave.sampleRequired ? tx({ ko: "샘플 필요", en: "Samples required", ja: "サンプル必須" }) : ""].filter(Boolean).join(", ") || "-"} />
               <Item k={tx({ ko: "희망 제품 특성", en: "Preferred attributes" })} v={b.preferredAttributes.join(", ")} />
               <Item k={tx({ ko: "취급 브랜드", en: "Brands carried" })} v={b.brandsCarried.join(", ")} />
               <Item k={tx({ ko: "미팅 가능 시간", en: "Availability" })} v={`${b.availability.map((a) => `${weekdays[a.weekday]} ${a.startHour}–${a.endHour}h`).join(", ")} (${b.timezone})`} />
@@ -78,7 +78,7 @@ export function BuyerDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "응답 · 참여 이력", en: "Response history" })}</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
-              {s.requestsReceived === 0 ? <p className="text-muted-foreground">{tx({ ko: "아직 이력이 없는 신규 바이어입니다.", en: "New buyer — no history yet." })}</p> : (
+              {s.requestsReceived === 0 ? <p className="text-muted-foreground">{tx({ ko: "아직 이력이 없는 신규 바이어입니다.", en: "New buyer. No history yet." })}</p> : (
                 <>
                   <p>{tx({ ko: "받은 요청", en: "Requests received" })}: <b>{s.requestsReceived}</b> · {tx({ ko: "응답", en: "Responded" })}: <b>{s.responded}</b></p>
                   <p>{tx({ ko: "진행 미팅", en: "Meetings held" })}: <b>{s.meetingsHeld}</b> · {tx({ ko: "노쇼", en: "No-shows" })}: <b>{s.noShows}</b></p>

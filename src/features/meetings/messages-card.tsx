@@ -27,7 +27,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
     <Card data-testid="meeting-messages">
       <CardHeader><CardTitle>{meeting.status === "REQUESTED" || meeting.status === "ACCEPTED" || meeting.status === "SCHEDULED" ? tx({ ko: "미팅 전 메시지", en: "Before-meeting messages", ja: "商談前のメッセージ" }) : tx({ ko: "메시지", en: "Messages" })}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "데모에서는 메시지 번역 없이 원문을 보여 줍니다. 실제 연결에서는 상대 언어로 번역을 시도합니다.", en: "Demo shows the original text without translation. Live mode attempts translation into the recipient's language.", ja: "デモでは翻訳せず原文を表示します。実際の接続では相手の言語への翻訳を試みます。" })}</p>}
+        {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "데모에서는 메시지 번역 없이 원문을 보여 줍니다. 실제 연결에서는 상대 언어로 번역을 시도합니다.", en: "In the trial, messages stay untranslated. The full service translates them into the recipient's language.", ja: "デモでは翻訳せず原文を表示します。実際の接続では相手の言語への翻訳を試みます。" })}</p>}
         {q.isLoading && <LoadingRows rows={2} />}
         {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
         {!q.isLoading && !list.length && <p className="text-[15px] text-muted-foreground">{tx({ ko: "아직 주고받은 메시지가 없습니다.", en: "No messages yet." })}</p>}
@@ -42,7 +42,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
         {canWrite && (
           <form className="space-y-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (body.trim()) send.mutate({ meetingId: meeting.id, body }, { onSuccess: () => setBody("") }); }}>
             <label htmlFor={`reply-${meeting.id}`} className="text-sm font-medium">{tx({ ko: "답장 쓰기", en: "Write a reply" })}</label>
-            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰면 바이어의 언어로 번역해서 보냅니다." : tx({ ko: "편한 언어로 쓰시면 상대 기업에 번역해서 보냅니다.", en: "Write in your language — we translate it for the exporter.", ja: "使い慣れた言語でご記入ください。輸出企業向けに翻訳して送ります。" })} />
+            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰면 바이어의 언어로 번역해서 보냅니다." : tx({ ko: "편한 언어로 쓰시면 상대 기업에 번역해서 보냅니다.", en: "Write in your language. We translate it for the brand.", ja: "使い慣れた言語でご記入ください。輸出企業向けに翻訳して送ります。" })} />
             <Button type="submit" disabled={!body.trim() || send.isPending}>{tx({ ko: "보내기", en: "Send" })}</Button>
           </form>
         )}
@@ -59,7 +59,7 @@ function MessageText({ m, mine }: { m: MeetingMessage; mine: boolean }) {
   return (
     <div className="mt-1">
       <p className="whitespace-pre-line">{v.text}</p>
-      {!mine && !m.translation && ((actor?.role === "BUYER" && hasHangul(m.body)) || (actor?.role === "EXPORTER" && !hasHangul(m.body))) && <p className="mt-1 text-xs text-warning">{tx({ ko: "번역되지 않아 원문을 표시합니다", en: "Translation unavailable; showing the original", ja: "翻訳できなかったため原文を表示しています" })}</p>}
+      {!mine && !m.translation && ((actor?.role === "BUYER" && hasHangul(m.body)) || (actor?.role === "EXPORTER" && !hasHangul(m.body))) && <p className="mt-1 text-xs text-warning">{tx({ ko: "번역되지 않아 원문을 표시합니다", en: "Translation unavailable. Showing the original", ja: "翻訳できなかったため原文を表示しています" })}</p>}
       {v.other && (
         <>
           <button type="button" className="mt-1 text-sm font-medium text-accent" aria-expanded={showOther} onClick={() => setShowOther(!showOther)}>

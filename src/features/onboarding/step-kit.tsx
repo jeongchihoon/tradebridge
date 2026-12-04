@@ -195,7 +195,7 @@ export function DemoFill({ api, onFill }: { api: StepApi; onFill: () => void }) 
   return (
     <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[12px] border border-warning/30 bg-warning-soft px-4 py-3.5" data-testid="onboarding-demo-fill-box">
       <FlaskConical className="size-[18px] shrink-0 text-warning" aria-hidden />
-      <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">{tx({ ko: "체험 모드입니다. 입력할 정보가 없으면 가상의 예시로 채울 수 있습니다.", en: "Demo mode. No details at hand? Fill this step with a fictional example.", ja: "体験モードです。入力する情報がなければ、架空の例で埋められます。" })}</p>
+      <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">{tx({ ko: "체험 모드입니다. 입력할 정보가 없으면 가상의 예시로 채울 수 있습니다.", en: "Trial: no details at hand? Fill this step with a fictional example.", ja: "体験モードです。入力する情報がなければ、架空の例で埋められます。" })}</p>
       <Button type="button" variant="outline" size="sm" className="h-9 shrink-0 bg-card" onClick={onFill} data-testid="onboarding-demo-fill">{tx({ ko: "예시로 채우기", en: "Fill with example", ja: "例で埋める" })}</Button>
     </div>
   );

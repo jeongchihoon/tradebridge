@@ -204,12 +204,18 @@ export function useUploader(kind: "image" | "document", accept: readonly string[
   return { upload, busy, max, progress };
 }
 
+/** File types as people know them, not MIME names. */
+const FILE_TYPE_NAME: Record<string, string> = { "image/png": "PNG", "image/jpeg": "JPG", "image/webp": "WebP", "image/svg+xml": "SVG", "application/pdf": "PDF" };
+
 export function FileUpload({ accept, onFile, kind, label }: { accept: string[]; onFile: (f: FileRef) => void; kind: "image" | "document"; label: string }) {
   const { upload, busy, max } = useUploader(kind, accept);
+  const tx = useTx();
+  const types = [...new Set(accept.map((a) => FILE_TYPE_NAME[a] ?? a.split("/")[1].toUpperCase()))].join(", ");
+  const size = max >= 1024 * 1024 ? `${Math.round(max / 1024 / 1024)} MB` : `${Math.round(max / 1024)} KB`;
   return (
     <label className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed bg-card px-3 py-4 text-sm text-muted-foreground hover:bg-muted", busy && "opacity-60")}>
       <Upload className="size-4" aria-hidden />
-      <span>{label} · {accept.map((a) => a.split("/")[1]).join(", ")} · ≤ {Math.round(max / 1024)}KB</span>
+      <span>{label} · {types} · {tx({ ko: `최대 ${size}`, en: `up to ${size}`, ja: `最大${size}` })}</span>
       <input type="file" className="sr-only" accept={accept.join(",")} disabled={busy} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { const r = await upload(f); if (r) onFile(r); } }} />
     </label>
   );

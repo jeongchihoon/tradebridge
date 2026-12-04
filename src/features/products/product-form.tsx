@@ -83,14 +83,14 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle>{tx({ ko: "제품 정보", en: "Product information" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Field label={tx({ ko: "제품명", en: "Name (KR)" })} htmlFor="pname" error={errors.name?.message}><Input id="pname" {...register("name")} /></Field>
-            <Field label={tx({ ko: "영문 제품명", en: "Name (EN)" })} htmlFor="pnameEn" error={errors.nameEn?.message}><Input id="pnameEn" {...register("nameEn")} /></Field>
+            <Field label={tx({ ko: "제품명", en: "Name (Korean)" })} htmlFor="pname" error={errors.name?.message}><Input id="pname" {...register("name")} /></Field>
+            <Field label={tx({ ko: "영문 제품명", en: "Name (English)" })} htmlFor="pnameEn" error={errors.nameEn?.message}><Input id="pnameEn" {...register("nameEn")} /></Field>
             <Field label={tx({ ko: "브랜드", en: "Brand" })} htmlFor="brand"><Input id="brand" {...register("brand")} /></Field>
             <Field label={tx({ ko: "카테고리", en: "Category" })} htmlFor="category">
               <Select id="category" {...register("category")}>{(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => <option key={k} value={k}>{label(CATEGORY_LABELS[k], locale)}</option>)}</Select>
             </Field>
             <Field className="sm:col-span-2" label={tx({ ko: "상세 설명", en: "Description" })} htmlFor="desc" error={errors.description?.message}><Textarea id="desc" rows={3} {...register("description")} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "영문 상세 설명", en: "Description (EN)" })} htmlFor="descEn"><Textarea id="descEn" rows={2} {...register("descriptionEn")} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "영문 상세 설명", en: "Description (English)" })} htmlFor="descEn"><Textarea id="descEn" rows={2} {...register("descriptionEn")} /></Field>
             <Field label={tx({ ko: "핵심 성분", en: "Key ingredients" })}><Controller control={control} name="keyIngredients" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} placeholder="Niacinamide…" />} /></Field>
             <Field label={tx({ ko: "제품의 차별점", en: "Differentiators" })}><Controller control={control} name="differentiators" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "전성분(INCI)", en: "Full ingredients (INCI)" })} htmlFor="inci"><Textarea id="inci" rows={2} {...register("fullIngredients")} /></Field>
@@ -111,7 +111,7 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
             {images.length < 6 && <FileUpload kind="image" accept={UPLOAD_LIMITS.imageTypes} label={tx({ ko: "제품 이미지", en: "Product image" })} onFile={(f) => setValue("images", [...images, f])} />}
             <div className="space-y-1">
               {docs.map((d, i) => <p key={i} className="flex items-center gap-2 text-xs"><FileText className="size-4" />{d.name}<button type="button" className="text-danger" onClick={() => setValue("documents", docs.filter((_, j) => j !== i))}>×</button></p>)}
-              <FileUpload kind="document" accept={UPLOAD_LIMITS.docTypes} label={tx({ ko: "인증·관련 서류", en: "Certificates & documents" })} onFile={(f) => setValue("documents", [...docs, f])} />
+              <FileUpload kind="document" accept={UPLOAD_LIMITS.docTypes} label={tx({ ko: "인증·관련 서류", en: "Certificates and documents" })} onFile={(f) => setValue("documents", [...docs, f])} />
             </div>
             <Controller control={control} name="isPublic" render={({ field }) => (
               <label className="flex items-center justify-between gap-2 text-sm">{tx({ ko: "바이어에게 공개", en: "Visible to buyers" })}<Switch checked={field.value} onCheckedChange={field.onChange} aria-label="public" /></label>

@@ -28,7 +28,7 @@ export function classifyAuthError(err: unknown): AuthIssue {
 
 export const AUTH_MESSAGES: Record<AuthIssue, T3> = {
   invalid_credentials: { ko: "이메일 또는 비밀번호가 맞지 않습니다. 다시 확인하거나 비밀번호를 재설정해 주세요.", en: "The email or password doesn't match. Check them, or reset your password.", ja: "メールアドレスまたはパスワードが一致しません。確認するか、パスワードを再設定してください。" },
-  email_not_confirmed: { ko: "아직 이메일 확인이 끝나지 않았습니다. 받은 메일의 확인 링크를 눌러 주세요. 메일이 없으면 아래에서 다시 보낼 수 있습니다.", en: "Your email isn't confirmed yet. Open the link in the confirmation email — or send it again below.", ja: "メール確認が完了していません。確認メールのリンクを開いてください。届いていない場合は下から再送できます。" },
+  email_not_confirmed: { ko: "아직 이메일 확인이 끝나지 않았습니다. 받은 메일의 확인 링크를 눌러 주세요. 메일이 없으면 아래에서 다시 보낼 수 있습니다.", en: "Your email isn't confirmed yet. Open the link in the confirmation email, or send it again below.", ja: "メール確認が完了していません。確認メールのリンクを開いてください。届いていない場合は下から再送できます。" },
   rate_limited: { ko: "짧은 시간에 요청이 많았습니다. 1분쯤 뒤에 다시 시도해 주세요.", en: "Too many attempts in a short time. Please try again in about a minute.", ja: "短時間に試行が多すぎます。1分ほどおいて再度お試しください。" },
   weak_password: { ko: "더 안전한 비밀번호가 필요합니다. 8자 이상, 다른 곳에서 쓰지 않는 비밀번호로 정해 주세요.", en: "Please choose a stronger password: at least 8 characters, not used elsewhere.", ja: "より安全なパスワードが必要です。8文字以上で、他で使っていないものにしてください。" },
   same_password: { ko: "이전과 다른 비밀번호를 입력해 주세요.", en: "Please choose a password different from your current one.", ja: "以前と異なるパスワードを入力してください。" },

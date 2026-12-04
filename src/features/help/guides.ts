@@ -58,7 +58,7 @@ export const GUIDES: Guide[] = [
   {
     id: "onboarding", roles: both, paths: ["/app/onboarding"],
     title: { ko: "첫 프로필 만들기", en: "Setting up your profile" },
-    summary: { ko: "수출기업은 여섯 단계, 바이어는 세 단계(회사·판매처·찾는 제품)로 시작합니다.", en: "Brands set up in six steps; buyers in three (company, where you sell, what you source)." },
+    summary: { ko: "수출기업은 여섯 단계, 바이어는 세 단계(회사·판매처·찾는 제품)로 시작합니다.", en: "Brands set up in six steps and buyers in three: company, where you sell, and what you source." },
     keywords: ["가입", "프로필", "회사", "첫 로그인", "sign up", "setup", "onboarding", "profile"],
     steps: [
       { title: { ko: "회사 정보", en: "Company details" }, body: { ko: "회사명과 담당자 연락처를 확인합니다. 필수 항목을 적고 '저장하고 제품 등록' 또는 다음 버튼을 누르세요.", en: "Confirm company and contact details, complete required fields, then press the save and continue button." } },
@@ -71,7 +71,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "exporter-start", roles: ["EXPORTER"], paths: ["/app/dashboard"],
-    title: { ko: "처음 시작하기: 전체 순서", en: "Getting started — the whole flow" },
+    title: { ko: "처음 시작하기: 전체 순서", en: "Getting started" },
     summary: { ko: "홈의 '할 일' 목록에서 버튼만 누르면 됩니다. 왼쪽 메뉴는 '거래'(바이어 탐색·저장한 바이어·매칭 관리·메시지·미팅)와 '관리'(제품 관리·기업 프로필·바이어 조건)로 나뉘어 있어요.", en: "Just press the buttons in Home's to-do list. The left menu has two groups: Deals (Discover buyers, Saved buyers, Match management, Messages, Meetings) and Manage (Products, Company profile, Buyer criteria)." },
     keywords: ["처음", "시작", "순서", "무엇부터", "뭐부터", "어떻게", "사용법", "start", "begin", "first", "how"],
     steps: [
@@ -85,14 +85,14 @@ export const GUIDES: Guide[] = [
   {
     id: "company", roles: ["EXPORTER"], paths: ["/app/company"],
     title: { ko: "회사 정보 입력하기", en: "Filling in company info" },
-    summary: { ko: "바이어가 회사를 판단하는 첫 화면입니다. 빈칸이 적을수록 추천 점수와 응답률이 올라갑니다.", en: "Buyers judge you here first. The fewer blanks, the better your matches and replies." },
+    summary: { ko: "바이어가 회사를 판단하는 첫 화면입니다. 빈칸이 적을수록 추천 점수와 응답률이 올라갑니다.", en: "Buyers look here first. A complete profile gets better matches and more replies." },
     keywords: ["회사", "기업", "프로필", "소개", "인증", "주소", "소재지", "자동", "카탈로그", "pdf", "company", "profile", "certification", "autofill", "catalog"],
     steps: [
-      { title: { ko: "자료로 자동 입력(추천)", en: "Fill from documents (recommended)" }, body: { ko: "화면 위 '자료로 자동 입력'을 눌러 카탈로그·회사소개서 PDF나 홈페이지 주소를 넣으면 AI가 채울 수 있는 칸을 찾아 줍니다. 근거 문장을 보고 맞는 항목만 고른 뒤 '저장'을 누르세요. 자료에 없는 내용은 채우지 않습니다.", en: "Press 'Fill from documents' and add a catalog/deck PDF or website. AI suggests values with the sentence it found them in; tick the right ones, then Save. Nothing is filled that the source doesn't say." } },
+      { title: { ko: "자료로 자동 입력(추천)", en: "Fill from documents (recommended)" }, body: { ko: "화면 위 '자료로 자동 입력'을 눌러 카탈로그·회사소개서 PDF나 홈페이지 주소를 넣으면 AI가 채울 수 있는 칸을 찾아 줍니다. 근거 문장을 보고 맞는 항목만 고른 뒤 '저장'을 누르세요. 자료에 없는 내용은 채우지 않습니다.", en: "Press 'Fill from documents' and add a catalog PDF, deck or website. AI suggests values with the sentence it found them in. Tick the right ones, then Save. Nothing is filled in that the source doesn't say." } },
       { title: { ko: "기본 정보", en: "Basics" }, body: { ko: "회사명(한글·영문), 브랜드명, 소재지, 설립 연도를 입력합니다. 영문명은 바이어 화면에 그대로 보입니다.", en: "Company name (Korean and English), brand, location, founding year. The English name is shown to buyers." } },
       { title: { ko: "수출 정보", en: "Export details" }, body: { ko: "이미 수출 중인 국가와 앞으로 수출하고 싶은 국가, 원하는 판매 채널(온라인·드럭스토어 등)을 고릅니다. 바이어 추천에 직접 쓰입니다.", en: "Countries you export to now, target countries and sales channels. These drive buyer recommendations." } },
       { title: { ko: "인증·생산 능력", en: "Certifications & capacity" }, body: { ko: "CGMP, ISO 22716, CPNP, FDA 등 보유 인증과 월 생산 가능 수량을 적습니다. 인증은 쉼표(,)로 여러 개 입력할 수 있습니다.", en: "Add certifications (CGMP, ISO 22716, CPNP, FDA…) and monthly capacity. Separate multiple with commas." } },
-      { title: { ko: "매칭 추가 정보(선택)", en: "Extra matching details (optional)" }, body: { ko: "회사 유형, MOQ 협의 여부, 샘플, 이미 독점 계약이 있는 나라, 나라별 제품 등록 상태를 고릅니다. 모르면 '미정'으로 두세요. 추천에서 빠지지 않고 '확인 필요'로만 표시됩니다.", en: "Business type, MOQ negotiation, samples, countries under existing exclusivity, registration per country. Leave 'not decided' if unsure — you are never excluded for it." } },
+      { title: { ko: "매칭 추가 정보(선택)", en: "Extra matching details (optional)" }, body: { ko: "회사 유형, MOQ 협의 여부, 샘플, 이미 독점 계약이 있는 나라, 나라별 제품 등록 상태를 고릅니다. 모르면 '미정'으로 두세요. 추천에서 빠지지 않고 '확인 필요'로만 표시됩니다.", en: "Business type, MOQ negotiation, samples, countries under existing exclusivity, registration per country. Leave 'not decided' if unsure. You are never excluded for it." } },
       { title: { ko: "공개 범위", en: "Who can see what" }, body: { ko: "공급 가격·판매 실적·증빙 자료를 '모든 회원', '미팅 상대에게만', '공개 안 함' 중에서 고릅니다.", en: "Choose who sees prices, track record and evidence: all members, meeting counterparts only, or nobody." } },
       { title: { ko: "저장", en: "Save" }, body: { ko: "화면 위 '저장'을 누르면 바로 반영됩니다. 언제든 다시 고칠 수 있습니다.", en: "Press Save at the top. You can edit any time." } },
     ],
@@ -107,7 +107,7 @@ export const GUIDES: Guide[] = [
       { title: { ko: "이름·설명", en: "Name & description" }, body: { ko: "한글 제품명과 영문 제품명을 모두 적습니다. 바이어는 영문명을 봅니다.", en: "Enter both Korean and English names; buyers see the English one." } },
       { title: { ko: "MOQ·단가", en: "MOQ & price" }, body: { ko: "MOQ는 일반 주문의 최소 개수입니다. 공급 단가는 개당 가격(USD 권장)입니다.", en: "MOQ is the minimum for regular orders. Unit price is per piece (USD recommended)." } },
       { title: { ko: "샘플과 시험 주문 구분", en: "Separate samples and trial orders" }, body: { ko: "'샘플 제공 가능'을 고른 뒤 '소량 시험 주문'에서 가능·수량 협의·불가를 따로 선택하세요. 가능하면 '시험 주문 최소 수량'을 적을 수 있습니다.", en: "Set Samples available separately from Small trial orders. Choose Available, Quantity negotiable or Unavailable. If available, enter a Trial minimum if known." } },
-      { title: { ko: "사진·서류", en: "Photos & documents" }, body: { ko: "제품 사진과 성분표·인증서를 올립니다. 사진은 JPG·PNG, 서류는 PDF를 권장합니다.", en: "Upload product photos and ingredient lists/certificates. JPG/PNG for photos, PDF for documents." } },
+      { title: { ko: "사진·서류", en: "Photos & documents" }, body: { ko: "제품 사진과 성분표·인증서를 올립니다. 사진은 JPG·PNG, 서류는 PDF를 권장합니다.", en: "Upload product photos, ingredient lists and certificates. Use JPG or PNG for photos and PDF for documents." } },
       { title: { ko: "공개 여부", en: "Visibility" }, body: { ko: "'공개'를 켜야 바이어 제품 목록에 보입니다. 준비 중이면 꺼 두세요.", en: "Turn on Public to show it to buyers. Leave it off while preparing." } },
     ],
   },
@@ -125,10 +125,10 @@ export const GUIDES: Guide[] = [
   {
     id: "request", roles: ["EXPORTER"], paths: ["/app/meetings"],
     title: { ko: "미팅 요청하고 일정 잡기", en: "Requesting and scheduling a meeting" },
-    summary: { ko: "가능한 시간을 여러 개 보내면 바이어가 하나를 고릅니다. 바이어는 정해진 기한 안에 답해야 하며, 답이 없으면 비슷한 다른 바이어를 추천해 드립니다.", en: "Send several times; the buyer picks one. If they don't reply by the deadline, we suggest similar buyers." },
+    summary: { ko: "가능한 시간을 여러 개 보내면 바이어가 하나를 고릅니다. 바이어는 정해진 기한 안에 답해야 하며, 답이 없으면 비슷한 다른 바이어를 추천해 드립니다.", en: "Offer several times and the buyer picks one. If they don't reply by the deadline, we suggest similar buyers." },
     keywords: ["미팅", "요청", "일정", "시간", "수락", "거절", "변경", "취소", "기한", "meeting", "request", "schedule", "time", "cancel"],
     steps: [
-      { title: { ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 제품·시간·메시지를 적은 뒤 '미팅·사전 채팅 신청'을 누릅니다. 데모는 모의 결제로 열리고, 운영에서는 결제 확인 후 상대에게 전달됩니다.", en: "On a buyer, press Request meeting, enter products, times and a message, then press Request meeting and pre-chat. Demo opens with simulated payment; live sends the request after payment verification." } },
+      { title: { ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat" }, body: { ko: "바이어 상세에서 '미팅 요청'을 누르고 제품·시간·메시지를 적은 뒤 '미팅·사전 채팅 신청'을 누릅니다. 데모는 모의 결제로 열리고, 운영에서는 결제 확인 후 상대에게 전달됩니다.", en: "On a buyer, press Request meeting, enter products, times and a message, then press Request meeting and pre-chat. The request is sent once payment is confirmed; in the trial, payment is simulated." } },
       { title: { ko: "미팅 전 번역 채팅", en: "Translated chat before the meeting" }, body: { ko: "요청이 전달되면 상세의 '메시지'에서 '답장 쓰기'와 '보내기'로 인사와 조건을 나눌 수 있습니다. 상대 언어 번역과 원문을 확인하세요.", en: "After the request is released, use Write a reply and Send under Messages to introduce yourself and discuss terms. Check the translation and original." }, href: "/app/messages", action: { ko: "메시지 열기", en: "Open messages" } },
       { title: { ko: "원문과 번역 확인", en: "Check the original and translation" }, body: { ko: "상세의 '요청 내용'에서 원문과 상대방이 읽을 번역을 확인합니다. 바이어 국가에 맞는 언어가 기본으로 선택되며 '번역 언어'에서 바꿀 수 있습니다. '번역 다시 시도'로 실패한 번역을 다시 불러옵니다.", en: "Under Request, check the original and the translation. The default follows the buyer's country. Choose Translation language to change it, or Retry translation if it fails." } },
       { title: { ko: "답 기다리기", en: "Wait for the reply" }, body: { ko: "바이어가 시간을 고르면 알림이 옵니다. 다른 시간을 제안하면 '미팅'에서 수락하거나 다시 제안할 수 있습니다.", en: "You get a notification when the buyer picks a time. If they suggest another time, accept or counter under Meetings." }, href: "/app/meetings", action: { ko: "미팅 보기", en: "View meetings" } },
@@ -143,7 +143,7 @@ export const GUIDES: Guide[] = [
     keywords: ["request", "accept", "decline", "time", "reschedule", "deadline", "미팅", "수락", "거절"],
     steps: [
       { title: { ko: "Open the request", en: "Open the request" }, body: { ko: "Requests waiting for you are on Home and under Meetings.", en: "Requests waiting for you are on Home and under Meetings." }, href: "/app/meetings", action: { ko: "Meetings", en: "Meetings" } },
-      { title: { ko: "Choose a time", en: "Choose a time" }, body: { ko: "Times are shown in your own time zone. Press Accept next to the one that works.", en: "Times are shown in your own time zone. Press Accept next to the one that works." } },
+      { title: { ko: "Choose a time", en: "Choose a time" }, body: { ko: "Times are shown in your time zone. Press Accept next to the one that works.", en: "Times are shown in your time zone. Press Accept next to the one that works." } },
       { title: { ko: "Or propose / decline", en: "Or propose / decline" }, body: { ko: "None fit? Propose new times. Not interested? Decline with a short reason so the brand can improve.", en: "None fit? Propose new times. Not interested? Decline with a short reason so the brand can improve." } },
       { title: { ko: "Consent", en: "Consent" }, body: { ko: "Turn on consent for interpreting, transcript storage and AI minutes on the meeting page.", en: "Turn on consent for interpreting, transcript storage and AI minutes on the meeting page." } },
     ],
@@ -155,14 +155,14 @@ export const GUIDES: Guide[] = [
     keywords: ["화상", "회의", "통역", "번역", "자막", "마이크", "카메라", "소리", "음성", "이어폰", "안들려", "안 들려", "video", "interpret", "translate", "caption", "mic", "camera", "audio", "sound"],
     steps: [
       { title: { ko: "입장 전 확인", en: "Before joining" }, body: { ko: "브라우저가 마이크·카메라 권한을 물으면 '허용'을 누릅니다. 양쪽에서 필요한 항목을 켜고 '동의 저장'을 누른 뒤 '미팅 입장'을 누릅니다.", en: "Allow microphone and camera access. Each person selects the consent options, presses Save consent, then presses Join meeting." } },
-      { title: { ko: "통역 방식과 들을 언어 선택", en: "Choose the mode and listening language" }, body: { ko: "'통역 방식'의 '화장품 전문 통역'은 용어 정확도를 우선하며 문장이 끝난 뒤 번역합니다. '내가 들을 언어'에서 한국어 또는 영어를 고릅니다. 빠른 반응이 필요하면 통역을 끈 상태에서 '빠른 실시간 통역'으로 바꿀 수 있습니다.", en: "Cosmetics specialist prioritizes terminology and translates after each utterance. Choose Korean or English under Language I hear. For a faster response, turn interpreting off and select Fast realtime." } },
+      { title: { ko: "통역 방식과 들을 언어 선택", en: "Choose the mode and listening language" }, body: { ko: "'통역 방식'의 '화장품 전문 통역'은 용어 정확도를 우선하며 문장이 끝난 뒤 번역합니다. '내가 들을 언어'에서 한국어 또는 영어를 고릅니다. 빠른 반응이 필요하면 통역을 끈 상태에서 '빠른 실시간 통역'으로 바꿀 수 있습니다.", en: "Cosmetics specialist favors accurate terms and translates after each sentence. Choose Korean or English under Language I hear. For faster replies, turn interpreting off and choose Fast realtime." } },
       { title: { ko: "AI 통역 켜기", en: "Turn on interpreting" }, body: { ko: "상대방도 마이크를 연결하면 'AI 통역 OFF'를 눌러 켭니다. 상대가 말하면 '통역 중'이 표시되며, 번역된 음성과 자막이 나옵니다.", en: "Once the other person connects their microphone, press AI interpreter OFF to turn it on. Interpreting appears when they speak and you receive translated audio and captions." } },
       { title: { ko: "원음·통역 소리 조절", en: "Original vs. interpreted volume" }, body: { ko: "화면 아래 두 개의 볼륨으로 상대방 원래 목소리와 통역 목소리 크기를 따로 조절합니다.", en: "Two sliders control the original voice and the interpreted voice separately." } },
       { title: { ko: "숫자·용어 확인 표시", en: "Number & term warnings" }, body: { ko: "가격·수량·날짜가 통역 과정에서 바뀐 것 같으면 자막에 주황색 '확인 필요'가 뜹니다. 그 자리에서 숫자를 다시 말해 확인하세요.", en: "If a price, quantity or date may have changed in translation, an orange 'check' flag appears. Confirm the number aloud." } },
       { title: { ko: "끝내기", en: "Ending" }, body: { ko: "양쪽에서 마지막 자막이 표시됐는지 확인하고 '종료'를 누릅니다. 미팅 상세에서 회의록을 만들 수 있습니다.", en: "Check that the last captions are visible on both sides, then press End. You can generate minutes on the meeting page." } },
     ],
     tips: [
-      { ko: "같은 공간에서 두 기기를 쓰면 소리가 울립니다. 이어폰을 쓰세요.", en: "Two devices in one room cause echo — use headphones." },
+      { ko: "같은 공간에서 두 기기를 쓰면 소리가 울립니다. 이어폰을 쓰세요.", en: "Two devices in one room cause echo. Use headphones." },
       { ko: "통역이 끊겨도 화상회의는 계속됩니다. 'AI 통역'을 다시 눌러 보세요.", en: "If interpreting drops, the call continues. Press AI interpreting again." },
     ],
   },
@@ -173,7 +173,7 @@ export const GUIDES: Guide[] = [
     keywords: ["회의록", "요약", "승인", "거래조건", "minutes", "summary", "approve", "terms"],
     steps: [
       { title: { ko: "회의록 만들기", en: "Generate minutes" }, body: { ko: "미팅 상세의 '회의록' 탭에서 'AI 회의록 생성'을 누릅니다.", en: "On the meeting page, open Minutes and press Generate." } },
-      { title: { ko: "내용 확인·수정", en: "Check & edit" }, body: { ko: "각 항목 옆 출처를 누르면 실제 발언을 볼 수 있습니다. 틀린 내용은 직접 고칩니다. 고치면 상대방 승인이 다시 필요합니다.", en: "Click a source to see the actual remark. Fix anything wrong — edits reset the other side's approval." } },
+      { title: { ko: "내용 확인·수정", en: "Check & edit" }, body: { ko: "각 항목 옆 출처를 누르면 실제 발언을 볼 수 있습니다. 틀린 내용은 직접 고칩니다. 고치면 상대방 승인이 다시 필요합니다.", en: "Click a source to see what was actually said. Editing resets the other side's approval." } },
       { title: { ko: "승인", en: "Approve" }, body: { ko: "'승인'을 누르고 상대방 승인을 기다립니다. 거래조건 후보(MOQ·단가 등)도 양쪽이 확인해야 확정됩니다.", en: "Press Approve and wait for the other side. Candidate terms (MOQ, price…) also need both confirmations." } },
     ],
   },
@@ -198,7 +198,7 @@ export const GUIDES: Guide[] = [
       { title: { ko: "거래 목록", en: "Deal list" }, body: { ko: "'거래 진행'에서 바이어별 현재 단계를 한눈에 봅니다. 카드를 끌어 단계를 옮기거나 카드 안에서 단계를 고를 수 있습니다.", en: "Deals shows each partner's current stage. Drag a card or choose the stage inside it." }, href: "/app/deals", action: { ko: "거래 진행 보기", en: "View deals" } },
       { title: { ko: "견적", en: "Quotes" }, body: { ko: "바이어가 견적을 요청하면 알림이 옵니다. 거래 상세에서 단가·수량·유효기간을 적어 '견적 전달'을 누릅니다.", en: "When a buyer requests a quote, open the deal, enter price, quantity and validity, then Send quote." } },
       { title: { ko: "샘플", en: "Samples" }, body: { ko: "샘플 요청에 배송지가 함께 옵니다. 발송 후 운송장 번호를 입력하세요.", en: "Sample requests include the address. Enter the tracking number after shipping." } },
-      { title: { ko: "주문 확정", en: "Order confirmed" }, body: { ko: "주문 확정은 양쪽이 모두 '확인'을 눌러야 기록됩니다. 실제 결제·송금은 이 서비스에서 일어나지 않습니다.", en: "Order confirmed is recorded only when both sides confirm. No payment happens in this service." } },
+      { title: { ko: "주문 확정", en: "Order confirmed" }, body: { ko: "주문 확정은 양쪽이 모두 '확인'을 눌러야 기록됩니다. 실제 결제·송금은 이 서비스에서 일어나지 않습니다.", en: "An order is marked confirmed only when both sides confirm it. No payment is made in this service." } },
     ],
   },
   {
@@ -238,7 +238,7 @@ export const GUIDES: Guide[] = [
   {
     id: "verification", roles: both, paths: ["/app/company", "/app/profile"],
     title: { ko: "확인 상태와 자료 제출", en: "Verification and submitting evidence" },
-    summary: { ko: "회사가 실제로 있는지, 실제로 유통하는지를 항목별로 표시합니다. 필요한 경우에만 자료를 요청합니다.", en: "Shows item by item whether the business exists and really distributes. We only ask for evidence when needed." },
+    summary: { ko: "회사가 실제로 있는지, 실제로 유통하는지를 항목별로 표시합니다. 필요한 경우에만 자료를 요청합니다.", en: "Shows, item by item, whether the business exists and actually distributes. We ask for evidence only when needed." },
     keywords: ["검증", "인증", "확인", "증빙", "자료", "verify", "verification", "evidence", "proof"],
     steps: [
       { title: { ko: "상태 읽는 법", en: "Reading the status" }, body: { ko: "'기업 직접 입력'은 회사가 적은 내용, '증빙자료 제출'은 자료를 낸 상태, '검증 완료'는 운영팀이 출처를 확인한 상태입니다. 매출·신용도는 확인 대상이 아닙니다.", en: "'Self-reported' = you entered it, 'Evidence submitted' = file/link provided, 'Verified' = our team checked the source. Revenue and credit are not verified." } },
@@ -259,7 +259,7 @@ export const GUIDES: Guide[] = [
   {
     id: "browse", roles: ["BUYER"], paths: ["/app/marketplace", "/app/favorites"],
     title: { ko: "Browsing products", en: "Browsing products" },
-    summary: { ko: "Use filters to find products, save favourites, and request a quote, sample or meeting from the product page.", en: "Use filters to find products, save favourites, and request a quote, sample or meeting from the product page." },
+    summary: { ko: "Use filters to find products, save favorites, and request a quote, sample or meeting from the product page.", en: "Use filters to find products, save favorites, and request a quote, sample or meeting from the product page." },
     keywords: ["product", "browse", "filter", "favorite", "favourite", "save", "quote", "sample"],
     steps: [
       { title: { ko: "구매 목적 필터", en: "Purchase purpose filter" }, body: { ko: "제품 탐색의 '구매 목적'에서 샘플·소량 시험 주문·일반 주문을 고르세요. 소량 시험 주문에서 '수량 협의' 또는 미정 제품은 희망 수량만으로 숨기지 않습니다.", en: "Use Purchase purpose in product discovery to choose Sample, Small trial order or Regular order. Negotiable or undecided trial supply stays visible when you enter a preferred quantity." }, href: "/app/marketplace", action: { ko: "제품 탐색", en: "Browse products" } },
@@ -270,12 +270,12 @@ export const GUIDES: Guide[] = [
   {
     id: "rewards", roles: ["BUYER"], paths: ["/app/rewards"],
     title: { ko: "Meeting rewards", en: "Meeting rewards" },
-    summary: { ko: "Partner buyers receive a reward for attending meetings. It is confirmed by the operations team after attendance is verified.", en: "Partner buyers receive a reward for attending meetings. It is confirmed by the operations team after attendance is verified." },
+    summary: { ko: "Partner buyers receive a reward for attending meetings. Our team confirms it after checking attendance.", en: "Partner buyers receive a reward for attending meetings. Our team confirms it after checking attendance." },
     keywords: ["reward", "payment", "paid", "보상"],
     steps: [
       { title: { ko: "Attend", en: "Attend" }, body: { ko: "Join the scheduled meeting.", en: "Join the scheduled meeting." } },
       { title: { ko: "Verification", en: "Verification" }, body: { ko: "The team confirms attendance and approves the reward.", en: "The team confirms attendance and approves the reward." } },
-      { title: { ko: "Payment record", en: "Payment record" }, body: { ko: "Status changes to Paid with a reference number.", en: "Status changes to Paid with a reference number." }, href: "/app/rewards", action: { ko: "Rewards", en: "Rewards" } },
+      { title: { ko: "Payment record", en: "Payment record" }, body: { ko: "The status changes to Paid with a reference number.", en: "The status changes to Paid with a reference number." }, href: "/app/rewards", action: { ko: "Rewards", en: "Rewards" } },
     ],
   },
   {

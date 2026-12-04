@@ -153,7 +153,7 @@ function EmailLogin({ notice, preview }: { notice: LoginNotice; preview: boolean
   const resend = () => void run(async () => { await s.resendSignup?.(email.trim()); setResent(true); cooldown.start(RESEND_COOLDOWN_S); });
 
   const noticeEl = notice === "verified" ? <AuthNotice tone="success" testId="login-notice">{tx({ ko: "이메일 확인이 끝났습니다. 가입한 이메일과 비밀번호로 로그인해 주세요.", en: "Your email is confirmed. Sign in with your email and password.", ja: "メール確認が完了しました。登録したメールアドレスとパスワードでログインしてください。" })}</AuthNotice>
-    : notice === "link" ? <AuthNotice tone="danger" testId="login-notice">{tx({ ko: "링크로 로그인을 마치지 못했습니다. 가입 확인 링크였다면 확인은 이미 끝났을 수 있으니 아래에서 로그인해 보세요. 비밀번호 재설정 링크였다면 새 링크를 받아 주세요.", en: "We couldn't finish signing in from that link. If it was a confirmation link, your email may already be confirmed — try signing in below. If it was a reset link, request a new one.", ja: "リンクからのログインを完了できませんでした。登録確認リンクの場合は確認が済んでいる可能性があるため、下からログインしてみてください。再設定リンクの場合は新しいリンクを取得してください。" })}</AuthNotice>
+    : notice === "link" ? <AuthNotice tone="danger" testId="login-notice">{tx({ ko: "링크로 로그인을 마치지 못했습니다. 가입 확인 링크였다면 확인은 이미 끝났을 수 있으니 아래에서 로그인해 보세요. 비밀번호 재설정 링크였다면 새 링크를 받아 주세요.", en: "We couldn't finish signing in from that link. If it was a confirmation link, your email may already be confirmed, so try signing in below. If it was a reset link, request a new one.", ja: "リンクからのログインを完了できませんでした。登録確認リンクの場合は確認が済んでいる可能性があるため、下からログインしてみてください。再設定リンクの場合は新しいリンクを取得してください。" })}</AuthNotice>
     : null;
 
   const errorEl = issue && (
@@ -172,7 +172,7 @@ function EmailLogin({ notice, preview }: { notice: LoginNotice; preview: boolean
   return (
     <AuthFrame scene="login">
       {preview && (
-        <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 로그인 화면입니다. DEMO에서는 보내기가 꺼져 있습니다.", en: "This is the live service's sign-in screen. Sending is off in DEMO.", ja: "実際のサービスのログイン画面です。DEMOでは送信できません。" })} <Link className="font-medium underline underline-offset-4" href="/login">{t("demoTitle")}</Link></AuthNotice></div>
+        <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 로그인 화면입니다. DEMO에서는 보내기가 꺼져 있습니다.", en: "This is the full service's sign-in screen. Sign-in is off in the trial.", ja: "実際のサービスのログイン画面です。DEMOでは送信できません。" })} <Link className="font-medium underline underline-offset-4" href="/login">{t("demoTitle")}</Link></AuthNotice></div>
       )}
       {mode === "signin" ? (
         <>

@@ -17,7 +17,7 @@ export function IntegrationsView() {
   const NAMES: Record<string, string> = { supabase: "Supabase (Auth · DB · Storage)", livekit: "LiveKit (video)", openaiTranslation: "OpenAI Realtime Translation", openaiSummary: "OpenAI Responses (summary)", resend: "Resend (email)" };
   return (
     <div>
-      <PageHeader title={tx({ ko: "API 연동 상태", en: "Integration status" })} description={tx({ ko: "키 값은 절대 표시하지 않으며, 설정 여부와 누락된 변수 이름만 보여줍니다.", en: "Key values are never shown — only whether each is configured and which variable names are missing." })} />
+      <PageHeader title={tx({ ko: "API 연동 상태", en: "Integration status" })} description={tx({ ko: "키 값은 절대 표시하지 않으며, 설정 여부와 누락된 변수 이름만 보여줍니다.", en: "Key values are never shown, only whether each is set and which variables are missing." })} />
       {err && <ErrorState error={{ message: err }} />}
       {!h && !err && <LoadingRows />}
       {h && (

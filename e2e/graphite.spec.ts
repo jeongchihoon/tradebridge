@@ -33,7 +33,7 @@ test("DEMO auth previews, local sign-up validation, and responsive pages", async
   await expect(page.locator("fieldset [role=alert]")).toContainText(/필수|agree/i);
   await page.getByTestId("signup-consent").check();
   await page.getByTestId("signup-submit").click();
-  await expect(page.getByText(/계정이나 메일을 만들지 않습니다|does not create an account/i)).toBeVisible();
+  await expect(page.getByText(/계정이나 메일을 만들지 않습니다|doesn't create an account/i)).toBeVisible();
   await page.goto("/signup?view=verify");
   await expect(page.getByTestId("signup-verify")).toBeVisible();
 });
