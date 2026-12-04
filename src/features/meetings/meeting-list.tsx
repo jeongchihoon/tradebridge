@@ -23,6 +23,7 @@ export function MeetingListView() {
   const waiting = all.filter((m) => !awaitingBundlePayment(m) && PENDING_RESPONSE.includes(m.status) && (m.proposals.at(-1)?.proposedBy ?? m.requestedBy) === myRole);
   const upcoming = all.filter((m) => UPCOMING.includes(m.status));
   const past = all.filter((m) => TERMINAL_STATUSES.includes(m.status));
+  // Open the first tab that has something in it (a just-sent request lives under "awaiting other party").
   const table = (list: Meeting[]) => list.length === 0 ? <EmptyState /> : (
     <Card><Table>
       <thead><tr><Th>{tx({ ko: "상대방", en: "Counterpart" })}</Th><Th>{tx({ ko: "상태", en: "Status" })}</Th><Th>{tx({ ko: "일정", en: "When" })}</Th><Th>{tx({ ko: "응답 기한", en: "Respond by" })}</Th><Th>{tx({ ko: "요청자", en: "Requested by" })}</Th></tr></thead>
@@ -41,7 +42,7 @@ export function MeetingListView() {
     <div>
       <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} />
       {q.isLoading ? <LoadingRows /> : (
-        <Tabs defaultValue={paymentPending.length ? "payment" : needsMe.length ? "action" : "upcoming"}>
+        <Tabs defaultValue={paymentPending.length ? "payment" : needsMe.length ? "action" : upcoming.length ? "upcoming" : waiting.length ? "waiting" : past.length ? "past" : "upcoming"}>
           <TabsList className="flex h-auto flex-wrap justify-start">
             {paymentPending.length > 0 && <TabsTrigger value="payment">{tx({ ko: "결제 확인 대기", en: "Awaiting payment", ja: "決済確認待ち" })} ({paymentPending.length})</TabsTrigger>}
             <TabsTrigger value="action">{tx({ ko: "응답 필요", en: "Needs response" })} ({needsMe.length})</TabsTrigger>

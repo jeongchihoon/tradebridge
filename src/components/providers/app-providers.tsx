@@ -9,6 +9,7 @@ import { localize, type Localized, type UiLocale } from "@/i18n/locales";
 import type { PublicConfig } from "@/config/env";
 import { createDemoClient, createLiveClient, type ApiClient } from "@/lib/api/client";
 import type { OpInput, OpName, OpOutput } from "@/lib/api/operations";
+import { FRESH_PERSONAS, resetFreshPersona, type FreshRole } from "@/lib/demo/fresh";
 import { getDemoSession, localSnapshotStore, onExternalDemoChange, resetDemoData, setDemoSession, subscribeDemoSession } from "@/lib/demo/store";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AppError } from "@/lib/errors";
@@ -21,6 +22,8 @@ interface SessionValue {
   ready: boolean;
   /** DEMO only. Never available in LIVE (role switching cannot bypass auth). */
   loginDemo?: (profileId: string) => void;
+  /** DEMO only: clears the "start from scratch" persona for this role and signs in as it (setup starts at step 1). */
+  loginFreshDemo?: (role: FreshRole) => void;
   demoProfiles?: () => Profile[];
   demoData?: () => DataSnapshot;
   resetDemo?: () => void;
@@ -90,6 +93,13 @@ function DemoSession({ config, children }: { config: PublicConfig; children: Rea
       if (p) setLocaleCookie(localeAfterLogin(p.role));
       qc.clear();
       setDemoSession(profileId);
+    },
+    loginFreshDemo: (role) => {
+      localSnapshotStore.write(resetFreshPersona(localSnapshotStore.read(), role, new Date()));
+      setLocaleCookie(localeAfterLogin(role));
+      qc.clear();
+      setDemoSession(FRESH_PERSONAS[role]);
+      setVersion((v) => v + 1); // same profile id when starting over: the actor must drop the old company
     },
     demoProfiles: () => localSnapshotStore.read().profiles,
     demoData: () => localSnapshotStore.read(),

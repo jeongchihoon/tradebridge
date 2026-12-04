@@ -34,7 +34,7 @@ export async function updateCompany(ctx: ServiceContext, input: CompanyUpdateInp
 export async function createCompany(ctx: ServiceContext, input: CompanyUpdateInput) {
   const a = requireRole(ctx, "EXPORTER");
   if (a.companyId) throw new AppError("CONFLICT", "Company already exists for this account");
-  const c: Company = { id: newId(), industry: "COSMETICS", ...input, logoUrl: input.logoUrl ?? null, catalogFile: input.catalogFile ?? null, foundedYear: input.foundedYear ?? null, monthlyCapacityUnits: input.monthlyCapacityUnits ?? null, approvalStatus: "PENDING", isDemo: false, ...stamp(ctx) };
+  const c: Company = { id: newId(), industry: "COSMETICS", ...input, logoUrl: input.logoUrl ?? null, catalogFile: input.catalogFile ?? null, foundedYear: input.foundedYear ?? null, monthlyCapacityUnits: input.monthlyCapacityUnits ?? null, approvalStatus: "PENDING", isDemo: ctx.mode === "demo", ...stamp(ctx) };
   await ctx.repos.companies.insert(c);
   await ctx.repos.profiles.update(a.userId, { companyId: c.id });
   await notify(ctx, ADMIN_RECIPIENT, "ADMIN_APPROVAL", { ko: "신규 기업 승인 요청", en: "New company awaiting approval" }, { ko: c.name, en: c.nameEn }, "/app/admin/approvals");
@@ -72,7 +72,7 @@ export async function createBuyer(ctx: ServiceContext, input: BuyerUpdateInput) 
     id: newId(), industry: "COSMETICS", ...input,
     mustHave: { certifications: input.mustHave.certifications ?? [], maxMoq: input.mustHave.maxMoq ?? null, sampleRequired: input.mustHave.sampleRequired ?? false },
     partnerStatus: "APPLIED", verificationStatus: "UNVERIFIED", approvalStatus: "PENDING",
-    stats: { requestsReceived: 0, responded: 0, meetingsHeld: 0, noShows: 0 }, responseDeadlineHours: 72, isDemo: false, ...stamp(ctx),
+    stats: { requestsReceived: 0, responded: 0, meetingsHeld: 0, noShows: 0 }, responseDeadlineHours: 72, isDemo: ctx.mode === "demo", ...stamp(ctx),
   } as Buyer;
   await ctx.repos.buyers.insert(b);
   await ctx.repos.profiles.update(a.userId, { buyerId: b.id });
