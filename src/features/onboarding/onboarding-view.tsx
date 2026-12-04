@@ -97,6 +97,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
     draft: {
       read: () => { try { const raw = localStorage.getItem(draftKey); return raw ? (JSON.parse(raw) as { state?: Record<string, unknown> }).state ?? null : null; } catch { return null; } },
       register: (get) => { draftSnapshot.current = get; },
+      clear: () => { localStorage.removeItem(draftKey); },
     },
     run: async (f) => {
       if (busyRef.current) return; // ignore repeat clicks while saving
@@ -245,7 +246,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
 function sellerTitles(tx: Tx) {
   return [
     { short: tx({ ko: "브랜드 프로필", en: "Brand profile", ja: "ブランド" }), title: tx({ ko: "당신의 브랜드를 소개해주세요.", en: "Introduce your brand.", ja: "あなたのブランドを紹介してください。" }), lead: tx({ ko: "해외 바이어가 브랜드를 발견할 수 있도록 첫 번째 비즈니스 프로필을 만들어보세요.", en: "Create your first business profile so overseas buyers can discover your brand.", ja: "海外バイヤーがブランドを見つけられるよう、最初のビジネスプロフィールを作成しましょう。" }) },
-    { short: tx({ ko: "첫 제품", en: "First product", ja: "最初の製品" }), title: tx({ ko: "세계에 소개할 첫 번째 제품.", en: "Your first global product.", ja: "世界に紹介する最初の製品。" }), lead: tx({ ko: "사진과 기본 거래 정보만 있으면 충분합니다. 나머지 정보는 나중에 채워도 됩니다.", en: "Photos and the basic trade terms are enough. Add the rest whenever you like.", ja: "写真と基本の取引情報だけで十分です。残りはあとで追加できます。" }) },
+    { short: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), title: tx({ ko: "소개할 제품을 등록하세요.", en: "Add the products you want to share.", ja: "紹介する製品を登録してください。" }), lead: tx({ ko: "제품을 하나씩 저장하며 여러 개 등록할 수 있습니다. 나머지 정보는 나중에 채워도 됩니다.", en: "Save products one at a time. You can add more here and fill in other details later.", ja: "製品を1つずつ保存し、複数登録できます。詳細は後から追加できます。" }) },
     { short: tx({ ko: "찾는 파트너", en: "Partners", ja: "パートナー" }), title: tx({ ko: "어떤 해외 파트너를 찾고 계신가요?", en: "What kind of overseas partner are you looking for?", ja: "どんな海外パートナーをお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 바이어를 추천해 드립니다.", en: "Tell us what's essential and what's a plus — we recommend buyers to match.", ja: "必須条件と希望条件を分けて教えていただくと、それに合わせてバイヤーを推薦します。" }) },
     { short: tx({ ko: "바이어 탐색", en: "Discover buyers", ja: "バイヤー探索" }), title: tx({ ko: "다음 파트너를 직접 발견하세요.", en: "Discover your next partner.", ja: "次のパートナーを見つけましょう。" }), lead: tx({ ko: "추천 근거를 보고 직접 고르세요. 마음에 드는 바이어는 저장하거나 바로 미팅을 준비할 수 있습니다.", en: "Read the reasons and choose for yourself. Save buyers or prepare a meeting right away.", ja: "根拠を見て自分で選んでください。" }) },
     { short: tx({ ko: "미팅 준비", en: "Prepare a meeting", ja: "商談の準備" }), title: tx({ ko: "미팅 요청을 검토해 보세요.", en: "Review a meeting request.", ja: "商談リクエストを確認しましょう。" }), lead: tx({ ko: "상대와 내용을 확인하고 보낼 수 있습니다. 지금 보내지 않아도 됩니다.", en: "Check the partner and message before sending. You can do this later.", ja: "相手と内容を確認してから送信できます。あとでも大丈夫です。" }) },

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, Boxes, Check, ChevronDown, Factory, Handshake, Package, ShoppingCart, Ship, Sparkles, Star, Store, Tag, Warehouse, Infinity as Any, Globe2, Building2 } from "lucide-react";
 import { useMutate, useOp, useSession } from "@/components/providers/app-providers";
@@ -209,7 +210,7 @@ export function SellerProduct({ api, company }: { api: StepApi; company: Company
   const list = useOp("products.list", { companyId: company.id });
   if (list.isLoading) return <LoadingRows rows={5} />;
   const existing = list.data ?? [];
-  return <ProductEditor key={existing[0]?.id ?? "new"} api={api} company={company} existing={existing} />;
+  return <ProductEditor key={company.id} api={api} company={company} existing={existing} />;
 }
 
 const CATEGORY_TREE: { label: { ko: string; en: string; ja: string }; items: { v: ProductCategory; hint: { ko: string; en: string; ja: string } }[] }[] = [
@@ -238,7 +239,8 @@ const INGREDIENTS = ["Centella Asiatica", "Niacinamide", "Hyaluronic Acid", "Cer
 
 function ProductEditor({ api, company, existing }: { api: StepApi; company: Company; existing: Product[] }) {
   const { tx } = api;
-  const p0 = existing[0];
+  const [activeId, setActiveId] = React.useState<string | null>(existing[0]?.id ?? null);
+  const p0 = existing.find((product) => product.id === activeId);
   const create = useMutate("products.create", { silent: true });
   const update = useMutate("products.update", { silent: true });
   const updateCompany = useMutate("companies.update", { silent: true });
@@ -255,7 +257,8 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   const [features, setFeatures] = React.useState<string[]>(p0?.differentiators ?? []);
   const [certs, setCerts] = React.useState<string[]>(p0?.certifications ?? []);
   const [catalog, setCatalog] = React.useState<FileRef | null>(company.catalogFile ?? null);
-  useStepDraft(api, { f, category, currency, ingredients, features, certs, sample, incoterms }, (d) => {
+  useStepDraft(api, { activeId, f, category, currency, ingredients, features, certs, sample, incoterms }, (d) => {
+    if ("activeId" in d) setActiveId(typeof d.activeId === "string" ? d.activeId : null);
     if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
     if (Array.isArray(d.category)) setCategory(d.category as ProductCategory[]);
     if (typeof d.currency === "string") setCurrency(d.currency as Currency);
@@ -285,7 +288,22 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     "ob-p-sample": tx({ ko: "샘플 제공 여부를 골라 주세요. 아직 모르시면 저장 후 나가서 나중에 입력할 수 있습니다.", en: "Choose whether you can provide samples. If unsure, save a draft and return later.", ja: "サンプル提供の可否を選んでください。未定なら下書きで保存できます。" }),
   };
 
-  const submit = async () => {
+  const resetForNextProduct = () => {
+    setActiveId(null);
+    setImages([]);
+    setF({ name: "", nameEn: "", volume: "", description: "", moq: "", price: "", lead: "" });
+    setCategory([]);
+    setCurrency("USD");
+    setSample(null);
+    setIncoterms([]);
+    setIngredients([]);
+    setFeatures([]);
+    setCerts([]);
+    setMore(false);
+    setErrs({});
+    setError("");
+  };
+  const submit = async (destination: "next" | "another") => {
     setError("");
     const local: Errs = {};
     if (!f.name.trim()) local["ob-p-name"] = msg["ob-p-name"];
@@ -304,9 +322,17 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
         unitPrice: price, priceNegotiable: price == null, currency, moq: Number(f.moq), leadTimeDays: Number(f.lead), sampleAvailable: sample === "YES",
         targetCountries: p0?.targetCountries ?? [], certifications: certs, documents: p0?.documents ?? [], tradeTerms: { ...(p0?.tradeTerms ?? {}), incoterms }, images, isPublic: p0?.isPublic ?? true,
       });
-      if (p0) await update.mutateAsync({ ...input, id: p0.id }); else await create.mutateAsync(input);
+      if (p0) await update.mutateAsync({ ...input, id: p0.id });
+      else {
+        const created = await create.mutateAsync(input);
+        setActiveId(created.id);
+      }
       if ((catalog?.url ?? null) !== (company.catalogFile?.url ?? null)) await updateCompany.mutateAsync({ ...companyToInput(company), id: company.id, catalogFile: catalog });
-      await api.next();
+      if (destination === "another") {
+        api.draft?.clear?.();
+        resetForNextProduct();
+        toast.success(tx({ ko: "제품을 저장했습니다. 다음 제품을 입력하세요.", en: "Product saved. Add another product.", ja: "製品を保存しました。次の製品を入力してください。" }));
+      } else await api.next();
     } catch (err) {
       const z = zodErrors(err, { name: "ob-p-name", nameEn: "ob-p-nameEn", category: "ob-p-cat", volume: "ob-p-vol", description: "ob-p-desc", moq: "ob-p-moq", unitPrice: "ob-p-price", leadTimeDays: "ob-p-lead" }, (k) => msg[k]);
       if (z && Object.keys(z).length) { setErrs(z); focusFirst(z, ORDER); } else setError(errText(tx, err));
@@ -316,15 +342,25 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
   const groups = CATEGORY_TREE.map((g) => ({ label: tx(g.label), items: g.items.map((it) => ({ value: it.v, label: tx(CATEGORY_LABELS[it.v]), hint: tx(it.hint) })) }));
   const featureOpts = [...FEATURE_PRESETS.map((x) => tx(x)), ...features.filter((x) => !FEATURE_PRESETS.some((p) => tx(p) === x))].map((x) => ({ value: x, label: x }));
   const draft = { name: f.name || tx({ ko: "제품명", en: "Product name", ja: "製品名" }), nameEn: f.nameEn, brand: company.brandName, category: category[0], images, volume: f.volume, moq: num(f.moq) ?? undefined, unitPrice: price, priceNegotiable: price == null, currency, certifications: certs, keyIngredients: ingredients, differentiators: features, leadTimeDays: num(f.lead) ?? undefined };
+  const blankNew = !activeId && !images.length && !Object.values(f).some((value) => value.trim()) && !category.length && !ingredients.length && !features.length && !certs.length && !sample && !incoterms.length && (catalog?.url ?? null) === (company.catalogFile?.url ?? null);
 
   return (
-    <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>
+    <form id={api.formId} onSubmit={(event) => {
+      const destination = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "another" ? "another" : "next";
+      submitWith(api, () => submit(destination))(event);
+    }} noValidate>
       <Split scene="sellerProduct" aside={
         <Aside title={tx({ ko: "제품 미리보기", en: "Your product preview", ja: "製品プレビュー" })} action={<Segmented size="sm" label={tx({ ko: "미리보기 형식", en: "Preview", ja: "プレビュー形式" })} value={view} onChange={setView} options={[{ value: "catalog", label: tx({ ko: "카탈로그", en: "Catalogue", ja: "カタログ" }) }, { value: "card", label: tx({ ko: "목록 카드", en: "List card", ja: "一覧カード" }) }]} />}>
           {view === "catalog" ? <CatalogPreview p={draft} logo={company.logoUrl} lang={L} tx={tx} /> : <ProductTile p={draft} brandLogo={company.logoUrl} className="shadow-[var(--shadow-lift)]" />}
-          {existing.length > 1 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개 · 나머지는 '제품 관리'에서 고칠 수 있습니다.`, en: `${existing.length} products listed · edit the rest under 'Products'.`, ja: `登録製品 ${existing.length}件` })}</p>}
+          {existing.length > 0 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개`, en: `${existing.length} products saved`, ja: `登録製品 ${existing.length}件` })}</p>}
         </Aside>
       }>
+        {existing.length > 0 && (
+          <section className="mb-8 rounded-[14px] border border-border bg-porcelain px-5 py-4" aria-label={tx({ ko: "등록한 제품", en: "Saved products", ja: "登録した製品" })} data-testid="onboarding-products">
+            <p className="text-[14px] font-semibold text-foreground">{tx({ ko: `등록한 제품 ${existing.length}개`, en: `${existing.length} saved products`, ja: `登録した製品 ${existing.length}件` })}</p>
+            <ul className="mt-2 space-y-1 text-[14px] text-muted-foreground">{existing.map((product) => <li key={product.id}>{product.name} · {product.nameEn}</li>)}</ul>
+          </section>
+        )}
         <Block later title={tx({ ko: "제품 사진", en: "Product photos", ja: "製品写真" })} description={tx({ ko: "첫 번째 사진이 대표 사진입니다. 직접 촬영했거나 사용 권한이 있는 사진만 올려 주세요.", en: "The first photo is the main one. Only photos you own or may use.", ja: "1枚目がメイン写真です。自社撮影または使用権のある写真のみ。" })}>
           <ProductGallery compact images={images} onChange={setImages} testId="ob-product-main" />
         </Block>
@@ -414,7 +450,11 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
         </section>
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} form primary={tx({ ko: "제품 저장하고 다음", en: "Save product and continue", ja: "製品を保存して次へ" })} onSkip={() => api.next(existing.length === 0)} />
+      <Actions api={api} form={!blankNew || existing.length === 0}
+        primary={blankNew && existing.length > 0 ? tx({ ko: "다음 단계로", en: "Continue", ja: "次のステップへ" }) : tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })}
+        onPrimary={blankNew && existing.length > 0 ? () => api.next() : undefined}
+        secondarySubmit={!blankNew ? { label: tx({ ko: "저장하고 추가", en: "Save and add another", ja: "保存して追加" }), name: "productAction", value: "another", testId: "onboarding-add-product" } : undefined}
+        onSkip={blankNew && existing.length > 0 ? undefined : () => api.next(existing.length === 0)} />
     </form>
   );
 }

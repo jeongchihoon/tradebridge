@@ -8,6 +8,7 @@ import { useTx } from "@/components/providers/app-providers";
 import { Button } from "@/components/ui/button";
 import { Dialog, SheetContent } from "@/components/ui/overlay";
 import { BrandPanel } from "@/features/brand/brand-panel";
+import { cn } from "@/lib/utils";
 import type { SceneId } from "@/features/brand/scenes";
 
 export type Tx = ReturnType<typeof useTx>;
@@ -31,7 +32,7 @@ export interface StepApi {
   /** Called when a form submit finishes without moving to another step. */
   afterSubmit?: () => Promise<void>;
   /** Local, per-user draft for fields that cannot yet be saved to the server. */
-  draft?: { read: () => Record<string, unknown> | null; register: (get: () => Record<string, unknown>) => void };
+  draft?: { read: () => Record<string, unknown> | null; register: (get: () => Record<string, unknown>) => void; clear?: () => void };
 }
 
 /** Each editor restores its own controlled choices and registers a snapshot for Save and exit. */
@@ -56,7 +57,7 @@ export function useEditApi(): StepApi {
 export const ActionSlot = React.createContext<HTMLElement | null>(null);
 
 /** Bottom action bar: back, a hint, "later", and the main action. */
-export function Actions({ api, primary, onSkip, disabled, form, onPrimary, first, hint, primaryTestId = "onboarding-next" }: { api: StepApi; primary?: string; onSkip?: () => unknown; disabled?: boolean; form?: boolean; onPrimary?: () => unknown; first?: boolean; hint?: string; primaryTestId?: string }) {
+export function Actions({ api, primary, onSkip, disabled, form, onPrimary, first, hint, primaryTestId = "onboarding-next", secondarySubmit }: { api: StepApi; primary?: string; onSkip?: () => unknown; disabled?: boolean; form?: boolean; onPrimary?: () => unknown; first?: boolean; hint?: string; primaryTestId?: string; secondarySubmit?: { label: string; name: string; value: string; testId: string } }) {
   const slot = React.useContext(ActionSlot);
   const [running, setRunning] = React.useState(false);
   const run = async (f: () => unknown) => {
@@ -73,17 +74,18 @@ export function Actions({ api, primary, onSkip, disabled, form, onPrimary, first
     </div>
   );
   const bar = (
-    <div className="flex items-center gap-2 sm:gap-3">
+    <div className={cn("flex items-center gap-2 sm:gap-3", secondarySubmit && "max-sm:flex-wrap")}>
       {!first && (
         <Button type="button" variant="ghost" size="xl" className="w-14 shrink-0 px-0 font-medium sm:w-auto sm:px-4" onClick={api.back} disabled={busy} data-testid="onboarding-back" aria-label={api.tx({ ko: "이전", en: "Back", ja: "戻る" })}>
           <ArrowLeft /><span className="hidden sm:inline">{api.tx({ ko: "이전", en: "Back", ja: "戻る" })}</span>
         </Button>
       )}
       {hint && <p className="hidden max-w-[460px] text-[14px] leading-snug text-muted-foreground md:block">{hint}</p>}
-      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none sm:gap-2.5">
-        {onSkip && <Button type="button" variant="outline" size="xl" className="shrink-0 px-4 font-medium sm:px-6" onClick={() => void run(onSkip)} disabled={busy} data-testid="onboarding-skip"><Clock3 className="max-sm:hidden" />{api.tx({ ko: "나중에 하기", en: "Skip for now", ja: "あとで" })}</Button>}
+      <div className={cn("ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none sm:gap-2.5", secondarySubmit && "max-sm:contents")}>
+        {onSkip && <Button type="button" variant="outline" size="xl" className={cn("shrink-0 px-4 font-medium sm:px-6", secondarySubmit && "max-sm:ml-auto")} onClick={() => void run(onSkip)} disabled={busy} data-testid="onboarding-skip"><Clock3 className="max-sm:hidden" />{api.tx({ ko: "나중에 하기", en: "Skip for now", ja: "あとで" })}</Button>}
+        {secondarySubmit && <Button type="submit" form={api.formId} name={secondarySubmit.name} value={secondarySubmit.value} variant="outline" size="xl" className="min-w-0 flex-1 px-2 max-sm:order-3 max-sm:basis-[calc(50%-0.25rem)] sm:flex-none sm:px-5" disabled={busy || disabled} data-testid={secondarySubmit.testId}><span className="truncate">{secondarySubmit.label}</span></Button>}
         {primary && (
-          <Button type={form ? "submit" : "button"} form={form ? api.formId : undefined} size="xl" className="min-w-0 flex-1 px-4 sm:min-w-48 sm:flex-none sm:px-7" disabled={disabled} loading={busy} data-testid={primaryTestId}
+          <Button type={form ? "submit" : "button"} form={form ? api.formId : undefined} size="xl" className={cn("min-w-0 flex-1 px-4 sm:min-w-48 sm:flex-none sm:px-7", secondarySubmit && "max-sm:order-4 max-sm:basis-[calc(50%-0.25rem)] max-sm:px-2")} disabled={disabled} loading={busy} data-testid={primaryTestId}
             onClick={form ? undefined : () => void run(() => (onPrimary ? onPrimary() : api.next()))}>
             <span className="truncate">{primary}</span><ArrowRight className="max-sm:hidden" />
           </Button>

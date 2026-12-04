@@ -62,7 +62,7 @@ export const GUIDES: Guide[] = [
     keywords: ["가입", "프로필", "회사", "첫 로그인", "sign up", "setup", "onboarding", "profile"],
     steps: [
       { title: { ko: "회사 정보", en: "Company details" }, body: { ko: "회사명과 담당자 연락처를 확인합니다. 필수 항목을 적고 '저장하고 제품 등록' 또는 다음 버튼을 누르세요.", en: "Confirm company and contact details, complete required fields, then press the save and continue button." } },
-      { title: { ko: "제품 또는 유통 정보", en: "Product or distribution" }, body: { ko: "수출기업은 첫 제품을, 바이어는 판매 국가·채널을 입력합니다. 오른쪽의 '입력 내용 미리보기'로 상대에게 보일 내용을 확인하세요.", en: "Brands add a first product; buyers add their countries and channels. Use Preview your details to check what partners may see." } },
+      { title: { ko: "제품 또는 유통 정보", en: "Product or distribution" }, body: { ko: "수출기업은 제품을 입력하고 '저장하고 추가'로 여러 개를 등록할 수 있습니다. 등록을 마치면 '다음 단계로'를 누르세요. 바이어는 판매 국가·채널을 입력합니다.", en: "Brands can add several products with 'Save and add another', then press 'Continue'. Buyers enter their countries and channels." } },
       { title: { ko: "원하는 상대 조건", en: "Partner criteria" }, body: { ko: "찾는 국가·제품·조건을 고른 뒤 저장 버튼을 누릅니다. 아직 모르는 항목은 그대로 두세요.", en: "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank." } },
       { title: { ko: "상대 살펴보기", en: "Browse partners" }, body: { ko: "탐색 목록에서 실제 등록된 상대를 살펴보고 필요하면 '저장'을 누르세요.", en: "Browse listed partners and press Save on those you want to revisit." } },
       { title: { ko: "미팅 준비", en: "Prepare a meeting" }, body: { ko: "'미팅 요청'은 내용을 마지막으로 확인한 뒤에만 보냅니다. 지금 보내지 않으려면 '나중에 하기'를 누르세요.", en: "A meeting request is sent only after your final review. Press Skip for now if you are not ready." } },

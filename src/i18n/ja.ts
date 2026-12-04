@@ -867,6 +867,7 @@ export const JA: Record<string, string> = {
   "Confirm company and contact details, complete required fields, then press the save and continue button.": "会社情報と連絡先を確認し、必須項目を入力して保存・次へを押します。",
   "Product or distribution": "製品または流通情報",
   "Brands add a first product; buyers add their countries and channels. Use Preview your details to check what partners may see.": "ブランドは最初の製品を、バイヤーは販売国とチャネルを入力します。プレビューボタンで相手に見える内容を確認できます。",
+  "Brands can add several products with 'Save and add another', then press 'Continue'. Buyers enter their countries and channels.": "ブランドは「保存して追加」で複数の製品を登録し、終わったら「次へ」を押します。バイヤーは販売国とチャネルを入力します。",
   "Partner criteria": "パートナーの条件",
   "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank.": "必要な国、製品、条件を選んで保存します。未定の任意項目は空欄のままにできます。",
   "Browse partners": "パートナーを探す",

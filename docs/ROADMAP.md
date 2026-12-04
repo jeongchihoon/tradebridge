@@ -34,6 +34,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
+| 온보딩 다중 제품 등록(2026-12-04, 로컬 `feature/graphite-experience`) | `features/onboarding/seller-steps.tsx`, `step-kit.tsx` | ✅ DEMO: 제품 2개 연속 저장, 저장 후 나가기·재진입, 등록 목록, 빈 폼에서 다음 단계 진행, 320·390·1440px 넘침 없음. `npm run check` Vitest 168개·Playwright E2E 21개 통과. ⚠️ LIVE 신규 계정·배포본에서는 아직 확인하지 않음. 기존 `products.create/update` 사용, DB 변경 없음 |
 | Graphite 인증·온보딩(2026-12-03, 로컬 `feature/graphite-experience`) | `features/auth`, `features/brand`, `features/onboarding`, `scripts/guides/product-shots.spec.ts` | ✅ DEMO 자동 검사: 인증 화면 미리보기·가입 입력 검증(발송 없음), 320~1920px 가로 넘침, 제품 기본값 제거·미리보기·저장 후 재진입, 실제 DEMO 화면 한·영 10장과 시나리오 자막. `npm run check` Vitest 168개, Playwright E2E 20개(1440/390 시각 회귀·키보드·접근성 포함) 통과. ⚠️ LIVE 실제 가입·메일·재설정·두 사람 통역 청취, 운영 배포·DB 적용은 하지 않음. 로컬 초안의 다른 기기 동기화는 서버 초안 저장 설계 필요 |
 | Supabase 가입(이메일 확인)/세션 갱신 — 로그인은 ✅ | `features/auth`, `components/providers`, `src/proxy.ts` | 이메일 확인 → 프로필 트리거 → `/api/me` |
 | 온보딩(기업/바이어 생성) | `/app/onboarding`, ops `companies.create`, `buyers.create`, `onboarding.get/save`, `saved.list/toggle` | ✅ (2026-11-30, 이전 3단계) Supabase의 미등록 계정으로 확인. 2026-12-02 셀러·바이어 6단계로 개편: DEMO만 확인. ⚠️ LIVE는 마이그레이션 `20261202120000_onboarding_saved_partners.sql` 적용 후 실제 신규 계정으로 6단계·이어하기·저장한 상대 확인 필요. 2026-12-03 화면 재작성(전용 상단바·실시간 미리보기·미팅 요청 최종 확인): DEMO 브라우저 확인 |
