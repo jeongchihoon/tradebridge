@@ -16,3 +16,7 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `meeting-table.jpg` | https://images.unsplash.com/photo-1758518730037-a16581a040e8 |
 | `office-lobby.jpg` | https://images.unsplash.com/photo-1758448500688-3ababa93fd67 |
 | `texture-gel.jpg` | https://images.unsplash.com/photo-1748543668687-624e058c367c |
+| `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
+| `global-wing.jpg` | https://unsplash.com/photos/a-view-of-the-wing-of-an-airplane-at-sunset-bcGNFkRU7nA (Eleni Afiontzi) |
+| `global-port.jpg` | https://unsplash.com/photos/shipping-port-at-golden-hour-8ep6EkdaguQ (Thomas Wilczynski) |
+| `global-skyline.jpg` | https://unsplash.com/photos/city-skyline-reflected-in-calm-water-at-dusk-HdWvE7jALj8 (City of Gold Coast) |

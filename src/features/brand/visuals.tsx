@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
-import { AlertCircle, Bookmark, CalendarDays, Check, ChevronRight, Languages, Pause, Play, ShieldCheck } from "lucide-react";
+import { AlertCircle, Bookmark, CalendarDays, Check, ChevronRight, Languages, ShieldCheck } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
 import { cn } from "@/lib/utils";
 
@@ -13,9 +13,10 @@ import { cn } from "@/lib/utils";
  * (public/images/photos, Unsplash License, see CREDITS.md). Text is always in the viewer's language, so a buyer
  * never sees a Korean conversation they can't read.
  *
- * Brand, buyer and caption screens are a slow carousel: the card slides out to the left while the next one comes in
- * from the right, every 5 seconds. It stops while the pointer or focus is on it, can be paused, and does not move
- * at all when the device asks for reduced motion (WCAG 2.2.2).
+ * Every example is a carousel (user directive 2026-12-05): the first card is a short encouraging line on a
+ * licensed photo, then example screens follow. Cards move to the right as they change (out to the right, in from
+ * the left) every 3.2 seconds. It stops while the pointer or focus is on it and does not move at all when the
+ * device asks for reduced motion. No play/pause button by request; the dots switch cards by hand.
  */
 export type VisualId = "brandCard" | "brandList" | "compare" | "buyerCard" | "captions" | "agenda";
 
@@ -55,14 +56,13 @@ function Photo({ src, className, sizes = "440px" }: { src: string; className?: s
 
 /* ───────────── Carousel ───────────── */
 
-function Rotator({ slides, caption, every = 5000 }: { slides: React.ReactNode[]; caption?: React.ReactNode; every?: number }) {
+function Rotator({ slides, caption, every = 3200 }: { slides: React.ReactNode[]; caption?: React.ReactNode; every?: number }) {
   const tx = useTx();
   const reduce = useReducedMotion();
   const [i, setI] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
   const [hover, setHover] = React.useState(false);
   const n = slides.length;
-  const still = paused || hover || !!reduce;
+  const still = hover || !!reduce;
   React.useEffect(() => {
     if (still || n < 2) return;
     const t = window.setInterval(() => setI((x) => (x + 1) % n), every);
@@ -74,8 +74,8 @@ function Rotator({ slides, caption, every = 5000 }: { slides: React.ReactNode[];
       {/* All cards share one grid cell, so the frame keeps the height of the tallest card and nothing jumps. */}
       <div className="grid" aria-hidden>
         {slides.map((s, k) => (
-          <div key={k} className="[grid-area:1/1] transition-[transform,opacity] duration-700 ease-[var(--ease-obsidian)] motion-reduce:transition-none"
-            style={{ opacity: k === i ? 1 : 0, transform: `translateX(${k === i ? 0 : k === prev ? -48 : 48}px)` }}>
+          <div key={k} className="flex items-start [grid-area:1/1] *:w-full transition-[transform,opacity] duration-[600ms] ease-[var(--ease-obsidian)] motion-reduce:transition-none"
+            style={{ opacity: k === i ? 1 : 0, transform: `translateX(${k === i ? 0 : k === prev ? 56 : -56}px)` }}>
             {s}
           </div>
         ))}
@@ -83,19 +83,52 @@ function Rotator({ slides, caption, every = 5000 }: { slides: React.ReactNode[];
       <div className="mt-3 flex items-center gap-0.5" data-testid="visual-dots">
         {slides.map((_, k) => (
           <button key={k} type="button" onClick={() => setI(k)} aria-label={tx({ ko: `예시 ${k + 1}/${n} 보기`, en: `Show example ${k + 1} of ${n}`, ja: `例 ${k + 1}/${n} を表示` })} aria-current={k === i}
-            className="group grid h-6 min-w-6 place-items-center">
+            className="group grid h-7 min-w-7 place-items-center">
             <span className={cn("block h-1.5 rounded-full transition-[width,background-color] duration-300", k === i ? "w-6 bg-white" : "w-1.5 bg-white/35 group-hover:bg-white/60")} />
           </button>
         ))}
-        {!reduce && (
-          <button type="button" onClick={() => setPaused((p) => !p)} className="ml-1 grid size-7 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-            aria-label={paused ? tx({ ko: "예시 넘기기 다시 시작", en: "Play examples", ja: "例の切り替えを再開" }) : tx({ ko: "예시 넘기기 멈춤", en: "Pause examples", ja: "例の切り替えを停止" })}>
-            {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
-          </button>
-        )}
         {caption && <span className="ml-auto">{caption}</span>}
       </div>
     </div>
+  );
+}
+
+/* ───────────── Opening card: one encouraging line on a photo ───────────── */
+
+type Ad = { photo: string; title: T3; body: T3 };
+const ADS: Record<VisualId, Ad> = {
+  brandCard: { photo: "global-ship",
+    title: { ko: "한국 브랜드,|세계 시장으로", en: "Your brand,|on the world stage", ja: "韓国ブランドを、|世界の市場へ" },
+    body: { ko: "브랜드 카드가 해외 바이어에게 보내는 첫인사입니다.", en: "Your brand card is how overseas buyers first meet you.", ja: "ブランドカードが海外バイヤーへの最初のあいさつです。" } },
+  compare: { photo: "hero-serums",
+    title: { ko: "제품의 강점을|숫자로 보여 줍니다", en: "Let your numbers|speak for you", ja: "製品の強みを、|数字で伝える" },
+    body: { ko: "좋은 제품은 분명한 조건에서 먼저 눈에 띕니다.", en: "Good products stand out on clear terms.", ja: "良い製品は、明確な条件でこそ際立ちます。" } },
+  buyerCard: { photo: "global-port",
+    title: { ko: "다음 수출 시장을|열어 보세요", en: "Open your next|export market", ja: "次の輸出市場を、|ひらこう" },
+    body: { ko: "새 시장의 첫 미팅을 여기서 준비합니다.", en: "Your first meeting in a new market starts here.", ja: "新しい市場での最初の商談を、ここから。" } },
+  captions: { photo: "global-wing",
+    title: { ko: "언어가 달라도|바로 만납니다", en: "Meet across borders,|no flight needed", ja: "言葉が違っても、|すぐに会える" },
+    body: { ko: "언어보다 제품 이야기에 집중합니다.", en: "Focus on the product, not the language.", ja: "言葉の壁より、製品の話に集中できます。" } },
+  brandList: { photo: "global-skyline",
+    title: { ko: "다음 인기 상품을|한국에서 찾습니다", en: "Find your next|bestseller in Korea", ja: "次のヒット商品を、|韓国で見つける" },
+    body: { ko: "서울과 부산의 새 브랜드를 먼저 만나 보세요.", en: "Meet new brands from Seoul and Busan first.", ja: "ソウルや釜山の新しいブランドにいち早く出会えます。" } },
+  agenda: { photo: "global-skyline",
+    title: { ko: "세계로 가는 일정을|이어 갑니다", en: "Pick up your|global deals", ja: "世界との商談を、|続きから" },
+    body: { ko: "오늘의 미팅이 다음 시장으로 이어집니다.", en: "Today's meeting could open your next market.", ja: "今日の商談が、次の市場につながります。" } },
+};
+
+function AdCard({ ad }: { ad: Ad }) {
+  const tx = useTx();
+  return (
+    <Frame className="relative min-h-[300px] self-stretch bg-[#141518] text-white ring-white/15">
+      <Photo src={PHOTO(ad.photo)} className="absolute inset-0" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_20%,rgba(0,0,0,0.35)_55%,rgba(0,0,0,0.78)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 p-7">
+        <p className="text-[12.5px] font-medium tracking-[0.08em] text-white/75">TRADEBRIDGE</p>
+        <p className="mt-2 font-display text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] text-white"><Phrases text={tx(ad.title)} /></p>
+        <p className="mt-2.5 text-[15px] leading-snug text-white/85">{tx(ad.body)}</p>
+      </div>
+    </Frame>
   );
 }
 
@@ -358,13 +391,11 @@ export function Phrases({ text }: { text: string }) {
 export function PanelVisual({ id, caption }: { id: VisualId; caption?: boolean }) {
   const tx = useTx();
   const note = caption ? <span className="text-[12px] text-subtle-foreground">{tx({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</span> : undefined;
-  const still = (v: React.ReactNode) => <div><div aria-hidden>{v}</div>{note && <div className="mt-3">{note}</div>}</div>;
-  switch (id) {
-    case "brandCard": return <Rotator caption={note} slides={BRANDS.map((b) => <BrandCardSlide key={b.name} b={b} />)} />;
-    case "buyerCard": return <Rotator caption={note} slides={BUYERS.map((b) => <BuyerCardSlide key={b.name} b={b} />)} />;
-    case "captions": return <Rotator caption={note} slides={MOMENTS.map((m, i) => <CaptionSlide key={i} m={m} />)} />;
-    case "brandList": return still(<BrandList />);
-    case "compare": return still(<Compare />);
-    case "agenda": return still(<Agenda />);
-  }
+  const examples: React.ReactNode[] = id === "brandCard" ? BRANDS.map((b) => <BrandCardSlide key={b.name} b={b} />)
+    : id === "buyerCard" ? BUYERS.map((b) => <BuyerCardSlide key={b.name} b={b} />)
+    : id === "captions" ? MOMENTS.map((m, i) => <CaptionSlide key={i} m={m} />)
+    : id === "brandList" ? [<BrandList key="list" />]
+    : id === "compare" ? [<Compare key="compare" />]
+    : [<Agenda key="agenda" />];
+  return <Rotator caption={note} slides={[<AdCard key="ad" ad={ADS[id]} />, ...examples]} />;
 }
