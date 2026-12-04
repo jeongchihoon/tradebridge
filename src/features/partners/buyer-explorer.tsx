@@ -109,7 +109,7 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
           </Select>
           <Select aria-label={tx({ ko: "국가", en: "Country", ja: "国" })} value={country} onChange={(e) => setCountry(e.target.value)}>
             <option value="">{tx({ ko: "모든 국가", en: "All countries", ja: "すべての国" })}</option>
-            {Object.keys(COUNTRIES).filter((k) => k !== "KR").map((k) => <option key={k} value={k}>{tx(COUNTRIES[k])}</option>)}
+            {[...new Set((buyers.data ?? []).map((b) => b.country))].filter((k) => k !== "KR").map((k) => ({ k, n: tx(COUNTRIES[k] ?? { ko: k, en: k }) })).sort((a, b) => a.n.localeCompare(b.n)).map(({ k, n }) => <option key={k} value={k}>{n}</option>)}
           </Select>
           <Select aria-label={tx({ ko: "바이어 유형", en: "Buyer type", ja: "バイヤーのタイプ" })} value={type} onChange={(e) => setType(e.target.value as BuyerType)}><option value="">{tx({ ko: "모든 유형", en: "All types", ja: "すべてのタイプ" })}</option>{opt(BUYER_TYPE_LABELS)}</Select>
           <Select aria-label={tx({ ko: "유통 채널", en: "Channel", ja: "流通チャネル" })} value={channel} onChange={(e) => setChannel(e.target.value as Channel)}><option value="">{tx({ ko: "모든 채널", en: "All channels", ja: "すべてのチャネル" })}</option>{opt(CHANNEL_LABELS)}</Select>

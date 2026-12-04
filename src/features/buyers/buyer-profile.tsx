@@ -6,6 +6,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, 
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, DemoBadge, ErrorState, LoadingRows, PageHeader, TagInput, useInvalidNotice } from "@/components/shared";
+import { CountryPicker } from "@/components/shared/country-picker";
 import { normalizeUrl } from "@/lib/utils";
 import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, label } from "@/config/catalog";
 import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
@@ -48,7 +49,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
   };
   const invalid = useInvalidNotice();
   const save = useMutate("buyers.update", { success: tx({ ko: "프로필을 저장했습니다", en: "Profile saved" }), onSuccess: (b) => reset(buyerToInput(b)) });
-  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) }));
+  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) })).sort((a, b) => a.label.localeCompare(b.label));
   const availability = useWatch({ control, name: "availability" });
   const days = tx({ ko: "일,월,화,수,목,금,토", en: "Sun,Mon,Tue,Wed,Thu,Fri,Sat" }).split(",");
   return (
@@ -71,7 +72,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
             <Field label={tx({ ko: "사업 유형", en: "Business type" })} htmlFor="bt"><Select id="bt" {...register("buyerType")}>{(Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((k) => <option key={k} value={k}>{label(BUYER_TYPE_LABELS[k], loc)}</option>)}</Select></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "회사 소개", en: "About" })} htmlFor="ds"><Textarea id="ds" {...register("description")} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "소싱 목적", en: "Sourcing purpose" })} htmlFor="sp"><Textarea id="sp" {...register("sourcingPurpose")} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "주요 유통 국가", en: "Distribution countries" })}><Controller control={control} name="distributionCountries" render={({ field }) => <ChipSelect label="dist" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "주요 유통 국가", en: "Distribution countries" })}><Controller control={control} name="distributionCountries" render={({ field }) => <CountryPicker exclude={[]} label={tx({ ko: "주요 유통 국가", en: "Distribution countries", ja: "主な流通国" })} value={field.value} onChange={field.onChange} />} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><Controller control={control} name="channels" render={({ field }) => <ChipSelect label="ch" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], loc) }))} />} /></Field>
             <Field label={tx({ ko: "취급 브랜드", en: "Brands carried" })}><Controller control={control} name="brandsCarried" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
             <Field label={tx({ ko: "희망 제품 특성", en: "Preferred attributes" })}><Controller control={control} name="preferredAttributes" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>

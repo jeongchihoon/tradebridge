@@ -58,7 +58,7 @@ test("one-click start: a new brand sets up, adds several products, finds buyers 
   await nextStep(page);
 
   // 3. target markets
-  const countries = page.getByTestId("ob-countries").getByRole("textbox");
+  const countries = page.getByTestId("ob-countries").getByRole("combobox");
   await countries.fill("캐나다");
   await countries.press("Enter");
   await expect(page.getByRole("button", { name: "캐나다 빼기" })).toBeVisible();

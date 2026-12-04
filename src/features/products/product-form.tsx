@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textare
 import { Switch } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, FileUpload, PageHeader, ProductImage, TagInput, useInvalidNotice } from "@/components/shared";
-import { CATEGORY_LABELS, COUNTRIES, label } from "@/config/catalog";
+import { CountryPicker } from "@/components/shared/country-picker";
+import { CATEGORY_LABELS, label } from "@/config/catalog";
 import { productInputSchema, type ProductInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { Incoterm, Product, ProductCategory } from "@/types/domain";
 import { PRODUCT_PREFILL_KEY } from "@/features/profiles/autofill-dialog";
@@ -136,7 +137,7 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
             <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "결제 등 거래조건", en: "Payment / trade terms" })} htmlFor="pay"><Input id="pay" {...register("tradeTerms.paymentTerms")} placeholder="T/T 30% deposit…" /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "인코텀즈", en: "Incoterms" })}><Controller control={control} name="tradeTerms.incoterms" render={({ field }) => <ChipSelect<Incoterm> label="incoterms" value={field.value} onChange={field.onChange} options={(["EXW", "FOB", "CIF", "DDP", "DAP", "CFR"] as Incoterm[]).map((v) => ({ value: v, label: v }))} />} /></Field>
             <Field className="sm:col-span-2" label={tx({ ko: "보유 인증", en: "Certifications" })}><Controller control={control} name="certifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} placeholder="CPNP, Vegan…" />} /></Field>
-            <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <ChipSelect label="targets" value={field.value} onChange={field.onChange} options={Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: label(l, locale) }))} />} /></Field>
+            <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <CountryPicker label={tx({ ko: "희망 수출 국가", en: "Target countries", ja: "希望輸出国" })} value={field.value} onChange={field.onChange} />} /></Field>
           </CardContent>
         </Card>
       </div>

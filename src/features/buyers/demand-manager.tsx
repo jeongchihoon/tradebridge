@@ -7,7 +7,8 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, 
 import { Dialog, DialogContent } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, EmptyState, QueryState, TagInput, useFmt, useNow } from "@/components/shared";
-import { CATEGORY_LABELS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, countryName, label } from "@/config/catalog";
+import { CountryPicker } from "@/components/shared/country-picker";
+import { CATEGORY_LABELS, CHANNEL_LABELS, PURCHASE_TIMING_LABELS, countryName, label } from "@/config/catalog";
 import { STALE_DEMAND_DAYS } from "@/features/matching/engine";
 import type { BuyerDemand, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
 import type { BuyerDemandInput } from "@/lib/validation/schemas";
@@ -95,7 +96,6 @@ function DemandDialog({ buyerId, demand, onClose }: { buyerId: string; demand: B
   const create = useMutate("demands.create", { success: tx({ ko: "구매 수요를 등록했습니다", en: "Sourcing need added" }), onSuccess: onClose });
   const update = useMutate("demands.update", { success: tx({ ko: "저장했습니다", en: "Saved" }), onSuccess: onClose });
   const set = <K extends keyof BuyerDemandInput>(k: K, val: BuyerDemandInput[K]) => setV((x) => ({ ...x, [k]: val }));
-  const countryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, loc) }));
   const submit = (e: React.FormEvent) => { e.preventDefault(); e.stopPropagation(); const payload = { ...v, trialQuantityLimit: v.orderPurpose === "TRIAL" ? v.trialQuantityLimit : null }; if (demand) update.mutate({ id: demand.id, ...payload }); else create.mutate({ buyerId, ...payload }); };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -104,7 +104,7 @@ function DemandDialog({ buyerId, demand, onClose }: { buyerId: string; demand: B
           <Field className="sm:col-span-2" label={tx({ ko: "한 줄 설명", en: "One-line summary" })} htmlFor="dt"><Input id="dt" required value={v.title} placeholder={tx({ ko: "예: 드럭스토어용 진정 크림", en: "e.g. Soothing creams for drugstores" })} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "현재 구매 목적", en: "Current purchase purpose" })} htmlFor="dpurpose"><Select id="dpurpose" value={v.orderPurpose ?? "STANDARD"} onChange={(e) => set("orderPurpose", e.target.value as BuyerDemandInput["orderPurpose"])}><option value="SAMPLE">{tx({ ko: "샘플 확인", en: "Sample evaluation" })}</option><option value="TRIAL">{tx({ ko: "소량 시험 판매 주문", en: "Small trial order" })}</option><option value="STANDARD">{tx({ ko: "일반 주문", en: "Regular order" })}</option></Select></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "제품군", en: "Categories" })}><ChipSelect label="dcat" value={v.categories} onChange={(x) => set("categories", x)} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], loc) }))} /></Field>
-          <Field className="sm:col-span-2" label={tx({ ko: "판매할 나라(비우면 전체)", en: "Markets (empty = all)" })}><ChipSelect label="dctry" value={v.countries} onChange={(x) => set("countries", x)} options={countryOpts} /></Field>
+          <Field className="sm:col-span-2" label={tx({ ko: "판매할 나라(비우면 전체)", en: "Markets (empty = all)" })}><CountryPicker exclude={[]} label={tx({ ko: "판매할 나라", en: "Markets", ja: "販売する国" })} value={v.countries} onChange={(x) => set("countries", x)} /></Field>
           <Field className="sm:col-span-2" label={tx({ ko: "유통채널", en: "Channels" })}><ChipSelect label="dch" value={v.channels} onChange={(x) => set("channels", x)} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], loc) }))} /></Field>
           <Field label={tx({ ko: "희망 최저 단가(USD)", en: "Min unit price (USD)" })} htmlFor="dpmin"><Input id="dpmin" type="number" step="0.01" value={v.priceRange.min ?? ""} onChange={(e) => set("priceRange", { ...v.priceRange, min: num(e.target.value) })} /></Field>
           <Field label={tx({ ko: "희망 최고 단가(USD)", en: "Max unit price (USD)" })} htmlFor="dpmax"><Input id="dpmax" type="number" step="0.01" value={v.priceRange.max ?? ""} onChange={(e) => set("priceRange", { ...v.priceRange, max: num(e.target.value) })} /></Field>

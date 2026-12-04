@@ -7,8 +7,9 @@ import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-
 import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { ChipSelect, DemoBadge, ErrorState, FileUpload, LoadingRows, PageHeader, ProductImage, TagInput, useInvalidNotice } from "@/components/shared";
+import { CountryPicker } from "@/components/shared/country-picker";
 import { normalizeUrl } from "@/lib/utils";
-import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS, label } from "@/config/catalog";
+import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, CERTIFICATIONS, label } from "@/config/catalog";
 import { RegistrationReadinessFields, TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { VerificationPanel } from "@/features/profiles/verification";
 import { CompanyCheckCard } from "@/features/verification/company-check";
@@ -58,11 +59,9 @@ function CompanyForm({ company }: { company: Company }) {
   };
   const invalid = useInvalidNotice();
   const save = useMutate("companies.update", { success: tx({ ko: "기업 정보를 저장했습니다", en: "Company profile saved" }), onSuccess: (c) => reset(companyToInput(c)) });
-  const countryOpts = Object.entries(COUNTRIES).filter(([k]) => k !== "KR").map(([value, l]) => ({ value, label: label(l, locale) }));
   const catalog = useWatch({ control, name: "catalogFile" });
   const logo = useWatch({ control, name: "logoUrl" });
   const targets = useWatch({ control, name: "targetCountries" });
-  const allCountryOpts = Object.entries(COUNTRIES).map(([value, l]) => ({ value, label: label(l, locale) }));
 
   return (
     <form onSubmit={handleSubmit((v) => save.mutate({ ...v, id: company.id }), invalid)} noValidate>
@@ -104,8 +103,8 @@ function CompanyForm({ company }: { company: Company }) {
           <CardContent className="grid gap-5 md:grid-cols-2">
             <Field label={tx({ ko: "주요 제품군", en: "Product categories" })}><Controller control={control} name="productCategories" render={({ field }) => <ChipSelect label="categories" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], locale) }))} />} /></Field>
             <Field label={tx({ ko: "희망 유통채널", en: "Target channels" })}><Controller control={control} name="targetChannels" render={({ field }) => <ChipSelect label="channels" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], locale) }))} />} /></Field>
-            <Field label={tx({ ko: "현재 수출 국가", en: "Current export countries" })}><Controller control={control} name="currentExportCountries" render={({ field }) => <ChipSelect label="current" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
-            <Field label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <ChipSelect label="targets" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
+            <Field label={tx({ ko: "현재 수출 국가", en: "Current export countries" })}><Controller control={control} name="currentExportCountries" render={({ field }) => <CountryPicker label={tx({ ko: "현재 수출 국가", en: "Current export countries", ja: "現在の輸出国" })} value={field.value} onChange={field.onChange} />} /></Field>
+            <Field label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <CountryPicker label={tx({ ko: "희망 수출 국가", en: "Target countries", ja: "希望輸出国" })} value={field.value} onChange={field.onChange} />} /></Field>
             <Field label={tx({ ko: "월 생산·공급 가능 수량(개)", en: "Monthly capacity (units)" })} htmlFor="cap"><Input id="cap" type="number" {...register("monthlyCapacityUnits", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })} /></Field>
             <Field label={tx({ ko: "보유 인증", en: "Certifications" })} hint={CERTIFICATIONS.join(", ")}><Controller control={control} name="certifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
           </CardContent>
@@ -135,7 +134,7 @@ function CompanyForm({ company }: { company: Company }) {
             </Field>
             <Field label={tx({ ko: "이미 독점 유통 계약이 있는 나라", en: "Countries under existing exclusive distribution" })} hint={tx({ ko: "이 나라에서만 판매하는 바이어는 추천에서 제외되고, 일부만 겹치면 '판매 지역 협의 필요'로 표시됩니다.", en: "Buyers selling only there are excluded. Partial overlap shows 'agree on territory'." })}>
               <Controller control={control} name="exclusiveTerritories" render={({ field }) => (
-                <ChipSelect label="exclusive" value={(field.value ?? []).map((t) => t.country)} onChange={(cs) => field.onChange(cs.map((country) => ({ country })))} options={allCountryOpts} />)} />
+                <CountryPicker exclude={[]} label={tx({ ko: "독점 계약 국가", en: "Exclusive territories", ja: "独占契約国" })} value={(field.value ?? []).map((t) => t.country)} onChange={(cs) => field.onChange(cs.map((country) => ({ country })))} />)} />
             </Field>
             <Field className="md:col-span-2" label={tx({ ko: "희망 수출 국가별 제품 등록·인증 상태", en: "Product registration status per target country" })}>
               <Controller control={control} name="registrationReadiness" render={({ field }) => <RegistrationReadinessFields countries={targets ?? []} value={field.value} onChange={field.onChange} />} />

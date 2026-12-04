@@ -4,6 +4,8 @@ import type {
 } from "@/types/domain";
 import { localize } from "@/i18n/locales";
 
+import { COUNTRY_DATA } from "./countries";
+
 type L = { ko: string; en: string };
 
 export const CATEGORY_LABELS: Record<ProductCategory, L> = {
@@ -154,26 +156,8 @@ export const GLOSSARY_CATEGORY_LABELS: Record<GlossaryCategory, L> = {
   SPEC: { ko: "사양", en: "Spec" },
 };
 
-export const COUNTRIES: Record<string, L> = {
-  KR: { ko: "대한민국", en: "South Korea" },
-  US: { ko: "미국", en: "United States" },
-  CA: { ko: "캐나다", en: "Canada" },
-  JP: { ko: "일본", en: "Japan" },
-  VN: { ko: "베트남", en: "Vietnam" },
-  AE: { ko: "아랍에미리트", en: "UAE" },
-  SA: { ko: "사우디아라비아", en: "Saudi Arabia" },
-  SG: { ko: "싱가포르", en: "Singapore" },
-  TH: { ko: "태국", en: "Thailand" },
-  MY: { ko: "말레이시아", en: "Malaysia" },
-  ID: { ko: "인도네시아", en: "Indonesia" },
-  PH: { ko: "필리핀", en: "Philippines" },
-  AU: { ko: "호주", en: "Australia" },
-  GB: { ko: "영국", en: "United Kingdom" },
-  DE: { ko: "독일", en: "Germany" },
-  FR: { ko: "프랑스", en: "France" },
-  MX: { ko: "멕시코", en: "Mexico" },
-  TW: { ko: "대만", en: "Taiwan" },
-};
+/** Every country, by ISO code (see config/countries.ts for regions and search aliases). */
+export const COUNTRIES: Record<string, L & { ja: string }> = Object.fromEntries(Object.entries(COUNTRY_DATA).map(([k, { ko, en, ja }]) => [k, { ko, en, ja }]));
 
 export const CERTIFICATIONS = ["CGMP", "ISO 22716", "ISO 9001", "CPNP", "MoCRA", "FDA Registered", "Halal", "Vegan", "EWG Verified", "Cruelty-free", "PIF", "COA", "MSDS"];
 

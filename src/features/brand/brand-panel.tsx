@@ -26,10 +26,9 @@ export function BrandPanel({ scene, className, children, compact, noShot }: { sc
           <h2 className={cn("mt-3 max-w-[16em] text-balance font-semibold leading-[1.25] tracking-[-0.02em] text-white", small ? "text-[22px]" : "text-[30px] xl:text-[34px]")}><Phrases text={tx(s.title)} /></h2>
           <p className={cn("mt-3 max-w-[30em] text-balance leading-[1.6] text-muted-foreground", small ? "text-[15px]" : "text-[17px]")}><Phrases text={tx(s.body)} /></p>
           {!small && (
-            <figure className="mt-6 flex min-h-0 flex-1 flex-col" aria-hidden>
+            <figure className="mt-6 flex min-h-0 flex-1 flex-col">
               <Fit>
-                <PanelVisual id={visual} />
-                <figcaption className="mt-3 text-[12px] text-subtle-foreground">{tx({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</figcaption>
+                <PanelVisual id={visual} caption />
               </Fit>
             </figure>
           )}

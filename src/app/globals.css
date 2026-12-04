@@ -208,7 +208,11 @@
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
-  --font-sans: "Pretendard Variable", Pretendard, var(--font-inter), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, var(--font-noto-kr), system-ui, sans-serif;
+  /* Type system (user directive 2026-12-05): one family for body and inputs in all three languages (Pretendard,
+     Inter-based Latin + Hangul + Pretendard JP kana/kanji), and Wanted Sans for headings: denser, sharper forms
+     that read as one brand in Korean and English. Japanese headings use Pretendard JP for kana. Both SIL OFL 1.1. */
+  --font-sans: "Pretendard Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Segoe UI", Roboto, var(--font-noto-kr), system-ui, sans-serif;
+  --font-display: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", system-ui, sans-serif;
 }
 
 * { border-color: var(--border); }
@@ -216,18 +220,26 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
 /* Headings break at natural word groups instead of leaving one word on the last line.
    Running text avoids a single short word on its last line (Korean, English and Japanese alike). */
-h1, h2, h3 { text-wrap: balance; }
-p, li, dd, dt, label, figcaption, blockquote, td, th, small, [role="alert"], [role="status"] { text-wrap: pretty; }
+/* In the base layer so utilities still win: `text-wrap` is a shorthand that also sets the wrap mode, so outside a
+   layer it undid whitespace-nowrap ("CGMP, ISO / 22716" breaking in a table cell); tracking-* and font-* (the landing
+   serif) likewise. */
+@layer base {
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd, dt, label, figcaption, blockquote, td, th, small, [role="alert"], [role="status"] { text-wrap: pretty; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.022em; }
+  html:lang(ja) :is(h1, h2, h3) { font-family: "Pretendard JP Variable", var(--font-display); letter-spacing: -0.005em; }
+  :where(.lp) :is(h1, h2, h3) { font-family: inherit; letter-spacing: inherit; }
+}
+.font-display { font-family: var(--font-display); }
+html:lang(ja) .font-display { font-family: "Pretendard JP Variable", var(--font-display); }
 /* Japanese screens: Japanese glyph shapes for kanji (not the Korean font's), and Japanese line breaking
    (no spaces between words, so keep-all would leave lines unbroken). */
-html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
+html:lang(ja) body { font-family: "Pretendard JP Variable", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0.01em; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
 ::selection { background: var(--primary-ink); color: #ffffff; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-/* English screens read better in Inter; Korean glyphs still fall back to Pretendard. */
-html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
 
 /* IRIS & PEARL motion: popovers grow from their field; content fades in without layout jumps. */
 @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-2px); } to { opacity: 1; transform: none; } }

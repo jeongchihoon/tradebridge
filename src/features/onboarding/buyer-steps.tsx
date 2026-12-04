@@ -5,13 +5,14 @@ import { AlertCircle, Boxes, Building2, CalendarClock, Clock, Globe2, Handshake,
 import { useMutate, useOp } from "@/components/providers/app-providers";
 import { ChipMulti, Combobox, FieldShell, GuidedTextarea, MoneyInput, QuantityInput, RepeatableField, Segmented, TagField, TextField, UrlField } from "@/components/ui/fields";
 import { LogoUploader } from "@/components/ui/media";
-import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, countryName } from "@/config/catalog";
+import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, PURCHASE_TIMING_LABELS, countryName } from "@/config/catalog";
 import { buyerToInput } from "@/features/buyers/buyer-profile";
 import { BuyerProfileCard } from "@/features/partners/profile-cards";
 import { normalizeUrl } from "@/lib/utils";
 import { buyerUpdateSchema } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, Currency, ProductCategory, PurchaseTiming, Visibility } from "@/types/domain";
-import { Aside, Block, ChoiceCards, CountryPicker, REGIONS, VisibilityChoice } from "./kit";
+import { Aside, Block, ChoiceCards, CountryPicker, VisibilityChoice } from "./kit";
+import { useCountryGroups } from "@/components/shared/country-picker";
 import { Actions, DemoFill, ErrorLine, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
@@ -79,8 +80,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
     } catch (err) { setError(errText(tx, err)); }
   };
   const typeOpts = (Object.keys(BUYER_TYPE_LABELS) as BuyerType[]).map((v) => ({ value: v, title: tx(BUYER_TYPE_LABELS[v]), body: tx(TYPE_BODY[v]), icon: TYPE_ICONS[v] }));
-  const countryGroups = [...REGIONS, { key: "other", label: { ko: "기타", en: "Other", ja: "その他" }, codes: Object.keys(COUNTRIES).filter((c) => !REGIONS.some((r) => r.codes.includes(c))) }]
-    .map((g) => ({ label: tx(g.label), items: g.codes.filter((c) => COUNTRIES[c]).map((c) => ({ value: c, label: tx(COUNTRIES[c]) })) })).filter((g) => g.items.length);
+  const countryGroups = useCountryGroups();
   const preview = React.useMemo(() => ({ companyName: f.name || tx({ ko: "회사명", en: "Company name", ja: "会社名" }), country: country[0] ?? "", logoUrl: logo, buyerType: type[0], website: normalizeUrl(f.website) ?? undefined, description: f.description, channels: buyer?.channels ?? [], distributionCountries: buyer?.distributionCountries ?? [], keyAccounts: buyer?.keyAccounts ?? [], brandsCarried: buyer?.brandsCarried ?? [], preferredCategories: buyer?.preferredCategories ?? [] }), [f, country, logo, type, buyer, tx]);
   return (
     <form id={api.formId} onSubmit={submitWith(api, submit)} noValidate>

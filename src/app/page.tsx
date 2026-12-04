@@ -71,8 +71,7 @@ export default async function Home() {
 
             <div className="relative">
               <figure className="on-dark surface-graphite flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "통역 자막이 나오는 화상 미팅 화면 예시", en: "Example of a video meeting with interpreted captions", ja: "通訳字幕つきビデオ商談の画面例" })}>
-                <div className="flex justify-center" aria-hidden><PanelVisual id="captions" /></div>
-                <figcaption className="mx-auto mt-4 w-full max-w-[500px] text-[12px] text-subtle-foreground">{l({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</figcaption>
+                <div className="mx-auto w-full max-w-[500px]"><PanelVisual id="captions" caption /></div>
               </figure>
             </div>
           </div>

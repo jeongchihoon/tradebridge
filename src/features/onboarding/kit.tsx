@@ -1,11 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence } from "motion/react";
-import { Search } from "lucide-react";
 import { useTx } from "@/components/providers/app-providers";
-import { CheckDot, Chip, Segmented } from "@/components/ui/fields";
-import { COUNTRIES } from "@/config/catalog";
+import { CheckDot, Segmented } from "@/components/ui/fields";
 import { cn } from "@/lib/utils";
 import type { Visibility } from "@/types/domain";
 
@@ -75,76 +72,7 @@ export function ChoiceCards<T extends string>({ options, value, onChange, multip
   );
 }
 
-export const REGIONS: { key: string; label: { ko: string; en: string; ja: string }; codes: string[] }[] = [
-  { key: "asia", label: { ko: "아시아", en: "Asia", ja: "アジア" }, codes: ["JP", "TW", "SG", "VN", "TH", "MY", "ID", "PH"] },
-  { key: "na", label: { ko: "북미", en: "North America", ja: "北米" }, codes: ["US", "CA", "MX"] },
-  { key: "eu", label: { ko: "유럽", en: "Europe", ja: "ヨーロッパ" }, codes: ["GB", "DE", "FR"] },
-  { key: "me", label: { ko: "중동", en: "Middle East", ja: "中東" }, codes: ["AE", "SA"] },
-  { key: "oc", label: { ko: "오세아니아", en: "Oceania", ja: "オセアニア" }, codes: ["AU"] },
-];
-
-/** Searchable country multi-select: picked countries as animated chips on top, regions below, whole-region toggle. */
-export function CountryPicker({ value, onChange, label, exclude = ["KR"], single, testId, toolbar }: { value: string[]; onChange: (v: string[]) => void; label: string; exclude?: string[]; single?: boolean; testId?: string; toolbar?: React.ReactNode }) {
-  const tx = useTx();
-  const [q, setQ] = React.useState("");
-  const name = (c: string) => tx(COUNTRIES[c] ?? { ko: c, en: c });
-  const known = new Set(REGIONS.flatMap((r) => r.codes));
-  const others = Object.keys(COUNTRIES).filter((c) => !known.has(c) && !exclude.includes(c));
-  const groups = [...REGIONS.map((r) => ({ ...r, codes: r.codes.filter((c) => COUNTRIES[c] && !exclude.includes(c)) })), ...(others.length ? [{ key: "other", label: { ko: "기타", en: "Other", ja: "その他" }, codes: others }] : [])];
-  const term = q.trim().toLowerCase();
-  const match = (c: string) => !term || name(c).toLowerCase().includes(term) || c.toLowerCase() === term;
-  const toggle = (c: string) => onChange(single ? [c] : value.includes(c) ? value.filter((x) => x !== c) : [...value, c]);
-  const firstMatch = groups.flatMap((g) => g.codes).find(match);
-  return (
-    <div className="overflow-hidden rounded-[14px] border bg-card" data-testid={testId}>
-      <div className="flex items-center gap-2.5 border-b px-4 focus-within:bg-porcelain/40">
-        <Search className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
-        <input aria-label={label} placeholder={tx({ ko: "국가 이름으로 검색(예: 일본, Vietnam)", en: "Search by country name", ja: "国名で検索" })} value={q} onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (firstMatch) { toggle(firstMatch); setQ(""); } } if (e.key === "Escape") setQ(""); }}
-          className="h-[52px] min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-subtle-foreground" />
-        {!single && <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-live="polite">{tx({ ko: `${value.length}개국 선택`, en: `${value.length} selected`, ja: `${value.length}か国選択` })}</span>}
-      </div>
-      {(toolbar || (!single && value.length > 0)) && (
-        <div className="flex min-h-[52px] flex-wrap items-center gap-1.5 border-b bg-porcelain/40 px-3 py-2.5">
-          <AnimatePresence initial={false}>
-            {!single && value.map((c) => <Chip key={c} onRemove={() => toggle(c)} removeLabel={tx({ ko: `${name(c)} 빼기`, en: `Remove ${name(c)}`, ja: `${name(c)}を外す` })}>{name(c)}</Chip>)}
-          </AnimatePresence>
-          {toolbar && <div className="ml-auto flex items-center gap-1.5">{toolbar}</div>}
-        </div>
-      )}
-      <div className="grid max-h-[320px] gap-x-6 gap-y-5 overflow-y-auto p-4 sm:grid-cols-2">
-        {groups.map((g) => {
-          const codes = g.codes.filter(match);
-          if (!codes.length) return null;
-          const all = codes.every((c) => value.includes(c));
-          return (
-            <div key={g.key}>
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground">{tx(g.label)}</p>
-                {!single && !term && codes.length > 1 && (
-                  <button type="button" onClick={() => onChange(all ? value.filter((c) => !codes.includes(c)) : [...new Set([...value, ...codes])])} className="rounded-md px-1.5 py-0.5 text-[13px] font-medium text-primary hover:bg-porcelain">
-                    {all ? tx({ ko: "모두 해제", en: "Clear", ja: "すべて解除" }) : tx({ ko: "모두 선택", en: "Select all", ja: "すべて選択" })}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx(g.label)}>
-                {codes.map((c) => {
-                  const on = value.includes(c);
-                  return (
-                    <button key={c} type="button" aria-pressed={on} onClick={() => toggle(c)}
-                      className={cn("h-9 rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97]",
-                        on ? "border-primary bg-selected font-medium text-primary" : "bg-card hover:border-silver hover:bg-porcelain")}>{name(c)}</button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-        {!firstMatch && <p className="col-span-full py-4 text-center text-[14px] text-muted-foreground">{tx({ ko: "검색 결과가 없습니다", en: "No matches", ja: "該当なし" })}</p>}
-      </div>
-    </div>
-  );
-}
+export { CountryPicker } from "@/components/shared/country-picker";
 
 /** Who can see a sensitive field. "PRIVATE" = only our review team. */
 export function VisibilityChoice({ value, onChange, tx }: { value: Visibility; onChange: (v: Visibility) => void; tx: Tx }) {
