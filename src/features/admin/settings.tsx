@@ -26,7 +26,7 @@ function SettingsForm({ s }: { s: PlatformSettings }) {
   const [hours, setHours] = React.useState(s.defaultResponseHours);
   const [g, setG] = React.useState(s.meetingGuarantee ?? { enabled: false, windowDays: null, maxRearrangements: null, refundPolicy: "" });
   const optNum = (v: string) => (v.trim() === "" ? null : Number(v));
-  const save = useMutate("settings.update", { success: tx({ ko: "설정을 저장했습니다 (감사 로그)", en: "Settings saved (audited)" }) });
+  const save = useMutate("settings.update", { success: tx({ ko: "설정을 저장했습니다(감사 로그)", en: "Settings saved (audited)" }) });
   const sum = Object.values(w).reduce((a, b) => a + b, 0);
   return (
     <div>
@@ -42,7 +42,7 @@ function SettingsForm({ s }: { s: PlatformSettings }) {
               </label>
             ))}
             <p className={sum === 100 ? "text-xs text-success" : "text-xs text-warning"}>{tx({ ko: `합계 ${sum} — 100이 아니면 비율대로 100점 만점으로 환산됩니다.`, en: `Total ${sum} — if not 100, weights are scaled proportionally to 100.` })}</p>
-            <Button variant="outline" size="sm" onClick={() => setW(DEFAULT_MATCHING_WEIGHTS)}>{tx({ ko: "기본값 (30/20/20/15/10/5)", en: "Defaults (30/20/20/15/10/5)" })}</Button>
+            <Button variant="outline" size="sm" onClick={() => setW(DEFAULT_MATCHING_WEIGHTS)}>{tx({ ko: "기본값(30/20/20/15/10/5)", en: "Defaults (30/20/20/15/10/5)" })}</Button>
           </CardContent>
         </Card>
         <Card>
@@ -56,7 +56,7 @@ function SettingsForm({ s }: { s: PlatformSettings }) {
             <label className="flex items-center justify-between">{tx({ ko: "양측 참석 확인 시에만 지급 대상", en: "Eligible only when both attended" })}<Switch checked={r.requireBothAttendance} onCheckedChange={(v) => setR({ ...r, requireBothAttendance: v })} /></label>
             <label className="flex items-center justify-between">{tx({ ko: "응답·미팅 보장 표시", en: "Show response/meeting guarantee" })}<Switch checked={r.responseGuaranteeEnabled} onCheckedChange={(v) => setR({ ...r, responseGuaranteeEnabled: v })} /></label>
             <p className="text-xs text-warning">{tx({ ko: "보장 표시는 실제 협력 약정과 운영 능력이 확보된 경우에만 켜세요.", en: "Only enable guarantees once real partner agreements and ops capacity exist." })}</p>
-            <Field label={tx({ ko: "기본 응답 기한 (시간)", en: "Default response window (hours)" })} htmlFor="rh"><Input id="rh" type="number" min={12} max={336} value={hours} onChange={(e) => setHours(Number(e.target.value))} /></Field>
+            <Field label={tx({ ko: "기본 응답 기한(시간)", en: "Default response window (hours)" })} htmlFor="rh"><Input id="rh" type="number" min={12} max={336} value={hours} onChange={(e) => setHours(Number(e.target.value))} /></Field>
           </CardContent>
         </Card>
         <Card className="lg:col-span-2" data-testid="guarantee-policy">
@@ -66,7 +66,7 @@ function SettingsForm({ s }: { s: PlatformSettings }) {
           </CardHeader>
           <CardContent className="grid gap-4 text-sm sm:grid-cols-3">
             <label className="flex items-center justify-between sm:col-span-3">{tx({ ko: "보장 정책 사용", en: "Use guarantee policy" })}<Switch checked={g.enabled} onCheckedChange={(v) => setG({ ...g, enabled: v })} /></label>
-            <Field label={tx({ ko: "보장 기간 (일)", en: "Guarantee window (days)" })} htmlFor="gw"><Input id="gw" type="number" min={1} value={g.windowDays ?? ""} placeholder={tx({ ko: "미정", en: "Not defined" })} onChange={(e) => setG({ ...g, windowDays: optNum(e.target.value) })} /></Field>
+            <Field label={tx({ ko: "보장 기간(일)", en: "Guarantee window (days)" })} htmlFor="gw"><Input id="gw" type="number" min={1} value={g.windowDays ?? ""} placeholder={tx({ ko: "미정", en: "Not defined" })} onChange={(e) => setG({ ...g, windowDays: optNum(e.target.value) })} /></Field>
             <Field label={tx({ ko: "최대 재주선 횟수", en: "Max re-arrangements" })} htmlFor="gr"><Input id="gr" type="number" min={0} value={g.maxRearrangements ?? ""} placeholder={tx({ ko: "미정", en: "Not defined" })} onChange={(e) => setG({ ...g, maxRearrangements: optNum(e.target.value) })} /></Field>
             <Field className="sm:col-span-3" label={tx({ ko: "환불 조건", en: "Refund terms" })} htmlFor="gp"><Textarea id="gp" rows={2} value={g.refundPolicy} placeholder={tx({ ko: "미정", en: "Not defined" })} onChange={(e) => setG({ ...g, refundPolicy: e.target.value })} /></Field>
           </CardContent>

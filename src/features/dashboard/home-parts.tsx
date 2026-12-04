@@ -152,7 +152,7 @@ export function ProfileStatus() {
     { ok: b!.preferredCategories.length > 0, t: tx({ ko: "소싱 조건", en: "Sourcing preferences", ja: "仕入れ条件" }), href: "/app/sourcing" },
   ];
   // The company and contact check comes first: partners decide on it before anything else.
-  checks.unshift({ ok: !!trust.data?.verified, t: trust.data?.canRequest && !trust.data.verified ? tx({ ko: "회사·담당자 확인 (확인 중)", en: "Company and contact check (in review)", ja: "会社・担当者の確認（確認中）" }) : tx({ ko: "회사·담당자 확인", en: "Company and contact check", ja: "会社・担当者の確認" }), href: c ? "/app/company" : "/app/profile" });
+  checks.unshift({ ok: !!trust.data?.verified, t: trust.data?.canRequest && !trust.data.verified ? tx({ ko: "회사·담당자 확인(확인 중)", en: "Company and contact check (in review)", ja: "会社・担当者の確認（確認中）" }) : tx({ ko: "회사·담당자 확인", en: "Company and contact check", ja: "会社・担当者の確認" }), href: c ? "/app/company" : "/app/profile" });
   const left = checks.filter((x) => !x.ok);
   return (
     <Section title={tx({ ko: "내 프로필", en: "Your profile", ja: "プロフィール" })} href={c ? "/app/company" : "/app/profile"} linkLabel={tx({ ko: "수정", en: "Edit", ja: "編集" })}>

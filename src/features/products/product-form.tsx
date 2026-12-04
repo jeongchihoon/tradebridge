@@ -93,7 +93,7 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
             <Field className="sm:col-span-2" label={tx({ ko: "영문 상세 설명", en: "Description (EN)" })} htmlFor="descEn"><Textarea id="descEn" rows={2} {...register("descriptionEn")} /></Field>
             <Field label={tx({ ko: "핵심 성분", en: "Key ingredients" })}><Controller control={control} name="keyIngredients" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} placeholder="Niacinamide…" />} /></Field>
             <Field label={tx({ ko: "제품의 차별점", en: "Differentiators" })}><Controller control={control} name="differentiators" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "전성분 (INCI)", en: "Full ingredients (INCI)" })} htmlFor="inci"><Textarea id="inci" rows={2} {...register("fullIngredients")} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "전성분(INCI)", en: "Full ingredients (INCI)" })} htmlFor="inci"><Textarea id="inci" rows={2} {...register("fullIngredients")} /></Field>
             <Field label={tx({ ko: "용량", en: "Volume" })} htmlFor="vol" error={errors.volume?.message}><Input id="vol" placeholder="50ml" {...register("volume")} /></Field>
           </CardContent>
         </Card>
@@ -122,14 +122,14 @@ export function ProductForm({ product, brand }: { product?: Product; brand: stri
           <CardHeader><CardTitle>{tx({ ko: "공급 조건", en: "Supply terms" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Controller control={control} name="priceNegotiable" render={({ field }) => (
-              <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4"><Switch checked={field.value} onCheckedChange={field.onChange} aria-label="negotiable" />{tx({ ko: "공급가 협의 필요 (가격 비공개)", en: "Price on request (hidden)" })}</label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4"><Switch checked={field.value} onCheckedChange={field.onChange} aria-label="negotiable" />{tx({ ko: "공급가 협의 필요(가격 비공개)", en: "Price on request (hidden)" })}</label>
             )} />
             <Field label={tx({ ko: "공급 단가", en: "Unit price" })} htmlFor="price" error={errors.unitPrice?.message}><Input id="price" type="number" step="0.01" disabled={negotiable} {...register("unitPrice", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "통화", en: "Currency" })} htmlFor="cur"><Select id="cur" {...register("currency")}>{["USD", "KRW", "JPY", "EUR", "CAD", "AED", "VND"].map((c) => <option key={c}>{c}</option>)}</Select></Field>
             <Field label="MOQ" htmlFor="moq" error={errors.moq?.message}><Input id="moq" type="number" {...register("moq", { setValueAs: (v) => Number(v) })} /></Field>
             <Field label={tx({ ko: "소량 시험 주문", en: "Small trial orders" })} htmlFor="trial-supply"><Select id="trial-supply" {...register("trialSupply", { setValueAs: (v) => v || null })}><option value="">{tx({ ko: "아직 미정", en: "Not decided" })}</option><option value="AVAILABLE">{tx({ ko: "가능", en: "Available" })}</option><option value="NEGOTIABLE">{tx({ ko: "수량 협의", en: "Quantity negotiable" })}</option><option value="UNAVAILABLE">{tx({ ko: "불가", en: "Unavailable" })}</option></Select></Field>
-            {trialSupply === "AVAILABLE" && <Field label={tx({ ko: "시험 주문 최소 수량 (선택)", en: "Trial minimum (optional)" })} htmlFor="trial-min"><Input id="trial-min" type="number" min={1} {...register("trialMinimum", { setValueAs: num })} /></Field>}
-            <Field label={tx({ ko: "생산·납기 (일)", en: "Lead time (days)" })} htmlFor="lead" error={errors.leadTimeDays?.message}><Input id="lead" type="number" {...register("leadTimeDays", { setValueAs: (v) => Number(v) })} /></Field>
+            {trialSupply === "AVAILABLE" && <Field label={tx({ ko: "시험 주문 최소 수량(선택)", en: "Trial minimum (optional)" })} htmlFor="trial-min"><Input id="trial-min" type="number" min={1} {...register("trialMinimum", { setValueAs: num })} /></Field>}
+            <Field label={tx({ ko: "생산·납기(일)", en: "Lead time (days)" })} htmlFor="lead" error={errors.leadTimeDays?.message}><Input id="lead" type="number" {...register("leadTimeDays", { setValueAs: (v) => Number(v) })} /></Field>
             <Controller control={control} name="sampleAvailable" render={({ field }) => (
               <label className="flex items-center gap-2 text-sm"><Switch checked={field.value} onCheckedChange={field.onChange} aria-label="sample" />{tx({ ko: "샘플 제공 가능", en: "Samples available" })}</label>
             )} />

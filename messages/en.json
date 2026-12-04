@@ -13,7 +13,7 @@
   },
   "roles": { "EXPORTER": "Exporter", "BUYER": "Buyer", "ADMIN": "Admin" },
   "banner": {
-    "demo": "DEMO mode — all companies, buyers and products are fictional; video, AI interpretation and email are simulated. No external API calls or real payouts happen.",
+    "demo": "This is a trial. All companies, buyers and products are fictional, and video, AI interpretation and email are not connected. No real payments are made.",
     "liveMissing": "LIVE configuration error — missing environment variables: {vars}. Fake data is never substituted."
   },
   "landing": {
@@ -36,7 +36,7 @@
   },
   "auth": {
     "login": "Sign in", "signup": "Create account", "email": "Email", "password": "Password", "fullName": "Full name", "role": "Account type", "noAccount": "No account yet?", "haveAccount": "Already have an account?",
-    "demoTitle": "Enter with a demo account", "demoDesc": "In DEMO mode you pick a role without a password. This is fully disabled in LIVE mode.",
+    "demoTitle": "Enter with a demo account", "demoDesc": "Pick a role and enter without a password. This is available only in the trial.",
     "persona": "Account", "enter": "Enter", "checkEmail": "We sent a confirmation email. Verify, then sign in.", "adminNote": "Admin accounts cannot be self-registered; they are assigned in the database."
   }
 }

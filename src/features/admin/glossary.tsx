@@ -55,7 +55,7 @@ function TermDialog({ term, trigger }: { term?: GlossaryTerm; trigger: React.Rea
           <Field label={tx({ ko: "한국어", en: "Korean" })} htmlFor="gko"><Input id="gko" required value={d.ko} onChange={(e) => setD({ ...d, ko: e.target.value })} /></Field>
           <Field label={tx({ ko: "영어", en: "English" })} htmlFor="gen"><Input id="gen" required value={d.en} onChange={(e) => setD({ ...d, en: e.target.value })} /></Field>
           <Field className="col-span-2" label={tx({ ko: "별칭", en: "Aliases" })}><TagInput value={d.aliases} onChange={(v) => setD({ ...d, aliases: v })} /></Field>
-          <Field className="col-span-2" label={tx({ ko: "오역 패턴 (정정 대상)", en: "Known mistranslations (to correct)" })}><TagInput value={d.avoid} onChange={(v) => setD({ ...d, avoid: v })} /></Field>
+          <Field className="col-span-2" label={tx({ ko: "오역 패턴(정정 대상)", en: "Known mistranslations (to correct)" })}><TagInput value={d.avoid} onChange={(v) => setD({ ...d, avoid: v })} /></Field>
           <Field label={tx({ ko: "분류", en: "Category" })} htmlFor="gcat"><Select id="gcat" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value as GlossaryCategory })}>{(Object.keys(GLOSSARY_CATEGORY_LABELS) as GlossaryCategory[]).map((k) => <option key={k} value={k}>{tx(GLOSSARY_CATEGORY_LABELS[k])}</option>)}</Select></Field>
           <Field className="col-span-2" label={tx({ ko: "설명", en: "Description" })} htmlFor="gds"><Textarea id="gds" value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></Field>
           <div className="col-span-2 flex justify-end"><Button type="submit" disabled={create.isPending || update.isPending}>{tx({ ko: "저장", en: "Save" })}</Button></div>

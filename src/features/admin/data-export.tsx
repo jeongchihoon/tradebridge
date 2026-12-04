@@ -66,7 +66,7 @@ export function DataExport() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader title={tx({ ko: "데이터 내보내기", en: "Data export" })}
-        actions={<Button onClick={all} disabled={!!busy || !q.data} data-testid="export-all"><FileJson />{busy === "ALL" ? tx({ ko: "모으는 중…", en: "Collecting…" }) : tx({ ko: "전체 내려받기 (JSON)", en: "Download all (JSON)" })}</Button>} />
+        actions={<Button onClick={all} disabled={!!busy || !q.data} data-testid="export-all"><FileJson />{busy === "ALL" ? tx({ ko: "모으는 중…", en: "Collecting…" }) : tx({ ko: "전체 내려받기(JSON)", en: "Download all (JSON)" })}</Button>} />
       <p className="mb-4 text-sm text-muted-foreground">{tx({ ko: "관리자만 쓸 수 있습니다. 내려받을 때마다 감사 기록에 남습니다.", en: "Admins only. Every download is recorded in the audit log." })}</p>
       <QueryState q={q}>
         {(rows) => (

@@ -62,7 +62,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Badge tone={s.status === "APPROVED" ? "success" : "warning"}>{s.status === "APPROVED" ? tx({ ko: "양측 승인 완료", en: "Approved by both" }) : tx({ ko: "초안", en: "Draft" })}</Badge>
-          <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반 (DEMO)", en: "Rule-based (DEMO)" })}</Badge>
+          <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "규칙 기반(DEMO)", en: "Rule-based (DEMO)" })}</Badge>
           <span className="flex gap-1 text-xs text-muted-foreground">
             {tx({ ko: "승인", en: "Approved by" })}:
             {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role, i) => <React.Fragment key={role}>{i > 0 && " · "}<RoleName role={role} /></React.Fragment>)}
@@ -85,7 +85,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
             <div><dt className="text-xs text-muted-foreground">{tx({ ko: "상담 제품", en: "Products" })}</dt><dd>{s.products.join(", ") || "-"}</dd></div>
           </dl>
           <Section title={tx({ ko: "논의된 거래조건", en: "Terms discussed" })} items={Object.values(s.discussedTerms).filter(Boolean) as SummaryItem[]} lang={lang} onJump={onJump} />
-          <Section title={tx({ ko: "합의한 조건 (양측 확인)", en: "Agreed (confirmed by both)" })} items={s.agreed} lang={lang} onJump={onJump} empty={tx({ ko: "양측이 확인한 조건이 아직 없습니다.", en: "Nothing confirmed by both parties yet." })} />
+          <Section title={tx({ ko: "합의한 조건(양측 확인)", en: "Agreed (confirmed by both)" })} items={s.agreed} lang={lang} onJump={onJump} empty={tx({ ko: "양측이 확인한 조건이 아직 없습니다.", en: "Nothing confirmed by both parties yet." })} />
           <Section title={tx({ ko: "미확정 조건", en: "Open items" })} items={s.open} lang={lang} onJump={onJump} />
           <Section title={tx({ ko: "바이어 관심사", en: "Buyer interests" })} items={s.buyerInterests} lang={lang} onJump={onJump} />
           <Section title={tx({ ko: "주요 질문과 답변", en: "Key Q&A" })} items={s.qa} lang={lang} onJump={onJump} />
@@ -126,7 +126,7 @@ function SummaryEditor({ s, lang, onDone }: { s: MeetingSummary; lang: Locale; o
   const keys = ["open", "buyerInterests", "qa"] as const;
   const [draft, setDraft] = React.useState(() => Object.fromEntries(keys.map((k) => [k, s[k].map((i) => i.text[lang]).join("\n---\n")])) as Record<(typeof keys)[number], string>);
   const [follow, setFollow] = React.useState(s.followUps.map((f) => f.text[lang]).join("\n"));
-  const upd = useMutate("summary.update", { success: tx({ ko: "회의록을 수정했습니다 (승인 초기화)", en: "Notes updated (approvals reset)" }), onSuccess: onDone });
+  const upd = useMutate("summary.update", { success: tx({ ko: "회의록을 수정했습니다(승인 초기화)", en: "Notes updated (approvals reset)" }), onSuccess: onDone });
   const save = () => {
     const patch: Record<string, unknown> = {};
     for (const k of keys) {
@@ -141,7 +141,7 @@ function SummaryEditor({ s, lang, onDone }: { s: MeetingSummary; lang: Locale; o
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">{tx({ ko: `${lang === "ko" ? "한국어" : "영어"} 텍스트를 수정합니다. 항목은 '---' 줄로 구분합니다. 수정 시 기존 승인은 초기화됩니다.`, en: `Editing the ${lang === "ko" ? "Korean" : "English"} text. Separate items with a '---' line. Editing resets approvals.`, ja: `${lang === "ko" ? "韓国語" : "英語"}のテキストを編集します。項目は「---」の行で区切ります。編集すると承認はリセットされます。` })}</p>
       {keys.map((k) => <div key={k}><p className="mb-1 text-xs font-medium">{labels[k]}</p><Textarea rows={4} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} /></div>)}
-      <div><p className="mb-1 text-xs font-medium">{tx({ ko: "후속 업무 (줄바꿈 구분)", en: "Follow-ups (one per line)" })}</p><Textarea rows={3} value={follow} onChange={(e) => setFollow(e.target.value)} /></div>
+      <div><p className="mb-1 text-xs font-medium">{tx({ ko: "후속 업무(줄바꿈 구분)", en: "Follow-ups (one per line)" })}</p><Textarea rows={3} value={follow} onChange={(e) => setFollow(e.target.value)} /></div>
       <div className="flex justify-end gap-2"><Button variant="ghost" onClick={onDone}>{tx({ ko: "취소", en: "Cancel" })}</Button><Button onClick={save} disabled={upd.isPending}>{tx({ ko: "저장", en: "Save" })}</Button></div>
     </div>
   );

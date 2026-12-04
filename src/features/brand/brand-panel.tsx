@@ -28,7 +28,7 @@ export function BrandPanel({ scene, className, children, compact, noShot }: { sc
       <div className={cn("relative flex min-h-0 flex-1 flex-col", compact ? "px-5 py-8 sm:px-8" : "px-8 py-10 xl:px-12 xl:py-12")}>
         <p className="text-[13px] font-medium text-muted-foreground">{tx(s.eyebrow)}</p>
         {shot && (
-          <figure className="mt-8 min-h-0 flex-1" aria-label={tx({ ko: "TradeBridge 실제 화면 (데모 데이터)", en: "A real TradeBridge screen (demo data)", ja: "TradeBridgeの実際の画面（デモデータ）" })}>
+          <figure className="mt-8 min-h-0 flex-1" aria-label={tx({ ko: "TradeBridge 실제 화면(데모 데이터)", en: "A real TradeBridge screen (demo data)", ja: "TradeBridgeの実際の画面（デモデータ）" })}>
             <div className="relative h-full max-h-[400px] min-h-[180px] overflow-hidden rounded-[10px] bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.10)]">
               <Image src={shotSrc(shot, lang)} alt="" fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover object-left-top" />
             </div>
@@ -62,7 +62,7 @@ function Billboard({ scene, focus, className, image }: { scene: SceneId; focus: 
         <h2 className={cn("mt-3 max-w-[15em] text-balance font-semibold leading-[1.25] tracking-[-0.02em] text-white", image ? "text-[30px] xl:text-[34px]" : "text-[22px]")}>{tx(s.title)}</h2>
         <p className={cn("mt-3 max-w-[32em] text-pretty leading-[1.6] text-muted-foreground", image ? "text-[17px]" : "text-[15px]")}>{tx(s.body)}</p>
         {image && (
-          <figure className="mt-9 flex min-h-0 flex-1 flex-col" aria-label={tx({ ko: "TradeBridge 실제 화면 (데모 데이터)", en: "A real TradeBridge screen (demo data)", ja: "TradeBridgeの実際の画面（デモデータ）" })}>
+          <figure className="mt-9 flex min-h-0 flex-1 flex-col" aria-label={tx({ ko: "TradeBridge 실제 화면(데모 데이터)", en: "A real TradeBridge screen (demo data)", ja: "TradeBridgeの実際の画面（デモデータ）" })}>
             <figcaption className="mb-3 text-[12px] text-subtle-foreground">{tx({ ko: "실제 TradeBridge 화면 · 데모 데이터", en: "Actual TradeBridge screen · demo data", ja: "TradeBridgeの実際の画面・デモデータ" })}</figcaption>
             <div className="flex min-h-0 flex-1 items-start">
               <Image src={`/images/product/focus-${focus}-${lang === "ko" ? "ko" : "en"}.jpg`} alt="" width={w} height={h} priority sizes="(min-width: 1024px) 520px, 1px"

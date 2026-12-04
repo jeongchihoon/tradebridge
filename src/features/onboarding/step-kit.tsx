@@ -157,8 +157,8 @@ export function PendingNote({ tx, buyer }: { tx: Tx; buyer?: boolean }) {
     <div className="flex flex-col gap-1 rounded-[14px] border border-mist bg-porcelain px-5 py-4 text-[15px] sm:flex-row sm:items-center sm:gap-4">
       <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-deep"><span className="size-2 rounded-full bg-silver" aria-hidden />{tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</span>
       <span className="text-muted-foreground">{buyer
-        ? tx({ ko: "확인이 끝나면 브랜드에게 회사가 공개됩니다. 그동안에도 브랜드를 살펴보고 저장할 수 있습니다.", en: "Once approved, brands can see your company. Meanwhile you can browse and save brands.", ja: "確認後、ブランドに会社が公開されます。その間もブランドを閲覧・保存できます。" })
-        : tx({ ko: "확인이 끝나면 바이어에게 브랜드가 공개됩니다. 그동안에도 바이어를 살펴보고 저장할 수 있습니다.", en: "Once approved, buyers can see your brand. Meanwhile you can browse and save buyers.", ja: "確認後、バイヤーにブランドが公開されます。その間もバイヤーを閲覧・保存できます。" })}</span>
+        ? tx({ ko: "확인이 끝나면 브랜드에게 회사가 공개됩니다. 그전에도 브랜드를 찾아보고 저장할 수 있습니다.", en: "Once approved, brands can see your company. Meanwhile you can browse and save brands.", ja: "確認後、ブランドに会社が公開されます。その間もブランドを閲覧・保存できます。" })
+        : tx({ ko: "확인이 끝나면 바이어에게 브랜드가 공개됩니다. 그전에도 바이어를 찾아보고 저장할 수 있습니다.", en: "Once approved, buyers can see your brand. Meanwhile you can browse and save buyers.", ja: "確認後、バイヤーにブランドが公開されます。その間もバイヤーを閲覧・保存できます。" })}</span>
     </div>
   );
 }

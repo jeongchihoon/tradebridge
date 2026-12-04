@@ -85,7 +85,7 @@ export function CoverUploader({ value, onChange, testId }: { value: string | nul
       ) : (
         <button type="button" onClick={() => input.current?.click()} disabled={busy} className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
           <ImagePlus className="size-6 text-primary" aria-hidden />
-          <span className="text-[15px] font-medium">{busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : tx({ ko: "대표 이미지 추가 (가로형)", en: "Add a cover image (landscape)", ja: "カバー画像を追加（横長）" })}</span>
+          <span className="text-[15px] font-medium">{busy ? tx({ ko: "올리는 중…", en: "Uploading…", ja: "アップロード中…" }) : tx({ ko: "대표 이미지 추가(가로형)", en: "Add a cover image (landscape)", ja: "カバー画像を追加（横長）" })}</span>
           <span className="text-[13px] text-muted-foreground">{tx({ ko: `매장·제품·작업 공간 사진 · ${Math.round(max / 1024)}KB 이하`, en: `Store, product or studio photo · up to ${Math.round(max / 1024)}KB`, ja: `店舗・製品・作業空間の写真 · ${Math.round(max / 1024)}KBまで` })}</span>
         </button>
       )}

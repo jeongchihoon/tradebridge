@@ -106,13 +106,13 @@ function CompanyForm({ company }: { company: Company }) {
             <Field label={tx({ ko: "희망 유통채널", en: "Target channels" })}><Controller control={control} name="targetChannels" render={({ field }) => <ChipSelect label="channels" value={field.value} onChange={field.onChange} options={(Object.keys(CHANNEL_LABELS) as Channel[]).map((k) => ({ value: k, label: label(CHANNEL_LABELS[k], locale) }))} />} /></Field>
             <Field label={tx({ ko: "현재 수출 국가", en: "Current export countries" })}><Controller control={control} name="currentExportCountries" render={({ field }) => <ChipSelect label="current" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
             <Field label={tx({ ko: "희망 수출 국가", en: "Target countries" })}><Controller control={control} name="targetCountries" render={({ field }) => <ChipSelect label="targets" value={field.value} onChange={field.onChange} options={countryOpts} />} /></Field>
-            <Field label={tx({ ko: "월 생산·공급 가능 수량 (개)", en: "Monthly capacity (units)" })} htmlFor="cap"><Input id="cap" type="number" {...register("monthlyCapacityUnits", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })} /></Field>
+            <Field label={tx({ ko: "월 생산·공급 가능 수량(개)", en: "Monthly capacity (units)" })} htmlFor="cap"><Input id="cap" type="number" {...register("monthlyCapacityUnits", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })} /></Field>
             <Field label={tx({ ko: "보유 인증", en: "Certifications" })} hint={CERTIFICATIONS.join(", ")}><Controller control={control} name="certifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
           </CardContent>
         </Card>
         <Card className="lg:col-span-3" data-testid="company-match-details">
           <CardHeader>
-            <CardTitle>{tx({ ko: "매칭에 쓰이는 추가 정보 (선택)", en: "Extra details used for matching (optional)" })}</CardTitle>
+            <CardTitle>{tx({ ko: "매칭에 쓰이는 추가 정보(선택)", en: "Extra details used for matching (optional)" })}</CardTitle>
             <p className="text-sm text-muted-foreground">{tx({ ko: "지금 몰라도 괜찮습니다. 모르는 항목은 '미정'으로 두면 바이어 추천에서 '확인 필요'로만 표시되고 제외되지 않습니다.", en: "Leave anything you don't know as 'not decided' — it shows as 'to confirm' in matching, never as a reason to exclude you." })}</p>
           </CardHeader>
           <CardContent className="grid gap-5 md:grid-cols-2">
@@ -125,7 +125,7 @@ function CompanyForm({ company }: { company: Company }) {
             </Field>
             <Field label={tx({ ko: "제품 카탈로그 링크", en: "Product catalog link" })} htmlFor="catalogUrl" error={errors.catalogUrl?.message} hint={tx({ ko: "PDF 대신 온라인 카탈로그·스마트스토어 주소도 됩니다.", en: "An online catalog or store page works too." })}><Input id="catalogUrl" placeholder="https://" {...register("catalogUrl", { setValueAs: normalizeUrl })} /></Field>
             <Field label={tx({ ko: "MOQ(최소 주문 수량) 협의", en: "MOQ negotiation" })} htmlFor="moqNegotiable">
-              <Controller control={control} name="moqNegotiable" render={({ field }) => <TriStateSelect id="moqNegotiable" value={field.value} onChange={field.onChange} yes={{ ko: "협의 가능", en: "Negotiable" }} no={{ ko: "협의 불가 (고정)", en: "Fixed" }} unset={{ ko: "미정", en: "Not decided" }} />} />
+              <Controller control={control} name="moqNegotiable" render={({ field }) => <TriStateSelect id="moqNegotiable" value={field.value} onChange={field.onChange} yes={{ ko: "협의 가능", en: "Negotiable" }} no={{ ko: "협의 불가(고정)", en: "Fixed" }} unset={{ ko: "미정", en: "Not decided" }} />} />
             </Field>
             <Field label={tx({ ko: "샘플 제공", en: "Samples" })} htmlFor="sampleAvailable">
               <Controller control={control} name="sampleAvailable" render={({ field }) => <TriStateSelect id="sampleAvailable" value={field.value} onChange={field.onChange} yes={{ ko: "제공 가능", en: "Available" }} no={{ ko: "제공 어려움", en: "Not available" }} unset={{ ko: "미정", en: "Not decided" }} />} />
@@ -140,7 +140,7 @@ function CompanyForm({ company }: { company: Company }) {
             <Field className="md:col-span-2" label={tx({ ko: "희망 수출 국가별 제품 등록·인증 상태", en: "Product registration status per target country" })}>
               <Controller control={control} name="registrationReadiness" render={({ field }) => <RegistrationReadinessFields countries={targets ?? []} value={field.value} onChange={field.onChange} />} />
             </Field>
-            <Field className="md:col-span-2" label={tx({ ko: "국내외 판매 실적 (선택)", en: "Sales track record (optional)" })} htmlFor="salesTrackRecord" hint={tx({ ko: "예: 올리브영 입점, 일본 큐텐 월 1,000개 판매", en: "e.g. listed at Olive Young, 1,000 units/month on Qoo10 Japan" })}>
+            <Field className="md:col-span-2" label={tx({ ko: "국내외 판매 실적(선택)", en: "Sales track record (optional)" })} htmlFor="salesTrackRecord" hint={tx({ ko: "예: 올리브영 입점, 일본 큐텐 월 1,000개 판매", en: "e.g. listed at Olive Young, 1,000 units/month on Qoo10 Japan" })}>
               <Textarea id="salesTrackRecord" rows={2} {...register("salesTrackRecord")} />
             </Field>
             <Field className="md:col-span-2" label={tx({ ko: "누구에게 보여줄까요?", en: "Who can see sensitive details?" })}>

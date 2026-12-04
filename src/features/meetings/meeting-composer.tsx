@@ -133,12 +133,12 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
             options={(Object.keys(purposeText) as Purpose[]).map((k) => ({ value: k, title: tx(purposeText[k]) }))} />
         </Block>
 
-        <Block title={tx({ ko: "첫 메시지", en: "First message", ja: "最初のメッセージ" })} required description={side === "EXPORTER" ? tx({ ko: "바이어가 읽기 쉽게 영어 초안을 만들어 두었습니다. 자유롭게 고치세요. 메시지는 상대 언어로 번역해 볼 수 있습니다.", en: "We drafted it in English for the buyer. Edit freely.", ja: "バイヤー向けに英語で下書きしました。自由に編集できます。" }) : tx({ ko: "브랜드가 읽기 쉽게 초안을 만들어 두었습니다. 자유롭게 고치세요.", en: "We drafted it for the brand (in Korean). Edit freely — they can translate it.", ja: "ブランド向けに下書きしました。自由に編集できます。" })}>
+        <Block title={tx({ ko: "첫 메시지", en: "First message", ja: "最初のメッセージ" })} required description={side === "EXPORTER" ? tx({ ko: "영어 초안을 만들어 두었습니다. 필요한 부분만 고쳐서 보내면 됩니다.", en: "We drafted it in English for the buyer. Edit freely.", ja: "バイヤー向けに英語で下書きしました。自由に編集できます。" }) : tx({ ko: "브랜드가 읽기 쉽게 초안을 만들어 두었습니다. 자유롭게 고치세요.", en: "We drafted it for the brand (in Korean). Edit freely — they can translate it.", ja: "ブランド向けに下書きしました。自由に編集できます。" })}>
           <Textarea id="composer-msg" rows={8} maxLength={2000} value={message} onChange={(e) => setTyped(e.target.value)} className="text-[15px] leading-relaxed" />
           <p className="mt-1.5 text-right text-[13px] text-subtle-foreground">{message.length}/2000</p>
         </Block>
 
-        <Block title={tx({ ko: "희망 일정", en: "Proposed times", ja: "候補日時" })} required description={tx({ ko: "내 시간으로 입력하면 상대 나라 시간도 함께 보여 드립니다. 상대가 하나를 고르거나 다른 시간을 제안합니다.", en: "Enter times in your own time zone; we also show them in the partner's. They pick one or suggest another.", ja: "自分の時間で入力すると相手の国の時間も表示します。相手が選ぶか別の日時を提案します。" })}>
+        <Block title={tx({ ko: "희망 일정", en: "Proposed times", ja: "候補日時" })} required description={tx({ ko: "내 시간 기준으로 입력합니다. 상대에게는 상대 나라 시간으로 보입니다.", en: "Enter times in your time zone. The partner sees them in theirs.", ja: "自分の時間で入力します。相手には相手の国の時間で表示されます。" })}>
           <div className="space-y-3">
             {slots.map((s, i) => (
               <div key={i} className="flex flex-wrap items-center gap-3">
@@ -158,7 +158,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
 
         <div className="flex gap-3 rounded-[12px] border bg-porcelain p-4 text-[14px] text-foreground">
           <Languages className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <p>{tx({ ko: "미팅은 TradeBridge 화상 미팅에서 진행되며, 양측이 동의하면 AI 통역 자막을 켤 수 있습니다. 수량·가격 같은 숫자는 다시 확인하도록 표시됩니다.", en: "The meeting runs in TradeBridge video. With both sides' consent, AI interpretation captions can be turned on; numbers like quantities and prices are flagged for a second check.", ja: "商談はTradeBridgeのビデオで行い、双方が同意するとAI通訳字幕を使えます。数量・価格などの数字は再確認できるよう表示します。" })}</p>
+          <p>{tx({ ko: "TradeBridge 화상 미팅으로 진행합니다. 양측이 동의하면 AI 통역 자막을 켭니다.", en: "Held on TradeBridge video. AI interpretation captions turn on if both sides agree.", ja: "TradeBridgeのビデオで行います。双方が同意するとAI通訳字幕を使えます。" })}</p>
         </div>
       </div>
 
@@ -178,7 +178,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
           <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "일정", en: "Times", ja: "日時" })}</dt>
             <dd className="min-w-0"><ul className="space-y-2">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{fmt(s, myTz)} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대 시간", en: "Their time", ja: "相手の時間" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
         </dl>
-        <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "이 신청에는 상대와의 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 진행하고, 운영에서는 결제 확인 후 요청과 채팅이 열립니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "This request includes translated chat before the meeting. Demo uses simulated payment; live requests and chat open after payment verification. Our team sends payment instructions separately.", ja: "事前翻訳チャットが含まれます。デモは模擬決済、運用では決済確認後に依頼とチャットが開きます。" })}</p>
+        <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "미팅 전 번역 채팅이 포함됩니다. 결제가 확인되면 요청이 전달되고 채팅이 열립니다.", en: "Includes translated chat before the meeting. Once payment is confirmed, the request is delivered and chat opens.", ja: "商談前の翻訳チャットが含まれます。決済が確認されると依頼が届き、チャットが開きます。" })}</p>
         {needsCheck && (
           <div className="mt-5 rounded-[10px] border p-3.5 text-[14px]" data-testid="composer-check-needed">
             <p className="font-semibold">{tx({ ko: "신청 전에 회사 확인이 필요합니다", en: "Confirm your company first", ja: "申し込み前に会社確認が必要です" })}</p>

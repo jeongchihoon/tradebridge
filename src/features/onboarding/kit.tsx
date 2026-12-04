@@ -99,7 +99,7 @@ export function CountryPicker({ value, onChange, label, exclude = ["KR"], single
     <div className="overflow-hidden rounded-[14px] border bg-card" data-testid={testId}>
       <div className="flex items-center gap-2.5 border-b px-4 focus-within:bg-porcelain/40">
         <Search className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
-        <input aria-label={label} placeholder={tx({ ko: "국가 이름으로 검색 (예: 일본, Vietnam)", en: "Search by country name", ja: "国名で検索" })} value={q} onChange={(e) => setQ(e.target.value)}
+        <input aria-label={label} placeholder={tx({ ko: "국가 이름으로 검색(예: 일본, Vietnam)", en: "Search by country name", ja: "国名で検索" })} value={q} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (firstMatch) { toggle(firstMatch); setQ(""); } } if (e.key === "Escape") setQ(""); }}
           className="h-[52px] min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-subtle-foreground" />
         {!single && <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-live="polite">{tx({ ko: `${value.length}개국 선택`, en: `${value.length} selected`, ja: `${value.length}か国選択` })}</span>}

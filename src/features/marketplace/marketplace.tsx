@@ -56,7 +56,7 @@ export function MarketplaceView({ favoritesOnly = false }: { favoritesOnly?: boo
           </Select>
           <Input type="number" aria-label="max price" placeholder={tx({ ko: "최대 단가", en: "Max price" })} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
           {purpose !== "SAMPLE" && <Input type="number" min={1} aria-label={purpose === "TRIAL" ? tx({ ko: "시험 희망 수량", en: "Preferred trial quantity" }) : tx({ ko: "최대 주문 수량", en: "Maximum order quantity" })} placeholder={purpose === "TRIAL" ? tx({ ko: "시험 희망 수량", en: "Trial quantity" }) : tx({ ko: "최대 주문 수량", en: "Max quantity" })} value={maxMoq} onChange={(e) => setMaxMoq(e.target.value)} />}
-          <Input aria-label="certification" placeholder={tx({ ko: "인증 (예: Vegan)", en: "Cert (e.g. Vegan)" })} value={cert} onChange={(e) => setCert(e.target.value)} />
+          <Input aria-label="certification" placeholder={tx({ ko: "인증(예: Vegan)", en: "Cert (e.g. Vegan)" })} value={cert} onChange={(e) => setCert(e.target.value)} />
           <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} />{tx({ ko: "샘플 가능", en: "Samples" })}</label>
           <Select aria-label="sort" value={sort} onChange={(e) => setSort(e.target.value as "new")}>
             <option value="new">{tx({ ko: "최신순", en: "Newest" })}</option><option value="price">{tx({ ko: "단가 낮은순", en: "Lowest price" })}</option><option value="moq">{tx({ ko: "MOQ 낮은순", en: "Lowest MOQ" })}</option>

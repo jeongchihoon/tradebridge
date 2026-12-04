@@ -209,7 +209,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
 
   // Video provider lifecycle
   React.useEffect(() => {
-    const vp: VideoConferenceProvider = config.mode === "demo" ? new DemoVideoProvider({ name: tx({ ko: "상대방 (시뮬레이션)", en: "Counterpart (simulated)" }), role: partnerRole }) : new LiveKitVideoProvider();
+    const vp: VideoConferenceProvider = config.mode === "demo" ? new DemoVideoProvider({ name: tx({ ko: "상대방(시뮬레이션)", en: "Counterpart (simulated)" }), role: partnerRole }) : new LiveKitVideoProvider();
     videoP.current = vp;
     const offs = [
       vp.on("state", (s, d) => setVState({ s, d })),
@@ -380,7 +380,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
         <Badge tone={vState.s === "CONNECTED" ? "success" : vState.s === "LOCAL_ONLY" ? "demo" : vState.s === "ERROR" ? "danger" : "warning"} data-testid="video-state" data-demo-mark={vState.s === "LOCAL_ONLY" ? "" : undefined}>{tx(VIDEO_STATE_LABEL[vState.s])}</Badge>
         <Badge tone={TSTATE_TONE[tState]} data-testid="translation-state"><Languages className="size-3" />AI {tx(TRANSLATION_STATE_LABEL[tState])}</Badge>
         {(tState === "ERROR" || tState === "DISCONNECTED") && <span>{tx({ ko: "통역을 껐다가 다시 켜 주세요.", en: "Turn the interpreter off and then on again." })}</span>}
-        {config.mode === "demo" && tOn && <Badge tone="demo" data-demo-mark>{tx({ ko: "시나리오 재생 (실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
+        {config.mode === "demo" && tOn && <Badge tone="demo" data-demo-mark>{tx({ ko: "시나리오 재생(실제 음성 인식 아님)", en: "Scripted scenario (not real speech recognition)" })}</Badge>}
         <span className="ml-auto tabular-nums">{mmss}</span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -419,7 +419,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
         {config.mode === "live" && (
           <div className="flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 text-[12px]">
             <select aria-label={tx({ ko: "통역 방식", en: "Interpreting mode" })} title={tx({ ko: "통역을 끈 상태에서 바꿀 수 있습니다", en: "Change while the interpreter is off" })} disabled={tOn} value={tMode} onChange={(e) => setTMode(e.target.value as "specialist" | "realtime")} className="rounded bg-transparent py-0.5 text-white disabled:opacity-60 [&>option]:text-black" data-testid="interp-mode">
-              <option value="specialist">{tx({ ko: "화장품 전문 통역 (정확도 우선)", en: "Cosmetics specialist (accuracy)" })}</option>
+              <option value="specialist">{tx({ ko: "화장품 전문 통역(정확도 우선)", en: "Cosmetics specialist (accuracy)" })}</option>
               <option value="realtime">{tx({ ko: "빠른 실시간 통역", en: "Fast realtime" })}</option>
             </select>
             <span aria-hidden className="text-white/40">·</span>
@@ -588,7 +588,7 @@ function SidePanel({ meeting, segments, caption, myLang, liveChats, onLocalChat,
         </form>
       </TabsContent>
       <TabsContent value="memo" className="mt-0 flex-1 px-3 pb-3">
-        <Textarea rows={12} value={memo} onChange={(e) => { setMemo(e.target.value); try { window.localStorage.setItem(memoKey, e.target.value); } catch { /* storage full */ } }} placeholder={tx({ ko: "나만 보는 미팅 메모 (이 브라우저에만 저장)", en: "Private notes (saved in this browser only)" })} />
+        <Textarea rows={12} value={memo} onChange={(e) => { setMemo(e.target.value); try { window.localStorage.setItem(memoKey, e.target.value); } catch { /* storage full */ } }} placeholder={tx({ ko: "나만 보는 미팅 메모(이 브라우저에만 저장)", en: "Private notes (saved in this browser only)" })} />
       </TabsContent>
     </Tabs>
   );

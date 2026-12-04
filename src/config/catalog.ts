@@ -48,7 +48,7 @@ export const APPROVAL_STATUS_LABELS: Record<"PENDING" | "APPROVED" | "REJECTED" 
 
 export const COMPANY_BUSINESS_TYPE_LABELS: Record<CompanyBusinessType, L> = {
   BRAND_OWNER: { ko: "브랜드사", en: "Brand owner" },
-  MANUFACTURER: { ko: "제조사 (OEM·ODM)", en: "Manufacturer (OEM/ODM)" },
+  MANUFACTURER: { ko: "제조사(OEM·ODM)", en: "Manufacturer (OEM/ODM)" },
   DISTRIBUTOR: { ko: "유통사", en: "Distributor" },
 };
 
@@ -69,7 +69,7 @@ export const PURCHASE_TIMING_LABELS: Record<PurchaseTiming, L> = {
 export const VISIBILITY_LABELS: Record<Visibility, L> = {
   PUBLIC: { ko: "로그인한 모든 회원", en: "All signed-in members" },
   MATCHED: { ko: "미팅 상대에게만", en: "Meeting counterparts only" },
-  PRIVATE: { ko: "공개 안 함 (운영팀만)", en: "Not shown (ops only)" },
+  PRIVATE: { ko: "공개 안 함(운영팀만)", en: "Not shown (ops only)" },
 };
 
 export const VERIFICATION_ITEM_LABELS: Record<VerificationItem, L> = {

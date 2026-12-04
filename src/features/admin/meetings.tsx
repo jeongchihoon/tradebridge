@@ -16,7 +16,7 @@ export function AdminMeetingsView() {
   const companies = useOp("companies.list");
   const buyers = useOp("buyers.list");
   const sweep = useMutate("admin.sweep", { onSuccess: (r) => alert(`expired: ${r.expired}, reminders: ${r.reminded}`) });
-  const act = useMutate("meetings.act", { success: tx({ ko: "처리했습니다 (감사 로그)", en: "Done (audited)" }) });
+  const act = useMutate("meetings.act", { success: tx({ ko: "처리했습니다(감사 로그)", en: "Done (audited)" }) });
   const [status, setStatus] = React.useState<"" | MeetingStatus>("");
   const feedback = useOp("feedback.list", {});
   const cost = useMutate("meetings.opsCost", { success: tx({ ko: "운영비를 저장했습니다", en: "Ops cost saved" }) });
@@ -27,7 +27,7 @@ export function AdminMeetingsView() {
           <Button variant="outline" onClick={() => sweep.mutate({})}>{tx({ ko: "기한 만료·리마인더 실행", en: "Run expiry & reminders" })}</Button></>} />
       <Card><QueryState q={q}>{(list) => (
         <Table>
-          <thead><tr><Th>{tx({ ko: "기업", en: "Exporter" })}</Th><Th>{tx({ ko: "바이어", en: "Buyer" })}</Th><Th>{tx({ ko: "상태", en: "Status" })}</Th><Th>{tx({ ko: "일정 / 응답 기한", en: "When / respond by" })}</Th><Th>{tx({ ko: "참석", en: "Attendance" })}</Th><Th>{tx({ ko: "피드백", en: "Feedback" })}</Th><Th>{tx({ ko: "운영비 (USD)", en: "Ops cost (USD)" })}</Th><Th></Th></tr></thead>
+          <thead><tr><Th>{tx({ ko: "기업", en: "Exporter" })}</Th><Th>{tx({ ko: "바이어", en: "Buyer" })}</Th><Th>{tx({ ko: "상태", en: "Status" })}</Th><Th>{tx({ ko: "일정 / 응답 기한", en: "When / respond by" })}</Th><Th>{tx({ ko: "참석", en: "Attendance" })}</Th><Th>{tx({ ko: "피드백", en: "Feedback" })}</Th><Th>{tx({ ko: "운영비(USD)", en: "Ops cost (USD)" })}</Th><Th></Th></tr></thead>
           <tbody>{list.filter((m) => !status || m.status === status).map((m) => (
             <tr key={m.id}>
               <Td>{companies.data?.find((c) => c.id === m.companyId)?.brandName}</Td>

@@ -109,7 +109,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
                 <UrlField id="ob-b-web" placeholder="company.com" maxLength={300} value={f.website} onChange={setV("website", "ob-b-web")} invalid={!!errs["ob-b-web"]} />
               </FieldShell>
               <FieldShell className="sm:col-span-2" label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="ob-b-reg" tag="optional"
-                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나. 공식 등록부로 확인하며 상대에게는 보이지 않습니다.", en: "Company number, VAT number or LEI — whichever you have. We check it with the official registry; partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
+                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나를 입력합니다. 상대에게는 보이지 않습니다.", en: "Company number, VAT number or LEI — whichever you have. We check it with the official registry; partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
                 <TextField id="ob-b-reg" autoComplete="off" maxLength={40} value={reg} onChange={(e) => setReg(e.target.value)} />
               </FieldShell>
             </div>
@@ -211,7 +211,7 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
               <TagField id="ob-b-brands" value={brands} onChange={setBrands} placeholder={tx({ ko: "브랜드 이름", en: "Brand name", ja: "ブランド名" })} />
             </FieldShell>
             <div className="grid gap-6 md:grid-cols-2">
-              <FieldShell label={tx({ ko: "매장 수 (운영·공급)", en: "Stores operated or supplied", ja: "店舗数" })} htmlFor="ob-b-stores" tag="optional">
+              <FieldShell label={tx({ ko: "매장 수(운영·공급)", en: "Stores operated or supplied", ja: "店舗数" })} htmlFor="ob-b-stores" tag="optional">
                 <QuantityInput id="ob-b-stores" value={stores} onChange={setStores} min={0} step={10} unit={tx({ ko: "곳", en: "stores", ja: "店" })} placeholder="0" />
               </FieldShell>
               <FieldShell label={tx({ ko: "직접 매입하나요?", en: "Do you buy and hold stock?", ja: "直接仕入れますか？" })} tag="optional">

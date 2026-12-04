@@ -203,10 +203,12 @@
 * { border-color: var(--border); }
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
+/* Headings break at natural word groups instead of leaving one word on the last line.
+   Running text avoids a single short word on its last line (Korean, English and Japanese alike). */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd, dt, label, figcaption, blockquote, td, th, small, [role="alert"], [role="status"] { text-wrap: pretty; }
 /* Japanese screens: Japanese glyph shapes for kanji (not the Korean font's), and Japanese line breaking
    (no spaces between words, so keep-all would leave lines unbroken). */
-/* Headings break at natural word groups instead of leaving one word on the last line. */
-h1, h2, h3 { text-wrap: balance; }
 html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }

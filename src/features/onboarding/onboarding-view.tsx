@@ -260,19 +260,19 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
 
 function sellerTitles(tx: Tx) {
   return [
-    { short: tx({ ko: "브랜드 정보", en: "Brand", ja: "ブランド情報" }), title: tx({ ko: "브랜드 정보", en: "Brand details", ja: "ブランド情報" }), lead: tx({ ko: "바이어에게 공개되는 회사 기본 정보입니다. 사업자 정보는 확인에만 쓰고 공개하지 않습니다.", en: "Basic company details shown to buyers. Business registration details are used only for verification and never shown.", ja: "バイヤーに公開される会社の基本情報です。事業者情報は確認にのみ使い、公開しません。" }) },
-    { short: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), title: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), lead: tx({ ko: "제품을 하나씩 저장합니다. 여러 개를 등록할 수 있고, 나머지 정보는 나중에 채워도 됩니다.", en: "Save products one at a time. You can add several and fill in the rest later.", ja: "製品を1つずつ保存します。複数登録でき、残りの情報は後から入力できます。" }) },
-    { short: tx({ ko: "희망 바이어", en: "Buyer criteria", ja: "希望バイヤー" }), title: tx({ ko: "희망 바이어 조건", en: "Buyer criteria", ja: "希望バイヤーの条件" }), lead: tx({ ko: "꼭 맞아야 하는 조건과 맞으면 좋은 조건을 나눠 입력하면, 그 기준으로 바이어를 추천합니다.", en: "Separate must-haves from nice-to-haves; buyers are recommended on that basis.", ja: "必須条件と希望条件を分けて入力すると、その基準でバイヤーを推薦します。" }) },
-    { short: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), title: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), lead: tx({ ko: "추천 근거를 확인하고 관심 있는 바이어를 저장합니다. 선택 단계라서 마음에 드는 바이어가 없으면 넘어가도 됩니다.", en: "Check the reasons and save buyers you like. This step is optional — skip it if none fit.", ja: "推薦の根拠を確認し、気になるバイヤーを保存します。任意のステップなので、合う相手がいなければ飛ばせます。" }) },
-    { short: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), title: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), lead: tx({ ko: "선택 단계입니다. 보내지 않고 '나중에 하기'로 넘어가도 되고, 나중에 바이어 화면에서 요청할 수 있습니다.", en: "Optional. Choose 'Skip for now' to move on; you can request a meeting from any buyer's page later.", ja: "任意のステップです。「あとで」で飛ばしても、後からバイヤー画面で依頼できます。" }) },
+    { short: tx({ ko: "브랜드 정보", en: "Brand", ja: "ブランド情報" }), title: tx({ ko: "브랜드 정보", en: "Brand details", ja: "ブランド情報" }), lead: tx({ ko: "바이어에게 공개되는 회사 정보입니다. 사업자 정보는 공개하지 않습니다.", en: "Company details shown to buyers. Registration details stay private.", ja: "バイヤーに公開される会社情報です。事業者情報は公開しません。" }) },
+    { short: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), title: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), lead: tx({ ko: "제품은 하나씩 저장하며, 빈 항목은 나중에 채워도 됩니다.", en: "Save one product at a time. Fill in the rest later.", ja: "製品を1つずつ保存します。空欄は後から入力できます。" }) },
+    { short: tx({ ko: "희망 바이어", en: "Buyer criteria", ja: "希望バイヤー" }), title: tx({ ko: "희망 바이어 조건", en: "Buyer criteria", ja: "希望バイヤーの条件" }), lead: tx({ ko: "입력한 조건으로 바이어를 추천합니다.", en: "Buyers are recommended on these terms.", ja: "この条件でバイヤーを推薦します。" }) },
+    { short: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), title: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), lead: tx({ ko: "선택 단계입니다. 맞는 바이어가 없으면 건너뛰어도 됩니다.", en: "Optional. Skip it if none fit.", ja: "任意のステップです。合う相手がいなければ飛ばせます。" }) },
+    { short: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), title: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), lead: tx({ ko: "선택 단계입니다. 지금 보내지 않아도 됩니다.", en: "Optional. You can send it later.", ja: "任意のステップです。後で送っても構いません。" }) },
     { short: tx({ ko: "설정 확인", en: "Review", ja: "設定の確認" }), title: tx({ ko: "설정 확인", en: "Review your setup", ja: "設定の確認" }), lead: tx({ ko: "프로필 공개 상태와 미팅 요청 현황입니다.", en: "Your profile status and meeting requests.", ja: "プロフィールの公開状況と商談依頼の状況です。" }) },
   ];
 }
 function buyerTitles(tx: Tx) {
   return [
     { short: tx({ ko: "회사 정보", en: "Company", ja: "会社情報" }), title: tx({ ko: "회사 정보", en: "Company details", ja: "会社情報" }), lead: tx({ ko: "한국 브랜드가 미팅을 수락하기 전에 확인하는 정보입니다.", en: "Korean brands review these details before accepting a meeting.", ja: "韓国ブランドが商談を受ける前に確認する情報です。" }) },
-    { short: tx({ ko: "판매처", en: "Where you sell", ja: "販売先" }), title: tx({ ko: "판매 채널과 국가", en: "Sales channels and countries", ja: "販売チャネルと国" }), lead: tx({ ko: "브랜드 추천과 상대의 판단에 쓰입니다. 거래처와 실적은 나중에 프로필에서 더할 수 있습니다.", en: "Used for recommendations and by brands deciding to meet. Add key accounts and track record later in your profile.", ja: "推薦と、相手の判断に使われます。取引先や実績は後からプロフィールで追加できます。" }) },
-    { short: tx({ ko: "찾는 제품", en: "What you source", ja: "探している製品" }), title: tx({ ko: "찾는 제품", en: "What you source", ja: "探している製品" }), lead: tx({ ko: "이 조건에 맞는 한국 브랜드가 미팅을 요청합니다. 정해지지 않은 항목은 비워 두셔도 됩니다.", en: "Korean brands that fit these terms can request a meeting. Leave anything undecided blank.", ja: "この条件に合う韓国ブランドから商談の依頼が届きます。未定の項目は空欄で構いません。" }) },
+    { short: tx({ ko: "판매처", en: "Where you sell", ja: "販売先" }), title: tx({ ko: "판매 채널과 국가", en: "Sales channels and countries", ja: "販売チャネルと国" }), lead: tx({ ko: "브랜드 추천에 쓰이는 정보입니다.", en: "Used to recommend brands.", ja: "ブランドの推薦に使います。" }) },
+    { short: tx({ ko: "찾는 제품", en: "What you source", ja: "探している製品" }), title: tx({ ko: "찾는 제품", en: "What you source", ja: "探している製品" }), lead: tx({ ko: "정해지지 않은 항목은 비워 두어도 됩니다.", en: "Leave anything undecided blank.", ja: "未定の項目は空欄で構いません。" }) },
   ];
 }
 

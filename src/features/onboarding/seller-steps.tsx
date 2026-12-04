@@ -148,10 +148,10 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
               <TextField id="ob-brand" autoComplete="organization" maxLength={200} value={f.brand} onChange={set("brand")} invalid={!!errs["ob-brand"]} aria-required />
             </FieldShell>
             <div className="grid gap-6 sm:grid-cols-2">
-              <FieldShell label={tx({ ko: "회사명 (한글)", en: "Company name (Korean)", ja: "会社名（韓国語）" })} htmlFor="ob-name" tag="required" error={errs["ob-name"]}>
+              <FieldShell label={tx({ ko: "회사명(한글)", en: "Company name (Korean)", ja: "会社名（韓国語）" })} htmlFor="ob-name" tag="required" error={errs["ob-name"]}>
                 <TextField id="ob-name" maxLength={200} value={f.name} onChange={set("name")} invalid={!!errs["ob-name"]} aria-required />
               </FieldShell>
-              <FieldShell label={tx({ ko: "회사명 (영문)", en: "Company name (English)", ja: "会社名（英語）" })} htmlFor="ob-nameEn" tag="required" error={errs["ob-nameEn"]}>
+              <FieldShell label={tx({ ko: "회사명(영문)", en: "Company name (English)", ja: "会社名（英語）" })} htmlFor="ob-nameEn" tag="required" error={errs["ob-nameEn"]}>
                 <TextField id="ob-nameEn" maxLength={200} value={f.nameEn} onChange={set("nameEn")} invalid={!!errs["ob-nameEn"]} aria-required />
               </FieldShell>
             </div>
@@ -161,7 +161,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
           </div>
         </Block>
 
-        <Block title={tx({ ko: "사업자 확인", en: "Business registration", ja: "事業者確認" })} required description={tx({ ko: "사업자등록증에 있는 정보 그대로 입력하면 국세청 정보로 바로 확인합니다. 번호는 바이어에게 보이지 않습니다.", en: "Enter the details on your registration certificate; we check them with the National Tax Service. Buyers never see the number.", ja: "登録証の情報で国税庁に照会します。番号はバイヤーに表示されません。" })}>
+        <Block title={tx({ ko: "사업자 확인", en: "Business registration", ja: "事業者確認" })} required description={tx({ ko: "사업자등록증에 적힌 그대로 입력합니다. 번호는 바이어에게 보이지 않습니다.", en: "Enter them as shown on your registration certificate. Buyers never see the number.", ja: "登録証の情報で国税庁に照会します。番号はバイヤーに表示されません。" })}>
           <div className="grid gap-6">
             <FieldShell label={tx({ ko: "사업자등록번호", en: "Business registration number", ja: "事業者登録番号" })} htmlFor="ob-bno" tag="required" error={errs["ob-bno"]} hint={tx({ ko: "사업자등록증 맨 위 10자리", en: "10 digits at the top of the certificate", ja: "登録証の10桁" })}>
               <TextField id="ob-bno" inputMode="numeric" autoComplete="off" placeholder="000-00-00000" maxLength={12} value={idn.number} onChange={setI("number")} invalid={!!errs["ob-bno"]} aria-required />
@@ -218,7 +218,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
                   </FieldShell>
                   <FieldShell label={tx({ ko: "판매 실적·입점처", en: "Sales track record", ja: "販売実績・取引先" })} htmlFor="ob-track" tag="optional" aside={<VisibilityChoice value={trackVis} onChange={setTrackVis} tx={tx} />}
                     hint={tx({ ko: "공개 범위를 정할 수 있습니다. '비공개'는 운영팀 확인에만 쓰입니다.", en: "You choose who sees this. 'Private' is used only for our review.", ja: "公開範囲を選べます。" })}>
-                    <GuidedTextarea id="ob-track" rows={3} max={2000} value={f.track} onChange={setV("track")} placeholder={tx({ ko: "예: 일본 큐텐 입점 (2024~), 베트남 유통사 1곳과 거래 중", en: "e.g. On Qoo10 Japan since 2024; one distributor in Vietnam", ja: "例：Qoo10 Japan出店（2024〜）" })} />
+                    <GuidedTextarea id="ob-track" rows={3} max={2000} value={f.track} onChange={setV("track")} placeholder={tx({ ko: "예: 일본 큐텐 입점(2024~), 베트남 유통사 1곳과 거래 중", en: "e.g. On Qoo10 Japan since 2024; one distributor in Vietnam", ja: "例：Qoo10 Japan出店（2024〜）" })} />
                   </FieldShell>
                 </div>
               </motion.div>
@@ -327,7 +327,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
     "ob-p-moq": tx({ ko: "최소 주문 수량을 1개 이상으로 입력해 주세요.", en: "Enter a minimum order of at least 1.", ja: "最小注文数量を1以上で入力してください。" }),
     "ob-p-price": tx({ ko: "단가는 0보다 커야 합니다. 협의하려면 비워 두세요.", en: "Price must be above 0 — leave it empty to show 'Price on request'.", ja: "単価は0より大きくしてください。" }),
     "ob-p-lead": tx({ ko: "생산 기간은 1~365일 사이로 입력해 주세요.", en: "Lead time must be 1–365 days.", ja: "リードタイムは1〜365日で入力してください。" }),
-    "ob-p-sample": tx({ ko: "샘플 제공 여부를 골라 주세요. 아직 모르시면 저장 후 나가서 나중에 입력할 수 있습니다.", en: "Choose whether you can provide samples. If unsure, save a draft and return later.", ja: "サンプル提供の可否を選んでください。未定なら下書きで保存できます。" }),
+    "ob-p-sample": tx({ ko: "샘플 제공 여부를 골라 주세요. 정하지 않았다면 저장 후 나중에 입력해도 됩니다.", en: "Choose whether you can provide samples. If unsure, save a draft and return later.", ja: "サンプル提供の可否を選んでください。未定なら下書きで保存できます。" }),
   };
 
   const resetForNextProduct = () => {
@@ -417,10 +417,10 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
         <Block required title={tx({ ko: "기본 정보", en: "Basics", ja: "基本情報" })}>
           <div className="grid gap-6">
             <div className="grid gap-6 sm:grid-cols-2">
-              <FieldShell label={tx({ ko: "제품명 (한글)", en: "Product name (Korean)", ja: "製品名（韓国語）" })} htmlFor="ob-p-name" tag="required" error={errs["ob-p-name"]}>
+              <FieldShell label={tx({ ko: "제품명(한글)", en: "Product name (Korean)", ja: "製品名（韓国語）" })} htmlFor="ob-p-name" tag="required" error={errs["ob-p-name"]}>
                 <TextField id="ob-p-name" maxLength={200} value={f.name} onChange={(e) => setV("name", "ob-p-name")(e.target.value)} invalid={!!errs["ob-p-name"]} aria-required />
               </FieldShell>
-              <FieldShell label={tx({ ko: "제품명 (영문)", en: "Product name (English)", ja: "製品名（英語）" })} htmlFor="ob-p-nameEn" tag="required" error={errs["ob-p-nameEn"]}>
+              <FieldShell label={tx({ ko: "제품명(영문)", en: "Product name (English)", ja: "製品名（英語）" })} htmlFor="ob-p-nameEn" tag="required" error={errs["ob-p-nameEn"]}>
                 <TextField id="ob-p-nameEn" maxLength={200} value={f.nameEn} onChange={(e) => setV("nameEn", "ob-p-nameEn")(e.target.value)} invalid={!!errs["ob-p-nameEn"]} aria-required />
               </FieldShell>
             </div>
@@ -447,7 +447,7 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
 
         <Block required title={tx({ ko: "기본 거래 조건", en: "Basic trade terms", ja: "基本取引条件" })} description={tx({ ko: "공급 단가를 비워 두면 '가격 협의'로 표시됩니다.", en: "Leave the price empty to show 'Price on request'.", ja: "単価を空欄にすると「価格応相談」と表示されます。" })}>
           <div className="grid gap-6 md:grid-cols-2">
-            <FieldShell label={tx({ ko: "최소 주문 수량 (MOQ)", en: "Minimum order (MOQ)", ja: "最小注文数量（MOQ）" })} htmlFor="ob-p-moq" tag="required" error={errs["ob-p-moq"]}>
+            <FieldShell label={tx({ ko: "최소 주문 수량(MOQ)", en: "Minimum order (MOQ)", ja: "最小注文数量（MOQ）" })} htmlFor="ob-p-moq" tag="required" error={errs["ob-p-moq"]}>
               <QuantityInput id="ob-p-moq" value={f.moq} onChange={setV("moq", "ob-p-moq")} min={1} step={100} unit={tx({ ko: "개", en: "units", ja: "個" })} placeholder="500" invalid={!!errs["ob-p-moq"]} />
             </FieldShell>
             <FieldShell label={tx({ ko: "공급 단가", en: "Unit price", ja: "供給単価" })} htmlFor="ob-p-price" tag="optional" error={errs["ob-p-price"]}>
@@ -726,7 +726,7 @@ export function SellerMeeting({ api, company }: { api: StepApi; company: Company
       <MeetingComposer key={target} side="EXPORTER" companyId={company.id} buyerId={target}
         candidates={ids.slice(0, 12).map((id) => ({ id, name: byId.get(id)!.companyName }))}
         onChangeTarget={(id) => api.setTarget?.(id)} onSent={() => void api.next()} />
-      <Actions api={api} onSkip={() => api.next(true)} hint={tx({ ko: "지금 보내지 않아도 됩니다. 나중에 바이어 상세 화면에서 요청할 수 있습니다.", en: "No need to send now — you can request from any buyer's page later.", ja: "今送らなくても大丈夫です。" })} />
+      <Actions api={api} onSkip={() => api.next(true)} />
     </div>
   );
 }

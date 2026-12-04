@@ -9,7 +9,7 @@ export function AuditView() {
   const q = useOp("admin.audit");
   return (
     <div>
-      <PageHeader title={tx({ ko: "감사 로그", en: "Audit log" })} description={tx({ ko: "승인, 보상, 설정, 용어, 콘텐츠 삭제 등 중요한 관리자 작업 기록 (최근 300건).", en: "Approvals, rewards, settings, glossary and content removals (latest 300)." })} />
+      <PageHeader title={tx({ ko: "감사 로그", en: "Audit log" })} description={tx({ ko: "승인, 보상, 설정, 용어, 콘텐츠 삭제 등 중요한 관리자 작업 기록(최근 300건).", en: "Approvals, rewards, settings, glossary and content removals (latest 300)." })} />
       <Card><QueryState q={q}>{(list) => (
         <Table>
           <thead><tr><Th>{tx({ ko: "일시", en: "When" })}</Th><Th>{tx({ ko: "작업", en: "Action" })}</Th><Th>{tx({ ko: "대상", en: "Target" })}</Th><Th>{tx({ ko: "상세", en: "Detail" })}</Th><Th>{tx({ ko: "수행자", en: "Actor" })}</Th></tr></thead>

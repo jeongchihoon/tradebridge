@@ -32,7 +32,7 @@ export function IntegrationsView() {
                 <Td className="font-mono text-xs">{i.missing.join(", ") || "-"}</Td></tr>
             ))}</tbody>
           </Table>
-          {h.mode === "demo" && <CardContent className="text-xs text-muted-foreground">{tx({ ko: "DEMO 모드에서는 외부 API를 호출하지 않습니다. APP_MODE=live와 키를 설정하면 실제 연동으로 전환됩니다 (README 참고).", en: "DEMO mode never calls external APIs. Set APP_MODE=live and the keys to switch (see README)." })}</CardContent>}
+          {h.mode === "demo" && <CardContent className="text-xs text-muted-foreground">{tx({ ko: "DEMO 모드에서는 외부 API를 호출하지 않습니다. APP_MODE=live와 키를 설정하면 실제 연동으로 전환됩니다(README 참고).", en: "DEMO mode never calls external APIs. Set APP_MODE=live and the keys to switch (see README)." })}</CardContent>}
         </Card>
       )}
       <Card className="mt-6">

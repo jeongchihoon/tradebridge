@@ -13,9 +13,9 @@ export function ApprovalsView() {
   const companies = useOp("companies.list");
   const buyers = useOp("buyers.list");
   const products = useOp("products.list", { includePrivate: true });
-  const set = useMutate("admin.approval", { success: tx({ ko: "상태를 변경했습니다 (감사 로그 기록)", en: "Status updated (audited)" }) });
+  const set = useMutate("admin.approval", { success: tx({ ko: "상태를 변경했습니다(감사 로그 기록)", en: "Status updated (audited)" }) });
   const updP = useMutate("products.update", { success: tx({ ko: "제품 공개 상태를 변경했습니다", en: "Product visibility changed" }) });
-  const delP = useMutate("products.delete", { success: tx({ ko: "제품을 삭제했습니다 (감사 로그 기록)", en: "Product removed (audited)" }) });
+  const delP = useMutate("products.delete", { success: tx({ ko: "제품을 삭제했습니다(감사 로그 기록)", en: "Product removed (audited)" }) });
   const tone = (s: string) => (s === "APPROVED" || s === "VERIFIED" || s === "ACTIVE" ? "success" : s === "PENDING" || s === "IN_REVIEW" || s === "APPLIED" ? "warning" : s === "REJECTED" || s === "SUSPENDED" ? "danger" : "outline");
   return (
     <div>

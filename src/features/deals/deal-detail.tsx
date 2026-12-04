@@ -134,7 +134,7 @@ export function DealDetailView({ id }: { id: string }) {
             <CardContent className="space-y-2">
               {tasks.map((t) => <label key={t.id} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={t.done} disabled={!isParty} onChange={(e) => updateTask.mutate({ id: t.id, done: e.target.checked })} /><span className={t.done ? "line-through text-muted-foreground" : ""}>{t.title}<span className="block text-xs text-muted-foreground">{t.ownerRole} · {f.d(t.dueDate)}</span></span></label>)}
               {isParty && <form className="flex flex-col gap-2 border-t pt-2" onSubmit={(e) => { e.preventDefault(); if (taskTitle.trim()) createTask.mutate({ dealId: d.id, title: taskTitle, ownerRole: actor!.role as "EXPORTER", dueDate: taskDue ? new Date(taskDue).toISOString() : null }, { onSuccess: () => setTaskTitle("") }); }}>
-                <Input placeholder={tx({ ko: "업무 추가 (담당: 나)", en: "Add task (owner: me)" })} value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} />
+                <Input placeholder={tx({ ko: "업무 추가(담당: 나)", en: "Add task (owner: me)" })} value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} />
                 <div className="flex gap-2"><Input type="date" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} aria-label="due" /><Button size="sm" type="submit">{tx({ ko: "추가", en: "Add" })}</Button></div>
               </form>}
             </CardContent>

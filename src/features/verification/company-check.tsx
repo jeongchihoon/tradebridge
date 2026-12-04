@@ -59,7 +59,7 @@ export function CompanyCheckCard({ onReady, className }: { onReady?: () => void;
       </Row>
       <Row icon={Mail} title={tx({ ko: "담당자 확인", en: "You work there", ja: "担当者確認" })} state={v.contact} record={rec("CONTACT_AFFILIATION")} testid="check-contact">
         {v.contact !== "VERIFIED" && v.contact !== "EVIDENCE_SUBMITTED" && <AffiliationForm website={v.website} kind={v.subjectType} subjectId={v.subjectId} mailAvailable={v.workEmailAvailable} />}
-        {v.contact === "EVIDENCE_SUBMITTED" && <p className="text-[14px] text-muted-foreground">{tx({ ko: "보내 주신 서류를 운영팀이 회사 대표번호로 확인합니다 (영업일 1일 이내). 확인 중에도 미팅을 신청할 수 있습니다.", en: "We'll confirm your document with the company's main phone line within one business day. You can send requests meanwhile.", ja: "提出書類を代表電話で確認します（1営業日以内）。確認中も申し込めます。" })}</p>}
+        {v.contact === "EVIDENCE_SUBMITTED" && <p className="text-[14px] text-muted-foreground">{tx({ ko: "운영팀이 회사 대표번호로 확인합니다(영업일 기준 1일 이내). 확인 중에도 미팅을 신청할 수 있습니다.", en: "We'll confirm your document with the company's main phone line within one business day. You can send requests meanwhile.", ja: "提出書類を代表電話で確認します（1営業日以内）。確認中も申し込めます。" })}</p>}
       </Row>
       <p className="px-5 py-3 text-[13px] text-muted-foreground">{tx({ ko: "번호와 메일 주소는 본인과 운영팀만 봅니다. 상대에게는 확인 결과만 보입니다.", en: "Numbers and email addresses are seen only by you and our team. Partners see the result only.", ja: "番号とメールは本人と運営チームのみ閲覧します。相手には結果のみ表示されます。" })}</p>
     </section>
@@ -151,9 +151,9 @@ function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
 const problemText = (tx: Tx, p: WorkEmailProblem | "NOT_CONFIGURED", email: string, website: string | null) => {
   const site = siteDomain(website) ?? "";
   switch (p) {
-    case "FREE_MAIL": return tx({ ko: "개인 메일(gmail, naver 등)로는 회사 소속을 확인할 수 없습니다. 회사 도메인 메일을 입력하거나 아래 서류 확인을 이용해 주세요.", en: "Personal mailboxes (Gmail etc.) can't confirm where you work. Use your company email, or send a document below.", ja: "個人メールでは確認できません。会社ドメインのメールか、下の書類確認をご利用ください。" });
-    case "NO_WEBSITE": return tx({ ko: "회사 홈페이지 주소가 먼저 필요합니다. 회사 정보에 홈페이지를 넣거나 아래 서류 확인을 이용해 주세요.", en: "Add your company website first, or send a document below.", ja: "先に会社のウェブサイトを登録してください。" });
-    case "SHARED_WEBSITE": return tx({ ko: "스마트스토어·인스타그램 같은 주소로는 확인할 수 없습니다. 회사 자체 도메인이 필요합니다. 없으면 아래 서류 확인을 이용해 주세요.", en: "A shop or social page isn't your own domain. Use a document below instead.", ja: "ショップやSNSのURLでは確認できません。書類確認をご利用ください。" });
+    case "FREE_MAIL": return tx({ ko: "개인 메일(Gmail, 네이버 등)로는 확인할 수 없습니다. 회사 메일을 입력하거나 아래에서 서류를 올려 주세요.", en: "Personal mailboxes (Gmail etc.) can't confirm where you work. Use your company email, or send a document below.", ja: "個人メールでは確認できません。会社ドメインのメールか、下の書類確認をご利用ください。" });
+    case "NO_WEBSITE": return tx({ ko: "회사 정보에 홈페이지 주소를 먼저 입력해 주세요. 없으면 아래에서 서류를 올려 주세요.", en: "Add your company website first, or send a document below.", ja: "先に会社のウェブサイトを登録してください。" });
+    case "SHARED_WEBSITE": return tx({ ko: "스마트스토어·인스타그램 주소로는 확인할 수 없습니다. 아래에서 서류를 올려 주세요.", en: "A shop or social page isn't your own domain. Use a document below instead.", ja: "ショップやSNSのURLでは確認できません。書類確認をご利用ください。" });
     case "DOMAIN_MISMATCH": return tx({ ko: `메일 주소(@${emailDomain(email) ?? ""})가 회사 홈페이지(${site})와 달라요. 홈페이지와 같은 도메인의 메일을 입력해 주세요.`, en: `The email (@${emailDomain(email) ?? ""}) doesn't match your website (${site}).`, ja: `メール（@${emailDomain(email) ?? ""}）がサイト（${site}）と一致しません。` });
     case "NOT_CONFIGURED": return tx({ ko: "지금은 메일 확인을 쓸 수 없습니다. 아래 서류 확인을 이용해 주세요.", en: "Email confirmation isn't available right now. Send a document below.", ja: "現在メール確認は使えません。書類確認をご利用ください。" });
     default: return tx({ ko: "메일 주소를 확인해 주세요.", en: "Check the email address.", ja: "メールアドレスを確認してください。" });
@@ -244,8 +244,8 @@ function DocumentForm({ kind, subjectId, onBack }: { kind: "company" | "buyer"; 
   return (
     <div className="grid gap-3" data-testid="check-doc">
       <p className="text-[14px]">{kind === "company"
-        ? tx({ ko: "사업자등록증, 명함, 재직증명서 중 하나를 올려 주세요. 운영팀이 회사 대표번호로 전화해 확인합니다 (영업일 1일 이내).", en: "Upload a business card, employment letter or registration certificate. We'll confirm by calling the company's main line within one business day.", ja: "名刺・在職証明・登録証のいずれかをアップロードしてください。" })
-        : tx({ ko: "명함, 재직증명서, 회사 서류 중 하나를 올려 주세요. 운영팀이 회사 대표번호로 확인합니다 (영업일 1일 이내).", en: "Upload a business card, employment letter or a company document showing your name. We'll confirm with the company's main line within one business day.", ja: "名刺・在職証明などをアップロードしてください。" })}</p>
+        ? tx({ ko: "사업자등록증, 명함, 재직증명서 중 하나를 올려 주세요. 운영팀이 회사 대표번호로 확인합니다(영업일 기준 1일 이내).", en: "Upload a business card, employment letter or registration certificate. We'll confirm by calling the company's main line within one business day.", ja: "名刺・在職証明・登録証のいずれかをアップロードしてください。" })
+        : tx({ ko: "명함, 재직증명서, 회사 서류 중 하나를 올려 주세요. 운영팀이 회사 대표번호로 확인합니다(영업일 기준 1일 이내).", en: "Upload a business card, employment letter or a company document showing your name. We'll confirm with the company's main line within one business day.", ja: "名刺・在職証明などをアップロードしてください。" })}</p>
       {files.map((f, i) => <p key={i} className="flex items-center gap-1.5 text-[14px]"><FileText className="size-4" aria-hidden />{f.name}</p>)}
       <FileUpload kind="document" accept={UPLOAD_LIMITS.docTypes} label={tx({ ko: "파일 또는 사진 올리기", en: "Upload a file or photo", ja: "ファイル・写真をアップロード" })} onFile={(f) => setFiles((x) => [...x, f])} />
       {error && <p role="alert" className="text-[14px] text-danger">{error}</p>}

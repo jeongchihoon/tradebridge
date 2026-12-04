@@ -67,7 +67,7 @@ function MessageText({ m, mine }: { m: MeetingMessage; mine: boolean }) {
               ? tx({ ko: "접기", en: "Hide" })
               : mine && !v.translated
                 ? tx({ ko: "상대에게 보이는 번역 보기", en: "See what they read" })
-                : tx({ ko: "원문 보기 (AI 번역됨)", en: "Show original (AI translated)" })}
+                : tx({ ko: "원문 보기(AI 번역됨)", en: "Show original (AI translated)" })}
           </button>
           {showOther && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{v.other}</p>}
         </>

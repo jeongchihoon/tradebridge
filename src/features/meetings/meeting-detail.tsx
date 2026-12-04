@@ -211,7 +211,7 @@ function ReasonDialog({ label, icon, onSubmit, variant = "outline" }: { label: s
       <DialogTrigger asChild><Button size="sm" variant={variant}>{icon}{label}</Button></DialogTrigger>
       <DialogContent title={label}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); onSubmit(r); setOpen(false); }}>
-          <Field label={tx({ ko: "사유 (선택)", en: "Reason (optional)" })} htmlFor="reason"><Textarea id="reason" value={r} onChange={(e) => setR(e.target.value)} /></Field>
+          <Field label={tx({ ko: "사유(선택)", en: "Reason (optional)" })} htmlFor="reason"><Textarea id="reason" value={r} onChange={(e) => setR(e.target.value)} /></Field>
           <div className="flex justify-end"><Button type="submit" variant="destructive">{label}</Button></div>
         </form>
       </DialogContent>

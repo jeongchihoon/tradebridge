@@ -53,10 +53,10 @@ function FeedbackForm({ m, existing }: { m: Meeting; existing?: MeetingFeedback 
           </Field>
           <div><p id={`fit-${m.id}`} className="mb-1.5 text-sm font-medium">{tx({ ko: "상대가 우리와 잘 맞았나요?", en: "Was the counterpart a good fit?" })}</p><Scale id={`fit-${m.id}`} value={fit} onChange={setFit} /></div>
           <div><p id={`tq-${m.id}`} className="mb-1.5 text-sm font-medium">{tx({ ko: "AI 통역은 어땠나요?", en: "How was the AI interpreting?" })}</p><Scale id={`tq-${m.id}`} value={tq} onChange={setTq} /></div>
-          <Field label={tx({ ko: "통역이 틀렸던 부분 (선택)", en: "What did the interpreting get wrong? (optional)" })} htmlFor={`tp-${m.id}`} hint={tx({ ko: "예: '1,500개'를 '15,000개'로 들음, 성분명이 이상하게 번역됨", en: "e.g. heard 1,500 as 15,000; ingredient name translated oddly" })}>
+          <Field label={tx({ ko: "통역이 틀렸던 부분(선택)", en: "What did the interpreting get wrong? (optional)" })} htmlFor={`tp-${m.id}`} hint={tx({ ko: "예: '1,500개'를 '15,000개'로 들음, 성분명이 이상하게 번역됨", en: "e.g. heard 1,500 as 15,000; ingredient name translated oddly" })}>
             <Textarea id={`tp-${m.id}`} rows={2} value={problems} onChange={(e) => setProblems(e.target.value)} />
           </Field>
-          <Field label={tx({ ko: "기타 의견 (선택)", en: "Anything else? (optional)" })} htmlFor={`cm-${m.id}`}><Textarea id={`cm-${m.id}`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
+          <Field label={tx({ ko: "기타 의견(선택)", en: "Anything else? (optional)" })} htmlFor={`cm-${m.id}`}><Textarea id={`cm-${m.id}`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
           <Button type="submit" disabled={save.isPending}>{existing ? tx({ ko: "다시 보내기", en: "Update" }) : tx({ ko: "보내기", en: "Send" })}</Button>
         </form>
       </CardContent>

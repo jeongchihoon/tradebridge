@@ -107,19 +107,19 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
             <Field label={tx({ ko: "최대 단가", en: "Max unit price" })} htmlFor="pmax"><Input id="pmax" type="number" step="0.01" {...register("priceRange.max", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최소 MOQ", en: "Min MOQ" })} htmlFor="mmin"><Input id="mmin" type="number" {...register("moqRange.min", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최대 MOQ", en: "Max MOQ" })} htmlFor="mmax"><Input id="mmax" type="number" {...register("moqRange.max", { setValueAs: num })} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "요구 인증·서류 (가점)", en: "Preferred certifications (scored)" })}><Controller control={control} name="requiredCertifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
-            <Field className="sm:col-span-2" label={tx({ ko: "필수 인증 (미충족 시 추천 제외)", en: "Must-have certifications (hard filter)" })}><Controller control={control} name="mustHave.certifications" render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "요구 인증·서류(가점)", en: "Preferred certifications (scored)" })}><Controller control={control} name="requiredCertifications" render={({ field }) => <TagInput value={field.value} onChange={field.onChange} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "필수 인증(미충족 시 추천 제외)", en: "Must-have certifications (hard filter)" })}><Controller control={control} name="mustHave.certifications" render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />} /></Field>
             <Field label={tx({ ko: "필수: 최대 허용 MOQ", en: "Must: max MOQ" })} htmlFor="mx"><Input id="mx" type="number" {...register("mustHave.maxMoq", { setValueAs: num })} /></Field>
             <Controller control={control} name="mustHave.sampleRequired" render={({ field }) => <label className="flex items-center gap-2 text-sm"><Switch checked={!!field.value} onCheckedChange={field.onChange} />{tx({ ko: "필수: 샘플 제공", en: "Must: samples" })}</label>} />
           </CardContent>
         </Card>
         <Card className="lg:col-span-3" data-testid="buyer-purchasing-details">
-          <CardHeader><CardTitle>{tx({ ko: "구매 방식 (선택)", en: "How you purchase (optional)" })}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{tx({ ko: "구매 방식(선택)", en: "How you purchase (optional)" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label={tx({ ko: "직접 매입하나요?", en: "Do you buy and hold stock yourself?" })} htmlFor="pd">
-              <Controller control={control} name="purchasesDirectly" render={({ field }) => <TriStateSelect id="pd" value={field.value} onChange={field.onChange} yes={{ ko: "예, 직접 매입", en: "Yes, we buy directly" }} no={{ ko: "아니요 (중개·위탁)", en: "No (agent / consignment)" }} unset={{ ko: "답하지 않음", en: "Prefer not to say" }} />} />
+              <Controller control={control} name="purchasesDirectly" render={({ field }) => <TriStateSelect id="pd" value={field.value} onChange={field.onChange} yes={{ ko: "예, 직접 매입", en: "Yes, we buy directly" }} no={{ ko: "아니요(중개·위탁)", en: "No (agent / consignment)" }} unset={{ ko: "답하지 않음", en: "Prefer not to say" }} />} />
             </Field>
-            <Field label={tx({ ko: "실제 발주 주체 (다를 경우)", en: "Company that places orders (if different)" })} htmlFor="oe"><Input id="oe" {...register("orderingEntity")} /></Field>
+            <Field label={tx({ ko: "실제 발주 주체(다를 경우)", en: "Company that places orders (if different)" })} htmlFor="oe"><Input id="oe" {...register("orderingEntity")} /></Field>
             <Field label={tx({ ko: "구매 희망 시기", en: "When do you plan to buy?" })} htmlFor="ptm">
               <Controller control={control} name="purchaseTiming" render={({ field }) => (
                 <Select id="ptm" value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value || null)}>
@@ -127,7 +127,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
                   {(Object.keys(PURCHASE_TIMING_LABELS) as PurchaseTiming[]).map((k) => <option key={k} value={k}>{tx(PURCHASE_TIMING_LABELS[k])}</option>)}
                 </Select>)} />
             </Field>
-            <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "매출·수입 실적 (선택)", en: "Revenue / import record (optional)" })} htmlFor="itr"><Textarea id="itr" rows={2} {...register("importTrackRecord")} /></Field>
+            <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "매출·수입 실적(선택)", en: "Revenue / import record (optional)" })} htmlFor="itr"><Textarea id="itr" rows={2} {...register("importTrackRecord")} /></Field>
             <Field className="sm:col-span-2 lg:col-span-3" label={tx({ ko: "누구에게 보여줄까요?", en: "Who can see sensitive details?" })}>
               <Controller control={control} name="visibility" render={({ field }) => <VisibilityFields buyer value={field.value} onChange={field.onChange} />} />
             </Field>

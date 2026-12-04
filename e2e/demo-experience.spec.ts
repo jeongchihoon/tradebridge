@@ -76,7 +76,7 @@ test("one-click start: a new brand sets up, adds several products, finds buyers 
   await expect(page.getByTestId("check-business")).toHaveAttribute("data-state", "VERIFIED");
   await page.locator("#vf-email").fill("kim@gmail.com");
   await page.getByTestId("check-email-send").click();
-  await expect(page.getByText("개인 메일(gmail, naver 등)로는")).toBeVisible();
+  await expect(page.getByText("개인 메일(Gmail, 네이버 등)로는")).toBeVisible();
   await page.locator("#vf-email").fill("kim@trialco.example");
   await page.getByTestId("check-email-send").click();
   const code = (await page.getByTestId("check-email-demo-code").locator("strong").innerText()).trim();

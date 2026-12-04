@@ -216,8 +216,8 @@ function DemoMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>{tx({ ko: "가상 데이터 · 모의 결제", en: "Fictional data · simulated payment", ja: "架空データ・模擬決済" })}</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.exporter))} data-testid="demo-menu-seller"><Building2 />{tx({ ko: "기업으로 체험 (HANUL LAB)", en: "Try as a brand (HANUL LAB)", ja: "企業として体験（HANUL LAB）" })}</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.buyer))} data-testid="demo-menu-buyer"><Globe2 />{tx({ ko: "바이어로 체험 (Maple Glow)", en: "Try as a buyer (Maple Glow)", ja: "バイヤーとして体験（Maple Glow）" })}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.exporter))} data-testid="demo-menu-seller"><Building2 />{tx({ ko: "기업으로 체험(HANUL LAB)", en: "Try as a brand (HANUL LAB)", ja: "企業として体験（HANUL LAB）" })}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.buyer))} data-testid="demo-menu-buyer"><Globe2 />{tx({ ko: "바이어로 체험(Maple Glow)", en: "Try as a buyer (Maple Glow)", ja: "バイヤーとして体験（Maple Glow）" })}</DropdownMenuItem>
         {role !== "ADMIN" && (
           <DropdownMenuItem onSelect={() => window.open(`/login?demo=${other}`, "_blank", "noopener")} data-testid="demo-menu-other-tab">
             <ExternalLink />{role === "EXPORTER" ? tx({ ko: "바이어 화면을 새 탭으로 열기", en: "Open the buyer side in a new tab", ja: "バイヤー側を新しいタブで開く" }) : tx({ ko: "기업 화면을 새 탭으로 열기", en: "Open the brand side in a new tab", ja: "企業側を新しいタブで開く" })}
