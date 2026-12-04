@@ -169,7 +169,7 @@ test("demo visitors without company data fill each setup step with an example", 
   await expect(page.getByTestId("onboarding")).toBeVisible({ timeout: 30_000 });
   for (const title of ["브랜드 정보", "제품 등록", "희망 바이어 조건"]) {
     await expect(page.locator("#onboarding-title")).toHaveText(title);
-    await expect(page.getByTestId("brand-panel").last()).toHaveAttribute("data-focus", /.+/); // each step has its own still panel
+    await expect(page.getByTestId("brand-panel").last()).toHaveAttribute("data-visual", /.+/); // each step has its own still panel
     await page.getByTestId("onboarding-demo-fill").click();
     await page.getByTestId("onboarding-next").click();
   }

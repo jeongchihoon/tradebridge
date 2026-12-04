@@ -92,6 +92,17 @@
   color-scheme: dark;
 }
 
+/* Light app UI placed on a dark surface (example screens in the brand panel): the light tokens again. */
+.on-light {
+  --background: #fafaf9; --foreground: #202124; --card: #ffffff; --card-foreground: #202124;
+  --muted: #f7f7f5; --muted-foreground: #61646a; --subtle-foreground: #6e7177; --border: #e6e7e9;
+  --input: #8b8e94; --ring: #202124; --primary: #202124; --primary-foreground: #ffffff; --primary-soft: #eff0f1;
+  --selected: #f0f1f2; --mist: #e6e7e9; --porcelain: #f7f7f5; --primary-ink: #202124; --deep-black: #2c2e33;
+  --filled-border: #6e7177; --success: #13795b; --success-soft: #e7f3ee; --danger: #c4302b; --danger-soft: #fcefee;
+  color: var(--foreground);
+  color-scheme: light;
+}
+
 /* Brand material — semi-gloss graphite. Between soft-gloss and high-gloss: an ambient light from the top right,
    a long, low diagonal sheen, a top inset highlight and a faint grain. Static (never follows the cursor).
    Brand panels only; text sits in the darker lower area so the sheen never passes behind type. */

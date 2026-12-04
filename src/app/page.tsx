@@ -7,6 +7,7 @@ import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { TrackLink } from "@/components/shared/track-link";
 import { Button } from "@/components/ui/button";
 import { localize, type Localized } from "@/i18n/locales";
+import { PanelVisual } from "@/features/brand/visuals";
 
 type L = (x: Localized) => string;
 
@@ -69,16 +70,9 @@ export default async function Home() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] sm:aspect-[5/4] lg:aspect-auto lg:h-[620px]">
-                <Image src={locale === "ko" ? "/images/product/meeting-room-ko.jpg" : "/images/product/meeting-room-en.jpg"} alt={l({ ko: "TradeBridge 데모 화상회의와 통역 자막 화면", en: "TradeBridge demo video meeting with interpreted captions", ja: "TradeBridgeのデモ商談と通訳字幕" })} fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[48%_top]" />
-              </div>
-              <figure className="absolute bottom-5 left-5 right-5 rounded-[14px] border bg-soft-black/90 p-4 sm:left-auto sm:w-[340px]">
-                <figcaption className="flex items-center justify-between text-[12px] font-medium text-subtle-foreground">
-                  <span className="inline-flex items-center gap-1.5"><Languages className="size-3.5" aria-hidden />{l({ ko: "미팅 중 AI 통역", en: "AI interpretation in a meeting", ja: "商談中のAI通訳" })}</span>
-                  <span>{l({ ko: "데모 화면", en: "Demo screen", ja: "デモ画面" })}</span>
-                </figcaption>
-                <p className="mt-3 text-[15px] font-medium leading-snug">“이 세럼은 비건 인증을 받았고, 최소 주문 수량은 1,000개입니다.”</p>
-                <p className="mt-2 border-l-2 border-white/40 pl-3 text-[14px] leading-snug text-muted-foreground">“This serum is vegan certified, and the minimum order is 1,000 units.”</p>
+              <figure className="on-dark surface-graphite flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "통역 자막이 나오는 화상 미팅 화면 예시", en: "Example of a video meeting with interpreted captions", ja: "通訳字幕つきビデオ商談の画面例" })}>
+                <div className="flex justify-center" aria-hidden><PanelVisual id="captions" /></div>
+                <figcaption className="mx-auto mt-4 w-full max-w-[500px] text-[12px] text-subtle-foreground">{l({ ko: "화면 예시 · 가상 데이터", en: "Example screen · fictional data", ja: "画面例・架空のデータ" })}</figcaption>
               </figure>
             </div>
           </div>
@@ -220,7 +214,7 @@ export default async function Home() {
                 <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "footer_cta", role: "BUYER" }}>{buyer}</TrackLink></Button>
               </div>
             </div>
-            <div className="relative min-h-[240px] lg:min-h-0"><Image src={locale === "ko" ? "/images/product/workspace-ko.jpg" : "/images/product/workspace-en.jpg"} alt={l({ ko: "TradeBridge 데모 업무 화면", en: "TradeBridge demo workspace", ja: "TradeBridgeのデモ業務画面" })} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-left-top" /></div>
+            <div className="on-dark surface-graphite flex items-center justify-center px-6 py-10 sm:px-12" aria-hidden><PanelVisual id="agenda" /></div>
           </div>
         </section>
       </main>
