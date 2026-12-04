@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { AppError } from "@/lib/errors";
 import type { FileRef, VerificationRecord, VerificationState } from "@/types/domain";
 import { digitsOnly, emailDomain, formatBrn, isFreeMail, isValidBrn, localSource, siteDomain, withCheckDigit, type WorkEmailProblem } from "./rules";
+import { checkNumber, schemeFor } from "./schemes";
 
 type Tx = ReturnType<typeof useTx>;
 const TONE: Record<VerificationState, "success" | "primary" | "warning" | "outline" | "default"> = {
@@ -88,9 +89,40 @@ function Row({ icon: Icon, title, state, record, testid, children }: { icon: typ
 }
 
 // ── 1. Business ─────────────────────────────────────────────────
+/** Error text for a buyer's company number, or "" when it is fine (empty counts as fine when optional). */
+export function companyNumberError(tx: Tx, country: string, value: string, required = false): string {
+  const r = checkNumber(country, value);
+  if (r.ok) return "";
+  if (r.reason === "EMPTY") return required ? tx({ ko: "번호를 입력해 주세요.", en: "Enter the number.", ja: "番号を入力してください。" }) : "";
+  const sc = schemeFor(country);
+  return tx({ ko: `${sc.name.ko} 형식이 아닙니다. 예: ${sc.example || "AB12345678"}`, en: `This doesn't look like a ${sc.name.en}. Example: ${sc.example || "AB12345678"}`, ja: `${sc.name.ja}の形式ではありません。例：${sc.example || "AB12345678"}` });
+}
+
+/**
+ * The company number field, named the way the buyer's country names it (e.g. 法人番号, EIN, SIREN, VAT number),
+ * with an example. Says when it is looked up automatically. Never shown to the other side.
+ */
+export function CompanyNumberField({ id, country, value, onChange, error, required, onBlur }: { id: string; country: string; value: string; onChange: (v: string) => void; error?: string; required?: boolean; onBlur?: () => void }) {
+  const tx = useTx();
+  const sc = schemeFor(country);
+  const auto = sc.registry !== "NONE";
+  const hint = [
+    sc.example ? tx({ ko: `예: ${sc.example}`, en: `e.g. ${sc.example}`, ja: `例：${sc.example}` }) : tx({ ko: "나라에서 회사에 부여한 등록번호", en: "The number your country gave your company", ja: "国が会社に付与した登録番号" }),
+    auto ? tx({ ko: "공식 등록부에서 바로 확인합니다", en: "checked instantly with the official register", ja: "公式の登録簿ですぐ確認します" }) : tx({ ko: "운영팀이 공식 등록부로 확인합니다(영업일 1일 이내)", en: "our team checks the official register within 1 business day", ja: "運営チームが公式の登録簿で確認します（1営業日以内）" }),
+    tx({ ko: "상대에게는 보이지 않습니다", en: "never shown to partners", ja: "相手には表示されません" }),
+  ].join(" · ");
+  return (
+    <FieldShell label={tx(sc.name)} htmlFor={id} tag={required ? "required" : "optional"} error={error} hint={hint}>
+      <TextField id={id} autoComplete="off" maxLength={40} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} invalid={!!error} aria-required={required || undefined} />
+    </FieldShell>
+  );
+}
+
 function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
   const tx = useTx();
-  const { config } = useSession();
+  const { config, actor } = useSession();
+  const buyerQ = useOp("buyers.get", { id: actor?.buyerId ?? "" }, { enabled: kind === "buyer" && !!actor?.buyerId });
+  const country = buyerQ.data?.country ?? "";
   const current = useOp("verification.identity.get");
   const save = useMutate("verification.identity.save", { silent: true });
   const kr = kind === "company";
@@ -107,7 +139,7 @@ function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
       if (!isValidBrn(f.number)) local.number = tx({ ko: "10자리 번호를 다시 확인해 주세요. 사업자등록증 맨 위에 있습니다.", en: "Check the 10-digit number on the certificate.", ja: "10桁の番号を確認してください。" });
       if (!f.rep.trim()) local.rep = tx({ ko: "대표자 이름을 사업자등록증과 같게 입력해 주세요.", en: "Enter the representative's name.", ja: "代表者名を入力してください。" });
       if (!f.opened) local.opened = tx({ ko: "개업연월일을 입력해 주세요.", en: "Enter the opening date.", ja: "開業日を入力してください。" });
-    } else if (f.number.trim().length < 4) local.number = tx({ ko: "등록번호를 입력해 주세요.", en: "Enter your company, VAT or LEI number.", ja: "登録番号を入力してください。" });
+    } else { const m = companyNumberError(tx, country, f.number, true); if (m) local.number = m; }
     setErr(local);
     if (Object.keys(local).length) return;
     try { await save.mutateAsync({ registrationNumber: kr ? digitsOnly(f.number) : f.number.trim(), representativeName: kr ? f.rep.trim() : undefined, openingDate: kr ? f.opened : undefined }); }
@@ -130,15 +162,13 @@ function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
           </div>
         </>
       ) : (
-        <FieldShell label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="vf-number" tag="required" error={err.number} hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 가지고 있는 것 하나", en: "Your company number, VAT number or LEI. EU VAT and LEI are checked instantly.", ja: "法人番号・VAT番号・LEIのいずれか" })}>
-          <TextField id="vf-number" autoComplete="off" maxLength={40} value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} invalid={!!err.number} />
-        </FieldShell>
+        <CompanyNumberField id="vf-number" country={country} required value={f.number} onChange={(v) => setF({ ...f, number: v })} error={err.number} />
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" loading={save.isPending} data-testid="check-business-submit">{tx({ ko: "확인하기", en: "Check", ja: "確認する" })}</Button>
         {config.mode === "demo" && (
           <button type="button" className="text-[14px] font-medium underline underline-offset-2" data-testid="check-business-sample"
-            onClick={() => setF(kr ? { number: formatBrn(withCheckDigit("220811234")), rep: "김대표", opened: "2019-03-02" } : { number: "DE123456789", rep: "", opened: "" })}>
+            onClick={() => setF(kr ? { number: formatBrn(withCheckDigit("220811234")), rep: "김대표", opened: "2019-03-02" } : { number: schemeFor(country).example || "DE123456789", rep: "", opened: "" })}>
             {tx({ ko: "체험용 정보 넣기", en: "Fill demo details", ja: "体験用の情報を入れる" })}
           </button>
         )}

@@ -1,3 +1,4 @@
+import { checkNumber, schemeFor } from "@/features/verification/schemes";
 import type { AssistantProvider, NotificationProvider, RequestTranslationProvider, SummaryProvider } from "./types";
 import { guidesForPath, pick, searchGuides } from "@/features/help/guides";
 import { demoSampleExtraction } from "@/features/profiles/extraction";
@@ -60,7 +61,7 @@ export const ruleAgentPlanner: import("./types").AgentPlanner = {
 
 /**
  * DEMO registry: no network. A check-digit-valid business number is treated as an operating business,
- * except the documented closed sample number. Overseas: valid LEI or EU VAT format counts as found.
+ * except the documented closed sample number. Overseas: a valid LEI, EU VAT, SIREN or UK company number counts as found.
  */
 export const DEMO_CLOSED_BRN = "9998100015"; // fictional sample used to show the "closed" result
 export const demoBusinessRegistry: import("./types").BusinessRegistryProvider = {
@@ -72,7 +73,11 @@ export const demoBusinessRegistry: import("./types").BusinessRegistryProvider = 
     return { status: "ACTIVE", identityMatch: representativeName?.trim() && openingDate ? true : null };
   },
   async checkIntl({ country, number }) {
+    // Same coverage as LIVE: LEI, EU VAT, and the countries with an automatic register (France, UK) are "found";
+    // other countries go to ops review, as they would in LIVE.
     if (isLei(number) || euVat(number, country)) return { found: true, active: true, registry: "DEMO" };
+    const n = checkNumber(country, number);
+    if (n.ok && schemeFor(country).registry !== "NONE") return { found: true, active: true, registry: "DEMO" };
     return null;
   },
 };

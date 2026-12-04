@@ -11,6 +11,7 @@
  */
 import type { BusinessIdentity, VerificationItem, VerificationMethod, VerificationRecord, VerificationState } from "@/types/domain";
 import type { ServiceContext } from "./context";
+import { checkNumber, schemeFor } from "@/features/verification/schemes";
 import { isAdmin, iso, ownsBuyer, ownsCompany, requireActor, stamp } from "./context";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
@@ -87,7 +88,7 @@ async function checkBusiness(ctx: ServiceContext, s: Subject, idn: BusinessIdent
   try { res = reg ? await reg.checkIntl({ country: idn.country, number }) : null; }
   catch { return setSystem(ctx, s, "BUSINESS_EXISTS", { ...base, status: "EVIDENCE_SUBMITTED", source: "등록부 응답 지연 · Registry busy, will retry" }); }
   if (!res) return setSystem(ctx, s, "BUSINESS_EXISTS", { ...base, status: "EVIDENCE_SUBMITTED", source: `운영팀이 공식 등록부로 확인 중 · Ops checking the official ${idn.country} registry` });
-  const label = res.registry === "VIES" ? "EU VIES" : res.registry === "GLEIF" ? "GLEIF (LEI)" : "Registry (demo)";
+  const label = res.registry === "VIES" ? "EU VIES" : res.registry === "GLEIF" ? "GLEIF (LEI)" : res.registry === "FR_SIRENE" ? "INSEE SIRENE" : res.registry === "GB_COMPANIES_HOUSE" ? "Companies House" : "Registry (demo)";
   if (!res.found) return setSystem(ctx, s, "BUSINESS_EXISTS", { ...base, status: "NEEDS_CHECK", source: `${label}: 번호를 찾을 수 없음 · ${label}: number not found` });
   if (!res.active) return setSystem(ctx, s, "BUSINESS_EXISTS", { ...base, status: "NEEDS_CHECK", source: `${label}: 활성 상태 아님 · ${label}: not active` });
   return setSystem(ctx, s, "BUSINESS_EXISTS", { ...base, status: "VERIFIED", source: `${label}: 유효 · ${label}: valid${res.legalName ? ` (${res.legalName})` : ""}` });
@@ -117,8 +118,16 @@ export async function getIdentity(ctx: ServiceContext) {
 export async function saveIdentity(ctx: ServiceContext, input: IdentityInput) {
   const s = await ownSubject(ctx);
   const country = s.type === "company" ? "KR" : s.country;
-  const registrationNumber = country === "KR" ? digitsOnly(input.registrationNumber) : input.registrationNumber.trim().toUpperCase();
-  if (country === "KR" && !isValidBrn(registrationNumber)) throw new AppError("VALIDATION", "사업자등록번호를 다시 확인해 주세요. Check the business registration number.", { field: "registrationNumber" });
+  let registrationNumber: string;
+  if (country === "KR") {
+    registrationNumber = digitsOnly(input.registrationNumber);
+    if (!isValidBrn(registrationNumber)) throw new AppError("VALIDATION", "사업자등록번호를 다시 확인해 주세요. Check the business registration number.", { field: "registrationNumber" });
+  } else {
+    // The number the buyer's country uses (format + check digit), or an LEI. See features/verification/schemes.ts.
+    const r = checkNumber(country, input.registrationNumber);
+    if (!r.ok) throw new AppError("VALIDATION", `등록번호 형식을 확인해 주세요. Check the ${schemeFor(country).name.en}.`, { field: "registrationNumber" });
+    registrationNumber = r.normalized;
+  }
   const row: BusinessIdentity = {
     id: s.id, subjectType: s.type, country, registrationNumber,
     representativeName: country === "KR" ? input.representativeName?.trim() || null : null,
@@ -218,5 +227,5 @@ export async function trustOf(ctx: ServiceContext, type: "company" | "buyer", id
 export async function assertCanRequest(ctx: ServiceContext, type: "company" | "buyer", id: string) {
   if (isAdmin(ctx.actor)) return;
   const t = await trustOf(ctx, type, id);
-  if (!t.canRequest) throw new AppError("VERIFICATION_REQUIRED", "Confirm your company and your work email before sending a request.", { business: t.business, contact: t.contact });
+  if (!t.canRequest) throw new AppError("VERIFICATION_REQUIRED", "회사와 담당자 확인을 먼저 마쳐 주세요. Confirm your company and your work email first.", { business: t.business, contact: t.contact });
 }

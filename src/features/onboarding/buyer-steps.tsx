@@ -13,6 +13,7 @@ import { buyerUpdateSchema } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, Currency, ProductCategory, PurchaseTiming, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, VisibilityChoice } from "./kit";
 import { useCountryGroups } from "@/components/shared/country-picker";
+import { CompanyNumberField, companyNumberError } from "@/features/verification/company-check";
 import { Actions, DemoFill, ErrorLine, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
@@ -59,10 +60,12 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
     if (!country.length) e["ob-b-hq"] = tx({ ko: "본사가 있는 나라를 골라 주세요.", en: "Choose the country your head office is in.", ja: "本社所在国を選んでください。" });
     if (!type.length) e["ob-b-typeerr"] = tx({ ko: "회사 유형을 하나 골라 주세요. 브랜드가 거래 방식을 판단하는 기준입니다.", en: "Choose your business type. Brands use it to understand how you trade.", ja: "事業タイプを選んでください。" });
     if (!f.contactName.trim()) e["ob-b-contact"] = tx({ ko: "담당자 이름을 입력해 주세요.", en: "Enter your name.", ja: "氏名を入力してください。" });
+    const regErr = companyNumberError(tx, country[0] ?? "", reg);
+    if (regErr) e["ob-b-reg"] = regErr;
     if (!EMAIL_RE.test(f.email.trim())) e["ob-b-email"] = tx({ ko: "이메일 형식이 올바르지 않습니다. 예: name@company.com", en: "That email doesn't look right, e.g. name@company.com", ja: "メール形式が正しくありません。" });
     if (Object.keys(e).length) {
       setErrs(e);
-      const first = ["ob-b-name", "ob-b-web", "ob-b-hq", "ob-b-typeerr", "ob-b-contact", "ob-b-email"].find((k) => e[k]);
+      const first = ["ob-b-name", "ob-b-web", "ob-b-hq", "ob-b-reg", "ob-b-typeerr", "ob-b-contact", "ob-b-email"].find((k) => e[k]);
       requestAnimationFrame(() => { const el = document.getElementById(first!); el?.scrollIntoView({ block: "center", behavior: "smooth" }); el?.focus?.({ preventScroll: true }); });
       return;
     }
@@ -75,7 +78,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
       const input = buyerUpdateSchema.parse({ ...base, companyName: f.name.trim(), country: country[0], buyerType: type[0], website: normalizeUrl(f.website) ?? "", description: f.description, logoUrl: logo, contact: { ...(buyer?.contact ?? {}), name: f.contactName.trim(), title: f.title, email: f.email.trim() } });
       if (buyer) await update.mutateAsync({ ...input, id: buyer.id }); else await create.mutateAsync(input);
       // Registry check runs in the background while the next steps are filled in.
-      if (reg.trim().length >= 4) saveIdn.mutate({ registrationNumber: reg.trim() });
+      if (reg.trim()) saveIdn.mutate({ registrationNumber: reg.trim() });
       await api.next();
     } catch (err) { setError(errText(tx, err)); }
   };
@@ -108,10 +111,10 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
               <FieldShell label={tx({ ko: "웹사이트", en: "Website", ja: "ウェブサイト" })} htmlFor="ob-b-web" tag="optional" error={errs["ob-b-web"]}>
                 <UrlField id="ob-b-web" placeholder="company.com" maxLength={300} value={f.website} onChange={setV("website", "ob-b-web")} invalid={!!errs["ob-b-web"]} />
               </FieldShell>
-              <FieldShell className="sm:col-span-2" label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="ob-b-reg" tag="optional"
-                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나를 입력합니다. 상대에게는 보이지 않습니다.", en: "Your company number, VAT number or LEI. Partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
-                <TextField id="ob-b-reg" autoComplete="off" maxLength={40} value={reg} onChange={(e) => setReg(e.target.value)} />
-              </FieldShell>
+              <div className="sm:col-span-2">
+                <CompanyNumberField id="ob-b-reg" country={country[0] ?? ""} value={reg} onChange={(v) => { setReg(v); setErrs((x) => ({ ...x, "ob-b-reg": "" })); }} error={errs["ob-b-reg"]}
+                  onBlur={() => setErrs((x) => ({ ...x, "ob-b-reg": companyNumberError(tx, country[0] ?? "", reg) }))} />
+              </div>
             </div>
           </div>
         </Block>
@@ -235,6 +238,7 @@ const ATTRS = [
   { ko: "비건", en: "Vegan", ja: "ヴィーガン" }, { ko: "민감 피부", en: "Sensitive skin", ja: "敏感肌" }, { ko: "클린 뷰티", en: "Clean beauty", ja: "クリーンビューティー" }, { ko: "무향", en: "Fragrance-free", ja: "無香料" },
   { ko: "선물 세트", en: "Gift sets", ja: "ギフトセット" }, { ko: "할랄", en: "Halal", ja: "ハラール" }, { ko: "친환경 포장", en: "Eco packaging", ja: "エコ包装" }, { ko: "남성용", en: "For men", ja: "男性用" }, { ko: "대용량", en: "Large size", ja: "大容量" },
 ];
+const OTHER = "OTHER" as const;
 export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const { tx } = api;
   const full = !!api.edit;
@@ -246,8 +250,14 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const [certs, setCerts] = React.useState<string[]>(buyer.requiredCertifications);
   const [timing, setTiming] = React.useState<PurchaseTiming[]>(buyer.purchaseTiming ? [buyer.purchaseTiming] : []);
   const [purpose, setPurpose] = React.useState(buyer.sourcingPurpose);
-  useStepDraft(api, { categories, attrs, price, currency, moqMax, certs, timing, purpose }, (d) => {
+  // "기타": a product type outside the list, in the buyer's own words.
+  const [otherOn, setOtherOn] = React.useState(!!buyer.preferredCategoryOther);
+  const [other, setOther] = React.useState(buyer.preferredCategoryOther ?? "");
+  const [otherErr, setOtherErr] = React.useState("");
+  useStepDraft(api, { categories, attrs, price, currency, moqMax, certs, timing, purpose, otherOn, other }, (d) => {
     if (Array.isArray(d.categories)) setCategories(d.categories as ProductCategory[]);
+    if (typeof d.otherOn === "boolean") setOtherOn(d.otherOn);
+    if (typeof d.other === "string") setOther(d.other);
     if (Array.isArray(d.attrs)) setAttrs(d.attrs as string[]);
     if (d.price && typeof d.price === "object") setPrice((old) => ({ ...old, ...(d.price as Partial<typeof price>) }));
     if (typeof d.currency === "string") setCurrency(d.currency as Currency);
@@ -262,9 +272,12 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
     const lo = num(price.min), hi = num(price.max);
     if (lo != null && hi != null && lo > hi) { setPriceErr(tx({ ko: "최소 단가가 최대 단가보다 큽니다. 두 값을 확인해 주세요.", en: "The minimum is higher than the maximum. Check both values.", ja: "下限が上限を上回っています。" })); document.getElementById("ob-b-pmin")?.focus(); return; }
     setPriceErr("");
-    await saveAndNext({ preferredCategories: categories, preferredAttributes: attrs, priceRange: { min: lo, max: hi, currency }, moqRange: { ...buyer.moqRange, max: num(moqMax) }, requiredCertifications: certs, purchaseTiming: timing[0] ?? null, sourcingPurpose: purpose });
+    if (otherOn && !other.trim()) { setOtherErr(tx({ ko: "찾는 제품 종류를 적어 주세요.", en: "Type the product type you are looking for.", ja: "探している製品の種類を入力してください。" })); document.getElementById("ob-b-cat-other")?.focus(); return; }
+    setOtherErr("");
+    await saveAndNext({ preferredCategories: categories, preferredCategoryOther: otherOn ? other.trim() : "", preferredAttributes: attrs, priceRange: { min: lo, max: hi, currency }, moqRange: { ...buyer.moqRange, max: num(moqMax) }, requiredCertifications: certs, purchaseTiming: timing[0] ?? null, sourcingPurpose: purpose });
   };
   const L = lang(tx);
+  const picked = categories.length + (otherOn ? 1 : 0);
   const none = tx({ ko: "제한 없음", en: "Any", ja: "制限なし" });
   const range = price.min || price.max ? `${currency} ${price.min || "0"} – ${price.max || "…"}` : "";
   const timingOpts = (Object.keys(PURCHASE_TIMING_LABELS) as PurchaseTiming[]).map((v) => ({ value: v, title: tx(PURCHASE_TIMING_LABELS[v]), icon: TIMING_ICONS[v] }));
@@ -275,7 +288,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
           <div className="overflow-hidden rounded-[16px] border bg-card shadow-[var(--shadow-soft)]">
             <div className="border-b bg-porcelain/60 px-5 py-4">
               <p className="text-[13px] font-semibold text-primary">{tx({ ko: "꼭 맞아야 하는 조건", en: "Must match", ja: "必須条件" })}</p>
-              <div className="mt-3"><SummaryRow label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} values={categories.map((c) => tx(CATEGORY_LABELS[c]))} empty={tx({ ko: "아직 고르지 않음", en: "Not chosen yet", ja: "未選択" })} /></div>
+              <div className="mt-3"><SummaryRow label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} values={[...categories.map((c) => tx(CATEGORY_LABELS[c])), ...(otherOn && other.trim() ? [other.trim()] : [])]} empty={tx({ ko: "아직 고르지 않음", en: "Not chosen yet", ja: "未選択" })} /></div>
             </div>
             <div className="px-5 py-4">
               <p className="mb-3 text-[13px] font-semibold text-muted-foreground">{tx({ ko: "맞으면 좋은 조건", en: "Nice to match", ja: "希望条件" })}</p>
@@ -292,8 +305,16 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
         </Aside>
       }>
         <DemoFill api={api} onFill={() => { setCategories(["SKINCARE", "SUNCARE"]); setPrice({ min: "4", max: "12" }); setCurrency("EUR"); setMoqMax("1000"); }} />
-        <Block required title={tx({ ko: "찾는 제품 종류", en: "Product categories", ja: "探している製品カテゴリー" })} aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${categories.length}개 선택`, en: `${categories.length} selected`, ja: `${categories.length}件選択` })}</span>}>
-          <ChipMulti label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} value={categories} onChange={setCategories} options={options(CATEGORY_LABELS, tx)} />
+        <Block required title={tx({ ko: "찾는 제품 종류", en: "Product categories", ja: "探している製品カテゴリー" })} aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${picked}개 선택`, en: `${picked} selected`, ja: `${picked}件選択` })}</span>}>
+          <ChipMulti testId="ob-b-cats" label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} value={otherOn ? [...categories, OTHER] : categories}
+            onChange={(v) => { setOtherOn(v.includes(OTHER)); setOtherErr(""); setCategories(v.filter((x): x is ProductCategory => x !== OTHER)); }}
+            options={[...options(CATEGORY_LABELS, tx), { value: OTHER, label: tx({ ko: "기타", en: "Other", ja: "その他" }) }]} />
+          {otherOn && (
+            <FieldShell className="mt-4 md:max-w-[70%]" label={tx({ ko: "기타 제품 종류", en: "Other product type", ja: "その他の製品の種類" })} htmlFor="ob-b-cat-other" error={otherErr}>
+              <TextField id="ob-b-cat-other" autoFocus maxLength={100} value={other} onChange={(e) => { setOther(e.target.value); setOtherErr(""); }} invalid={!!otherErr} aria-required
+                placeholder={tx({ ko: "예: 네일 케어, 뷰티 기기", en: "e.g. Nail care, beauty devices", ja: "例：ネイルケア、美容機器" })} />
+            </FieldShell>
+          )}
         </Block>
         {full && <Block title={tx({ ko: "선호하는 제품 특성", en: "Preferred attributes", ja: "好みの特性" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
           <TagField id="ob-b-attrs" value={attrs} onChange={setAttrs} suggestions={ATTRS.map((a) => tx(a))} placeholder={tx({ ko: "특성 검색 또는 입력", en: "Search or type an attribute", ja: "特性を検索または入力" })} />
@@ -328,7 +349,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
         </>}
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} form primary={full ? tx({ ko: "저장", en: "Save", ja: "保存" }) : tx({ ko: "저장하고 시작하기", en: "Save and get started", ja: "保存して始める" })} disabled={categories.length === 0} hint={categories.length === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
+      <Actions api={api} form primary={full ? tx({ ko: "저장", en: "Save", ja: "保存" }) : tx({ ko: "저장하고 시작하기", en: "Save and get started", ja: "保存して始める" })} disabled={picked === 0} hint={picked === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
     </form>
   );
 }

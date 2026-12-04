@@ -121,6 +121,7 @@ export const buyerUpdateSchema = z.object({
   keyAccounts: strList.optional(),
   storeCount: z.number().int().nonnegative().max(1_000_000).nullable().optional(),
   preferredCategories: z.array(category).max(9),
+  preferredCategoryOther: z.string().trim().max(100).optional(),
   preferredAttributes: strList,
   priceRange: z.object({ min: z.number().nonnegative().nullable().optional(), max: z.number().nonnegative().nullable().optional(), currency }),
   moqRange: z.object({ min: z.number().int().nonnegative().nullable().optional(), max: z.number().int().nonnegative().nullable().optional() }),

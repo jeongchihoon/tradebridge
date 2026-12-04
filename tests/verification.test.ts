@@ -163,3 +163,38 @@ describe("company verification flow", () => {
     expect(seen.every((r) => r.checkedValue == null)).toBe(true);
   });
 });
+
+describe("company numbers by country (buyers)", () => {
+  it("accepts real published numbers whose check digits are known", async () => {
+    const { checkNumber } = await import("@/features/verification/schemes");
+    expect(checkNumber("JP", "7000012050002").ok).toBe(true); // National Tax Agency's own corporate number
+    expect(checkNumber("AU", "51 824 753 556").ok).toBe(true); // ATO's published ABN example
+    expect(checkNumber("CN", "91350100M000100Y43").ok).toBe(true); // GB 32100-2015 sample
+    expect(checkNumber("TW", "22099131").ok).toBe(true);
+    expect(checkNumber("BR", "11.222.333/0001-81").ok).toBe(true);
+    expect(checkNumber("FR", "552 100 554").ok).toBe(true);
+  });
+  it("catches a single wrong digit", async () => {
+    const { checkNumber } = await import("@/features/verification/schemes");
+    expect(checkNumber("JP", "7000012050003")).toEqual({ ok: false, reason: "FORMAT" });
+    expect(checkNumber("AU", "51 824 753 557").ok).toBe(false);
+    expect(checkNumber("CN", "91350100M000100Y44").ok).toBe(false);
+    expect(checkNumber("FR", "552 100 555").ok).toBe(false);
+    expect(checkNumber("US", "12-345678").ok).toBe(false);
+  });
+  it("adds the EU country prefix, takes an LEI anywhere, and has a valid example for every country", async () => {
+    const { checkNumber, SCHEMES } = await import("@/features/verification/schemes");
+    expect(checkNumber("DE", "123456789")).toMatchObject({ ok: true, normalized: "DE123456789" });
+    expect(checkNumber("GR", "123456789")).toMatchObject({ ok: true, normalized: "EL123456789" });
+    expect(checkNumber("US", "5493001KJTIIGC8Y1R12")).toMatchObject({ ok: true, lei: true });
+    for (const [cc, s] of Object.entries(SCHEMES)) expect(checkNumber(cc, s.example).ok, cc).toBe(true);
+    expect(checkNumber("KE", "PVT-ABC123")).toMatchObject({ ok: true }); // no known format: any company number, ops checks it
+  });
+  it("rejects a malformed number on save and stores the clean form", async () => {
+    const w = makeWorld();
+    const by = w.buyer(); // Maple Glow, Canada
+    await expect(verify.saveIdentity(by, { registrationNumber: "12-34" })).rejects.toMatchObject({ code: "VALIDATION" });
+    await verify.saveIdentity(by, { registrationNumber: "123 456 789" });
+    expect((await verify.getIdentity(by))?.registrationNumber).toBe("123456789");
+  });
+});

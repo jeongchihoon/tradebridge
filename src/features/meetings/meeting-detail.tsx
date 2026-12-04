@@ -15,6 +15,7 @@ import { FEEDBACK_STATUSES, MeetingFeedbackCard } from "./feedback-card";
 import { PENDING_RESPONSE } from "./state-machine";
 import { RequestMessage } from "./request-message";
 import { awaitingBundlePayment, chatAvailable } from "./bundle";
+import { CompanyCheckCard } from "@/features/verification/company-check";
 import type { Meeting, MeetingConsent, Role } from "@/types/domain";
 
 export function MeetingDetailView({ id }: { id: string }) {
@@ -168,11 +169,31 @@ function RequestCard({ m }: { m: Meeting }) {
   );
 }
 
+/**
+ * A buyer accepts only after the company check (business + "works there") is at least in review — checked again on
+ * the server. The check opens here, at the moment it matters, so sign-up stays short (user directive 2026-12-06).
+ */
 function AcceptButton({ m, proposalId, startsAt }: { m: Meeting; proposalId: string; startsAt: string }) {
   const tx = useTx();
+  const { actor } = useSession();
   const past = new Date(startsAt).getTime() <= useNow();
-  const act = useMutate("meetings.act", { success: tx({ ko: "수락했습니다. 상대방이 일정을 확정합니다.", en: "Accepted. The other party will confirm." }) });
-  return <Button size="sm" disabled={past || act.isPending} onClick={() => act.mutate({ id: m.id, action: "accept", proposalId })} data-testid="accept-proposal"><Check />{past ? tx({ ko: "지난 시간", en: "Past" }) : tx({ ko: "이 시간으로 수락", en: "Accept this time" })}</Button>;
+  const buyer = actor?.role === "BUYER";
+  const check = useOp("verification.me", undefined, { enabled: buyer });
+  const [checkOpen, setCheckOpen] = React.useState(false);
+  const act = useMutate("meetings.act", { success: tx({ ko: "수락했습니다. 상대방이 일정을 확정합니다.", en: "Accepted. The other party will confirm.", ja: "承諾しました。相手が日程を確定します。" }) });
+  const accept = () => act.mutate({ id: m.id, action: "accept", proposalId });
+  const afterCheck = React.useRef(false); // the check card reports "ready" on every render once done: accept once
+  const onClick = () => (buyer && check.data && !check.data.canRequest ? setCheckOpen(true) : accept());
+  return (
+    <>
+      <Button size="sm" disabled={past || act.isPending} onClick={onClick} data-testid="accept-proposal"><Check />{past ? tx({ ko: "지난 시간", en: "Past", ja: "過去の時間" }) : tx({ ko: "이 시간으로 수락", en: "Accept this time", ja: "この時間で承諾" })}</Button>
+      <Dialog open={checkOpen} onOpenChange={setCheckOpen}>
+        <DialogContent title={tx({ ko: "회사 확인", en: "Company check", ja: "会社確認" })} description={tx({ ko: "수락 전에 회사와 담당자를 확인합니다. 가지고 있는 정보로 1~2분이면 끝납니다.", en: "Before accepting, confirm your company and that you work there. It takes a minute or two.", ja: "承諾の前に会社と担当者を確認します。1〜2分で終わります。" })}>
+          <CompanyCheckCard onReady={() => { if (afterCheck.current) return; afterCheck.current = true; setCheckOpen(false); accept(); }} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 function Actions({ m, myRole }: { m: Meeting; myRole: Role | null }) {

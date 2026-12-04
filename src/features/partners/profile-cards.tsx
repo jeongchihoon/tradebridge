@@ -72,7 +72,7 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
   );
 }
 
-export type BuyerDraft = Pick<Buyer, "companyName" | "country"> & Partial<Pick<Buyer, "logoUrl" | "buyerType" | "website" | "description" | "channels" | "distributionCountries" | "keyAccounts" | "brandsCarried" | "preferredCategories" | "storeCount" | "verificationStatus" | "partnerStatus" | "acceptingMeetings" | "approvalStatus">>;
+export type BuyerDraft = Pick<Buyer, "companyName" | "country"> & Partial<Pick<Buyer, "logoUrl" | "buyerType" | "website" | "description" | "channels" | "distributionCountries" | "keyAccounts" | "brandsCarried" | "preferredCategories" | "preferredCategoryOther" | "storeCount" | "verificationStatus" | "partnerStatus" | "acceptingMeetings" | "approvalStatus">>;
 
 /** The buyer company profile as brands see it. Used live in the setup and on the buyer detail page. */
 export function BuyerProfileCard({ b, className, children }: { b: BuyerDraft; className?: string; children?: React.ReactNode }) {
@@ -95,7 +95,7 @@ export function BuyerProfileCard({ b, className, children }: { b: BuyerDraft; cl
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <Facet title={tx({ ko: "유통 채널", en: "Channels", ja: "流通チャネル" })}>{b.channels?.length ? <Chips items={b.channels.map((x) => tx(CHANNEL_LABELS[x]))} /> : <Missing tx={tx} />}</Facet>
         <Facet title={tx({ ko: "판매 국가", en: "Sells in", ja: "販売国" })}>{b.distributionCountries?.length ? <Chips items={b.distributionCountries.map((x) => countryLabel(tx, x))} /> : <Missing tx={tx} />}</Facet>
-        <Facet title={tx({ ko: "찾는 제품", en: "Looking for", ja: "探している製品" })}>{b.preferredCategories?.length ? <Chips items={b.preferredCategories.map((x) => tx(CATEGORY_LABELS[x]))} /> : <Missing tx={tx} />}</Facet>
+        <Facet title={tx({ ko: "찾는 제품", en: "Looking for", ja: "探している製品" })}>{b.preferredCategories?.length || b.preferredCategoryOther ? <Chips items={[...(b.preferredCategories ?? []).map((x) => tx(CATEGORY_LABELS[x])), ...(b.preferredCategoryOther ? [b.preferredCategoryOther] : [])]} /> : <Missing tx={tx} />}</Facet>
         <Facet title={tx({ ko: "주요 납품처", en: "Key accounts", ja: "主な納品先" })}>{b.keyAccounts?.length ? <Chips items={b.keyAccounts} tone="soft" /> : <Missing tx={tx} />}</Facet>
       </div>
       {(!!b.brandsCarried?.length || b.storeCount != null) && (

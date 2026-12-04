@@ -198,6 +198,28 @@ describe("end-to-end service flow (demo repositories)", () => {
     await expect(catalog.deleteProduct(other, { id: did(3, 1) })).rejects.toThrow(/Not your product/);
   });
 
+  it("lets a buyer accept a meeting only after the company check is at least in review", async () => {
+    const w = makeWorld();
+    const ex = w.exporter();
+    const by = w.buyer();
+    const buyerId = by.actor!.buyerId!;
+    // Remove the buyer's checks to act like a buyer who never did them.
+    for (const r of await w.repos.verification_records.list({ subjectId: buyerId })) await w.repos.verification_records.remove(r.id);
+    const req = await meetings.requestMeeting(ex, { companyId: ex.actor!.companyId!, buyerId, productIds: [], message: "hi", proposals: [{ startsAt: "2026-12-03T01:00:00.000Z", durationMin: 30 }] });
+    await expect(meetings.actOnMeeting(by, { id: req.id, action: "accept", proposalId: req.proposals[0].id })).rejects.toMatchObject({ code: "VERIFICATION_REQUIRED" });
+    // Declining stays possible without any check.
+    expect((await meetings.actOnMeeting(by, { id: req.id, action: "decline", reason: "not now" })).status).toBe("DECLINED");
+  });
+
+  it("keeps a buyer's own product type typed under 기타 (Other)", async () => {
+    const w = makeWorld();
+    const by = w.buyer();
+    const b = (await w.repos.buyers.get(by.actor!.buyerId!))!;
+    const { buyerToInput } = await import("@/features/buyers/buyer-profile");
+    await catalog.updateBuyer(by, { ...buyerToInput(b), id: b.id, preferredCategories: ["SKINCARE"], preferredCategoryOther: "Nail care" });
+    expect((await w.repos.buyers.get(b.id))?.preferredCategoryOther).toBe("Nail care");
+  });
+
   it("expires unanswered requests and suggests replacements", async () => {
     const w = makeWorld();
     const ex = w.exporter();

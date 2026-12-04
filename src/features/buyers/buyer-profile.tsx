@@ -19,7 +19,7 @@ import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from 
 
 export const buyerToInput = (b: Buyer): BuyerUpdateInput => ({
   companyName: b.companyName, country: b.country, website: b.website ?? "", logoUrl: b.logoUrl ?? null, keyAccounts: b.keyAccounts ?? [], storeCount: b.storeCount ?? null, buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
-  brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
+  brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredCategoryOther: b.preferredCategoryOther ?? "", preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
   requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
   sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
   purchasesDirectly: b.purchasesDirectly ?? null, orderingEntity: b.orderingEntity ?? "", purchaseTiming: b.purchaseTiming ?? null, importTrackRecord: b.importTrackRecord ?? "",
@@ -104,6 +104,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
           <CardHeader><CardTitle>{tx({ ko: "소싱 조건", en: "Sourcing criteria" })}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field className="sm:col-span-2 lg:col-span-4" label={tx({ ko: "희망 제품군", en: "Categories" })}><Controller control={control} name="preferredCategories" render={({ field }) => <ChipSelect label="cats" value={field.value} onChange={field.onChange} options={(Object.keys(CATEGORY_LABELS) as ProductCategory[]).map((k) => ({ value: k, label: label(CATEGORY_LABELS[k], loc) }))} />} /></Field>
+            <Field className="sm:col-span-2" label={tx({ ko: "기타 제품 종류(선택)", en: "Other product type (optional)", ja: "その他の製品の種類（任意）" })} htmlFor="cat-other"><Input id="cat-other" maxLength={100} placeholder={tx({ ko: "예: 네일 케어", en: "e.g. Nail care", ja: "例：ネイルケア" })} {...register("preferredCategoryOther")} /></Field>
             <Field label={tx({ ko: "최소 단가", en: "Min unit price" })} htmlFor="pmin"><Input id="pmin" type="number" step="0.01" {...register("priceRange.min", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최대 단가", en: "Max unit price" })} htmlFor="pmax"><Input id="pmax" type="number" step="0.01" {...register("priceRange.max", { setValueAs: num })} /></Field>
             <Field label={tx({ ko: "최소 MOQ", en: "Min MOQ" })} htmlFor="mmin"><Input id="mmin" type="number" {...register("moqRange.min", { setValueAs: num })} /></Field>

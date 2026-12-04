@@ -6,10 +6,13 @@ import "server-only";
  *   Korea  — NTS 사업자등록정보 상태조회(status) + 진위확인(validate), data.go.kr dataset 15081808.
  *   EU     — VIES VAT number check (European Commission REST API).
  *   Global — GLEIF LEI record (only when the buyer gives an LEI).
+ *   France — API Recherche d'entreprises (SIREN; keyless; fields confirmed with a live request 2026-12-06).
+ *   UK     — Companies House company profile (needs COMPANIES_HOUSE_API_KEY; fields from the official spec).
  * Anything else returns null → ops review with the official registry of that country.
  */
 import { env } from "@/config/env";
 import { digitsOnly, euVat, isLei } from "@/features/verification/rules";
+import { checkNumber, schemeFor } from "@/features/verification/schemes";
 import type { BusinessRegistryProvider, CodeMailer, KrBusinessStatus } from "@/lib/providers/types";
 import { Resend } from "resend";
 
@@ -61,6 +64,29 @@ export function createLiveBusinessRegistry(): BusinessRegistryProvider {
         const entity = a.entity as Row | undefined;
         const legalName = ((entity?.legalName as Row | undefined)?.name as string | undefined) ?? undefined;
         return { found: true, active: entity?.status === "ACTIVE", registry: "GLEIF", legalName };
+      }
+      const scheme = schemeFor(country);
+      const n = checkNumber(country, number);
+      if (n.ok && !n.lei && scheme.registry === "FR_SIRENE") {
+        // A number that does not exist comes back as a result with an empty name.
+        const j = await getJson(`https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(n.normalized)}&page=1&per_page=5`);
+        if (!j || !Array.isArray(j.results)) throw new Error("SIRENE_UNAVAILABLE");
+        const r = (j.results as Row[]).find((x) => x.siren === n.normalized && typeof x.nom_complet === "string" && x.nom_complet);
+        if (!r) return { found: false, active: false, registry: "FR_SIRENE" };
+        return { found: true, active: r.etat_administratif === "A", registry: "FR_SIRENE", legalName: String(r.nom_complet) };
+      }
+      if (n.ok && !n.lei && scheme.registry === "GB_COMPANIES_HOUSE") {
+        const key = env.companiesHouseApiKey;
+        if (!key) return null;
+        try {
+          const r = await fetch(`https://api.company-information.service.gov.uk/company/${encodeURIComponent(n.normalized)}`, {
+            headers: { Accept: "application/json", Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}` }, signal: AbortSignal.timeout(TIMEOUT), cache: "no-store",
+          });
+          if (r.status === 404) return { found: false, active: false, registry: "GB_COMPANIES_HOUSE" };
+          if (!r.ok) throw new Error("CH_UNAVAILABLE");
+          const j = (await r.json()) as Row;
+          return { found: true, active: j.company_status === "active", registry: "GB_COMPANIES_HOUSE", legalName: typeof j.company_name === "string" ? j.company_name : undefined };
+        } catch { throw new Error("CH_UNAVAILABLE"); }
       }
       const vat = euVat(number, country);
       if (vat) {

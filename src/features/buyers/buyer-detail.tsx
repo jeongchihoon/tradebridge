@@ -44,7 +44,7 @@ export function BuyerDetailView({ id }: { id: string }) {
               <Item k={tx({ ko: "소싱 목적", en: "Sourcing purpose" })} v={b.sourcingPurpose} />
               <Item k={tx({ ko: "유통 지역", en: "Distribution" })} v={b.distributionCountries.map((c) => countryName(c, loc)).join(", ")} />
               <Item k={tx({ ko: "유통채널", en: "Channels" })} v={b.channels.map((c) => CHANNEL_LABELS[c][loc]).join(", ")} />
-              <Item k={tx({ ko: "희망 제품군", en: "Categories" })} v={b.preferredCategories.map((c) => CATEGORY_LABELS[c][loc]).join(", ")} />
+              <Item k={tx({ ko: "희망 제품군", en: "Categories" })} v={[...b.preferredCategories.map((c) => CATEGORY_LABELS[c][loc]), ...(b.preferredCategoryOther ? [b.preferredCategoryOther] : [])].join(", ")} />
               <Item k={tx({ ko: "희망 공급가", en: "Target unit price" })} v={b.priceRange.min == null && b.priceRange.max == null ? tx({ ko: "비공개 또는 미정", en: "Hidden or not set" }) : `${b.priceRange.min ?? "?"} – ${b.priceRange.max ?? "?"} ${b.priceRange.currency}`} />
               <Item k="MOQ" v={`${b.moqRange.min ?? "?"} – ${b.moqRange.max ?? "?"}`} />
               <Item k={tx({ ko: "요구 인증·서류", en: "Required certifications" })} v={b.requiredCertifications.join(", ") || "-"} />

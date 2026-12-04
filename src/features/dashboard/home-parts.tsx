@@ -149,7 +149,7 @@ export function ProfileStatus() {
     { ok: !!b!.logoUrl, t: tx({ ko: "로고", en: "Logo", ja: "ロゴ" }), href: "/app/profile" },
     { ok: !!b!.description, t: tx({ ko: "회사 소개", en: "About your company", ja: "会社紹介" }), href: "/app/profile" },
     { ok: b!.channels.length > 0 && (b!.keyAccounts ?? []).length > 0, t: tx({ ko: "유통 채널·거래처", en: "Channels and key accounts", ja: "チャネル・取引先" }), href: "/app/distribution" },
-    { ok: b!.preferredCategories.length > 0, t: tx({ ko: "소싱 조건", en: "Sourcing preferences", ja: "仕入れ条件" }), href: "/app/sourcing" },
+    { ok: b!.preferredCategories.length > 0 || !!b!.preferredCategoryOther, t: tx({ ko: "소싱 조건", en: "Sourcing preferences", ja: "仕入れ条件" }), href: "/app/sourcing" },
   ];
   // The company and contact check comes first: partners decide on it before anything else.
   checks.unshift({ ok: !!trust.data?.verified, t: trust.data?.canRequest && !trust.data.verified ? tx({ ko: "회사·담당자 확인(확인 중)", en: "Company and contact check (in review)", ja: "会社・担当者の確認（確認中）" }) : tx({ ko: "회사·담당자 확인", en: "Company and contact check", ja: "会社・担当者の確認" }), href: c ? "/app/company" : "/app/profile" });

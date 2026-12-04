@@ -38,6 +38,8 @@ export const env = {
   get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "nova"; },
   /** data.go.kr 국세청 사업자등록정보 진위확인 및 상태조회 서비스 — 일반 인증키(Decoding). Unset = business checks go to ops review. */
   get ntsServiceKey() { return process.env.NTS_SERVICE_KEY ?? ""; },
+  /** UK Companies House Public Data API key (free, developer.company-information.service.gov.uk). Unset = UK numbers go to ops review. */
+  get companiesHouseApiKey() { return process.env.COMPANIES_HOUSE_API_KEY ?? ""; },
   get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },

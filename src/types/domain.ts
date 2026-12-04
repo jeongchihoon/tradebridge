@@ -253,6 +253,8 @@ export interface Buyer {
   /** Number of stores operated or supplied (self-declared); null = not given. */
   storeCount?: number | null;
   preferredCategories: ProductCategory[];
+  /** Buyer's own words for a product type outside the listed categories ("기타"), e.g. "nail care". Shown to brands; not scored. */
+  preferredCategoryOther?: string;
   preferredAttributes: string[];
   priceRange: { min?: number | null; max?: number | null; currency: Currency };
   moqRange: { min?: number | null; max?: number | null };

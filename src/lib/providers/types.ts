@@ -66,7 +66,7 @@ export interface KrRegistryResult {
   /** Representative name + opening date match the registry (null = not checked). */
   identityMatch: boolean | null;
 }
-export interface IntlRegistryResult { found: boolean; active: boolean; registry: "VIES" | "GLEIF" | "DEMO"; legalName?: string }
+export interface IntlRegistryResult { found: boolean; active: boolean; registry: "VIES" | "GLEIF" | "FR_SIRENE" | "GB_COMPANIES_HOUSE" | "DEMO"; legalName?: string }
 export interface BusinessRegistryProvider {
   readonly name: "DEMO" | "LIVE";
   checkKorea(input: { bno: string; representativeName?: string | null; openingDate?: string | null }): Promise<KrRegistryResult | null>;
