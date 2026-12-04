@@ -68,15 +68,15 @@ export async function runAgent(ctx: ServiceContext, { meetingId }: { meetingId: 
         title: d.title.ko,
         ownerRole: "EXPORTER", dueDate: (d.payload.dueDate as string | null) ?? null, done: false, ...stamp(ctx),
       });
-      s = { ...s, status: "DONE", result: { ko: "할 일에 넣어 두었어요", en: "Added to your to-dos" } };
+      s = { ...s, status: "DONE", result: { ko: "할 일에 넣었습니다", en: "Added to your to-dos" } };
     }
     created.push(await ctx.repos.agent_suggestions.insert(s));
   }
   const asks = created.filter((x) => x.status === "PROPOSED").length;
   if (created.length) {
     await notify(ctx, { role: "EXPORTER", id: world.company.id }, "AGENT_SUGGESTIONS",
-      { ko: asks ? `AI 비서가 다음 할 일 ${asks}건을 준비했어요` : "AI 비서가 할 일을 정리했어요", en: asks ? `Your assistant prepared ${asks} next steps` : "Your assistant organized your to-dos" },
-      { ko: `${world.buyer.companyName} 미팅 내용을 보고 준비했어요. 홈에서 '보내기'만 누르시면 됩니다.`, en: `Based on the meeting with ${world.buyer.companyName}. Tap 'Send' on Home to go ahead.` },
+      { ko: asks ? `AI 비서가 다음 할 일 ${asks}건을 준비했습니다` : "AI 비서가 할 일을 정리했습니다", en: asks ? `Your assistant prepared ${asks} next steps` : "Your assistant organized your to-dos" },
+      { ko: `${world.buyer.companyName} 미팅 내용을 보고 준비했습니다. 홈에서 '보내기'만 누르시면 됩니다.`, en: `Based on the meeting with ${world.buyer.companyName}. Tap 'Send' on Home to go ahead.` },
       "/app/dashboard");
   }
   return created;
@@ -173,8 +173,8 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
       const have = new Set(deal.files.map((f) => f.url));
       await ctx.repos.deals.update(deal.id, { files: [...deal.files, ...docs.map((d) => d.file).filter((f) => !have.has(f.url))] });
       await ctx.repos.deal_activities.insert({ id: newId(), dealId: deal.id, actorRole: "EXPORTER", actorName: ctx.actor?.name ?? "", type: "FILE", body: `Shared with buyer: ${docs.map((d) => d.fileName).join(", ")}`, fromStage: null, toStage: null, ...stamp(ctx) });
-      await postToBuyer(ctx, s, `${msg}\n\nFiles: ${docs.map((d) => d.fileName).join(", ")}`.trim(), { ko: "새 자료가 도착했어요", en: "New documents shared" }, `/app/deals/${deal.id}`, withKo(`파일: ${docs.map((d) => d.fileName).join(", ")}`));
-      return { ko: "바이어에게 자료를 보냈어요", en: "Files sent to the buyer" };
+      await postToBuyer(ctx, s, `${msg}\n\nFiles: ${docs.map((d) => d.fileName).join(", ")}`.trim(), { ko: "새 자료가 도착했습니다", en: "New documents shared" }, `/app/deals/${deal.id}`, withKo(`파일: ${docs.map((d) => d.fileName).join(", ")}`));
+      return { ko: "바이어에게 자료를 보냈습니다", en: "Files sent to the buyer" };
     }
     case "SEND_QUOTE": {
       const unitPrice = Number(p.unitPrice);
@@ -195,17 +195,17 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
         };
         await ctx.repos.quotation_requests.insert(q);
         await advanceDeal(ctx, deal.id, "QUOTE_SENT", `Quote sent: ${unitPrice} ${product.currency}/unit × ${q.quantity}`);
-        await postToBuyer(ctx, s, `${msg}\n\n${product.nameEn}: ${unitPrice} ${product.currency}/unit × ${q.quantity.toLocaleString("en-US")} (${q.incoterm} ${q.destination}), lead time ${product.leadTimeDays} days.`.trim(), { ko: "견적이 도착했어요", en: "Quotation received" }, `/app/deals/${deal.id}`,
+        await postToBuyer(ctx, s, `${msg}\n\n${product.nameEn}: ${unitPrice} ${product.currency}/unit × ${q.quantity.toLocaleString("en-US")} (${q.incoterm} ${q.destination}), lead time ${product.leadTimeDays} days.`.trim(), { ko: "견적이 도착했습니다", en: "Quotation received" }, `/app/deals/${deal.id}`,
           withKo(`${product.name}: 개당 ${unitPrice} ${product.currency} × ${q.quantity.toLocaleString("ko-KR")}개 (${q.incoterm} ${q.destination}), 납기 ${product.leadTimeDays}일`));
-        return { ko: "바이어에게 견적을 보냈어요", en: "Quote sent to the buyer" };
+        return { ko: "바이어에게 견적을 보냈습니다", en: "Quote sent to the buyer" };
       }
-      if (msg) await postToBuyer(ctx, s, msg, { ko: "견적이 도착했어요", en: "Quotation received" }, undefined, withKo(""));
-      return { ko: "바이어에게 견적을 보냈어요", en: "Quote sent to the buyer" };
+      if (msg) await postToBuyer(ctx, s, msg, { ko: "견적이 도착했습니다", en: "Quotation received" }, undefined, withKo(""));
+      return { ko: "바이어에게 견적을 보냈습니다", en: "Quote sent to the buyer" };
     }
     case "SEND_MESSAGE": {
       if (!msg) throw new AppError("VALIDATION", "Message is empty");
       await postToBuyer(ctx, s, msg, { ko: "새 메시지", en: "New message" }, undefined, withKo(""));
-      return { ko: "바이어에게 메시지를 보냈어요", en: "Message sent to the buyer" };
+      return { ko: "바이어에게 메시지를 보냈습니다", en: "Message sent to the buyer" };
     }
     case "PROPOSE_MEETING": {
       const now = ctx.now();
@@ -216,10 +216,10 @@ async function execute(ctx: ServiceContext, s: AgentSuggestion, p: Record<string
         message: msg || "Follow-up meeting", proposals: slots.map((startsAt) => ({ startsAt, durationMin: Number(p.durationMin) || 30 })),
       });
       return followup.bundlePayment === "PENDING"
-        ? { ko: "후속 미팅 신청을 저장했어요. 결제 확인 후 상대에게 전달됩니다.", en: "Follow-up request saved. It reaches the other party after payment verification." }
-        : { ko: "후속 미팅을 제안했어요", en: "Follow-up meeting proposed" };
+        ? { ko: "후속 미팅 신청을 저장했습니다. 결제 확인 후 상대에게 전달됩니다.", en: "Follow-up request saved. It reaches the other party after payment verification." }
+        : { ko: "후속 미팅을 제안했습니다", en: "Follow-up meeting proposed" };
     }
     default:
-      return { ko: "완료했어요", en: "Done" };
+      return { ko: "완료했습니다", en: "Done" };
   }
 }

@@ -130,7 +130,7 @@ function AutofillDialog({ kind, current, onApply, onClose }: { kind: ExtractKind
             {result.unknown.length > 0 && <p className="text-sm text-muted-foreground">{tx({ ko: "자료에 없어서 비워 둔 항목", en: "Not in the source (left empty)" })}: {result.unknown.map((f) => tx(FIELD_LABELS[f] ?? { ko: f, en: f })).join(", ")}</p>}
             {result.products.length > 0 && (
               <div>
-                <p className="mb-2 text-sm font-medium">{tx({ ko: "찾은 제품 — 눌러서 제품 등록 화면에 미리 채우기", en: "Products found — open the product form pre-filled" })}</p>
+                <p className="mb-2 text-sm font-medium">{tx({ ko: "찾은 제품 (누르면 제품 등록 화면에 미리 채웁니다)", en: "Products found — open the product form pre-filled" })}</p>
                 <div className="flex flex-wrap gap-2">{result.products.map((p, i) => <Button key={i} type="button" size="sm" variant="outline" onClick={() => toProductForm(p)}>{p.name}</Button>)}</div>
               </div>
             )}

@@ -163,3 +163,14 @@ test("a new buyer finishes a three-step setup and lands on Home", async ({ page 
   await expect(page.getByText("No requests yet.", { exact: false })).toBeVisible();
   await expect(page.getByText("Company and contact check")).toBeVisible();
 });
+
+test("demo visitors without company data fill each setup step with an example", async ({ page }) => {
+  await page.goto("/login?demo=new-seller");
+  await expect(page.getByTestId("onboarding")).toBeVisible({ timeout: 30_000 });
+  for (const title of ["브랜드 정보", "제품 등록", "희망 바이어 조건"]) {
+    await expect(page.locator("#onboarding-title")).toHaveText(title);
+    await page.getByTestId("onboarding-demo-fill").click();
+    await page.getByTestId("onboarding-next").click();
+  }
+  await expect(page.locator("#onboarding-title")).toHaveText("추천 바이어", { timeout: 15_000 });
+});

@@ -106,7 +106,7 @@ function UpcomingMeetings() {
   return (
     <Card className="overflow-hidden">
       <Head title={tx({ ko: "다가오는 미팅", en: "Upcoming meetings" })} href="/app/meetings" linkLabel={tx({ ko: "전체", en: "All" })} />
-      {list.length === 0 ? <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "잡힌 미팅이 없어요", en: "No meetings scheduled" })}</p> : (
+      {list.length === 0 ? <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "잡힌 미팅이 없습니다", en: "No meetings scheduled" })}</p> : (
         <ul className="divide-y">
           {list.map((m) => {
             const d = new Date(m.scheduledAt!);
@@ -142,7 +142,7 @@ function DealPipeline() {
   return (
     <Card className="overflow-hidden">
       <Head title={tx({ ko: "거래 현황", en: "Deals" })} href="/app/deals" linkLabel={tx({ ko: "전체", en: "All" })} />
-      {counts.length === 0 ? <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "진행 중인 거래가 없어요", en: "No active deals" })}</p> : (
+      {counts.length === 0 ? <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "진행 중인 거래가 없습니다", en: "No active deals" })}</p> : (
         <ul className="space-y-3 px-5 py-4">
           {counts.map(({ s, n }) => (
             <li key={s}>

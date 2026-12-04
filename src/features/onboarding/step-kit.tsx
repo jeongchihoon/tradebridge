@@ -3,8 +3,8 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
-import { useTx } from "@/components/providers/app-providers";
+import { AlertCircle, ArrowLeft, ArrowRight, Clock3, FlaskConical } from "lucide-react";
+import { useSession, useTx } from "@/components/providers/app-providers";
 import { Button } from "@/components/ui/button";
 import { Dialog, SheetContent } from "@/components/ui/overlay";
 import { BrandPanel } from "@/features/brand/brand-panel";
@@ -178,6 +178,23 @@ export function SummaryRow({ label, values, empty }: { label: string; values: st
     <div className="border-t py-3 first:border-t-0 first:pt-0">
       <p className="text-[13px] text-muted-foreground">{label}</p>
       {values.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{values.map((v) => <span key={v} className="rounded-full border px-2.5 py-0.5 text-[13px] font-medium text-foreground">{v}</span>)}</div> : <p className="mt-1 text-[14px] text-subtle-foreground">{empty}</p>}
+    </div>
+  );
+}
+
+/**
+ * DEMO only: fills the step with fictional sample details so a visitor without real company data can move on.
+ * The values stay editable and are saved like any other input. Never shown in LIVE or on edit pages.
+ */
+export function DemoFill({ api, onFill }: { api: StepApi; onFill: () => void }) {
+  const { config } = useSession();
+  if (config.mode !== "demo" || api.edit) return null;
+  const { tx } = api;
+  return (
+    <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[12px] border border-warning/30 bg-warning-soft px-4 py-3.5" data-testid="onboarding-demo-fill-box">
+      <FlaskConical className="size-[18px] shrink-0 text-warning" aria-hidden />
+      <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">{tx({ ko: "체험 모드입니다. 입력할 정보가 없으면 가상의 예시로 채울 수 있습니다.", en: "Demo mode. No details at hand? Fill this step with a fictional example.", ja: "体験モードです。入力する情報がなければ、架空の例で埋められます。" })}</p>
+      <Button type="button" variant="outline" size="sm" className="h-9 shrink-0 bg-card" onClick={onFill} data-testid="onboarding-demo-fill">{tx({ ko: "예시로 채우기", en: "Fill with example", ja: "例で埋める" })}</Button>
     </div>
   );
 }

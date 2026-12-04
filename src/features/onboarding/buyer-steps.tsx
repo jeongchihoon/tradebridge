@@ -12,7 +12,7 @@ import { normalizeUrl } from "@/lib/utils";
 import { buyerUpdateSchema } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, Currency, ProductCategory, PurchaseTiming, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, REGIONS, VisibilityChoice } from "./kit";
-import { Actions, ErrorLine, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
+import { Actions, DemoFill, ErrorLine, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
 const TYPE_ICONS: Record<BuyerType, React.ComponentType<{ className?: string }>> = { IMPORTER: Ship, DISTRIBUTOR: Warehouse, WHOLESALER: Boxes, RETAILER: Store, ECOMMERCE: ShoppingCart, AGENT: Handshake };
@@ -90,6 +90,10 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀 확인 뒤 브랜드에게 공개됩니다.", en: "Updates as you type. Shown to brands after our team's review.", ja: "入力に合わせて更新されます。運営確認後にブランドへ公開されます。" })}</p>
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => {
+          setF((x) => ({ ...x, name: "Lumen Retail GmbH", website: "lumen-retail.example", description: tx({ ko: "독일 드럭스토어와 온라인몰에 화장품을 공급합니다. (체험용 가상 회사)", en: "Supplies cosmetics to drugstores and online shops in Germany. (Fictional demo company)", ja: "ドイツのドラッグストアとECに化粧品を供給しています。（体験用の架空の会社）" }), contactName: x.contactName || "Anna Weber", title: x.title || "Head of Buying" }));
+          setCountry(["DE"]); setType(["DISTRIBUTOR"]); setReg("DE123456789"); setErrs({});
+        }} />
         <Block title={tx({ ko: "회사 정보", en: "Company", ja: "会社情報" })} required>
           <div className="grid gap-6">
             <LogoUploader value={logo} onChange={setLogo} name={f.name} testId="ob-buyer-logo" />
@@ -189,6 +193,7 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
           <BuyerProfileCard b={preview} className="shadow-[var(--shadow-lift)]" />
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => { setChannels(["DRUGSTORE", "ONLINE_MARKETPLACE"]); setCountries(["DE", "AT"]); }} />
         <Block required title={tx({ ko: "판매 채널", en: "Sales channels", ja: "販売チャネル" })} description={tx({ ko: "실제로 판매하는 곳을 모두 골라 주세요.", en: "Pick every channel you actually sell through.", ja: "実際に販売しているチャネルをすべて選んでください。" })}
           aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${channels.length}개 선택`, en: `${channels.length} selected`, ja: `${channels.length}件選択` })}</span>}>
           <ChoiceCards multiple compact label={tx({ ko: "판매 채널", en: "Sales channels", ja: "販売チャネル" })} options={chOpts} value={channels} onChange={setChannels} columns={3} testId="ob-b-channels" />
@@ -286,6 +291,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
           ]} />
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => { setCategories(["SKINCARE", "SUNCARE"]); setPrice({ min: "4", max: "12" }); setCurrency("EUR"); setMoqMax("1000"); }} />
         <Block required title={tx({ ko: "찾는 제품 종류", en: "Product categories", ja: "探している製品カテゴリー" })} aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${categories.length}개 선택`, en: `${categories.length} selected`, ja: `${categories.length}件選択` })}</span>}>
           <ChipMulti label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} value={categories} onChange={setCategories} options={options(CATEGORY_LABELS, tx)} />
         </Block>

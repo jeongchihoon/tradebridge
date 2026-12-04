@@ -153,7 +153,7 @@ function TimesCard({ m, myRole }: { m: Meeting; myRole: Role | null }) {
           </li>
         ))}
       </ul>
-      {m.status === "ACCEPTED" && <p className="border-t bg-warning-soft px-5 py-2.5 text-sm text-warning">{tx({ ko: "일정 확정을 기다리고 있어요", en: "Waiting for the schedule to be confirmed", ja: "日程の確定を待っています" })}</p>}
+      {m.status === "ACCEPTED" && <p className="border-t bg-warning-soft px-5 py-2.5 text-sm text-warning">{tx({ ko: "일정 확정을 기다리는 중입니다", en: "Waiting for the schedule to be confirmed", ja: "日程の確定を待っています" })}</p>}
     </Card>
   );
 }
@@ -277,7 +277,7 @@ function ConsentForm({ mine, other, onSave, onSimulate }: { m: Meeting; mine?: M
           <Status label={tx({ ko: "나", en: "Me", ja: "自分" })} ok={all(mine)} text={state(mine)} />
           <Status label={tx({ ko: "상대방", en: "Other party" })} ok={all(other)} text={state(other)} demo={other?.userId === "demo-simulated-counterpart"} />
         </div>
-        {!all(mine) && !detail && <p className="text-muted-foreground">{tx({ ko: "양쪽이 동의해야 AI 통역·자막·회의록을 쓸 수 있어요. 녹음·녹화 파일은 저장하지 않아요.", en: "Both sides must agree to use AI interpreting, captions and notes. No audio or video recordings are kept.", ja: "AI通訳・字幕・議事録の利用には双方の同意が必要です。録音・録画は保存しません。" })}</p>}
+        {!all(mine) && !detail && <p className="text-muted-foreground">{tx({ ko: "양쪽이 동의해야 AI 통역·자막·회의록을 쓸 수 있습니다. 녹음·녹화 파일은 저장하지 않습니다.", en: "Both sides must agree to use AI interpreting, captions and notes. No audio or video recordings are kept.", ja: "AI通訳・字幕・議事録の利用には双方の同意が必要です。録音・録画は保存しません。" })}</p>}
         {detail && items.map((i) => <label key={i.k} className="flex items-center justify-between gap-2"><span>{i.l}</span><Switch checked={v[i.k]} onCheckedChange={(c) => setV({ ...v, [i.k]: c })} aria-label={i.l} /></label>)}
         {(!all(mine) || detail) && (
           <Button className="w-full" onClick={() => { onSave(detail ? v : { transcription: true, storeTranscript: true, aiSummary: true }); setDetail(false); }} data-testid="save-consent">

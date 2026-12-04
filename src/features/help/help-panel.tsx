@@ -136,7 +136,7 @@ export function GuideView({ guide, compact }: { guide: Guide; compact?: boolean 
       </ol>
       {guide.tips?.length ? (
         <div className="mt-5 rounded-lg bg-warning-soft p-4">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-warning"><Lightbulb className="size-4" />{tx({ ko: "알아두면 좋아요", en: "Good to know" })}</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-warning"><Lightbulb className="size-4" />{tx({ ko: "참고", en: "Good to know" })}</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">{guide.tips.map((t, i) => <li key={i}>{pick(t, locale)}</li>)}</ul>
         </div>
       ) : null}
@@ -181,7 +181,7 @@ function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
       const r = await client.call("assistant.ask", { question, page: path, history, uiLocale: isUiLocale(locale) ? locale : undefined });
       setMsgs((m) => [...m, { role: "assistant", text: r.answer, guides: r.guides }]);
     } catch (e) {
-      setMsgs((m) => [...m, { role: "assistant", text: tx({ ko: "지금은 답변을 가져오지 못했어요. 잠시 후 다시 시도하시거나 '이 화면 사용법'을 확인해 주세요.", en: "I couldn't get an answer right now. Try again shortly or check 'This page'." }) + `\n(${(e as Error).message})` }]);
+      setMsgs((m) => [...m, { role: "assistant", text: tx({ ko: "지금은 답변을 가져오지 못했습니다. 잠시 후 다시 시도하시거나 '이 화면 사용법'을 확인해 주세요.", en: "I couldn't get an answer right now. Try again shortly or check 'This page'." }) + `\n(${(e as Error).message})` }]);
     } finally {
       setBusy(false);
     }
@@ -191,11 +191,11 @@ function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
     <div className="flex min-h-full flex-col">
       <div className="flex-1 space-y-4 p-5">
         <div className="rounded-lg bg-muted p-4 text-[15px]">
-          {tx({ ko: "사용 방법이 궁금하면 편하게 물어보세요. 버튼 위치와 순서를 차근차근 알려드려요.", en: "Ask anything about using the service. I'll walk you through the buttons step by step." })}
+          {tx({ ko: "사용 방법을 물어보세요. 버튼 위치와 순서를 알려 드립니다.", en: "Ask anything about using the service. I'll walk you through the buttons step by step." })}
         </div>
         {msgs.length === 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">{tx({ ko: "이런 걸 물어볼 수 있어요", en: "You could ask" })}</p>
+            <p className="text-sm text-muted-foreground">{tx({ ko: "질문 예시", en: "You could ask" })}</p>
             {(SUGGESTED[actor!.role] ?? []).map((s, i) => (
               <button key={i} onClick={() => ask(tx(s))} className="block w-full rounded-lg border px-4 py-3 text-left text-[15px] hover:bg-muted/60">{tx(s)}</button>
             ))}
@@ -213,7 +213,7 @@ function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
             </div>
           </div>
         ))}
-        {busy && <p className="text-sm text-muted-foreground" aria-live="polite">{tx({ ko: "답변을 준비하고 있어요…", en: "Preparing an answer…" })}</p>}
+        {busy && <p className="text-sm text-muted-foreground" aria-live="polite">{tx({ ko: "답변을 준비하고 있습니다…", en: "Preparing an answer…" })}</p>}
         <div ref={endRef} />
       </div>
       <form className="sticky bottom-0 flex items-end gap-2 border-t bg-card p-4" onSubmit={(e) => { e.preventDefault(); void ask(q); }}>

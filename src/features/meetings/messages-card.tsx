@@ -18,7 +18,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
   const f = useFmt();
   const { actor } = useSession();
   const q = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 5_000 });
-  const send = useMutate("messages.send", { success: tx({ ko: "보냈어요", en: "Sent" }) });
+  const send = useMutate("messages.send", { success: tx({ ko: "보냈습니다", en: "Sent" }) });
   const [body, setBody] = React.useState("");
   const canWrite = actor?.role === "EXPORTER" || actor?.role === "BUYER";
   const list = q.data ?? [];
@@ -30,7 +30,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
         {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "데모에서는 메시지 번역 없이 원문을 보여 줍니다. 실제 연결에서는 상대 언어로 번역을 시도합니다.", en: "Demo shows the original text without translation. Live mode attempts translation into the recipient's language.", ja: "デモでは翻訳せず原文を表示します。実際の接続では相手の言語への翻訳を試みます。" })}</p>}
         {q.isLoading && <LoadingRows rows={2} />}
         {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
-        {!q.isLoading && !list.length && <p className="text-[15px] text-muted-foreground">{tx({ ko: "아직 주고받은 메시지가 없어요.", en: "No messages yet." })}</p>}
+        {!q.isLoading && !list.length && <p className="text-[15px] text-muted-foreground">{tx({ ko: "아직 주고받은 메시지가 없습니다.", en: "No messages yet." })}</p>}
         <ul className="space-y-2">
           {list.slice(-20).map((m) => (
             <li key={m.id} className={cn("rounded-lg p-3 text-[15px]", m.senderRole === actor?.role ? "bg-primary-soft/50" : "bg-muted/60")}>
@@ -42,7 +42,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
         {canWrite && (
           <form className="space-y-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (body.trim()) send.mutate({ meetingId: meeting.id, body }, { onSuccess: () => setBody("") }); }}>
             <label htmlFor={`reply-${meeting.id}`} className="text-sm font-medium">{tx({ ko: "답장 쓰기", en: "Write a reply" })}</label>
-            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰시면 바이어의 언어로 번역해서 보내 드려요." : tx({ ko: "편한 언어로 쓰시면 상대 기업에 번역해서 보내 드려요.", en: "Write in your language — we translate it for the exporter.", ja: "使い慣れた言語でご記入ください。輸出企業向けに翻訳して送ります。" })} />
+            <Textarea id={`reply-${meeting.id}`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={actor?.role === "EXPORTER" ? "한국어로 쓰면 바이어의 언어로 번역해서 보냅니다." : tx({ ko: "편한 언어로 쓰시면 상대 기업에 번역해서 보냅니다.", en: "Write in your language — we translate it for the exporter.", ja: "使い慣れた言語でご記入ください。輸出企業向けに翻訳して送ります。" })} />
             <Button type="submit" disabled={!body.trim() || send.isPending}>{tx({ ko: "보내기", en: "Send" })}</Button>
           </form>
         )}

@@ -181,7 +181,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
         <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "이 신청에는 상대와의 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 진행하고, 운영에서는 결제 확인 후 요청과 채팅이 열립니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "This request includes translated chat before the meeting. Demo uses simulated payment; live requests and chat open after payment verification. Our team sends payment instructions separately.", ja: "事前翻訳チャットが含まれます。デモは模擬決済、運用では決済確認後に依頼とチャットが開きます。" })}</p>
         {needsCheck && (
           <div className="mt-5 rounded-[10px] border p-3.5 text-[14px]" data-testid="composer-check-needed">
-            <p className="font-semibold">{tx({ ko: "신청 전에 회사 확인이 필요해요", en: "Confirm your company first", ja: "申し込み前に会社確認が必要です" })}</p>
+            <p className="font-semibold">{tx({ ko: "신청 전에 회사 확인이 필요합니다", en: "Confirm your company first", ja: "申し込み前に会社確認が必要です" })}</p>
             <p className="mt-1 text-muted-foreground">{tx({ ko: "사업자등록번호와 회사 메일로 1~2분이면 끝납니다. 상대도 같은 확인을 거친 회사입니다.", en: "Takes a minute or two with your registration number and work email. Partners go through the same check.", ja: "登録番号と会社メールで1〜2分で終わります。" })}</p>
             <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => setCheckOpen(true)} data-testid="composer-check-open"><ShieldCheck className="size-4" aria-hidden />{tx({ ko: "회사 확인하기", en: "Confirm company", ja: "会社を確認する" })}</Button>
           </div>
@@ -196,7 +196,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
         {footer && <div className="mt-4 border-t pt-4">{footer}</div>}
       </aside>
       <Dialog open={checkOpen} onOpenChange={setCheckOpen}>
-        <DialogContent title={tx({ ko: "회사 확인", en: "Company check", ja: "会社確認" })} description={tx({ ko: "이미 가지고 있는 정보로 확인합니다. 끝나면 바로 신청할 수 있어요.", en: "Uses details you already have. You can send the request right after.", ja: "お手元の情報で確認します。" })}>
+        <DialogContent title={tx({ ko: "회사 확인", en: "Company check", ja: "会社確認" })} description={tx({ ko: "이미 가지고 있는 정보로 확인합니다. 끝나면 바로 신청할 수 있습니다.", en: "Uses details you already have. You can send the request right after.", ja: "お手元の情報で確認します。" })}>
           <CompanyCheckCard onReady={() => setCheckOpen(false)} />
         </DialogContent>
       </Dialog>

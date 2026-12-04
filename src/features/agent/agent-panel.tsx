@@ -21,7 +21,7 @@ const KIND_ICON: Record<AgentActionKind, React.ComponentType<{ className?: strin
 export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: string; showRerun?: boolean }) {
   const tx = useTx();
   const q = useOp("agent.list", meetingId ? { meetingId } : {}, { refetchInterval: 30_000 });
-  const rerun = useMutate("agent.run", { success: tx({ ko: "미팅 내용을 다시 살펴봤어요", en: "Looked at the meeting again" }) });
+  const rerun = useMutate("agent.run", { success: tx({ ko: "미팅 내용을 다시 살펴봤습니다", en: "Looked at the meeting again" }) });
   const nowValue = useNow(60_000);
   const [showDone, setShowDone] = React.useState(false);
   if (q.isLoading) return <LoadingRows rows={2} />;
@@ -36,7 +36,7 @@ export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: strin
       <div className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
         <h2 id="agent-title" className="flex items-center gap-2 text-[15px] font-semibold">
           <Sparkles className="size-4 text-primary" aria-hidden />
-          {tx({ ko: "AI 비서가 준비했어요", en: "Your assistant prepared" })}
+          {tx({ ko: "AI 비서가 준비한 일", en: "Your assistant prepared" })}
           {asks.length > 0 && <Badge tone="primary">{asks.length}</Badge>}
         </h2>
         {showRerun && meetingId && (
@@ -47,7 +47,7 @@ export function AgentPanel({ meetingId, showRerun = false }: { meetingId?: strin
       </div>
       {asks.length > 0 && <ul className="divide-y">{asks.map((s) => <AskRow key={s.id} s={s} />)}</ul>}
       {!asks.length && !done.length && (
-        <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "회의록이 만들어지면 다음 할 일을 준비해 드려요.", en: "Next steps appear once the notes are ready." })}</p>
+        <p className="px-5 py-6 text-sm text-muted-foreground">{tx({ ko: "회의록이 만들어지면 다음 할 일을 준비합니다.", en: "Next steps appear once the notes are ready." })}</p>
       )}
       {done.length > 0 && (
         <div className="border-t">
@@ -83,7 +83,7 @@ function AskRow({ s }: { s: AgentSuggestion }) {
   const [messageEn, setMessageEn] = React.useState(String(p.messageEn ?? ""));
   const [unitPrice, setUnitPrice] = React.useState(p.unitPrice != null ? String(p.unitPrice) : "");
   const [quantity, setQuantity] = React.useState(p.quantity != null ? String(p.quantity) : "");
-  const act = useMutate("agent.act", { success: tx({ ko: "보냈어요", en: "Sent" }) });
+  const act = useMutate("agent.act", { success: tx({ ko: "보냈습니다", en: "Sent" }) });
   const dismiss = useMutate("agent.act");
   const priceMissing = s.kind === "SEND_QUOTE" && !(Number(unitPrice) > 0);
   const send = () => act.mutate({

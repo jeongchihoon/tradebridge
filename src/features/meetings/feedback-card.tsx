@@ -41,7 +41,7 @@ function FeedbackForm({ m, existing }: { m: Meeting; existing?: MeetingFeedback 
     <Card data-testid="meeting-feedback">
       <CardHeader>
         <CardTitle>{tx({ ko: "미팅은 어떠셨나요?", en: "How was the meeting?" })}</CardTitle>
-        <p className="text-sm text-muted-foreground">{tx({ ko: "1분이면 됩니다. 더 잘 맞는 상대를 찾고 통역을 고치는 데 씁니다.", en: "Takes a minute. We use it to find better matches and improve interpreting." })}{existing ? ` ${tx({ ko: "(이미 보냄 — 고쳐서 다시 보낼 수 있습니다)", en: "(sent — you can update it)" })}` : ""}</p>
+        <p className="text-sm text-muted-foreground">{tx({ ko: "1분이면 됩니다. 더 잘 맞는 상대를 찾고 통역을 고치는 데 씁니다.", en: "Takes a minute. We use it to find better matches and improve interpreting." })}{existing ? ` ${tx({ ko: "(이미 보냈습니다. 고쳐서 다시 보낼 수 있습니다)", en: "(sent — you can update it)" })}` : ""}</p>
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate({ meetingId: m.id, meetingHeld: held, matchFit: fit, translationQuality: tq, translationProblems: problems, comment }); }}>

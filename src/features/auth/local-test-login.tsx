@@ -52,8 +52,8 @@ export function LocalTestLogin() {
         </Field>
         <Field label={tx({ ko: "로그인 후 갈 곳", en: "After sign-in" })} htmlFor="test-destination">
           <Select id="test-destination" data-testid="test-destination" value={destination} disabled={!mounted || busy} onChange={(event) => setDestination(event.target.value as "home" | "meeting")}>
-            <option value="home">{tx({ ko: "홈 — 일반 사용자처럼 쓰기", en: "Home — use it like a normal user" })}</option>
-            <option value="meeting">{tx({ ko: "테스트 회의 방 — 바로 미팅하기", en: "Test meeting room — meet right away" })}</option>
+            <option value="home">{tx({ ko: "홈: 일반 사용자처럼 쓰기", en: "Home — use it like a normal user" })}</option>
+            <option value="meeting">{tx({ ko: "테스트 회의 방: 바로 미팅하기", en: "Test meeting room — meet right away" })}</option>
           </Select>
         </Field>
         {error && <p role="alert" className="text-[15px] text-danger">{error}</p>}

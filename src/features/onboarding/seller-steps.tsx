@@ -19,8 +19,8 @@ import { cn, normalizeUrl } from "@/lib/utils";
 import { companyUpdateSchema, productInputSchema } from "@/lib/validation/schemas";
 import type { BuyerType, Channel, Company, Currency, CompanyBusinessType, FileRef, Incoterm, Product, ProductCategory, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, Initial, VisibilityChoice } from "./kit";
-import { digitsOnly, formatBrn, isValidBrn } from "@/features/verification/rules";
-import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
+import { digitsOnly, formatBrn, isValidBrn, withCheckDigit } from "@/features/verification/rules";
+import { Actions, DemoFill, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
 
@@ -136,6 +136,12 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀이 확인한 뒤 해외 바이어에게 공개됩니다.", en: "Updates as you type. Shown to overseas buyers after our team's review.", ja: "入力に合わせて更新されます。運営確認後にバイヤーへ公開されます。" })}</p>
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => {
+          setF((x) => ({ ...x, brand: "SOOM LAB", name: "숨랩 주식회사", nameEn: "SOOM LAB Co., Ltd.", website: "soomlab.example", location: tx({ ko: "서울", en: "Seoul", ja: "ソウル" }), description: tx({ ko: "민감 피부를 위한 저자극 스킨케어 브랜드입니다. (체험용 가상 회사)", en: "A gentle skincare brand for sensitive skin. (Fictional demo company)", ja: "敏感肌向けの低刺激スキンケアブランドです。（体験用の架空の会社）" }) }));
+          setType(["BRAND_OWNER"]); setExp("NO");
+          setIdn({ number: formatBrn(withCheckDigit("220811234")), rep: "김민지", opened: "2020-05-11" });
+          setErrs({});
+        }} />
         <Block title={tx({ ko: "브랜드 기본 정보", en: "Brand basics", ja: "ブランド基本情報" })} required>
           <div className="grid gap-6">
             <FieldShell label={brandLabel} htmlFor="ob-brand" tag="required" error={errs["ob-brand"]} hint={tx({ ko: "바이어가 검색하고 기억하는 이름입니다.", en: "The name buyers search for and remember.", ja: "バイヤーが検索し記憶する名前です。" })}>
@@ -200,7 +206,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
 
         <Block title={tx({ ko: "수출 경험", en: "Export experience", ja: "輸出経験" })} description={tx({ ko: "수출 경험이 없어도 가입할 수 있습니다. 바이어 추천과 미팅 준비에 참고합니다.", en: "No export experience is needed. Used for buyer recommendations and meeting preparation.", ja: "輸出経験がなくても登録できます。バイヤー推薦と商談準備に使います。" })}>
           <Segmented label={tx({ ko: "수출 경험", en: "Export experience", ja: "輸出経験" })} value={exp} onChange={setExp} options={[
-            { value: "NO", label: tx({ ko: "아직 없어요", en: "Not yet", ja: "まだない" }) },
+            { value: "NO", label: tx({ ko: "아직 없음", en: "Not yet", ja: "まだない" }) },
             { value: "YES", label: tx({ ko: "수출하고 있어요", en: "We already export", ja: "輸出している" }) },
           ]} />
           <AnimatePresence initial={false}>
@@ -394,6 +400,10 @@ function ProductEditor({ api, company, existing }: { api: StepApi; company: Comp
           {existing.length > 0 && <p className="mt-3 text-[14px] text-muted-foreground">{tx({ ko: `등록된 제품 ${existing.length}개`, en: `${existing.length} products saved`, ja: `登録製品 ${existing.length}件` })}</p>}
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => {
+          setF({ name: tx({ ko: "시카 진정 크림", en: "Cica Calming Cream", ja: "シカ鎮静クリーム" }), nameEn: "Cica Calming Cream", volume: "50 ml", description: tx({ ko: "병풀 추출물을 넣은 진정 크림입니다. (체험용 가상 제품)", en: "A calming cream with centella extract. (Fictional demo product)", ja: "ツボクサエキス配合の鎮静クリームです。（体験用の架空の製品）" }), moq: "500", price: "6.5", lead: "30" });
+          setCategory(["SKINCARE"]); setCurrency("USD"); setSample("YES"); setErrs({});
+        }} />
         {existing.length > 0 && (
           <section className="mb-8 rounded-[14px] border border-border bg-porcelain px-5 py-4" aria-label={tx({ ko: "등록한 제품", en: "Saved products", ja: "登録した製品" })} data-testid="onboarding-products">
             <p className="text-[14px] font-semibold text-foreground">{tx({ ko: `등록한 제품 ${existing.length}개`, en: `${existing.length} saved products`, ja: `登録した製品 ${existing.length}件` })}</p>
@@ -637,6 +647,7 @@ export function SellerStrategy({ api, company }: { api: StepApi; company: Compan
           ]} />
         </Aside>
       }>
+        <DemoFill api={api} onFill={() => { setCountries(["JP", "SG", "US"]); setTypes(["DISTRIBUTOR", "IMPORTER"]); setChannels(["DRUGSTORE", "ONLINE_MARKETPLACE"]); if (!categories.length) setCategories(["SKINCARE"]); setCountryErr(""); }} />
         <Block required title={tx({ ko: "진출하고 싶은 국가", en: "Where do you want to sell?", ja: "進出したい国" })} description={tx({ ko: "여러 나라를 고를 수 있습니다. 고른 나라의 바이어만 추천합니다.", en: "Pick as many as you like. Only buyers in these countries are recommended.", ja: "複数選択できます。" })}>
           <span id="ob-countries-anchor" />
           <CountryPicker label={tx({ ko: "진출 국가", en: "Target countries", ja: "進出国" })} value={countries} onChange={(v) => { setCountries(v); if (v.length) setCountryErr(""); }} testId="ob-countries"

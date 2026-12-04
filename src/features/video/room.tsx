@@ -95,7 +95,7 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-white/85">
               {err ? (
                 <>
-                  <p className="text-[15px] font-medium">{tx({ ko: "카메라·마이크를 쓸 수 없어요", en: "Camera and microphone are blocked" })}</p>
+                  <p className="text-[15px] font-medium">{tx({ ko: "카메라·마이크를 쓸 수 없습니다", en: "Camera and microphone are blocked" })}</p>
                   <p className="max-w-md text-sm text-white/70">{tx({ ko: "주소창 왼쪽의 자물쇠(또는 설정) 아이콘을 누르고 카메라와 마이크를 '허용'으로 바꾼 뒤 새로고침해 주세요. 다른 프로그램(줌 등)이 카메라를 쓰고 있으면 꺼 주세요.", en: "Click the lock (or settings) icon left of the address bar, set Camera and Microphone to Allow, then reload. Close other apps (e.g. Zoom) using the camera." })}</p>
                   <p className="text-xs text-white/40">{err}</p>
                 </>
@@ -114,11 +114,11 @@ function PreJoin({ meeting, onJoin }: { meeting: Meeting; onJoin: (d: { mic?: st
         <div className="mt-3 flex items-center gap-3 text-sm" data-testid="mic-check">
           <Mic className="size-4 shrink-0 text-muted-foreground" />
           <LevelBar level={sel.micOn ? micLevel : 0} className="block h-2 w-40 overflow-hidden rounded-full bg-muted" />
-          <span className="text-muted-foreground">{tx({ ko: "말해 보세요. 막대가 움직이면 상대에게 들려요.", en: "Say something. If the bar moves, the other side can hear you.", ja: "話してみてください。バーが動けば相手に聞こえます。" })}</span>
+          <span className="text-muted-foreground">{tx({ ko: "말해 보세요. 막대가 움직이면 상대에게 들립니다.", en: "Say something. If the bar moves, the other side can hear you.", ja: "話してみてください。バーが動けば相手に聞こえます。" })}</span>
         </div>
         {micSilent && (
           <p role="alert" className="mt-2 rounded-md bg-warning-soft p-2 text-sm text-warning" data-testid="mic-silent">
-            {tx({ ko: "이 마이크에서 소리가 들어오지 않아요. 말하면서 위의 마이크 목록에서 실제로 쓰는 마이크(예: 외부 마이크·헤드셋 이름)를 골라 보세요.", en: "No sound from this microphone. Keep talking and pick the microphone you actually use (e.g. your headset) from the list above.", ja: "このマイクから音が入っていません。話しながら、上のリストから実際に使うマイク（ヘッドセット名など）を選んでください。" })}
+            {tx({ ko: "이 마이크에서 소리가 들어오지 않습니다. 말하면서 위의 마이크 목록에서 실제로 쓰는 마이크(예: 외부 마이크·헤드셋 이름)를 골라 보세요.", en: "No sound from this microphone. Keep talking and pick the microphone you actually use (e.g. your headset) from the list above.", ja: "このマイクから音が入っていません。話しながら、上のリストから実際に使うマイク（ヘッドセット名など）を選んでください。" })}
           </p>
         )}
         {config.mode === "demo" && <p className="mt-3 rounded-md border border-warning/40 bg-warning-soft p-2 text-xs text-warning" data-demo-mark>{tx({ ko: "DEMO: 카메라·마이크는 이 기기에서 미리보기로만 사용되며 어디에도 전송되지 않습니다. 상대방은 시뮬레이션입니다.", en: "DEMO: camera/mic are previewed locally only and never transmitted. The other participant is simulated." })}</p>}
@@ -360,7 +360,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const mySilent = useSilentFor(myLevel, config.mode === "live" && mic, 20000, local?.audioTrack);
   const chooseMic = async (id: string) => {
     setMicDevice(id);
-    try { await videoP.current?.switchMic?.(id); } catch { toast.error(tx({ ko: "이 마이크를 쓸 수 없어요. 다른 마이크를 골라 주세요.", en: "This microphone can't be used. Choose another one.", ja: "このマイクは使えません。別のマイクを選んでください。" })); }
+    try { await videoP.current?.switchMic?.(id); } catch { toast.error(tx({ ko: "이 마이크를 쓸 수 없습니다. 다른 마이크를 골라 주세요.", en: "This microphone can't be used. Choose another one.", ja: "このマイクは使えません。別のマイクを選んでください。" })); }
   };
 
   const end = async () => {
@@ -386,7 +386,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative flex min-h-[320px] flex-1 flex-col gap-2 p-3">
           <div className="grid flex-1 gap-2 md:grid-cols-2">
-            <Tile p={remote} status={activity[partnerRole]} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 — 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
+            <Tile p={remote} status={activity[partnerRole]} label={partnerName ?? ""} simulatedLabel={tx({ ko: "시뮬레이션 참가자 · 실제 영상 없음", en: "Simulated participant — no real video" })} waiting={tx({ ko: "상대방 입장 대기 중…", en: "Waiting for the other party…" })} />
             <Tile p={local} status={activity[myRole]} label={`${actor!.name} (${tx({ ko: "나", en: "me" })})`} mirror />
           </div>
           {/* Subtitle strip under the videos (never over faces): two lines at most, stays until the next piece. */}
@@ -441,7 +441,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
       </div>
       <audio ref={origAudio} autoPlay />
       <audio ref={transAudio} autoPlay />
-      {mySilent && <p role="alert" className="bg-warning-soft px-4 py-1.5 text-center text-sm text-warning" data-testid="room-mic-silent">{tx({ ko: "내 마이크에서 소리가 들어오지 않아요. 아래 마이크 목록에서 실제로 쓰는 마이크를 골라 주세요.", en: "No sound from your microphone. Pick the microphone you actually use from the list below.", ja: "マイクから音が入っていません。下のリストから実際に使うマイクを選んでください。" })}</p>}
+      {mySilent && <p role="alert" className="bg-warning-soft px-4 py-1.5 text-center text-sm text-warning" data-testid="room-mic-silent">{tx({ ko: "내 마이크에서 소리가 들어오지 않습니다. 아래 마이크 목록에서 실제로 쓰는 마이크를 골라 주세요.", en: "No sound from your microphone. Pick the microphone you actually use from the list below.", ja: "マイクから音が入っていません。下のリストから実際に使うマイクを選んでください。" })}</p>}
       {!bothConsented && <p className="bg-warning-soft px-4 py-1.5 text-center text-xs text-warning">{tx({ ko: "양측 동의 전에는 AI 통역·자막 저장이 비활성화됩니다. 일반 화상회의는 계속 사용할 수 있습니다.", en: "AI interpretation and transcripts stay off until both parties consent. The video call continues normally." })}</p>}
       <span className="sr-only">{f.tz}</span>
     </div>

@@ -62,12 +62,12 @@ export function exporterActions(i: HomeInput): ActionCard[] {
       if (!mine?.transcription && at - t <= 48 * H) {
         out.push({ id: `consent-${m.id}`, kind: "GIVE_CONSENT", priority: 85, counterpart, dueAt: m.scheduledAt,
           title: { ko: "미팅 전에 통역 동의를 해 주세요", en: "Give interpreting consent before the meeting" },
-          detail: { ko: "한 번만 누르면 됩니다. 동의해야 AI 통역과 회의록을 쓸 수 있어요.", en: "One tap. Needed for AI interpreting and minutes." },
+          detail: { ko: "한 번만 누르면 됩니다. 동의해야 AI 통역과 회의록을 쓸 수 있습니다.", en: "One tap. Needed for AI interpreting and minutes." },
           cta: { ko: "동의하기", en: "Give consent" }, href: `/app/meetings/${m.id}` });
       }
       out.push({ id: `upcoming-${m.id}`, kind: "UPCOMING_MEETING", priority: at - t <= 24 * H ? 45 : 20, counterpart, dueAt: m.scheduledAt,
         title: { ko: "예정된 미팅", en: "Upcoming meeting" },
-        detail: { ko: "시간이 되면 여기서 바로 입장할 수 있어요.", en: "You can join from here when it's time." },
+        detail: { ko: "시간이 되면 여기서 바로 입장할 수 있습니다.", en: "You can join from here when it's time." },
         cta: { ko: "미팅 보기", en: "View" }, href: `/app/meetings/${m.id}` });
       continue;
     }
@@ -75,7 +75,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
     if (PENDING_RESPONSE.includes(m.status) && lastProposer === "BUYER") {
       const deadline = new Date(m.respondBy).getTime();
       out.push({ id: `answer-${m.id}`, kind: "ANSWER_REQUEST", priority: deadline - t < 24 * H ? 92 : 80, counterpart, dueAt: m.respondBy,
-        title: { ko: "바이어가 미팅을 원해요", en: "A buyer wants to meet" },
+        title: { ko: "바이어가 미팅을 요청했습니다", en: "A buyer wants to meet" },
         detail: { ko: "가능한 시간을 하나 고르면 일정이 잡힙니다.", en: "Pick one of the times to schedule it." },
         cta: { ko: "시간 고르기", en: "Pick a time" }, href: `/app/meetings/${m.id}` });
     }
@@ -84,7 +84,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
       if (s && !s.approvedBy.includes("EXPORTER")) {
         out.push({ id: `minutes-${m.id}`, kind: "APPROVE_MINUTES", priority: 65, counterpart,
           title: { ko: "회의록을 확인해 주세요", en: "Check the meeting minutes" },
-          detail: { ko: "AI가 정리했어요. 맞으면 승인만 누르면 됩니다.", en: "AI wrote them. Approve if correct." },
+          detail: { ko: "AI가 정리한 내용입니다. 맞으면 승인을 누르면 됩니다.", en: "AI wrote them. Approve if correct." },
           cta: { ko: "회의록 보기", en: "Open minutes" }, href: `/app/meetings/${m.id}` });
       }
     }
@@ -93,20 +93,20 @@ export function exporterActions(i: HomeInput): ActionCard[] {
   for (const d of i.deals) {
     if (d.stage !== "CLOSED" && (d.orderConfirmedBy ?? []).includes("BUYER") && !(d.orderConfirmedBy ?? []).includes("EXPORTER")) {
       out.push({ id: `order-${d.id}`, kind: "CONFIRM_ORDER", priority: 90, counterpart: name(d.buyerId),
-        title: { ko: "바이어가 주문을 확인했어요", en: "The buyer confirmed an order" },
+        title: { ko: "바이어가 주문을 확인했습니다", en: "The buyer confirmed an order" },
         detail: { ko: "조건이 맞으면 우리 쪽도 확인을 눌러 주세요.", en: "Confirm on your side if the terms are right." },
         cta: { ko: "주문 확인", en: "Confirm order" }, href: `/app/deals/${d.id}` });
     }
   }
   for (const q of i.quotes.filter((x) => x.status === "REQUESTED")) {
     out.push({ id: `quote-${q.id}`, kind: "SEND_QUOTE", priority: 72, counterpart: name(q.buyerId),
-      title: { ko: "견적 요청이 왔어요", en: "Quote requested" },
+      title: { ko: "견적 요청이 왔습니다", en: "Quote requested" },
       detail: { ko: `${q.quantity.toLocaleString()}개 · ${q.incoterm} ${q.destination}`, en: `${q.quantity.toLocaleString()} units · ${q.incoterm} ${q.destination}` },
       cta: { ko: "견적 보내기", en: "Send quote" }, href: q.dealId ? `/app/deals/${q.dealId}` : "/app/deals" });
   }
   for (const s of i.samples.filter((x) => x.status === "REQUESTED" || x.status === "APPROVED")) {
     out.push({ id: `sample-${s.id}`, kind: "PREPARE_SAMPLE", priority: 60, counterpart: name(s.buyerId),
-      title: { ko: "샘플을 보내야 해요", en: "Samples to ship" },
+      title: { ko: "샘플 발송이 필요합니다", en: "Samples to ship" },
       detail: { ko: `${s.quantity}개 · 받는 곳: ${s.shippingAddress}. 보낸 뒤 운송장 번호만 적어 주세요.`, en: `${s.quantity} units to ${s.shippingAddress}. Add the tracking number after shipping.` },
       cta: { ko: "발송 정보 입력", en: "Add shipping info" }, href: s.dealId ? `/app/deals/${s.dealId}` : "/app/deals" });
   }
@@ -114,7 +114,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
     const overdue = task.dueDate ? new Date(task.dueDate).getTime() < t : false;
     out.push({ id: `task-${task.id}`, kind: "TASK", priority: overdue ? 70 : 40, counterpart: name(task.buyerId), dueAt: task.dueDate ?? null,
       title: { ko: task.title, en: task.title },
-      detail: overdue ? { ko: "기한이 지났어요.", en: "Overdue." } : { ko: "후속으로 할 일이에요.", en: "Follow-up task." },
+      detail: overdue ? { ko: "기한이 지났습니다.", en: "Overdue." } : { ko: "후속으로 할 일입니다.", en: "Follow-up task." },
       cta: { ko: "열기", en: "Open" }, href: task.dealId ? `/app/deals/${task.dealId}` : task.meetingId ? `/app/meetings/${task.meetingId}` : "/app/deals" });
   }
 
@@ -122,7 +122,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
   if (c && (!c.description?.trim() || c.targetCountries.length === 0 || c.productCategories.length === 0)) {
     out.push({ id: "profile", kind: "COMPLETE_PROFILE", priority: 55,
       title: { ko: "회사 소개를 채워 주세요", en: "Complete your company profile" },
-      detail: { ko: "카탈로그나 홈페이지 주소만 주시면 AI가 대신 채워요.", en: "Give us a catalog or website and AI fills it in." },
+      detail: { ko: "카탈로그나 홈페이지 주소를 주시면 AI가 입력란을 채웁니다.", en: "Give us a catalog or website and AI fills it in." },
       cta: { ko: "자료로 채우기", en: "Fill from documents" }, href: "/app/company" });
   }
   if (i.products.length === 0) {
@@ -133,7 +133,7 @@ export function exporterActions(i: HomeInput): ActionCard[] {
   }
   if (i.products.length > 0 && i.meetings.length === 0) {
     out.push({ id: "buyers", kind: "FIND_BUYERS", priority: 35,
-      title: { ko: "잘 맞는 바이어가 있어요", en: "Buyers that fit you" },
+      title: { ko: "조건이 맞는 바이어가 있습니다", en: "Buyers that fit you" },
       detail: { ko: "추천 바이어를 보고 미팅을 신청하세요.", en: "See recommended buyers and request a meeting." },
       cta: { ko: "추천 바이어 보기", en: "See buyers" }, href: "/app/buyers" });
   }

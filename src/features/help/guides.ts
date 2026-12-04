@@ -71,7 +71,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "exporter-start", roles: ["EXPORTER"], paths: ["/app/dashboard"],
-    title: { ko: "처음 시작하기 — 전체 순서", en: "Getting started — the whole flow" },
+    title: { ko: "처음 시작하기: 전체 순서", en: "Getting started — the whole flow" },
     summary: { ko: "홈의 '할 일' 목록에서 버튼만 누르면 됩니다. 왼쪽 메뉴는 '거래'(바이어 탐색·저장한 바이어·매칭 관리·메시지·미팅)와 '관리'(제품 관리·기업 프로필·바이어 조건)로 나뉘어 있어요.", en: "Just press the buttons in Home's to-do list. The left menu has two groups: Deals (Discover buyers, Saved buyers, Match management, Messages, Meetings) and Manage (Products, Company profile, Buyer criteria)." },
     keywords: ["처음", "시작", "순서", "무엇부터", "뭐부터", "어떻게", "사용법", "start", "begin", "first", "how"],
     steps: [
@@ -92,7 +92,7 @@ export const GUIDES: Guide[] = [
       { title: { ko: "기본 정보", en: "Basics" }, body: { ko: "회사명(한글·영문), 브랜드명, 소재지, 설립 연도를 입력합니다. 영문명은 바이어 화면에 그대로 보입니다.", en: "Company name (Korean and English), brand, location, founding year. The English name is shown to buyers." } },
       { title: { ko: "수출 정보", en: "Export details" }, body: { ko: "이미 수출 중인 국가와 앞으로 수출하고 싶은 국가, 원하는 판매 채널(온라인·드럭스토어 등)을 고릅니다. 바이어 추천에 직접 쓰입니다.", en: "Countries you export to now, target countries and sales channels. These drive buyer recommendations." } },
       { title: { ko: "인증·생산 능력", en: "Certifications & capacity" }, body: { ko: "CGMP, ISO 22716, CPNP, FDA 등 보유 인증과 월 생산 가능 수량을 적습니다. 인증은 쉼표(,)로 여러 개 입력할 수 있습니다.", en: "Add certifications (CGMP, ISO 22716, CPNP, FDA…) and monthly capacity. Separate multiple with commas." } },
-      { title: { ko: "매칭 추가 정보 (선택)", en: "Extra matching details (optional)" }, body: { ko: "회사 유형, MOQ 협의 여부, 샘플, 이미 독점 계약이 있는 나라, 나라별 제품 등록 상태를 고릅니다. 모르면 '미정'으로 두세요 — 추천에서 빠지지 않고 '확인 필요'로만 표시됩니다.", en: "Business type, MOQ negotiation, samples, countries under existing exclusivity, registration per country. Leave 'not decided' if unsure — you are never excluded for it." } },
+      { title: { ko: "매칭 추가 정보 (선택)", en: "Extra matching details (optional)" }, body: { ko: "회사 유형, MOQ 협의 여부, 샘플, 이미 독점 계약이 있는 나라, 나라별 제품 등록 상태를 고릅니다. 모르면 '미정'으로 두세요. 추천에서 빠지지 않고 '확인 필요'로만 표시됩니다.", en: "Business type, MOQ negotiation, samples, countries under existing exclusivity, registration per country. Leave 'not decided' if unsure — you are never excluded for it." } },
       { title: { ko: "공개 범위", en: "Who can see what" }, body: { ko: "공급 가격·판매 실적·증빙 자료를 '모든 회원', '미팅 상대에게만', '공개 안 함' 중에서 고릅니다.", en: "Choose who sees prices, track record and evidence: all members, meeting counterparts only, or nobody." } },
       { title: { ko: "저장", en: "Save" }, body: { ko: "화면 위 '저장'을 누르면 바로 반영됩니다. 언제든 다시 고칠 수 있습니다.", en: "Press Save at the top. You can edit any time." } },
     ],
@@ -183,9 +183,9 @@ export const GUIDES: Guide[] = [
     summary: { ko: "미팅이 끝나고 회의록이 만들어지면 AI 비서가 대화 내용을 보고 다음 할 일을 준비합니다. 바이어에게 나가는 일은 '네, 보내 주세요'를 누르셔야만 보내고, 직접 하셔야 하는 일(샘플 발송 등)은 할 일로 넣어 알려 드려요.", en: "After the notes are made, the assistant reads the meeting and prepares next steps. Nothing reaches the buyer until you press 'Yes, send'; things only you can do (like shipping samples) become to-dos." },
     keywords: ["AI 비서", "비서", "에이전트", "제안", "자동", "인증서 보내기", "견적 보내기", "후속", "assistant", "agent", "suggestion", "follow-up"],
     steps: [
-      { title: { ko: "홈에서 확인", en: "Check Home" }, body: { ko: "홈의 'AI 비서가 준비했어요'에 카드가 나타납니다. 카드마다 왜 제안하는지(미팅에서 나온 말)가 함께 적혀 있어요.", en: "Cards appear under 'Your assistant prepared' on Home, each with the words from the meeting that triggered it." }, href: "/app/dashboard", action: { ko: "홈 열기", en: "Open Home" } },
+      { title: { ko: "홈에서 확인", en: "Check Home" }, body: { ko: "홈의 'AI 비서가 준비한 일'에 카드가 나타납니다. 카드마다 왜 제안하는지(미팅에서 나온 말)가 함께 적혀 있습니다.", en: "Cards appear under 'Your assistant prepared' on Home, each with the words from the meeting that triggered it." }, href: "/app/dashboard", action: { ko: "홈 열기", en: "Open Home" } },
       { title: { ko: "보내기 · 수정 · 괜찮아요", en: "Send · Edit · No thanks" }, body: { ko: "'네, 보내 주세요'를 누르면 바이어에게 바로 보냅니다. 글이나 단가를 고치려면 '수정'을, 필요 없으면 '괜찮아요'를 누르세요.", en: "Press 'Yes, send' to send it. Use 'Edit' to change the text or price, or 'No thanks' to skip." } },
-      { title: { ko: "자료가 없을 때", en: "When a file is missing" }, body: { ko: "바이어가 요청한 인증서가 등록되어 있지 않으면 '파일을 올려 주세요' 할 일로 알려 드려요. 제품 화면의 서류에 올린 뒤 미팅 화면에서 '다시 살펴보기'를 누르면 보낼 준비를 해 드립니다.", en: "If a requested certificate isn't uploaded, you get an 'Upload the file' to-do. Upload it to the product's documents, then press 'Look again' on the meeting page." } },
+      { title: { ko: "자료가 없을 때", en: "When a file is missing" }, body: { ko: "바이어가 요청한 인증서가 등록되어 있지 않으면 '파일을 올려 주세요' 할 일로 알려 드립니다. 제품 화면의 서류에 올린 뒤 미팅 화면에서 '다시 살펴보기'를 누르면 보낼 준비를 해 드립니다.", en: "If a requested certificate isn't uploaded, you get an 'Upload the file' to-do. Upload it to the product's documents, then press 'Look again' on the meeting page." } },
       { title: { ko: "하지 않는 일", en: "What it never does" }, body: { ko: "주문 확정이나 거래조건 합의는 하지 않습니다. 실물 샘플 발송, 계약 서명처럼 사람이 해야 하는 일은 체크리스트로만 알려 드려요.", en: "It never confirms orders or agrees terms. Physical steps like shipping samples or signing are reminders with a checklist." } },
     ],
   },

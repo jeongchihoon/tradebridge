@@ -205,7 +205,7 @@ export function validateProposal(raw: RawProposal, w: AgentWorld): SuggestionDra
       if (missing.length) {
         const names = missing.join("·");
         out.push(make("REMIND", { ko: `${names} 파일을 올려 주세요`, en: `Upload ${missing.join(", ")}` },
-          { checklist: [`${names} 파일 준비`, "우리 회사 > 제품 > 서류에 올리기", "올리시면 AI 비서가 바로 바이어에게 보내 드려요"], missing, dueDate: due(w.now, 3) }));
+          { checklist: [`${names} 파일 준비`, "우리 회사 > 제품 > 서류에 올리기", "올리면 AI 비서가 바로 바이어에게 보냅니다"], missing, dueDate: due(w.now, 3) }));
       }
       return out;
     }
@@ -338,7 +338,7 @@ export function rulePlan(w: AgentWorld): RawProposal[] {
   // Exporter's own promises from the notes → to-dos.
   for (const f of w.summary.followUps.filter((x) => x.owner === "EXPORTER")) {
     if (/샘플|견적|서류|미팅|sample|quot|document|meeting/i.test(f.text.ko + f.text.en)) continue; // covered above
-    out.push({ tool: "create_task", args: { title_ko: f.text.ko, title_en: f.text.en, due_in_days: 3, reason_ko: "회의록에 우리가 하기로 한 일로 적혀 있어요.", reason_en: "The notes list this as our follow-up.", quote: "", segment_ids: [] } });
+    out.push({ tool: "create_task", args: { title_ko: f.text.ko, title_en: f.text.en, due_in_days: 3, reason_ko: "회의록에 우리가 하기로 한 일로 적혀 있습니다.", reason_en: "The notes list this as our follow-up.", quote: "", segment_ids: [] } });
   }
   return out;
 }

@@ -48,7 +48,7 @@ export function TourPlayer({ tourId, className, zoom = 1.35, autoPlay = true }: 
   }, [playing, visible, i, n]);
 
   if (!tour) return null;
-  if (failed) return <div className={cn("flex aspect-[16/10] items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground", className)}>{tx({ ko: "영상을 불러오지 못했어요", en: "Couldn't load", ja: "読み込めませんでした" })}</div>;
+  if (failed) return <div className={cn("flex aspect-[16/10] items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground", className)}>{tx({ ko: "영상을 불러오지 못했습니다", en: "Couldn't load", ja: "読み込めませんでした" })}</div>;
 
   const step = m?.steps[i];
   const box = step?.box;

@@ -151,11 +151,11 @@ function IdentityForm({ kind }: { kind: "company" | "buyer" }) {
 const problemText = (tx: Tx, p: WorkEmailProblem | "NOT_CONFIGURED", email: string, website: string | null) => {
   const site = siteDomain(website) ?? "";
   switch (p) {
-    case "FREE_MAIL": return tx({ ko: "개인 메일(gmail, naver 등)로는 회사 소속을 확인할 수 없어요. 회사 도메인 메일을 입력하거나 아래 서류 확인을 이용해 주세요.", en: "Personal mailboxes (Gmail etc.) can't confirm where you work. Use your company email, or send a document below.", ja: "個人メールでは確認できません。会社ドメインのメールか、下の書類確認をご利用ください。" });
-    case "NO_WEBSITE": return tx({ ko: "회사 홈페이지 주소가 먼저 필요해요. 회사 정보에 홈페이지를 넣거나 아래 서류 확인을 이용해 주세요.", en: "Add your company website first, or send a document below.", ja: "先に会社のウェブサイトを登録してください。" });
-    case "SHARED_WEBSITE": return tx({ ko: "스마트스토어·인스타그램 같은 주소로는 확인할 수 없어요. 회사 자체 도메인이 필요합니다. 없으면 아래 서류 확인을 이용해 주세요.", en: "A shop or social page isn't your own domain. Use a document below instead.", ja: "ショップやSNSのURLでは確認できません。書類確認をご利用ください。" });
+    case "FREE_MAIL": return tx({ ko: "개인 메일(gmail, naver 등)로는 회사 소속을 확인할 수 없습니다. 회사 도메인 메일을 입력하거나 아래 서류 확인을 이용해 주세요.", en: "Personal mailboxes (Gmail etc.) can't confirm where you work. Use your company email, or send a document below.", ja: "個人メールでは確認できません。会社ドメインのメールか、下の書類確認をご利用ください。" });
+    case "NO_WEBSITE": return tx({ ko: "회사 홈페이지 주소가 먼저 필요합니다. 회사 정보에 홈페이지를 넣거나 아래 서류 확인을 이용해 주세요.", en: "Add your company website first, or send a document below.", ja: "先に会社のウェブサイトを登録してください。" });
+    case "SHARED_WEBSITE": return tx({ ko: "스마트스토어·인스타그램 같은 주소로는 확인할 수 없습니다. 회사 자체 도메인이 필요합니다. 없으면 아래 서류 확인을 이용해 주세요.", en: "A shop or social page isn't your own domain. Use a document below instead.", ja: "ショップやSNSのURLでは確認できません。書類確認をご利用ください。" });
     case "DOMAIN_MISMATCH": return tx({ ko: `메일 주소(@${emailDomain(email) ?? ""})가 회사 홈페이지(${site})와 달라요. 홈페이지와 같은 도메인의 메일을 입력해 주세요.`, en: `The email (@${emailDomain(email) ?? ""}) doesn't match your website (${site}).`, ja: `メール（@${emailDomain(email) ?? ""}）がサイト（${site}）と一致しません。` });
-    case "NOT_CONFIGURED": return tx({ ko: "지금은 메일 확인을 쓸 수 없어요. 아래 서류 확인을 이용해 주세요.", en: "Email confirmation isn't available right now. Send a document below.", ja: "現在メール確認は使えません。書類確認をご利用ください。" });
+    case "NOT_CONFIGURED": return tx({ ko: "지금은 메일 확인을 쓸 수 없습니다. 아래 서류 확인을 이용해 주세요.", en: "Email confirmation isn't available right now. Send a document below.", ja: "現在メール確認は使えません。書類確認をご利用ください。" });
     default: return tx({ ko: "메일 주소를 확인해 주세요.", en: "Check the email address.", ja: "メールアドレスを確認してください。" });
   }
 };
@@ -180,7 +180,7 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
       setSent(r); setCode(""); requestAnimationFrame(() => document.getElementById("vf-code")?.focus());
     } catch (x) {
       const err = x as AppError & { details?: { problem?: WorkEmailProblem } };
-      setError(err.code === "NOT_CONFIGURED" ? problemText(tx, "NOT_CONFIGURED", email, website) : err.details?.problem ? problemText(tx, err.details.problem, email, website) : err.code === "RATE_LIMITED" ? tx({ ko: "코드를 너무 많이 요청했어요. 1시간 뒤에 다시 시도해 주세요.", en: "Too many codes. Try again in an hour.", ja: "回数が多すぎます。1時間後にお試しください。" }) : err.message);
+      setError(err.code === "NOT_CONFIGURED" ? problemText(tx, "NOT_CONFIGURED", email, website) : err.details?.problem ? problemText(tx, err.details.problem, email, website) : err.code === "RATE_LIMITED" ? tx({ ko: "코드를 너무 많이 요청했습니다. 1시간 뒤에 다시 시도해 주세요.", en: "Too many codes. Try again in an hour.", ja: "回数が多すぎます。1時間後にお試しください。" }) : err.message);
     }
   };
   const verify = async (e: React.FormEvent) => {
@@ -189,8 +189,8 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
     try { await confirm.mutateAsync({ challengeId: sent.challengeId, code }); }
     catch (x) {
       const err = x as AppError & { details?: { left?: number; expired?: boolean } };
-      setError(err.details?.expired ? tx({ ko: "코드 유효시간(10분)이 지났어요. 새 코드를 받아 주세요.", en: "The code expired (10 min). Get a new one.", ja: "コードの有効期限が切れました。" })
-        : typeof err.details?.left === "number" ? (err.details.left > 0 ? tx({ ko: `코드가 맞지 않아요. ${err.details.left}번 더 시도할 수 있어요.`, en: `That code doesn't match. ${err.details.left} tries left.`, ja: `コードが違います。残り${err.details.left}回。` }) : tx({ ko: "여러 번 틀려서 이 코드는 더 쓸 수 없어요. 새 코드를 받아 주세요.", en: "Too many wrong tries. Get a new code.", ja: "新しいコードを取得してください。" }))
+      setError(err.details?.expired ? tx({ ko: "코드 유효시간(10분)이 지났습니다. 새 코드를 받아 주세요.", en: "The code expired (10 min). Get a new one.", ja: "コードの有効期限が切れました。" })
+        : typeof err.details?.left === "number" ? (err.details.left > 0 ? tx({ ko: `코드가 맞지 않습니다. ${err.details.left}번 더 시도할 수 있습니다.`, en: `That code doesn't match. ${err.details.left} tries left.`, ja: `コードが違います。残り${err.details.left}回。` }) : tx({ ko: "여러 번 틀려서 이 코드는 더 쓸 수 없습니다. 새 코드를 받아 주세요.", en: "Too many wrong tries. Get a new code.", ja: "新しいコードを取得してください。" }))
         : err.message);
     }
   };
@@ -200,7 +200,7 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
     <div className="grid gap-3">
       {!sent ? (
         <form onSubmit={send} className="grid gap-3" noValidate>
-          <FieldShell label={tx({ ko: "회사 메일", en: "Work email", ja: "会社のメール" })} htmlFor="vf-email" hint={site ? tx({ ko: `@${site} 로 끝나는 메일로 6자리 코드를 보내 드려요.`, en: `We'll send a 6-digit code to an address at @${site}.`, ja: `@${site} のメールに6桁のコードを送ります。` }) : undefined} error={error}>
+          <FieldShell label={tx({ ko: "회사 메일", en: "Work email", ja: "会社のメール" })} htmlFor="vf-email" hint={site ? tx({ ko: `@${site} 로 끝나는 메일로 6자리 코드를 보냅니다.`, en: `We'll send a 6-digit code to an address at @${site}.`, ja: `@${site} のメールに6桁のコードを送ります。` }) : undefined} error={error}>
             <TextField id="vf-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!error} />
           </FieldShell>
           <div><Button type="submit" loading={start.isPending} data-testid="check-email-send">{tx({ ko: "코드 받기", en: "Send code", ja: "コードを受け取る" })}</Button></div>
@@ -208,12 +208,12 @@ function AffiliationForm({ website, kind, subjectId, mailAvailable }: { website:
       ) : (
         <form onSubmit={verify} className="grid gap-3" noValidate>
           <FieldShell label={tx({ ko: "6자리 코드", en: "6-digit code", ja: "6桁のコード" })} htmlFor="vf-code" error={error}
-            hint={tx({ ko: `${sent.sentTo}로 보냈어요. 10분 안에 입력해 주세요.`, en: `Sent to ${sent.sentTo}. Enter it within 10 minutes.`, ja: `${sent.sentTo} に送信しました。10分以内に入力してください。` })}>
+            hint={tx({ ko: `${sent.sentTo}로 보냈습니다. 10분 안에 입력해 주세요.`, en: `Sent to ${sent.sentTo}. Enter it within 10 minutes.`, ja: `${sent.sentTo} に送信しました。10分以内に入力してください。` })}>
             <TextField id="vf-code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} value={code} onChange={(e) => setCode(digitsOnly(e.target.value).slice(0, 6))} invalid={!!error} className="tracking-[0.3em] tabular-nums" />
           </FieldShell>
           {sent.previewCode && config.mode === "demo" && (
             <p className="rounded-[10px] border border-warning/30 bg-warning-soft px-3 py-2 text-[14px] text-warning" data-testid="check-email-demo-code">
-              {tx({ ko: "체험 모드라 메일 대신 여기에 코드를 보여 드려요:", en: "Demo mode shows the code here instead of emailing it:", ja: "体験モードのためコードをここに表示します：" })} <strong className="tabular-nums tracking-[0.2em]">{sent.previewCode}</strong>
+              {tx({ ko: "체험 모드라 메일 대신 여기에 코드를 표시합니다:", en: "Demo mode shows the code here instead of emailing it:", ja: "体験モードのためコードをここに表示します：" })} <strong className="tabular-nums tracking-[0.2em]">{sent.previewCode}</strong>
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">

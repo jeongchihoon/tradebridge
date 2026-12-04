@@ -51,7 +51,7 @@ export function DataExport() {
     try {
       const r = await client.call("admin.exportTable", { table });
       save(`tradebridge-${table}-${day}.csv`, toCsv(r.rows), "text/csv;charset=utf-8");
-      if (r.truncated) toast.warning(tx({ ko: "행이 많아 일부만 내보냈어요", en: "Only part of the rows were exported" }));
+      if (r.truncated) toast.warning(tx({ ko: "행이 많아 일부만 내보냈습니다", en: "Only part of the rows were exported" }));
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   };
   const all = async () => {
@@ -67,7 +67,7 @@ export function DataExport() {
     <div className="mx-auto max-w-4xl">
       <PageHeader title={tx({ ko: "데이터 내보내기", en: "Data export" })}
         actions={<Button onClick={all} disabled={!!busy || !q.data} data-testid="export-all"><FileJson />{busy === "ALL" ? tx({ ko: "모으는 중…", en: "Collecting…" }) : tx({ ko: "전체 내려받기 (JSON)", en: "Download all (JSON)" })}</Button>} />
-      <p className="mb-4 text-sm text-muted-foreground">{tx({ ko: "관리자만 쓸 수 있어요. 내려받을 때마다 감사 기록에 남아요.", en: "Admins only. Every download is recorded in the audit log." })}</p>
+      <p className="mb-4 text-sm text-muted-foreground">{tx({ ko: "관리자만 쓸 수 있습니다. 내려받을 때마다 감사 기록에 남습니다.", en: "Admins only. Every download is recorded in the audit log." })}</p>
       <QueryState q={q}>
         {(rows) => (
           <Card className="divide-y overflow-hidden">
