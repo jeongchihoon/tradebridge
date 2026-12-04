@@ -18,6 +18,8 @@ export interface StepApi {
   /** Saves progress and moves on. Resolves false (and stays on the step) if progress couldn't be saved. */
   next: (skipped?: boolean, to?: string) => Promise<boolean>;
   back: () => void;
+  /** Skips the remaining optional steps up to `key` (each is stored as skipped). */
+  skipTo?: (key: string) => Promise<boolean>;
   busy: boolean;
   tx: Tx;
   /** The same form outside the setup (a settings page): one Save button. */

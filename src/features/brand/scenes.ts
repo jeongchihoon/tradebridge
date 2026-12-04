@@ -11,45 +11,20 @@ type T3 = { ko: string; en: string; ja: string };
 
 /** Real screen captures in public/images/product/<id>-<ko|en>.jpg (Japanese screens show the English capture). */
 export type ShotId = "discover-buyers" | "discover-brands" | "marketplace" | "meeting-room" | "workspace";
+/** Close-up crops of one part of a real screen (focus-<id>-<ko|en>.jpg), sharp at panel size. */
+export type FocusId = "brand" | "products" | "buyer" | "captions";
 
 export interface Scene {
   eyebrow: T3;
   title: T3;
   body: T3;
   shot?: ShotId;
-  /** Setup screens: show what happens after setup with real screens instead of a statement. */
-  reel?: ReelId;
+  /**
+   * Setup screens: one still "billboard" per step — a short headline (7 words or fewer, readable in about 5 seconds),
+   * one sentence of body and a close-up of the real screen that the step's input feeds into.
+   */
+  focus?: FocusId;
 }
-
-export interface Reel { title: T3; steps: { shot: ShotId; label: T3; body: T3 }[] }
-
-const MEETING_STEP = {
-  shot: "meeting-room" as const,
-  label: { ko: "통역 화상 미팅", en: "Interpreted video meeting", ja: "通訳つきビデオ商談" },
-  body: { ko: "미팅이 확정되면 통역 자막을 켜고 화상으로 이야기합니다.", en: "Once a meeting is confirmed, talk on video with interpreted captions.", ja: "商談が確定したら、通訳字幕をオンにしてビデオで話します。" },
-};
-
-export const REELS = {
-  seller: {
-    title: { ko: "가입 후 이용 방법", en: "After setup", ja: "設定後の使い方" },
-    steps: [
-      { shot: "discover-buyers", label: { ko: "바이어 추천", en: "Buyer recommendations", ja: "バイヤー推薦" }, body: { ko: "희망 국가, 유통 채널, 제품 조건이 맞는 바이어를 추천 근거와 함께 보여 줍니다.", en: "Buyers that match your target countries, channels and products, with the reasons.", ja: "希望の国・チャネル・製品条件に合うバイヤーを、推薦の根拠とともに表示します。" } },
-      MEETING_STEP,
-      { shot: "workspace", label: { ko: "거래 관리", en: "Deal follow-up", ja: "取引の管理" }, body: { ko: "미팅 후 견적, 샘플 발송, 주문 확인을 홈에서 이어서 처리합니다.", en: "After the meeting, handle quotes, samples and order confirmation from Home.", ja: "商談後の見積・サンプル発送・注文確認をホームで続けて進めます。" } },
-    ],
-  },
-  buyer: {
-    title: { ko: "가입 후 이용 방법", en: "After setup", ja: "設定後の使い方" },
-    steps: [
-      { shot: "discover-brands", label: { ko: "브랜드 추천", en: "Brand recommendations", ja: "ブランド推薦" }, body: { ko: "찾는 제품과 판매 국가에 맞는 한국 브랜드를 추천 근거와 함께 보여 줍니다.", en: "Korean brands that fit what you source and where you sell, with the reasons.", ja: "探している製品と販売国に合う韓国ブランドを、根拠とともに表示します。" } },
-      { shot: "marketplace", label: { ko: "제품 비교", en: "Compare products", ja: "製品の比較" }, body: { ko: "등록된 제품의 단가, 최소 주문 수량, 인증을 나란히 비교합니다.", en: "Compare unit price, minimum order and certifications of listed products.", ja: "登録製品の単価・最小注文数・認証を並べて比較します。" } },
-      MEETING_STEP,
-    ],
-  },
-} satisfies Record<string, Reel>;
-export type ReelId = keyof typeof REELS;
-
-const SETUP = { eyebrow: { ko: "", en: "", ja: "" }, title: { ko: "", en: "", ja: "" }, body: { ko: "", en: "", ja: "" } };
 
 export const SCENES = {
   login: {
@@ -81,17 +56,47 @@ export const SCENES = {
     title: { ko: "확인 메일을 보냈습니다", en: "We sent a confirmation email", ja: "確認メールを送信しました" },
     body: { ko: "메일의 링크를 누르면 로그인되고 회사 정보 입력으로 이어집니다.", en: "Open the link to sign in and continue to your company details.", ja: "リンクを開くとログインし、会社情報の入力に進みます。" },
   },
-  sellerCompany: { ...SETUP, reel: "seller" },
-  sellerProduct: { ...SETUP, reel: "seller" },
-  sellerMarket: { ...SETUP, reel: "seller" },
+  sellerCompany: {
+    eyebrow: { ko: "입력한 정보가 쓰이는 곳", en: "Where this appears", ja: "入力した情報の表示先" },
+    title: { ko: "해외 바이어가 보는 브랜드 카드", en: "Your brand card, as buyers see it", ja: "海外バイヤーが見るブランドカード" },
+    body: { ko: "회사 정보와 공개 제품은 바이어의 브랜드 목록에 이렇게 표시됩니다.", en: "Your company details and public products appear like this in buyers' brand list.", ja: "会社情報と公開製品は、バイヤーのブランド一覧にこのように表示されます。" },
+    focus: "brand",
+  },
+  sellerProduct: {
+    eyebrow: { ko: "입력한 정보가 쓰이는 곳", en: "Where this appears", ja: "入力した情報の表示先" },
+    title: { ko: "단가와 최소 수량을 한눈에", en: "Price and minimum order at a glance", ja: "単価と最小数量がひと目で" },
+    body: { ko: "등록한 제품은 바이어의 제품 비교 화면에 공급가, 최소 주문 수량, 인증과 함께 표시됩니다.", en: "Listed products appear in buyers' comparison view with supply price, minimum order and certifications.", ja: "登録した製品は、バイヤーの比較画面に供給価格・最小注文数・認証とともに表示されます。" },
+    focus: "products",
+  },
+  sellerMarket: {
+    eyebrow: { ko: "다음 단계", en: "Next step", ja: "次のステップ" },
+    title: { ko: "조건이 맞는 바이어부터 추천", en: "Buyers that fit, first", ja: "条件に合うバイヤーから推薦" },
+    body: { ko: "희망 국가, 유통 채널, 제품군이 맞는 바이어를 추천 근거와 함께 보여 줍니다.", en: "Buyers matching your countries, channels and categories are shown with the reasons.", ja: "希望の国・チャネル・製品群に合うバイヤーを、推薦の根拠とともに表示します。" },
+    focus: "buyer",
+  },
   sellerDone: {
     eyebrow: { ko: "설정 완료", en: "Setup complete", ja: "設定完了" },
     title: { ko: "기본 설정을 마쳤습니다", en: "Your setup is complete", ja: "基本設定が完了しました" },
     body: { ko: "홈에서 추천 바이어를 보고 미팅을 요청할 수 있습니다.", en: "See recommended buyers and request meetings from Home.", ja: "ホームで推薦バイヤーを見て、商談を依頼できます。" },
   },
-  buyerCompany: { ...SETUP, reel: "buyer" },
-  buyerDistribution: { ...SETUP, reel: "buyer" },
-  buyerSourcing: { ...SETUP, reel: "buyer" },
+  buyerCompany: {
+    eyebrow: { ko: "미팅 화면", en: "In the meeting", ja: "商談画面" },
+    title: { ko: "각자 언어의 통역 자막", en: "Captions in each language", ja: "それぞれの言語で通訳字幕" },
+    body: { ko: "화상 미팅에서 서로의 말을 자막으로 보고, 숫자나 전문 용어가 다르게 번역되면 표시합니다.", en: "See each other's words as captions on video; mismatched numbers or terms are flagged.", ja: "ビデオ商談で相手の発言を字幕で確認し、数字や専門用語の訳の違いを表示します。" },
+    focus: "captions",
+  },
+  buyerDistribution: {
+    eyebrow: { ko: "입력한 정보가 쓰이는 곳", en: "What this is used for", ja: "入力した情報の使い道" },
+    title: { ko: "판매처에 맞는 한국 브랜드", en: "Korean brands that fit where you sell", ja: "販売先に合う韓国ブランド" },
+    body: { ko: "판매 국가와 채널에 공급할 수 있는 브랜드를 먼저 추천합니다.", en: "Brands that can supply your countries and channels are recommended first.", ja: "販売国とチャネルに供給できるブランドを先に推薦します。" },
+    focus: "brand",
+  },
+  buyerSourcing: {
+    eyebrow: { ko: "입력한 정보가 쓰이는 곳", en: "What this is used for", ja: "入力した情報の使い道" },
+    title: { ko: "찾는 제품을 조건으로 비교", en: "Compare products on your terms", ja: "探している製品を条件で比較" },
+    body: { ko: "공급가, 최소 주문 수량, 인증을 기준으로 등록 제품을 나란히 비교합니다.", en: "Compare listed products side by side by supply price, minimum order and certifications.", ja: "供給価格・最小注文数・認証で、登録製品を並べて比較します。" },
+    focus: "products",
+  },
   meeting: {
     eyebrow: { ko: "화상 미팅 · AI 통역", en: "Video meeting · AI interpretation", ja: "ビデオ商談・AI通訳" },
     title: { ko: "통역 자막을 켜고 화상으로 미팅합니다", en: "Meet on video with interpreted captions", ja: "通訳字幕をオンにしてビデオで商談します" },

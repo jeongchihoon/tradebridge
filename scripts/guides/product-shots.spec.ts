@@ -63,6 +63,16 @@ async function shot(page: Page, id: string, lang: string) {
   await page.screenshot({ path: path.join(out, `${id}-${lang}.jpg`), type: "jpeg", quality: 82, scale: "css", clip: { x: 0, y: 0, width: 1200, height: 800 }, animations: "disabled" });
 }
 
+/** Close-up of one part of a screen for the setup panel: sharp at the device scale, no sidebar or banner. */
+async function focus(page: Page, id: string, lang: string, locators: ReturnType<Page["locator"]>[], pad = 16) {
+  await page.waitForTimeout(550);
+  const boxes = (await Promise.all(locators.map((l) => l.boundingBox()))).filter((b): b is NonNullable<typeof b> => !!b);
+  const x = Math.max(0, Math.min(...boxes.map((b) => b.x)) - pad), y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - pad);
+  const right = Math.max(...boxes.map((b) => b.x + b.width)) + pad, bottom = Math.max(...boxes.map((b) => b.y + b.height)) + pad;
+  mkdirSync(out, { recursive: true });
+  await page.screenshot({ path: path.join(out, `focus-${id}-${lang}.jpg`), type: "jpeg", quality: 86, scale: "device", clip: { x, y, width: right - x, height: bottom - y }, animations: "disabled" });
+}
+
 test("capture Graphite panel screens from DEMO", async ({ page }) => {
   test.setTimeout(180_000);
   await page.addInitScript(FAKE_CAMERA);
@@ -75,19 +85,24 @@ test("capture Graphite panel screens from DEMO", async ({ page }) => {
     await page.goto("/app/buyers");
     await expect(page.getByTestId("buyer-cards")).toBeVisible();
     await shot(page, "discover-buyers", lang);
+    await focus(page, "buyer", lang, [page.getByTestId("buyer-cards").locator(":scope > *").first()]);
     await page.goto("/app/marketplace");
     await shot(page, "marketplace", lang);
+    await focus(page, "products", lang, [page.getByTestId("product-card").nth(0), page.getByTestId("product-card").nth(1)]);
 
     await page.goto(`${meeting}/room?demoSpeed=3`);
     await expect(page.getByTestId("enter-room")).toBeVisible();
     await page.getByTestId("enter-room").click();
     await page.getByTestId("toggle-translation").click();
     await expect(page.getByTestId("live-caption")).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(6000);
     await shot(page, "meeting-room", lang);
+    await focus(page, "captions", lang, [page.getByTestId("subtitle-panel")], 0);
 
     await loginAs(page, "BUYER", IDS.buyerLionCity);
     await locale(page, lang);
     await page.goto("/app/discover");
     await shot(page, "discover-brands", lang);
+    await focus(page, "brand", lang, [page.getByTestId("discover-item").first()]);
   }
 });

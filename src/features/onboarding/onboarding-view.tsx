@@ -125,6 +125,20 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
       else go(step + 1);
       return true;
     },
+    skipTo: async (k) => {
+      const target = keys.indexOf(k);
+      if (target <= step) return false;
+      const skipped = keys.slice(step, target).map((x) => `${x}:skipped`);
+      setSaveState("saving");
+      const ok = await save.mutateAsync({ step: target, done: skipped }).then(() => true, () => false);
+      if (!ok) { setSaveState("error"); failNotice(); return false; }
+      setSaveState("saved");
+      localStorage.removeItem(draftKey);
+      setDone((d) => [...d.filter((x) => !skipped.some((y) => y.replace(/:skipped$/, "") === x.replace(/:skipped$/, ""))), ...skipped]);
+      track("onboarding_skipped_step", { role, step: keys[step] });
+      go(target);
+      return true;
+    },
     afterSubmit: async () => {
       if (!exitAfterSave.current) return;
       exitAfterSave.current = false;
@@ -249,8 +263,8 @@ function sellerTitles(tx: Tx) {
     { short: tx({ ko: "브랜드 정보", en: "Brand", ja: "ブランド情報" }), title: tx({ ko: "브랜드 정보", en: "Brand details", ja: "ブランド情報" }), lead: tx({ ko: "바이어에게 공개되는 회사 기본 정보입니다. 사업자 정보는 확인에만 쓰고 공개하지 않습니다.", en: "Basic company details shown to buyers. Business registration details are used only for verification and never shown.", ja: "バイヤーに公開される会社の基本情報です。事業者情報は確認にのみ使い、公開しません。" }) },
     { short: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), title: tx({ ko: "제품 등록", en: "Products", ja: "製品登録" }), lead: tx({ ko: "제품을 하나씩 저장합니다. 여러 개를 등록할 수 있고, 나머지 정보는 나중에 채워도 됩니다.", en: "Save products one at a time. You can add several and fill in the rest later.", ja: "製品を1つずつ保存します。複数登録でき、残りの情報は後から入力できます。" }) },
     { short: tx({ ko: "희망 바이어", en: "Buyer criteria", ja: "希望バイヤー" }), title: tx({ ko: "희망 바이어 조건", en: "Buyer criteria", ja: "希望バイヤーの条件" }), lead: tx({ ko: "꼭 맞아야 하는 조건과 맞으면 좋은 조건을 나눠 입력하면, 그 기준으로 바이어를 추천합니다.", en: "Separate must-haves from nice-to-haves; buyers are recommended on that basis.", ja: "必須条件と希望条件を分けて入力すると、その基準でバイヤーを推薦します。" }) },
-    { short: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), title: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), lead: tx({ ko: "추천 근거를 확인하고, 관심 있는 바이어를 저장하거나 미팅 요청을 준비합니다.", en: "Check the reasons, then save buyers or prepare a meeting request.", ja: "推薦の根拠を確認し、気になるバイヤーを保存するか商談依頼を準備します。" }) },
-    { short: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), title: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), lead: tx({ ko: "상대와 요청 내용을 확인한 뒤 보냅니다. 지금 보내지 않아도 됩니다.", en: "Check the partner and your message before sending. You can do this later.", ja: "相手と依頼内容を確認してから送信します。あとでも大丈夫です。" }) },
+    { short: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), title: tx({ ko: "추천 바이어", en: "Recommended buyers", ja: "推薦バイヤー" }), lead: tx({ ko: "추천 근거를 확인하고 관심 있는 바이어를 저장합니다. 선택 단계라서 마음에 드는 바이어가 없으면 넘어가도 됩니다.", en: "Check the reasons and save buyers you like. This step is optional — skip it if none fit.", ja: "推薦の根拠を確認し、気になるバイヤーを保存します。任意のステップなので、合う相手がいなければ飛ばせます。" }) },
+    { short: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), title: tx({ ko: "미팅 요청", en: "Meeting request", ja: "商談依頼" }), lead: tx({ ko: "선택 단계입니다. 보내지 않고 '나중에 하기'로 넘어가도 되고, 나중에 바이어 화면에서 요청할 수 있습니다.", en: "Optional. Choose 'Skip for now' to move on; you can request a meeting from any buyer's page later.", ja: "任意のステップです。「あとで」で飛ばしても、後からバイヤー画面で依頼できます。" }) },
     { short: tx({ ko: "설정 확인", en: "Review", ja: "設定の確認" }), title: tx({ ko: "설정 확인", en: "Review your setup", ja: "設定の確認" }), lead: tx({ ko: "프로필 공개 상태와 미팅 요청 현황입니다.", en: "Your profile status and meeting requests.", ja: "プロフィールの公開状況と商談依頼の状況です。" }) },
   ];
 }

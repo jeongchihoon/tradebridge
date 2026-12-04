@@ -169,8 +169,12 @@ test("demo visitors without company data fill each setup step with an example", 
   await expect(page.getByTestId("onboarding")).toBeVisible({ timeout: 30_000 });
   for (const title of ["브랜드 정보", "제품 등록", "희망 바이어 조건"]) {
     await expect(page.locator("#onboarding-title")).toHaveText(title);
+    await expect(page.getByTestId("brand-panel").last()).toHaveAttribute("data-focus", /.+/); // each step has its own still panel
     await page.getByTestId("onboarding-demo-fill").click();
     await page.getByTestId("onboarding-next").click();
   }
   await expect(page.locator("#onboarding-title")).toHaveText("추천 바이어", { timeout: 15_000 });
+  // Finding buyers and requesting a meeting are optional: one skip goes straight to the review step.
+  await page.getByTestId("onboarding-skip").click();
+  await expect(page.locator("#onboarding-title")).toHaveText("설정 확인");
 });

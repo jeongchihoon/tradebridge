@@ -222,7 +222,3 @@ html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pret
 @keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
 .img-fade { animation: img-in 280ms var(--ease-obsidian) both; }
 
-/* Brand panel reel: a thin bar fills while a step is shown (transform only). */
-@keyframes reel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.reel-progress { animation-name: reel-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
-@media (prefers-reduced-motion: reduce) { .reel-progress { animation: none; display: none; } }

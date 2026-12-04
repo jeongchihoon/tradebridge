@@ -699,7 +699,7 @@ export function SellerDiscovery({ api, company }: { api: StepApi; company: Compa
     <div className="space-y-6">
       {company.approvalStatus !== "APPROVED" && <PendingNote tx={tx} />}
       <BuyerExplorer companyId={company.id} onPrepareMeeting={(id) => { api.setTarget?.(id); void api.next(); }} />
-      <Actions api={api} primary={tx({ ko: "다음: 미팅 준비", en: "Next: prepare a meeting", ja: "次へ：商談準備" })} hint={tx({ ko: "마음에 드는 바이어는 저장해 두세요. 저장한 바이어는 언제든 다시 볼 수 있습니다.", en: "Save buyers you like — find them again under 'Saved buyers'.", ja: "気になるバイヤーは保存しておきましょう。" })} />
+      <Actions api={api} onSkip={() => api.skipTo?.("complete") ?? api.next(true)} primary={tx({ ko: "다음: 미팅 준비", en: "Next: prepare a meeting", ja: "次へ：商談準備" })} hint={tx({ ko: "마음에 드는 바이어는 저장해 두세요. 저장한 바이어는 언제든 다시 볼 수 있습니다.", en: "Save buyers you like — find them again under 'Saved buyers'.", ja: "気になるバイヤーは保存しておきましょう。" })} />
     </div>
   );
 }
@@ -723,7 +723,6 @@ export function SellerMeeting({ api, company }: { api: StepApi; company: Company
   );
   return (
     <div>
-      <div className="mb-8 h-[360px] overflow-hidden rounded-[16px] sm:h-[420px]"><BrandPanel scene="meeting" compact /></div>
       <MeetingComposer key={target} side="EXPORTER" companyId={company.id} buyerId={target}
         candidates={ids.slice(0, 12).map((id) => ({ id, name: byId.get(id)!.companyName }))}
         onChangeTarget={(id) => api.setTarget?.(id)} onSent={() => void api.next()} />
