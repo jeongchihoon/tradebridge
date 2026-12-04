@@ -157,7 +157,7 @@ export function computeMatch(
     const hi = pMax != null ? toUsd(pMax, pCur) : Infinity;
     if (price >= lo && price <= hi) { priceFrac = 1; reasons.push(r("PRICE_FIT", "match", "희망 가격대 충족", "Within target price range")); }
     else if (price >= lo * 0.85 && price <= hi * 1.15) { priceFrac = 0.5; reasons.push(r("PRICE_NEAR", "partial", "희망 가격대 근접 (±15%)", "Close to target price range (±15%)")); }
-    else if (product.priceNegotiable) { priceFrac = 0.5; reasons.push(r("PRICE_NEGOTIATE", "check", "희망 가격대 밖 – 공급가 협의 가능", "Outside target price – exporter open to negotiate")); }
+    else if (product.priceNegotiable) { priceFrac = 0.5; reasons.push(r("PRICE_NEGOTIATE", "check", "희망 가격대 밖이지만 공급가 협의 가능", "Outside target price, but the brand will negotiate")); }
     else { priceFrac = 0; reasons.push(r("PRICE_OUT", "mismatch", "희망 가격대 벗어남", "Outside target price range")); }
   }
   let moqFrac: number | null = null;
@@ -175,7 +175,7 @@ export function computeMatch(
   } else if (product.moq <= qtyMax) {
     moqFrac = 1; reasons.push(r("MOQ_FIT", "match", "MOQ 조건 충족", "MOQ fits buyer's range"));
   } else if (company.moqNegotiable === true) {
-    moqFrac = 0.5; reasons.push(r("MOQ_NEGOTIATE", "check", `MOQ ${product.moq}개 – 바이어 예상(${qtyMax}개)보다 많지만 협의 가능`, `MOQ ${product.moq} above buyer's ${qtyMax} – exporter open to negotiate`));
+    moqFrac = 0.5; reasons.push(r("MOQ_NEGOTIATE", "check", `MOQ ${product.moq}개는 바이어 예상(${qtyMax}개)보다 많지만 협의 가능`, `MOQ ${product.moq} is above the buyer's ${qtyMax}, but the brand will negotiate`));
   } else if (product.moq <= qtyMax * 1.5) {
     moqFrac = 0.5; reasons.push(r("MOQ_NEAR", "partial", "MOQ 소폭 초과 – 협의 가능성", "MOQ slightly above range – negotiable"));
   } else {
@@ -242,14 +242,14 @@ export function computeMatch(
   } else {
     const ageDays = Math.floor((now.getTime() - new Date(demand.lastConfirmedAt).getTime()) / 86_400_000);
     reasons.push(ageDays > STALE_DEMAND_DAYS
-      ? r("DEMAND_STALE", "check", `구매 수요 '${demand.title}' – ${ageDays}일 전 확인, 재확인 필요`, `Demand '${demand.title}' last confirmed ${ageDays} days ago – re-check`)
+      ? r("DEMAND_STALE", "check", `구매 수요 '${demand.title}'는 ${ageDays}일 전에 확인됐습니다. 다시 확인이 필요합니다`, `Demand '${demand.title}' was last confirmed ${ageDays} days ago. Check it again`)
       : r("DEMAND_MATCH", "match", `현재 구매 수요 일치: ${demand.title}`, `Matches current demand: ${demand.title}`));
   }
   const exclusive = (company.exclusiveTerritories ?? []).map((t) => t.country);
   const markets = buyerMarkets(buyer);
   const overlap = markets.filter((c) => exclusive.includes(c));
   if (overlap.length > 0 && overlap.length < markets.length) {
-    reasons.push(r("EXCLUSIVE_PARTIAL", "check", `일부 판매 국가(${overlap.join(", ")})는 기존 독점 유통 지역 – 판매 지역 협의 필요`, `Some markets (${overlap.join(", ")}) are under existing exclusivity – agree on territory`));
+    reasons.push(r("EXCLUSIVE_PARTIAL", "check", `일부 판매 국가(${overlap.join(", ")})는 기존 독점 유통 지역입니다. 판매 지역 협의가 필요합니다`, `Some markets (${overlap.join(", ")}) are under existing exclusivity. Agree on territory`));
   }
   const readiness = (company.registrationReadiness ?? []).find((x) => x.country === buyer.country);
   if (readiness) {
@@ -266,10 +266,10 @@ export function computeMatch(
       : r("BUYER_TYPE_OTHER", "partial", "희망 바이어 유형과 다름", "Not a preferred buyer type"));
   }
   if (buyer.purchasesDirectly === false) {
-    reasons.push(r("BUYER_NOT_DIRECT", "check", `직접 매입하지 않음${buyer.orderingEntity ? ` – 발주 주체: ${buyer.orderingEntity}` : ""}`, `Does not buy directly${buyer.orderingEntity ? ` – orders via ${buyer.orderingEntity}` : ""}`));
+    reasons.push(r("BUYER_NOT_DIRECT", "check", `직접 매입하지 않음${buyer.orderingEntity ? ` (발주 주체: ${buyer.orderingEntity})` : ""}`, `Does not buy directly${buyer.orderingEntity ? ` (orders via ${buyer.orderingEntity})` : ""}`));
   }
   if (product && demand?.orderPurpose !== "TRIAL" && demand?.orderPurpose !== "SAMPLE" && buyer.mustHave.maxMoq != null && product.moq > buyer.mustHave.maxMoq && company.moqNegotiable === true) {
-    reasons.push(r("HARD_MOQ_NEGOTIABLE", "check", `바이어 최대 MOQ(${buyer.mustHave.maxMoq}개) 초과 – 수출기업이 MOQ 협의 가능`, `Above buyer's max MOQ (${buyer.mustHave.maxMoq}) – exporter can negotiate`));
+    reasons.push(r("HARD_MOQ_NEGOTIABLE", "check", `바이어 최대 MOQ(${buyer.mustHave.maxMoq}개)를 넘지만 MOQ 협의 가능`, `Above the buyer's max MOQ (${buyer.mustHave.maxMoq}), but the brand will negotiate`));
   }
 
   const hardFailures = checkHardRequirements(buyer, company, product, demand);

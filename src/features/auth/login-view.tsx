@@ -172,7 +172,7 @@ function EmailLogin({ notice, preview }: { notice: LoginNotice; preview: boolean
   return (
     <AuthFrame scene="login">
       {preview && (
-        <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 로그인 화면입니다. DEMO에서는 보내기가 꺼져 있습니다.", en: "This is the full service's sign-in screen. Sign-in is off in the trial.", ja: "実際のサービスのログイン画面です。DEMOでは送信できません。" })} <Link className="font-medium underline underline-offset-4" href="/login">{t("demoTitle")}</Link></AuthNotice></div>
+        <div className="mb-8"><AuthNotice tone="info">{tx({ ko: "실제 서비스의 로그인 화면입니다. DEMO에서는 보내기가 꺼져 있습니다.", en: "This is the full service's sign-in screen. Sign-in is off in the trial.", ja: "実際のサービスのログイン画面です。体験版ではログインできません。" })} <Link className="font-medium underline underline-offset-4" href="/login">{t("demoTitle")}</Link></AuthNotice></div>
       )}
       {mode === "signin" ? (
         <>

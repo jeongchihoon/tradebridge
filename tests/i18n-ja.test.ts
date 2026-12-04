@@ -77,7 +77,7 @@ describe("Japanese buyer screens", () => {
       for (const t of texts) if (JA[t.en] === undefined) missing.push(`${g.id}: ${t.en}`);
     }
     expect(missing).toEqual([]);
-    expect(pick(GUIDES.find((g) => g.id === "browse")!.title, "ja")).toBe("商品を探す");
+    expect(pick(GUIDES.find((g) => g.id === "browse")!.title, "ja")).toBe("製品を探す");
   });
 
   it("picks the right language and falls back to English", () => {

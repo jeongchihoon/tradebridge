@@ -31,7 +31,7 @@ export async function sweepMeetings(ctx: ServiceContext) {
       const pending = m.proposals.at(-1)?.proposedBy ?? m.requestedBy;
       const late = counterpartOf(pending);
       await notify(ctx, recipientFor(m, pending), "RESPONSE_EXPIRED", { ko: "미팅 요청 응답 기한 만료", en: "Meeting request expired" }, { ko: "상대방이 기한 내 응답하지 않았습니다. 대체 바이어 추천을 확인하세요.", en: "No response before the deadline. See alternative suggestions." }, `/app/meetings/${m.id}`);
-      await notify(ctx, ADMIN_RECIPIENT, "RESPONSE_EXPIRED", { ko: "미응답 미팅 요청", en: "Unanswered meeting request" }, { ko: `${late === "BUYER" ? "바이어" : "기업"} 미응답 – 대체 연결 검토`, en: `${late} did not respond – review replacement` }, `/app/admin/meetings`);
+      await notify(ctx, ADMIN_RECIPIENT, "RESPONSE_EXPIRED", { ko: "미응답 미팅 요청", en: "Unanswered meeting request" }, { ko: `${late === "BUYER" ? "바이어" : "기업"} 미응답, 대체 연결 검토`, en: `${late === "BUYER" ? "Buyer" : "Brand"} did not respond. Review a replacement` }, `/app/admin/meetings`);
     }
     if (m.status === "SCHEDULED" && m.scheduledAt && !m.reminderSentAt) {
       const diff = new Date(m.scheduledAt).getTime() - now.getTime();

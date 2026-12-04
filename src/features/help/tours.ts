@@ -22,10 +22,10 @@ export interface TourDef {
 export const TOURS: TourDef[] = [
   {
     id: "add-product", roles: ["EXPORTER"], guideId: "product", locales: ["ko", "en"],
-    title: { ko: "제품 등록하기", en: "Add a product", ja: "商品を登録する" },
+    title: { ko: "제품 등록하기", en: "Add a product", ja: "製品を登録する" },
     steps: [
-      { ko: "'제품 등록'을 누릅니다", en: "Press 'Add product'", ja: "「商品を追加」を押します" },
-      { ko: "제품 이름을 입력합니다", en: "Enter the product name", ja: "商品名を入力します" },
+      { ko: "'제품 등록'을 누릅니다", en: "Press 'Add product'", ja: "「製品を追加」を押します" },
+      { ko: "제품 이름을 입력합니다", en: "Enter the product name", ja: "製品名を入力します" },
       { ko: "단가와 최소 수량을 입력합니다", en: "Add unit price and MOQ", ja: "単価とMOQを入力します" },
       { ko: "'저장'을 누르면 끝", en: "Press 'Save' to finish", ja: "「保存」を押して完了" },
       { ko: "목록에 바로 표시됩니다", en: "It shows up in your list", ja: "一覧にすぐ表示されます" },
@@ -73,10 +73,10 @@ export const TOURS: TourDef[] = [
   },
   {
     id: "request-quote", roles: ["BUYER"], guideId: "browse", locales: ["ko", "en", "ja"],
-    title: { ko: "제품 보고 견적 요청", en: "Find a product and ask for a quote", ja: "商品を探して見積依頼" },
+    title: { ko: "제품 보고 견적 요청", en: "Find a product and ask for a quote", ja: "製品を探して見積依頼" },
     steps: [
-      { ko: "제품 목록을 봅니다", en: "Browse products", ja: "商品を探します" },
-      { ko: "관심 있는 제품을 엽니다", en: "Open one you like", ja: "気になる商品を開きます" },
+      { ko: "제품 목록을 봅니다", en: "Browse products", ja: "製品を探します" },
+      { ko: "관심 있는 제품을 엽니다", en: "Open one you like", ja: "気になる製品を開きます" },
       { ko: "'견적 요청'을 누릅니다", en: "Press 'Request quote'", ja: "「見積を依頼」を押します" },
       { ko: "수량을 입력하고 보냅니다", en: "Enter quantity and send", ja: "数量を入力して送信" },
     ],
