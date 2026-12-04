@@ -46,6 +46,8 @@ tests/ e2e/ docs/
 - 이모지·과한 그라데이션 금지. 움직임은 절제된 마이크로 인터랙션만(transform/opacity, `EASE_OBSIDIAN`·`MOTION` in `components/motion/tokens.ts`, `transition: all` 금지, reduced-motion 지원). 단계 전환은 온보딩의 "Obsidian Focus"(`components/motion/obsidian-focus.tsx`: 나가기 110ms opacity·scale .985·y −6·blur 2 → 들어오기 280ms scale .97·y 12·blur 4, 방향 인식, 저장 성공 후에만 이동)만 쓰고, 헤더·진행 표시·하단 버튼 바는 다시 마운트하지 않는다. 업무 화면에는 큰 전환을 넣지 않는다. 가상 데이터는 `DemoBadge`로 표시.
 - 접근성: 인터랙티브 요소에 label/aria, 키보드 포커스 가능, `focus-visible` 유지.
 - 문구: 공통 어휘는 `messages/*.json` + `useTranslations`, 화면 고유 문구는 `useTx()({ ko, en })`로 두 언어 모두 작성.
+- **문장 쓰는 법(사용자 지시 2026-12-04)**: 한국 업무 앱처럼 사실을 짧게 쓴다. 광고 문구·명언형 문장("신뢰는 ~에서 시작됩니다", "이제 ~할 차례입니다"), "당신", 번역투, 제목 강제 줄바꿈(`\n`) 금지. 화면 제목은 명사형(예: "브랜드 정보"), 설명은 "~입니다/~합니다" 한 문장. 제목 줄바꿈은 `text-wrap: balance`에 맡긴다.
+- 가입 단계 오른쪽 패널은 실제 화면을 천천히 넘기는 릴(`features/brand` `REELS`, 5초 간격·마우스 올리면 멈춤·reduced-motion이면 정지)을 쓴다(사용자 지시 2026-12-04).
 
 ## 3. 공통 데이터 타입
 `src/types/domain.ts`가 단일 진실 공급원입니다. 필드 추가 시 순서:

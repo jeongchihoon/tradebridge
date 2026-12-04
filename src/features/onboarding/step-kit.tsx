@@ -143,7 +143,8 @@ export function Split({ children, aside, scene }: { children: React.ReactNode; a
         </div>
       </div>
       <div className="min-h-[190px] lg:hidden"><BrandPanel scene={scene} compact noShot /></div>
-      <div className="hidden lg:block"><BrandPanel scene={scene} compact className="lg:sticky lg:top-[var(--ob-top)] lg:h-[calc(100dvh-var(--ob-top)-var(--ob-bar))]" /></div>
+      {/* Sticky on a wrapper: the panel's material sets position: relative, which would turn `top` into an offset. */}
+      <div className="hidden lg:block"><div className="sticky top-[var(--ob-top)] h-[calc(100dvh-var(--ob-top)-var(--ob-bar))]"><BrandPanel scene={scene} compact /></div></div>
     </div>
   );
 }

@@ -131,7 +131,7 @@ test("DEMO onboarding saves several products before continuing", async ({ page }
   await expect(page.getByTestId("onboarding-products")).toContainText("두 번째 제품");
   await expect(page.locator("#ob-p-name")).toHaveValue("");
   await page.getByTestId("onboarding-next").click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("해외 파트너");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("희망 바이어 조건");
 
   const names = await page.evaluate((company) => {
     const data = JSON.parse(localStorage.getItem("tradebridge.demo.data.v1")!);

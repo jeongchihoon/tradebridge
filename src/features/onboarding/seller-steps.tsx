@@ -198,7 +198,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
           </div>
         </Block>
 
-        <Block title={tx({ ko: "수출 경험", en: "Export experience", ja: "輸出経験" })} description={tx({ ko: "처음이어도 괜찮습니다. 바이어 추천과 미팅 준비에 참고합니다.", en: "First time is fine — this helps us recommend buyers and prepare meetings.", ja: "初めてでも大丈夫です。" })}>
+        <Block title={tx({ ko: "수출 경험", en: "Export experience", ja: "輸出経験" })} description={tx({ ko: "수출 경험이 없어도 가입할 수 있습니다. 바이어 추천과 미팅 준비에 참고합니다.", en: "No export experience is needed. Used for buyer recommendations and meeting preparation.", ja: "輸出経験がなくても登録できます。バイヤー推薦と商談準備に使います。" })}>
           <Segmented label={tx({ ko: "수출 경험", en: "Export experience", ja: "輸出経験" })} value={exp} onChange={setExp} options={[
             { value: "NO", label: tx({ ko: "아직 없어요", en: "Not yet", ja: "まだない" }) },
             { value: "YES", label: tx({ ko: "수출하고 있어요", en: "We already export", ja: "輸出している" }) },

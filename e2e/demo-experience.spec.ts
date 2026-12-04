@@ -151,11 +151,11 @@ test("a new buyer finishes a three-step setup and lands on Home", async ({ page 
   await page.locator("#ob-b-contact").fill("Anna Weber");
   await page.getByTestId("onboarding-next").click();
   // Step 2 asks only what matching needs; key accounts and track record live in the profile.
-  await expect(page.locator("#onboarding-title")).toHaveText("Where and how do you sell?");
+  await expect(page.locator("#onboarding-title")).toHaveText("Sales channels and countries");
   await expect(page.getByText("Import track record")).toHaveCount(0);
   await page.locator("[data-testid=ob-b-channels] [role=checkbox], [data-testid=ob-b-channels] button").first().click();
   await page.getByTestId("onboarding-next").click();
-  await expect(page.locator("#onboarding-title")).toHaveText("What are you looking to source?");
+  await expect(page.locator("#onboarding-title")).toHaveText("What you source");
   await expect(page.getByText("Required certifications")).toHaveCount(0);
   await page.locator("button[aria-pressed], [role=checkbox]").filter({ hasText: /Skincare/ }).first().click();
   await page.getByTestId("onboarding-next").click();

@@ -205,6 +205,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
 /* Japanese screens: Japanese glyph shapes for kanji (not the Korean font's), and Japanese line breaking
    (no spaces between words, so keep-all would leave lines unbroken). */
+/* Headings break at natural word groups instead of leaving one word on the last line. */
+h1, h2, h3 { text-wrap: balance; }
 html:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Roboto, var(--font-inter), var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
@@ -219,3 +221,8 @@ html:lang(en) body { font-family: var(--font-inter), "Pretendard Variable", Pret
 @keyframes pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
 @keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
 .img-fade { animation: img-in 280ms var(--ease-obsidian) both; }
+
+/* Brand panel reel: a thin bar fills while a step is shown (transform only). */
+@keyframes reel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.reel-progress { animation-name: reel-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) { .reel-progress { animation: none; display: none; } }
