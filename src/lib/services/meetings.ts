@@ -1,5 +1,6 @@
 import type { Meeting, Role, TimeProposal } from "@/types/domain";
 import type { MeetingActionInput, MeetingRequestInput } from "@/lib/validation/schemas";
+import { assertCanRequest, trustOf } from "./verify";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 import { assertTransition, PENDING_RESPONSE, TERMINAL_STATUSES } from "@/features/meetings/state-machine";
@@ -80,6 +81,7 @@ export async function requestMeeting(ctx: ServiceContext, input: MeetingRequestI
   if (!role) throw new AppError("FORBIDDEN", "You can only request meetings for your own company/buyer profile");
   const [company, buyer] = await Promise.all([ctx.repos.companies.get(input.companyId), ctx.repos.buyers.get(input.buyerId)]);
   if (!company || !buyer) throw new AppError("NOT_FOUND", "Counterpart not found");
+  await assertCanRequest(ctx, role === "EXPORTER" ? "company" : "buyer", role === "EXPORTER" ? company.id : buyer.id);
   if (role === "EXPORTER" && (buyer.approvalStatus !== "APPROVED" || !buyer.acceptingMeetings)) throw new AppError("CONFLICT", "This buyer is not accepting meeting requests");
   const open = (await ctx.repos.meetings.list({ companyId: input.companyId, buyerId: input.buyerId })).find((m) => !TERMINAL_STATUSES.includes(m.status) && m.status !== "IN_PROGRESS");
   if (open) throw new AppError("CONFLICT", "An active meeting request already exists with this counterpart", { meetingId: open.id });
@@ -117,6 +119,8 @@ export async function confirmMeetingPayment(ctx: ServiceContext, { id, reference
   if (!isAdmin(a)) throw new AppError("FORBIDDEN", "운영자만 결제를 확인할 수 있습니다.");
   const m = await ctx.repos.meetings.get(id);
   if (!m || !awaitingBundlePayment(m) || m.status !== "REQUESTED") throw new AppError("CONFLICT", "결제 확인을 기다리는 미팅 요청이 아닙니다.");
+  const requester = m.requestedBy === "EXPORTER" ? (["company", m.companyId] as const) : (["buyer", m.buyerId] as const);
+  if (!(await trustOf(ctx, requester[0], requester[1])).verified) throw new AppError("CONFLICT", "신청자의 회사 확인(사업체·담당자)을 먼저 완료해 주세요. 검증 관리에서 확인할 수 있습니다.");
   if (!m.proposals.some((p) => new Date(p.startsAt) > ctx.now())) throw new AppError("CONFLICT", "제안한 시간이 모두 지났습니다. 신청자가 이 요청을 취소하고 새 시간으로 다시 신청해야 합니다.");
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(reference.trim())))).map((b) => b.toString(16).padStart(2, "0")).join("");
   if ((await ctx.repos.meetings.list()).some((other) => other.bundlePaymentDigest === digest)) throw new AppError("CONFLICT", "이미 사용한 결제 확인 번호입니다.");

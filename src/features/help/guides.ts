@@ -58,13 +58,13 @@ export const GUIDES: Guide[] = [
   {
     id: "onboarding", roles: both, paths: ["/app/onboarding"],
     title: { ko: "첫 프로필 만들기", en: "Setting up your profile" },
-    summary: { ko: "회사·제품 또는 구매 조건을 여섯 단계에서 확인합니다.", en: "Review company, product or sourcing details in six steps." },
+    summary: { ko: "수출기업은 여섯 단계, 바이어는 세 단계(회사·판매처·찾는 제품)로 시작합니다.", en: "Brands set up in six steps; buyers in three (company, where you sell, what you source)." },
     keywords: ["가입", "프로필", "회사", "첫 로그인", "sign up", "setup", "onboarding", "profile"],
     steps: [
       { title: { ko: "회사 정보", en: "Company details" }, body: { ko: "회사명과 담당자 연락처를 확인합니다. 필수 항목을 적고 '저장하고 제품 등록' 또는 다음 버튼을 누르세요.", en: "Confirm company and contact details, complete required fields, then press the save and continue button." } },
       { title: { ko: "제품 또는 유통 정보", en: "Product or distribution" }, body: { ko: "수출기업은 제품을 입력하고 '저장하고 추가'로 여러 개를 등록할 수 있습니다. 등록을 마치면 '다음 단계로'를 누르세요. 바이어는 판매 국가·채널을 입력합니다.", en: "Brands can add several products with 'Save and add another', then press 'Continue'. Buyers enter their countries and channels." } },
-      { title: { ko: "원하는 상대 조건", en: "Partner criteria" }, body: { ko: "찾는 국가·제품·조건을 고른 뒤 저장 버튼을 누릅니다. 아직 모르는 항목은 그대로 두세요.", en: "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank." } },
-      { title: { ko: "상대 살펴보기", en: "Browse partners" }, body: { ko: "탐색 목록에서 실제 등록된 상대를 살펴보고 필요하면 '저장'을 누르세요.", en: "Browse listed partners and press Save on those you want to revisit." } },
+      { title: { ko: "원하는 상대 조건", en: "Partner criteria" }, body: { ko: "찾는 국가·제품·조건을 고른 뒤 저장 버튼을 누릅니다. 아직 모르는 항목은 그대로 두세요. 바이어는 여기서 설정이 끝나고 홈으로 이동합니다.", en: "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank. Buyers finish here and go to Home." } },
+      { title: { ko: "상대 살펴보기", en: "Browse partners" }, body: { ko: "(수출기업) 탐색 목록에서 실제 등록된 바이어를 살펴보고 필요하면 '저장'을 누르세요. 바이어는 나중에 '브랜드 탐색' 메뉴에서 언제든 찾을 수 있습니다.", en: "(Brands) Browse listed buyers and press Save on those you want to revisit. Buyers can browse brands any time from Discover brands." } },
       { title: { ko: "미팅 준비", en: "Prepare a meeting" }, body: { ko: "'미팅 요청'은 내용을 마지막으로 확인한 뒤에만 보냅니다. 지금 보내지 않으려면 '나중에 하기'를 누르세요.", en: "A meeting request is sent only after your final review. Press Skip for now if you are not ready." } },
       { title: { ko: "준비 확인", en: "Review setup" }, body: { ko: "공개 상태와 요청 여부를 확인하고 '내 워크스페이스 시작하기'를 누르세요. 중간에 나가려면 '저장 후 나가기'를 누릅니다.", en: "Check profile status and requests, then press Open my workspace. Use Save and exit if you need to leave sooner." } },
     ],
@@ -222,6 +222,17 @@ export const GUIDES: Guide[] = [
       { title: { ko: "Add need", en: "Add need" }, body: { ko: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty.", en: "On your profile, press Add need under 'Current sourcing needs'. A one-line summary is enough; leave unknown fields empty." }, href: "/app/profile", action: { ko: "Open profile", en: "Open profile" } },
       { title: { ko: "구매 목적과 수량", en: "Purchase purpose and quantity" }, body: { ko: "'수요 추가'에서 샘플·소량 시험 주문·일반 주문 중 하나를 고르세요. 시험 주문은 희망 수량과, 반드시 지켜야 할 때만 '시험 주문 절대 상한'을 따로 적습니다.", en: "Under Add need, choose Sample, Small trial order or Regular order. For trial orders, enter a preferred quantity and an Absolute trial order limit only if you cannot exceed it." } },
       { title: { ko: "Keep it current", en: "Keep it current" }, body: { ko: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands.", en: "Press 'Still looking' at least every 3 months, or Close when done. Old needs are marked 're-confirm' for brands." } },
+    ],
+  },
+  {
+    id: "company-check", roles: both, paths: ["/app/company", "/app/profile", "/app/meetings"],
+    title: { ko: "회사·담당자 확인", en: "Company and contact check" },
+    summary: { ko: "미팅을 신청하려면 회사가 실제로 있는지와 담당자가 그 회사 소속인지를 확인합니다. 대부분 몇 분 안에 끝납니다.", en: "Before you request a meeting we check that the company exists and that you work there. It usually takes a few minutes." },
+    keywords: ["사업자", "사업자등록번호", "회사 확인", "담당자", "회사 메일", "코드", "business number", "company check", "work email", "code"],
+    steps: [
+      { title: { ko: "사업체 확인", en: "Business check" }, body: { ko: "사업자등록번호·대표자 이름·개업일을 넣으면 국세청 정보와 자동으로 대조합니다. 해외 회사는 등록번호(EU VAT, LEI 등)를 넣습니다.", en: "Enter your company registration number (EU VAT, LEI or your country's number). We check it against the official registry where one is available." }, href: "/app/company" },
+      { title: { ko: "담당자 확인", en: "Contact check" }, body: { ko: "회사 홈페이지와 같은 주소의 회사 메일로 6자리 코드를 받아 입력합니다. 회사 메일이 없으면 재직 증명 자료를 올리면 운영팀이 확인합니다.", en: "Get a 6-digit code at your work email on the same domain as your company website. No work email? Upload a proof of employment and our team will review it." } },
+      { title: { ko: "확인 중에도 신청 가능", en: "Request while in review" }, body: { ko: "두 항목이 '확인 중' 이상이면 미팅을 신청할 수 있습니다. 번호와 메일 주소는 본인과 운영팀만 봅니다.", en: "You can request a meeting once both items are at least in review. Only you and our team see the number and email." } },
     ],
   },
   {

@@ -24,6 +24,7 @@ import * as profiles from "@/lib/services/profiles";
 import * as home from "@/lib/services/home";
 import * as agent from "@/lib/services/agent";
 import * as onboarding from "@/lib/services/onboarding";
+import * as verify from "@/lib/services/verify";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -85,6 +86,12 @@ export const ops = {
   "demands.update": op("PATCH", "/api/buyer-demands/:id", S.buyerDemandUpdateSchema, (ctx, i) => sourcing.updateDemand(ctx, i)),
   "verifications.list": op("GET", "/api/verifications", S.verificationListSchema, (ctx, i) => sourcing.listVerifications(ctx, i)),
   "verifications.upsert": op("POST", "/api/verifications", S.verificationUpsertSchema, (ctx, i) => sourcing.upsertVerification(ctx, i)),
+  "verification.me": op("GET", "/api/verification/me", S.empty, (ctx) => verify.myVerification(ctx)),
+  "verification.identity.get": op("GET", "/api/verification/identity", S.empty, (ctx) => verify.getIdentity(ctx)),
+  "verification.identity.save": op("POST", "/api/verification/identity", S.identitySchema, (ctx, i) => verify.saveIdentity(ctx, i)),
+  "verification.auto": op("POST", "/api/verification/auto", S.empty, (ctx) => verify.autoVerify(ctx)),
+  "verification.workEmail.start": op("POST", "/api/verification/work-email", S.workEmailStartSchema, (ctx, i) => verify.startWorkEmail(ctx, i)),
+  "verification.workEmail.confirm": op("POST", "/api/verification/work-email/confirm", S.workEmailConfirmSchema, (ctx, i) => verify.confirmWorkEmail(ctx, i)),
   "feedback.list": op("GET", "/api/meeting-feedback", z.object({ meetingId: z.string().optional() }), (ctx, i) => sourcing.listFeedback(ctx, i)),
   "feedback.submit": op("POST", "/api/meeting-feedback", S.meetingFeedbackSchema, (ctx, i) => sourcing.submitFeedback(ctx, i)),
   "meetings.opsCost": op("PATCH", "/api/admin/meetings/:id/ops-cost", S.meetingOpsCostSchema, (ctx, i) => sourcing.setOpsCost(ctx, i)),

@@ -24,7 +24,16 @@ test("one-click start: a new brand sets up, adds several products, finds buyers 
   await page.locator("#ob-brand").fill("체험 브랜드");
   await page.locator("#ob-name").fill("체험 주식회사");
   await page.locator("#ob-nameEn").fill("Demo Trial Co.");
+  await page.locator("#ob-website").fill("trialco.example");
+  // business registration: a mistyped number is caught before any lookup, then the NTS check runs in the background
+  await page.locator("#ob-bno").fill("2208112342");
+  await page.locator("#ob-rep").fill("김대표");
+  await page.locator("#ob-opened").fill("2019-03-02");
   await expect(page.locator("#ob-contactName")).toHaveValue("새 기업 담당자 (체험)");
+  await page.getByTestId("onboarding-next").click();
+  await expect(page.locator("#ob-bno")).toHaveAttribute("aria-invalid", "true");
+  await page.locator("#ob-bno").fill("2208112341");
+  await expect(page.locator("#ob-bno")).toHaveValue("220-81-12341");
   await nextStep(page);
 
   // 2. several products
@@ -60,6 +69,21 @@ test("one-click start: a new brand sets up, adds several products, finds buyers 
   await nextStep(page);
   await expect(page.getByTestId("composer-partner")).toBeVisible();
   const partner = (await page.getByTestId("composer-partner").innerText()).trim();
+  // the request waits for the company check: business already confirmed in the background, the person confirms a work email
+  await expect(page.getByTestId("composer-check-needed")).toBeVisible();
+  await expect(page.getByTestId("composer-send")).toBeDisabled();
+  await page.getByTestId("composer-check-open").click();
+  await expect(page.getByTestId("check-business")).toHaveAttribute("data-state", "VERIFIED");
+  await page.locator("#vf-email").fill("kim@gmail.com");
+  await page.getByTestId("check-email-send").click();
+  await expect(page.getByText("개인 메일(gmail, naver 등)로는")).toBeVisible();
+  await page.locator("#vf-email").fill("kim@trialco.example");
+  await page.getByTestId("check-email-send").click();
+  const code = (await page.getByTestId("check-email-demo-code").locator("strong").innerText()).trim();
+  expect(code).toMatch(/^\d{6}$/);
+  await page.locator("#vf-code").fill(code);
+  await page.getByTestId("check-email-confirm").click();
+  await expect(page.getByTestId("composer-check-needed")).toBeHidden();
   await page.getByTestId("composer-confirm").check();
   await page.getByTestId("composer-send").click();
 
@@ -114,4 +138,28 @@ test("ongoing deal on both sides: links enter directly, the demo menu switches r
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByTestId("demo-menu")).toBeVisible();
   await noHorizontalOverflow(page);
+});
+
+test("a new buyer finishes a three-step setup and lands on Home", async ({ page }) => {
+  await page.goto("/login?demo=new-buyer");
+  await expect(page.getByTestId("onboarding")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("navigation", { name: "Setup steps" }).getByRole("listitem")).toHaveCount(3);
+  await page.locator("#ob-b-name").fill("Lumen Retail GmbH");
+  await page.locator("#ob-b-hq").click();
+  await page.getByRole("option", { name: /Germany/ }).click();
+  await page.locator("[data-testid=ob-b-type] [role=radio]").first().click();
+  await page.locator("#ob-b-contact").fill("Anna Weber");
+  await page.getByTestId("onboarding-next").click();
+  // Step 2 asks only what matching needs; key accounts and track record live in the profile.
+  await expect(page.locator("#onboarding-title")).toHaveText("Where and how do you sell?");
+  await expect(page.getByText("Import track record")).toHaveCount(0);
+  await page.locator("[data-testid=ob-b-channels] [role=checkbox], [data-testid=ob-b-channels] button").first().click();
+  await page.getByTestId("onboarding-next").click();
+  await expect(page.locator("#onboarding-title")).toHaveText("What are you looking to source?");
+  await expect(page.getByText("Required certifications")).toHaveCount(0);
+  await page.locator("button[aria-pressed], [role=checkbox]").filter({ hasText: /Skincare/ }).first().click();
+  await page.getByTestId("onboarding-next").click();
+  await expect(page).toHaveURL(/\/app\/dashboard/, { timeout: 30_000 });
+  await expect(page.getByText("No requests yet.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Company and contact check")).toBeVisible();
 });

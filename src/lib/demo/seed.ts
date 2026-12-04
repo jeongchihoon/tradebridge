@@ -8,6 +8,7 @@ import type {
   ProductCategory, Reward, SampleRequest, QuotationRequest, Task, TranscriptSegment, TranslationIssue, ExtractedTradeTerm, MeetingConsent, Collections,
 } from "@/types/domain";
 import { emptySnapshot, type DataSnapshot } from "@/lib/repositories/memory";
+import { withCheckDigit } from "@/features/verification/rules";
 import { CATEGORY_LABELS, CHANNEL_LABELS } from "@/config/catalog";
 import { DEFAULT_MATCHING_WEIGHTS, DEFAULT_RESPONSE_HOURS, DEFAULT_REWARD_POLICY } from "@/config/matching";
 import { verifyTranslation } from "@/features/translation/verify";
@@ -208,6 +209,20 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   data.buyers.slice(0, 3).forEach((b, i) => {
     push("verification_records", { id: did(11, i * 2 + 1), subjectType: "buyer", subjectId: b.id, item: "BUSINESS_EXISTS", status: "VERIFIED", source: "Demo ops check (fictional)", evidence: [], checkedAt: at(-24 * 10), checkedBy: "demo-admin", ...st(24 * 10) });
     push("verification_records", { id: did(11, i * 2 + 2), subjectType: "buyer", subjectId: b.id, item: "SALES_CHANNELS", status: i === 0 ? "EVIDENCE_SUBMITTED" : "NEEDS_CHECK", source: i === 0 ? "Store listing links provided (fictional)" : "", evidence: [], checkedAt: null, checkedBy: null, ...st(24 * 10) });
+  });
+
+  // Company and contact checks for every seeded profile (FICTIONAL numbers with valid check digits; nothing real is looked up).
+  data.companies.forEach((c, i) => {
+    const bno = withCheckDigit(`22081${String(i + 1).padStart(4, "0")}`);
+    push("business_identities", { id: c.id, subjectType: "company", country: "KR", registrationNumber: bno, representativeName: c.contact.name, openingDate: `${c.foundedYear ?? 2018}-03-02`, ...st(24 * 30) });
+    push("verification_records", { id: did(11, 101 + i), subjectType: "company", subjectId: c.id, item: "BUSINESS_EXISTS", status: "VERIFIED", source: "국세청 사업자등록 조회 (데모) · NTS lookup (demo)", method: "REGISTRY_KR", checkedValue: bno, evidence: [], checkedAt: at(-24 * 30), checkedBy: "system", ...st(24 * 30) });
+    push("verification_records", { id: did(11, 201 + i), subjectType: "company", subjectId: c.id, item: "CONTACT_AFFILIATION", status: "VERIFIED", source: "회사 메일 확인 (데모) · Company email (demo)", method: "WORK_EMAIL", checkedValue: new URL(c.website!).hostname, evidence: [], checkedAt: at(-24 * 30), checkedBy: "system", ...st(24 * 30) });
+  });
+  data.buyers.forEach((b, i) => {
+    const number = `DEMO-${b.country}-${String(1000 + i)}`;
+    push("business_identities", { id: b.id, subjectType: "buyer", country: b.country, registrationNumber: number, representativeName: null, openingDate: null, ...st(24 * 30) });
+    if (i >= 3) push("verification_records", { id: did(11, 301 + i), subjectType: "buyer", subjectId: b.id, item: "BUSINESS_EXISTS", status: "VERIFIED", source: "Official registry check (demo)", method: "REGISTRY", checkedValue: number, evidence: [], checkedAt: at(-24 * 30), checkedBy: "demo-admin", ...st(24 * 30) });
+    push("verification_records", { id: did(11, 401 + i), subjectType: "buyer", subjectId: b.id, item: "CONTACT_AFFILIATION", status: "VERIFIED", source: "Company email confirmed (demo)", method: "WORK_EMAIL", checkedValue: new URL(b.website!).hostname, evidence: [], checkedAt: at(-24 * 30), checkedBy: "system", ...st(24 * 30) });
   });
 
   // ── Meetings ──

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FileUpload, useFmt } from "@/components/shared";
 import { VERIFICATION_ITEM_LABELS, VERIFICATION_STATE_LABELS } from "@/config/catalog";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
+import { GATE_ITEMS, localSource } from "@/features/verification/rules";
 import type { FileRef, VerificationItem, VerificationRecord, VerificationState } from "@/types/domain";
 
 export const VERIFICATION_ITEMS: Record<"company" | "buyer", VerificationItem[]> = {
@@ -38,14 +39,14 @@ export function VerificationPanel({ subjectType, subjectId, mode }: { subjectTyp
         <p className="text-sm text-muted-foreground">{tx({ ko: "'검증 완료'는 운영팀이 출처를 직접 확인한 항목입니다. 매출·신용도는 확인 대상이 아닙니다.", en: "'Verified' means our team checked the source. Revenue and credit are not verified." })}</p>
       </CardHeader>
       <CardContent className="space-y-2.5">
-        {VERIFICATION_ITEMS[subjectType].map((item) => {
+        {VERIFICATION_ITEMS[subjectType].filter((item) => mode !== "owner" || !GATE_ITEMS.includes(item as (typeof GATE_ITEMS)[number])).map((item) => {
           const r = byItem.get(item);
           const status: VerificationState = r?.status ?? "UNVERIFIED";
           return (
             <div key={item} className="flex items-start justify-between gap-3 border-b pb-2.5 last:border-0 last:pb-0">
               <div className="min-w-0">
                 <p className="text-[15px]">{tx(VERIFICATION_ITEM_LABELS[item])}</p>
-                {r && (r.source || r.checkedAt) && <p className="text-[13px] text-muted-foreground">{r.source}{r.checkedAt ? ` · ${tx({ ko: "확인", en: "checked" })} ${f.d(r.checkedAt)}` : ""}</p>}
+                {r && (r.source || r.checkedAt) && <p className="text-[13px] text-muted-foreground">{localSource(r.source, tx({ ko: "ko", en: "en", ja: "ja" }) as "ko" | "en" | "ja")}{r.checkedAt ? ` · ${tx({ ko: "확인", en: "checked" })} ${f.d(r.checkedAt)}` : ""}</p>}
                 {r?.evidence?.length ? <p className="mt-0.5 flex items-center gap-1 text-[13px] text-muted-foreground"><FileText className="size-3.5" />{r.evidence.length} {tx({ ko: "개 자료", en: "file(s)" })}</p> : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">

@@ -47,6 +47,9 @@ export function resetFreshPersona(data: DataSnapshot, role: FreshRole, now: Date
     deals: data.deals.filter((d) => !owned(d)),
     saved_partners: data.saved_partners.filter((s) => s.userId !== id),
     onboarding_progress: data.onboarding_progress.filter((o) => o.id !== id),
+    business_identities: (data.business_identities ?? []).filter((x) => x.id !== companyId && x.id !== buyerId),
+    verification_records: (data.verification_records ?? []).filter((r) => r.subjectId !== companyId && r.subjectId !== buyerId),
+    verification_challenges: (data.verification_challenges ?? []).filter((c) => c.userId !== id),
     notifications: data.notifications.filter((n) => !((companyId && n.recipientId === companyId) || (buyerId && n.recipientId === buyerId))),
   };
 }

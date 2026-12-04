@@ -4,6 +4,7 @@ import { demoSampleExtraction } from "@/features/profiles/extraction";
 import type { ProfileExtractor } from "./types";
 import { buildRuleSummary } from "@/features/summaries/rules";
 import { rulePlan } from "@/features/agent/plan";
+import { digitsOnly, euVat, isLei, isValidBrn } from "@/features/verification/rules";
 
 export const demoRequestTranslator: RequestTranslationProvider = {
   async translate() { return null; },
@@ -55,4 +56,28 @@ export const demoProfileExtractor: ProfileExtractor = {
 export const ruleAgentPlanner: import("./types").AgentPlanner = {
   name: "DEMO_RULES",
   async plan(world) { return rulePlan(world); },
+};
+
+/**
+ * DEMO registry: no network. A check-digit-valid business number is treated as an operating business,
+ * except the documented closed sample number. Overseas: valid LEI or EU VAT format counts as found.
+ */
+export const DEMO_CLOSED_BRN = "9998100015"; // fictional sample used to show the "closed" result
+export const demoBusinessRegistry: import("./types").BusinessRegistryProvider = {
+  name: "DEMO",
+  async checkKorea({ bno, representativeName, openingDate }) {
+    const d = digitsOnly(bno);
+    if (!isValidBrn(d)) return { status: "NOT_FOUND", identityMatch: null };
+    if (d === DEMO_CLOSED_BRN) return { status: "CLOSED", identityMatch: null };
+    return { status: "ACTIVE", identityMatch: representativeName?.trim() && openingDate ? true : null };
+  },
+  async checkIntl({ country, number }) {
+    if (isLei(number) || euVat(number, country)) return { found: true, active: true, registry: "DEMO" };
+    return null;
+  },
+};
+
+/** DEMO: the code is shown on screen (labelled as a demo); nothing is emailed. */
+export const demoCodeMailer: import("./types").CodeMailer = {
+  async send(_to, code) { return { delivered: false, previewCode: code }; },
 };

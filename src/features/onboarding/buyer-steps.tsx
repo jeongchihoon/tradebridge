@@ -3,21 +3,16 @@
 import * as React from "react";
 import { AlertCircle, Boxes, Building2, CalendarClock, Clock, Globe2, Handshake, HelpCircle, Package, ShoppingCart, Ship, Star, Store, Tag, Warehouse, Zap } from "lucide-react";
 import { useMutate, useOp } from "@/components/providers/app-providers";
-import { EmptyState, LoadingRows } from "@/components/shared";
 import { ChipMulti, Combobox, FieldShell, GuidedTextarea, MoneyInput, QuantityInput, RepeatableField, Segmented, TagField, TextField, UrlField } from "@/components/ui/fields";
 import { LogoUploader } from "@/components/ui/media";
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, COUNTRIES, PURCHASE_TIMING_LABELS, countryName } from "@/config/catalog";
 import { buyerToInput } from "@/features/buyers/buyer-profile";
-import { MeetingComposer } from "@/features/meetings/meeting-composer";
-import { BrandPanel } from "@/features/brand/brand-panel";
-import { BrandExplorer } from "@/features/partners/brand-explorer";
 import { BuyerProfileCard } from "@/features/partners/profile-cards";
 import { normalizeUrl } from "@/lib/utils";
 import { buyerUpdateSchema } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, Currency, ProductCategory, PurchaseTiming, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, REGIONS, VisibilityChoice } from "./kit";
-import { DoneView } from "./seller-steps";
-import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
+import { Actions, ErrorLine, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
 const TYPE_ICONS: Record<BuyerType, React.ComponentType<{ className?: string }>> = { IMPORTER: Ship, DISTRIBUTOR: Warehouse, WHOLESALER: Boxes, RETAILER: Store, ECOMMERCE: ShoppingCart, AGENT: Handshake };
@@ -39,6 +34,11 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
   const create = useMutate("buyers.create", { silent: true });
   const update = useMutate("buyers.update", { silent: true });
   const [f, setF] = React.useState({ name: buyer?.companyName ?? "", website: buyer?.website ?? "", description: buyer?.description ?? "", contactName: buyer?.contact.name ?? actorName, title: buyer?.contact.title ?? "", email: buyer?.contact.email ?? actorEmail });
+  const savedIdn = useOp("verification.identity.get", undefined, { enabled: !!buyer });
+  const saveIdn = useMutate("verification.identity.save", { silent: true });
+  const [reg, setReg] = React.useState("");
+  const [regLoaded, setRegLoaded] = React.useState<unknown>(null);
+  if (savedIdn.data && savedIdn.data !== regLoaded) { setRegLoaded(savedIdn.data); setReg(savedIdn.data.registrationNumber); }
   const [country, setCountry] = React.useState<string[]>(buyer?.country ? [buyer.country] : []);
   const [type, setType] = React.useState<BuyerType[]>(buyer?.buyerType ? [buyer.buyerType] : []);
   const [logo, setLogo] = React.useState<string | null>(buyer?.logoUrl ?? null);
@@ -73,6 +73,8 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
       };
       const input = buyerUpdateSchema.parse({ ...base, companyName: f.name.trim(), country: country[0], buyerType: type[0], website: normalizeUrl(f.website) ?? "", description: f.description, logoUrl: logo, contact: { ...(buyer?.contact ?? {}), name: f.contactName.trim(), title: f.title, email: f.email.trim() } });
       if (buyer) await update.mutateAsync({ ...input, id: buyer.id }); else await create.mutateAsync(input);
+      // Registry check runs in the background while the next steps are filled in.
+      if (reg.trim().length >= 4) saveIdn.mutate({ registrationNumber: reg.trim() });
       await api.next();
     } catch (err) { setError(errText(tx, err)); }
   };
@@ -101,6 +103,10 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
               </FieldShell>
               <FieldShell label={tx({ ko: "웹사이트", en: "Website", ja: "ウェブサイト" })} htmlFor="ob-b-web" tag="optional" error={errs["ob-b-web"]}>
                 <UrlField id="ob-b-web" placeholder="company.com" maxLength={300} value={f.website} onChange={setV("website", "ob-b-web")} invalid={!!errs["ob-b-web"]} />
+              </FieldShell>
+              <FieldShell className="sm:col-span-2" label={tx({ ko: "회사 등록번호", en: "Company registration number", ja: "会社登録番号" })} htmlFor="ob-b-reg" tag="optional"
+                hint={tx({ ko: "법인·사업자 번호, VAT 번호, LEI 중 하나. 공식 등록부로 확인하며 상대에게는 보이지 않습니다.", en: "Company number, VAT number or LEI — whichever you have. We check it with the official registry; partners never see it.", ja: "法人番号・VAT番号・LEIのいずれか。相手には表示されません。" })}>
+                <TextField id="ob-b-reg" autoComplete="off" maxLength={40} value={reg} onChange={(e) => setReg(e.target.value)} />
               </FieldShell>
             </div>
           </div>
@@ -153,6 +159,7 @@ function useBuyerSave(api: StepApi, buyer: Buyer) {
 // ── 2. Distribution & business profile ───────────────────────
 export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const { tx } = api;
+  const full = !!api.edit;
   const [countries, setCountries] = React.useState<string[]>(buyer.distributionCountries.length ? buyer.distributionCountries : [buyer.country]);
   const [channels, setChannels] = React.useState<Channel[]>(buyer.channels);
   const [accounts, setAccounts] = React.useState<string[]>(buyer.keyAccounts ?? []);
@@ -189,7 +196,8 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
         <Block required title={tx({ ko: "판매 국가", en: "Countries you sell in", ja: "販売国" })}>
           <CountryPicker exclude={[]} label={tx({ ko: "판매 국가", en: "Countries you sell in", ja: "販売国" })} value={countries} onChange={setCountries} />
         </Block>
-        <Block later title={tx({ ko: "거래처와 규모", en: "Accounts and scale", ja: "取引先と規模" })} description={tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다.", en: "What brands look at most when deciding.", ja: "ブランドが最もよく見る情報です。" })}>
+        {/* Extra detail belongs to the profile pages; the setup asks only what matching needs. */}
+        {full && <Block later title={tx({ ko: "거래처와 규모", en: "Accounts and scale", ja: "取引先と規模" })} description={tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다.", en: "What brands look at most when deciding.", ja: "ブランドが最もよく見る情報です。" })}>
           <div className="grid gap-7">
             <FieldShell label={tx({ ko: "주요 거래처·입점처", en: "Key accounts / retailers", ja: "主要取引先" })} htmlFor="ob-b-acc" tag="optional">
               <RepeatableField idPrefix="ob-b-acc" value={accounts} onChange={setAccounts} placeholder={tx({ ko: "예: Watsons Singapore", en: "e.g. Watsons Singapore", ja: "例：Watsons Singapore" })} addLabel={tx({ ko: "거래처 추가", en: "Add account", ja: "取引先を追加" })} />
@@ -206,10 +214,10 @@ export function BuyerDistribution({ api, buyer }: { api: StepApi; buyer: Buyer }
               </FieldShell>
             </div>
           </div>
-        </Block>
-        <Block later title={tx({ ko: "수입 실적", en: "Import track record", ja: "輸入実績" })} aside={<VisibilityChoice value={trackVis} onChange={setTrackVis} tx={tx} />} description={tx({ ko: "공개 범위를 직접 정할 수 있습니다. '비공개'는 운영팀 확인에만 쓰입니다.", en: "You decide who sees this. 'Private' is used only for our review.", ja: "公開範囲を選べます。" })}>
+        </Block>}
+        {full && <Block later title={tx({ ko: "수입 실적", en: "Import track record", ja: "輸入実績" })} aside={<VisibilityChoice value={trackVis} onChange={setTrackVis} tx={tx} />} description={tx({ ko: "공개 범위를 직접 정할 수 있습니다. '비공개'는 운영팀 확인에만 쓰입니다.", en: "You decide who sees this. 'Private' is used only for our review.", ja: "公開範囲を選べます。" })}>
           <GuidedTextarea aria-label={tx({ ko: "수입 실적", en: "Import track record", ja: "輸入実績" })} rows={3} max={2000} value={track} onChange={setTrack} placeholder={tx({ ko: "예: 2023년부터 한국 스킨케어 5개 브랜드 수입", en: "e.g. Importing 5 Korean skincare brands since 2023", ja: "例：2023年から韓国スキンケア5ブランド輸入" })} />
-        </Block>
+        </Block>}
         <ErrorLine text={error} />
       </Split>
       <Actions api={api} form primary={tx({ ko: "저장하고 다음", en: "Save and continue", ja: "保存して次へ" })} disabled={countries.length === 0 || channels.length === 0} hint={channels.length === 0 ? tx({ ko: "판매 채널을 하나 이상 골라 주세요.", en: "Choose at least one channel.", ja: "チャネルを1つ以上選んでください。" }) : countries.length === 0 ? tx({ ko: "판매 국가를 하나 이상 골라 주세요.", en: "Choose at least one country.", ja: "国を1つ以上選んでください。" }) : undefined} />
@@ -224,6 +232,7 @@ const ATTRS = [
 ];
 export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const { tx } = api;
+  const full = !!api.edit;
   const [categories, setCategories] = React.useState<ProductCategory[]>(buyer.preferredCategories);
   const [attrs, setAttrs] = React.useState<string[]>(buyer.preferredAttributes);
   const [price, setPrice] = React.useState({ min: buyer.priceRange.min?.toString() ?? "", max: buyer.priceRange.max?.toString() ?? "" });
@@ -280,10 +289,10 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
         <Block required title={tx({ ko: "찾는 제품 종류", en: "Product categories", ja: "探している製品カテゴリー" })} aside={<span className="text-[13px] tabular-nums text-muted-foreground">{tx({ ko: `${categories.length}개 선택`, en: `${categories.length} selected`, ja: `${categories.length}件選択` })}</span>}>
           <ChipMulti label={tx({ ko: "제품 종류", en: "Categories", ja: "カテゴリー" })} value={categories} onChange={setCategories} options={options(CATEGORY_LABELS, tx)} />
         </Block>
-        <Block title={tx({ ko: "선호하는 제품 특성", en: "Preferred attributes", ja: "好みの特性" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
+        {full && <Block title={tx({ ko: "선호하는 제품 특성", en: "Preferred attributes", ja: "好みの特性" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
           <TagField id="ob-b-attrs" value={attrs} onChange={setAttrs} suggestions={ATTRS.map((a) => tx(a))} placeholder={tx({ ko: "특성 검색 또는 입력", en: "Search or type an attribute", ja: "特性を検索または入力" })} />
-        </Block>
-        <Block title={tx({ ko: "가격과 주문 규모", en: "Price and order size", ja: "価格と注文規模" })} tag={tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" })}>
+        </Block>}
+        <Block later={!full} title={tx({ ko: "가격과 주문 규모", en: "Price and order size", ja: "価格と注文規模" })} tag={full ? tx({ ko: "선호 조건", en: "Preferred", ja: "希望条件" }) : undefined}>
           <div className="grid gap-6">
             <FieldShell label={tx({ ko: "희망 공급 단가 범위", en: "Target unit price range", ja: "希望単価の範囲" })} htmlFor="ob-b-pmin" tag="optional" error={priceErr}>
               <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -297,6 +306,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
             </FieldShell>
           </div>
         </Block>
+        {full && <>
         <Block later title={tx({ ko: "매입 시기", en: "When do you plan to buy?", ja: "仕入れ時期" })}>
           <ChoiceCards compact label={tx({ ko: "매입 시기", en: "Purchase timing", ja: "仕入れ時期" })} options={timingOpts} value={timing} onChange={setTiming} columns={4} />
         </Block>
@@ -309,66 +319,10 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
           <GuidedTextarea aria-label={tx({ ko: "찾는 제품 설명", en: "Sourcing notes", ja: "補足" })} rows={3} max={2000} value={purpose} onChange={setPurpose}
             placeholder={tx({ ko: "예: 겨울 시즌용 보습 라인을 찾고 있습니다.", en: "e.g. Looking for a hydrating line for the winter season.", ja: "例：冬向けの保湿ラインを探しています。" })} />
         </Block>
+        </>}
         <ErrorLine text={error} />
       </Split>
-      <Actions api={api} form primary={tx({ ko: "저장하고 브랜드 보기", en: "Save and discover brands", ja: "保存してブランドを見る" })} disabled={categories.length === 0} hint={categories.length === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
+      <Actions api={api} form primary={full ? tx({ ko: "저장", en: "Save", ja: "保存" }) : tx({ ko: "저장하고 시작하기", en: "Save and get started", ja: "保存して始める" })} disabled={categories.length === 0} hint={categories.length === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />
     </form>
   );
-}
-
-// ── 4. Brand discovery ───────────────────────────────────────
-export function BuyerDiscovery({ api, buyer }: { api: StepApi; buyer: Buyer }) {
-  const { tx } = api;
-  return (
-    <div className="space-y-6">
-      {buyer.approvalStatus !== "APPROVED" && <PendingNote tx={tx} buyer />}
-      <BrandExplorer onPrepareMeeting={(id) => { api.setTarget?.(id); void api.next(); }} />
-      <Actions api={api} primary={tx({ ko: "다음: 미팅 준비", en: "Next: prepare a meeting", ja: "次へ：商談準備" })} hint={tx({ ko: "마음에 드는 브랜드는 저장해 두세요.", en: "Save brands you like — they stay in 'Saved brands'.", ja: "気になるブランドは保存しておきましょう。" })} />
-    </div>
-  );
-}
-
-// ── 5. First meeting ─────────────────────────────────────────
-export function BuyerMeetingStep({ api, buyer }: { api: StepApi; buyer: Buyer }) {
-  const { tx } = api;
-  const saved = useOp("saved.list");
-  const matches = useOp("matches.companies");
-  const companies = useOp("companies.list");
-  if (saved.isLoading || matches.isLoading || companies.isLoading) return <LoadingRows rows={6} />;
-  const byId = new Map((companies.data ?? []).map((c) => [c.id, c]));
-  const ids = [...new Set([...(api.target ? [api.target] : []), ...(saved.data ?? []).filter((s) => s.kind === "COMPANY").map((s) => s.targetId), ...(matches.data ?? []).filter((m) => m.eligible).map((m) => m.companyId)])]
-    .filter((id) => byId.get(id)?.approvalStatus === "APPROVED");
-  const target = ids[0];
-  if (!target) return (
-    <div className="space-y-6">
-      <EmptyState title={tx({ ko: "지금 미팅을 요청할 수 있는 브랜드가 없습니다", en: "No brands to request right now", ja: "現在リクエストできるブランドはありません" })} description={tx({ ko: "나중에 '브랜드 탐색'에서 언제든 요청할 수 있습니다.", en: "You can request one any time from 'Discover brands'.", ja: "あとで「ブランド探索」から依頼できます。" })} />
-      <Actions api={api} onSkip={() => api.next(true)} />
-    </div>
-  );
-  return (
-    <div>
-      <div className="mb-8 h-[360px] overflow-hidden rounded-[16px] sm:h-[420px]"><BrandPanel scene="meeting" compact /></div>
-      <MeetingComposer key={target} side="BUYER" companyId={target} buyerId={buyer.id}
-        candidates={ids.slice(0, 12).map((id) => ({ id, name: byId.get(id)!.brandName }))}
-        onChangeTarget={(id) => api.setTarget?.(id)} onSent={() => void api.next()} />
-      <Actions api={api} onSkip={() => api.next(true)} hint={tx({ ko: "지금 보내지 않아도 됩니다.", en: "No need to send now — request from any brand page later.", ja: "今送らなくても大丈夫です。" })} />
-    </div>
-  );
-}
-
-// ── 6. Welcome ───────────────────────────────────────────────
-export function BuyerDone({ api, buyer }: { api: StepApi; buyer: Buyer }) {
-  const { tx } = api;
-  const saved = useOp("saved.list");
-  const meetings = useOp("meetings.list");
-  const savedN = (saved.data ?? []).filter((s) => s.kind === "COMPANY").length;
-  const mine = (meetings.data ?? []).filter((m) => m.buyerId === buyer.id);
-  const items = [
-    { key: "company", ok: true, title: tx({ ko: "회사 프로필", en: "Company profile", ja: "会社プロフィール" }), body: buyer.approvalStatus === "APPROVED" ? tx({ ko: "브랜드에게 공개 중", en: "Visible to brands", ja: "ブランドに公開中" }) : tx({ ko: "운영팀 확인 중 · 확인 후 브랜드에게 공개", en: "Under review · shown to brands once approved", ja: "運営チーム確認中" }), href: "/app/profile" },
-    { key: "distribution", ok: buyer.channels.length > 0, title: tx({ ko: "유통 정보", en: "Distribution profile", ja: "流通情報" }), body: buyer.channels.map((c) => tx(CHANNEL_LABELS[c])).slice(0, 3).join(", ") || tx({ ko: "아직 없음", en: "Not set", ja: "未設定" }), href: "/app/distribution" },
-    { key: "sourcing", ok: buyer.preferredCategories.length > 0, title: tx({ ko: "소싱 조건", en: "Sourcing preferences", ja: "仕入れ条件" }), body: buyer.preferredCategories.map((c) => tx(CATEGORY_LABELS[c])).slice(0, 3).join(", ") || tx({ ko: "아직 없음", en: "Not set", ja: "未設定" }), href: "/app/sourcing" },
-    { key: "saved", ok: savedN > 0, title: tx({ ko: "저장한 브랜드", en: "Saved brands", ja: "保存したブランド" }), body: savedN ? tx({ ko: `${savedN}곳`, en: `${savedN} saved`, ja: `${savedN}社` }) : tx({ ko: "아직 없음", en: "None yet", ja: "まだありません" }), href: "/app/saved" },
-    { key: "meeting", ok: mine.length > 0, title: tx({ ko: "미팅 요청", en: "Meeting requests", ja: "商談リクエスト" }), body: mine.length ? tx({ ko: `${mine.length}건 · 답을 기다리는 중`, en: `${mine.length} · waiting for a reply`, ja: `${mine.length}件 · 返答待ち` }) : tx({ ko: "보내지 않음 · 언제든 요청할 수 있습니다", en: "Not sent · request any time", ja: "未送信" }), href: "/app/discover" },
-  ];
-  return <DoneView api={api} items={items} name={buyer.companyName} logo={buyer.logoUrl} scene="buyerDone" loading={saved.isLoading || meetings.isLoading} />;
 }

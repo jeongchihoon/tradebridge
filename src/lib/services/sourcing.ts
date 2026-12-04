@@ -62,7 +62,9 @@ export async function listVerifications(ctx: ServiceContext, f: { subjectType?: 
     const counterpart = r.subjectType === "company" ? w.companyIds.has(r.subjectId) : w.buyerIds.has(r.subjectId);
     const subject = r.subjectType === "company" ? await ctx.repos.companies.get(r.subjectId) : await ctx.repos.buyers.get(r.subjectId);
     if (!owner && subject?.approvalStatus !== "APPROVED") continue;
-    out.push(canSeeEvidence(subject?.visibility, owner, counterpart) ? r : { ...r, evidence: [], note: undefined, checkedBy: null });
+    if (owner) { out.push(r); continue; }
+    const base = { ...r, checkedValue: null }; // business numbers / domains stay with the owner and ops
+    out.push(canSeeEvidence(subject?.visibility, owner, counterpart) ? base : { ...base, evidence: [], note: undefined, checkedBy: null });
   }
   return out;
 }
@@ -78,14 +80,21 @@ export async function upsertVerification(ctx: ServiceContext, input: Verificatio
     if (!owner) throw new AppError("FORBIDDEN", "Not your profile");
     if (input.status !== "SELF_REPORTED" && input.status !== "EVIDENCE_SUBMITTED") throw new AppError("FORBIDDEN", "Only the operations team can review evidence");
   }
+  const gateItem = input.item === "BUSINESS_EXISTS" || input.item === "CONTACT_AFFILIATION";
   const subject = input.subjectType === "company" ? await ctx.repos.companies.get(input.subjectId) : await ctx.repos.buyers.get(input.subjectId);
   if (!subject) throw new AppError("NOT_FOUND", "Profile not found");
   const existing = (await ctx.repos.verification_records.list({ subjectType: input.subjectType, subjectId: input.subjectId, item: input.item }))[0];
+  if (gateItem && !isAdmin(a)) {
+    // Owners can only send documents for ops review on the two trust items; they never overwrite a completed check.
+    if (existing?.status === "VERIFIED") throw new AppError("CONFLICT", "Already verified");
+    if (input.status !== "EVIDENCE_SUBMITTED" || !(input.evidence.length || existing?.evidence?.length)) throw new AppError("VALIDATION", "Attach a document for review");
+  }
   const t = iso(ctx);
   const reviewed = isAdmin(a) && ["VERIFIED", "NEEDS_CHECK", "UNVERIFIED"].includes(input.status);
   const patch = {
     status: input.status, source: input.source, evidence: input.evidence.length ? input.evidence : existing?.evidence ?? [], note: input.note,
-    checkedAt: reviewed ? t : existing?.checkedAt ?? null, checkedBy: reviewed ? a.userId : existing?.checkedBy ?? null,
+    checkedAt: reviewed ? t : gateItem ? null : existing?.checkedAt ?? null, checkedBy: reviewed ? a.userId : gateItem ? null : existing?.checkedBy ?? null,
+    method: (reviewed ? "OPS" : gateItem ? "DOCUMENT" : existing?.method ?? null) as VerificationRecord["method"],
   };
   const saved = existing
     ? await ctx.repos.verification_records.update(existing.id, patch)

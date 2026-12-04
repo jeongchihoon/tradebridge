@@ -24,5 +24,5 @@ export const COLLECTIONS: CollectionName[] = [
   "meeting_consents", "transcripts", "glossary_terms", "meeting_glossaries", "translation_issues",
   "extracted_trade_terms", "meeting_summaries", "deals", "deal_activities", "tasks", "sample_requests",
   "quotation_requests", "rewards", "notifications", "platform_settings", "usage_logs", "audit_logs",
-  "buyer_demands", "verification_records", "meeting_feedback", "agent_suggestions", "onboarding_progress", "saved_partners",
+  "buyer_demands", "verification_records", "meeting_feedback", "agent_suggestions", "onboarding_progress", "saved_partners", "verification_challenges", "business_identities",
 ];

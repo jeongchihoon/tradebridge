@@ -36,6 +36,8 @@ export const env = {
   get ttsModel() { return process.env.OPENAI_TTS_MODEL || "tts-1"; },
   /** nova (default, female) or onyx (male) with tts-1; marin/cedar only work with gpt-4o-mini-tts. */
   get ttsVoice() { return process.env.OPENAI_TTS_VOICE || "nova"; },
+  /** data.go.kr 국세청 사업자등록정보 진위확인 및 상태조회 서비스 — 일반 인증키(Decoding). Unset = business checks go to ops review. */
+  get ntsServiceKey() { return process.env.NTS_SERVICE_KEY ?? ""; },
   get resendApiKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get appUrl() { return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"; },

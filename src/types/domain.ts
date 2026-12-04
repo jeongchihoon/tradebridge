@@ -108,6 +108,8 @@ export type VerificationItem =
   | "BRANDS_CARRIED" | "DISTRIBUTION_RIGHTS" | "DECISION_MAKER" | "OPEN_TO_NEW_BRANDS";
 /** SELF_REPORTED = entered by the company, EVIDENCE_SUBMITTED = file/link provided, VERIFIED = checked by ops. */
 export type VerificationState = "SELF_REPORTED" | "EVIDENCE_SUBMITTED" | "VERIFIED" | "NEEDS_CHECK" | "UNVERIFIED";
+/** How an item was checked: an official registry lookup, a code sent to a company-domain email, a document, or an ops call. */
+export type VerificationMethod = "REGISTRY_KR" | "REGISTRY" | "WORK_EMAIL" | "DOCUMENT" | "OPS";
 export interface VerificationRecord {
   id: string;
   subjectType: "company" | "buyer";
@@ -116,10 +118,48 @@ export interface VerificationRecord {
   status: VerificationState;
   /** Where the check came from (e.g. "사업자등록 조회", "공식 홈페이지", "AI 자료 분석"). */
   source: string;
+  method?: VerificationMethod | null;
+  /** The value that was checked (normalized business number or email domain). A later change to it voids the check. */
+  checkedValue?: string | null;
   evidence: FileRef[];
   note?: string;
   checkedAt: string | null;
   checkedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Registration details used only for the official lookup. Kept apart from the public company/buyer row
+ * (readable by owner and admin only; written by the server). id = the company or buyer id.
+ */
+export interface BusinessIdentity {
+  id: string;
+  subjectType: "company" | "buyer";
+  /** ISO country of registration. */
+  country: string;
+  /** KR: 10-digit business registration number. Elsewhere: company number, VAT or LEI as given. */
+  registrationNumber: string;
+  /** KR only, as on the certificate (NTS authenticity check). */
+  representativeName: string | null;
+  /** KR only, YYYY-MM-DD. */
+  openingDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One-time code sent to a company-domain email to confirm the person works there. Server-only (no client access). */
+export interface VerificationChallenge {
+  id: string;
+  subjectType: "company" | "buyer";
+  subjectId: string;
+  userId: string;
+  email: string;
+  /** SHA-256 of `${id}:${code}`; the code itself is never stored. */
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+  usedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -789,6 +829,8 @@ export interface Collections {
   agent_suggestions: AgentSuggestion;
   onboarding_progress: OnboardingProgress;
   saved_partners: SavedPartner;
+  verification_challenges: VerificationChallenge;
+  business_identities: BusinessIdentity;
 }
 
 export type CollectionName = keyof Collections;

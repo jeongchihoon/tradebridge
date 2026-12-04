@@ -13,11 +13,27 @@ export const DEMO_SESSION_EVENT = "tradebridge:demo-session";
 
 let cache: DataSnapshot | null = null;
 
+/**
+ * Saved demo data from before company verification existed: add the seeded registration details and
+ * verification results (by id, without touching anything the visitor created), so seeded accounts can still send requests.
+ */
+export function upgradeSnapshot(data: DataSnapshot): DataSnapshot {
+  if (Array.isArray(data.business_identities)) return data;
+  const seed = createSeed(new Date());
+  const have = new Set((data.verification_records ?? []).map((r) => r.id));
+  return {
+    ...data,
+    business_identities: seed.business_identities,
+    verification_challenges: [],
+    verification_records: [...(data.verification_records ?? []), ...seed.verification_records.filter((r) => !have.has(r.id))],
+  };
+}
+
 function load(): DataSnapshot {
   if (cache) return cache;
   const raw = window.localStorage.getItem(DEMO_DATA_KEY);
   if (raw) {
-    try { cache = JSON.parse(raw) as DataSnapshot; return cache; } catch { /* corrupted → reseed */ }
+    try { cache = upgradeSnapshot(JSON.parse(raw) as DataSnapshot); return cache; } catch { /* corrupted → reseed */ }
   }
   cache = createSeed(new Date());
   window.localStorage.setItem(DEMO_DATA_KEY, JSON.stringify(cache));

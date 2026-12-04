@@ -11,6 +11,7 @@ import { normalizeUrl } from "@/lib/utils";
 import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LABELS, COMPANY_BUSINESS_TYPE_LABELS, COUNTRIES, CERTIFICATIONS, label } from "@/config/catalog";
 import { RegistrationReadinessFields, TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { VerificationPanel } from "@/features/profiles/verification";
+import { CompanyCheckCard } from "@/features/verification/company-check";
 import { AutofillButton } from "@/features/profiles/autofill-dialog";
 import { Select } from "@/components/ui/primitives";
 import { companyUpdateSchema, type CompanyUpdateInput, UPLOAD_LIMITS } from "@/lib/validation/schemas";
@@ -37,7 +38,7 @@ export function CompanyProfileView() {
   return (
     <>
       <CompanyForm company={q.data} />
-      <div className="mt-6 max-w-xl"><VerificationPanel subjectType="company" subjectId={q.data.id} mode="owner" /></div>
+      <div className="mt-6 grid max-w-xl gap-6"><CompanyCheckCard /><VerificationPanel subjectType="company" subjectId={q.data.id} mode="owner" /></div>
     </>
   );
 }

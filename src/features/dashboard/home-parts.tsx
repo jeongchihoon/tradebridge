@@ -134,6 +134,7 @@ export function ProfileStatus() {
   const company = useOp("companies.get", { id: actor?.companyId ?? "" }, { enabled: seller && !!actor?.companyId });
   const buyer = useOp("buyers.get", { id: actor?.buyerId ?? "" }, { enabled: !seller && !!actor?.buyerId });
   const products = useOp("products.list", { companyId: actor?.companyId ?? "" }, { enabled: seller && !!actor?.companyId });
+  const trust = useOp("verification.me", undefined, { enabled: !!(actor?.companyId || actor?.buyerId) });
   const c = company.data; const b = buyer.data;
   if (!c && !b) return <Section title={tx({ ko: "내 프로필", en: "Your profile", ja: "プロフィール" })}><div className="p-5"><LoadingRows rows={3} /></div></Section>;
   const name = c ? c.brandName : b!.companyName;
@@ -150,6 +151,8 @@ export function ProfileStatus() {
     { ok: b!.channels.length > 0 && (b!.keyAccounts ?? []).length > 0, t: tx({ ko: "유통 채널·거래처", en: "Channels and key accounts", ja: "チャネル・取引先" }), href: "/app/distribution" },
     { ok: b!.preferredCategories.length > 0, t: tx({ ko: "소싱 조건", en: "Sourcing preferences", ja: "仕入れ条件" }), href: "/app/sourcing" },
   ];
+  // The company and contact check comes first: partners decide on it before anything else.
+  checks.unshift({ ok: !!trust.data?.verified, t: trust.data?.canRequest && !trust.data.verified ? tx({ ko: "회사·담당자 확인 (확인 중)", en: "Company and contact check (in review)", ja: "会社・担当者の確認（確認中）" }) : tx({ ko: "회사·담당자 확인", en: "Company and contact check", ja: "会社・担当者の確認" }), href: c ? "/app/company" : "/app/profile" });
   const left = checks.filter((x) => !x.ok);
   return (
     <Section title={tx({ ko: "내 프로필", en: "Your profile", ja: "プロフィール" })} href={c ? "/app/company" : "/app/profile"} linkLabel={tx({ ko: "수정", en: "Edit", ja: "編集" })}>
@@ -168,7 +171,7 @@ export function ProfileStatus() {
           </Link></li>
         ))}
       </ul>
-      {left.length > 0 && <p className="border-t bg-background px-5 py-3 text-[13px] text-muted-foreground">{tx({ ko: `${left.length}개 항목을 채우면 상대가 더 쉽게 판단할 수 있습니다.`, en: `Fill in ${left.length} more to help partners decide.`, ja: `あと${left.length}項目` })}</p>}
+      {left.length > 0 && <p className="border-t bg-background px-5 py-3 text-[13px] text-muted-foreground">{c ? tx({ ko: `${left.length}개 항목을 채우면 상대가 더 쉽게 판단할 수 있습니다.`, en: `Fill in ${left.length} more to help partners decide.`, ja: `あと${left.length}項目` }) : tx({ ko: `${left.length}개 항목을 채울수록 더 잘 맞는 브랜드가 연락합니다.`, en: `Fill in ${left.length} more and better-fitting brands will reach out.`, ja: `あと${left.length}項目を入力すると、より合うブランドから連絡が届きます。` })}</p>}
     </Section>
   );
 }

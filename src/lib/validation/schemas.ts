@@ -313,6 +313,15 @@ export const verificationUpsertSchema = z.object({
   note: z.string().trim().max(1000).optional(),
 });
 export type VerificationUpsertInput = z.infer<typeof verificationUpsertSchema>;
+/** Registration details for the official lookup. KR: 10-digit number + representative + opening date. Elsewhere: company/VAT/LEI number. */
+export const identitySchema = z.object({
+  registrationNumber: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9 .\-/]+$/),
+  representativeName: z.string().trim().max(60).optional(),
+  openingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+export type IdentityInput = z.infer<typeof identitySchema>;
+export const workEmailStartSchema = z.object({ email: z.string().trim().email().max(200) });
+export const workEmailConfirmSchema = z.object({ challengeId: id, code: z.string().trim().regex(/^\d{6}$/) });
 export const verificationListSchema = z.object({ subjectType: z.enum(["company", "buyer"]).optional(), subjectId: id.optional() });
 
 export const meetingFeedbackSchema = z.object({

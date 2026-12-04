@@ -28,11 +28,11 @@ export function BuyerDashboard() {
   return (
     <div className="mx-auto max-w-[1280px]">
       <PageHeader title={tx({ ko: "홈", en: "Home", ja: "ホーム" })}
-        actions={<Button asChild><Link href="/app/discover"><Compass />{tx({ ko: "브랜드 탐색", en: "Discover brands", ja: "ブランド探索" })}</Link></Button>} />
+        actions={<Button asChild variant="outline"><Link href="/app/discover"><Compass />{tx({ ko: "브랜드 탐색", en: "Discover brands", ja: "ブランド探索" })}</Link></Button>} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <Section title={tx({ ko: "답변할 미팅 요청 · 예정 미팅", en: "Requests to answer & upcoming meetings", ja: "回答待ちの依頼・予定の商談" })} count={received.length} href="/app/meetings" linkLabel={tx({ ko: "전체", en: "All", ja: "すべて" })}>
-            {[...received, ...upcoming].length === 0 ? <p className="px-5 py-8 text-[15px] text-muted-foreground">{tx({ ko: "답변할 요청이나 예정된 미팅이 없습니다.", en: "No requests or meetings right now.", ja: "依頼や予定の商談はありません。" })}</p> : (
+            {[...received, ...upcoming].length === 0 ? <p className="px-5 py-8 text-[15px] text-muted-foreground">{tx({ ko: "아직 받은 요청이 없습니다. 조건이 맞는 한국 브랜드가 미팅을 요청하면 여기에 표시됩니다.", en: "No requests yet. When a Korean brand that fits your needs requests a meeting, it appears here.", ja: "まだ依頼はありません。条件に合う韓国ブランドから商談の依頼が届くと、ここに表示されます。" })}</p> : (
               <ul className="divide-y" data-testid="home-meetings">
                 {[...received, ...upcoming].slice(0, 6).map((m) => {
                   const c = brand(m.companyId);

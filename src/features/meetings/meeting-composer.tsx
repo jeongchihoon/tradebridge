@@ -12,6 +12,8 @@ import { Block, ChoiceCards, Initial } from "@/features/onboarding/kit";
 import { NoPhoto } from "@/features/partners/profile-cards";
 import { cn } from "@/lib/utils";
 import type { AppError } from "@/lib/errors";
+import { Dialog, DialogContent } from "@/components/ui/overlay";
+import { CompanyCheckCard } from "@/features/verification/company-check";
 
 type Purpose = "INTRO" | "DISTRIBUTION" | "SAMPLE" | "OTHER";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -47,6 +49,10 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
   const [confirmed, setConfirmed] = React.useState(false);
   const [err, setErr] = React.useState<{ text: string; meetingId?: string } | null>(null);
   const send = useMutate("meetings.request", { silent: true, onSuccess: (m) => onSent(m.id) });
+  // Company check: the request needs "business" and "you work there" at least in review (checked again on the server).
+  const check = useOp("verification.me");
+  const [checkOpen, setCheckOpen] = React.useState(false);
+  const needsCheck = check.data ? !check.data.canRequest : false;
 
   const b = buyer.data; const c = company.data;
   const myTz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
@@ -87,7 +93,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
     if (!proposals.length) { setErr({ text: tx({ ko: "희망 시간을 1개 이상 제안하세요.", en: "Propose at least one time.", ja: "候補日時を1つ以上提案してください。" }) }); return; }
     if (proposals.some((p) => new Date(p.startsAt) <= new Date())) { setErr({ text: tx({ ko: "미래 시간만 제안할 수 있습니다.", en: "Times must be in the future.", ja: "未来の日時のみ提案できます。" }) }); return; }
     send.mutate({ companyId, buyerId, productIds, message: text, proposals }, {
-      onError: (e) => { const ae = e as AppError; setErr({ text: ae.code === "CONFLICT" && (ae.details as { meetingId?: string } | undefined)?.meetingId ? tx({ ko: "이 상대와 진행 중인 미팅 요청이 이미 있습니다.", en: "You already have an open request with this partner.", ja: "この相手とのリクエストがすでにあります。" }) : ae.message, meetingId: (ae.details as { meetingId?: string } | undefined)?.meetingId }); },
+      onError: (e) => { const ae = e as AppError; if (ae.code === "VERIFICATION_REQUIRED") { setCheckOpen(true); return; } setErr({ text: ae.code === "CONFLICT" && (ae.details as { meetingId?: string } | undefined)?.meetingId ? tx({ ko: "이 상대와 진행 중인 미팅 요청이 이미 있습니다.", en: "You already have an open request with this partner.", ja: "この相手とのリクエストがすでにあります。" }) : ae.message, meetingId: (ae.details as { meetingId?: string } | undefined)?.meetingId }); },
     });
   };
 
@@ -173,15 +179,27 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
             <dd className="min-w-0"><ul className="space-y-2">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{fmt(s, myTz)} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대 시간", en: "Their time", ja: "相手の時間" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
         </dl>
         <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "이 신청에는 상대와의 사전 번역 채팅이 포함됩니다. 데모에서는 모의 결제로 진행하고, 운영에서는 결제 확인 후 요청과 채팅이 열립니다. 결제 안내는 운영팀이 별도로 드립니다.", en: "This request includes translated chat before the meeting. Demo uses simulated payment; live requests and chat open after payment verification. Our team sends payment instructions separately.", ja: "事前翻訳チャットが含まれます。デモは模擬決済、運用では決済確認後に依頼とチャットが開きます。" })}</p>
+        {needsCheck && (
+          <div className="mt-5 rounded-[10px] border p-3.5 text-[14px]" data-testid="composer-check-needed">
+            <p className="font-semibold">{tx({ ko: "신청 전에 회사 확인이 필요해요", en: "Confirm your company first", ja: "申し込み前に会社確認が必要です" })}</p>
+            <p className="mt-1 text-muted-foreground">{tx({ ko: "사업자등록번호와 회사 메일로 1~2분이면 끝납니다. 상대도 같은 확인을 거친 회사입니다.", en: "Takes a minute or two with your registration number and work email. Partners go through the same check.", ja: "登録番号と会社メールで1〜2分で終わります。" })}</p>
+            <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => setCheckOpen(true)} data-testid="composer-check-open"><ShieldCheck className="size-4" aria-hidden />{tx({ ko: "회사 확인하기", en: "Confirm company", ja: "会社を確認する" })}</Button>
+          </div>
+        )}
         <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-[10px] border p-3.5 text-[14px]">
           <input type="checkbox" className="mt-0.5 size-4 accent-white" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="composer-confirm" />
           <span>{tx({ ko: "내용을 확인했고, 미팅·사전 채팅을 신청합니다.", en: "I reviewed this and request the meeting and pre-chat.", ja: "内容を確認し、商談と事前チャットを申し込みます。" })}</span>
         </label>
         {err && <p role="alert" className="mt-3 text-[14px] text-danger">{err.text} {err.meetingId && <Link className="font-medium underline" href={`/app/meetings/${err.meetingId}`}>{tx({ ko: "요청 보기", en: "Open it", ja: "依頼を見る" })}</Link>}</p>}
-        <Button size="xl" className="mt-4 w-full" disabled={!confirmed} loading={send.isPending} onClick={submit} data-testid="composer-send">{tx({ ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat", ja: "商談と事前チャットを申し込む" })}</Button>
+        <Button size="xl" className="mt-4 w-full" disabled={!confirmed || needsCheck} loading={send.isPending} onClick={submit} data-testid="composer-send">{tx({ ko: "미팅·사전 채팅 신청", en: "Request meeting and pre-chat", ja: "商談と事前チャットを申し込む" })}</Button>
         <p className="mt-3 flex items-start gap-1.5 text-[13px] text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />{tx({ ko: "확인하고 보내기 전까지 상대에게 아무것도 전달되지 않습니다.", en: "Nothing reaches them until you confirm and press Send.", ja: "確認して送信するまで相手には何も届きません。" })}</p>
         {footer && <div className="mt-4 border-t pt-4">{footer}</div>}
       </aside>
+      <Dialog open={checkOpen} onOpenChange={setCheckOpen}>
+        <DialogContent title={tx({ ko: "회사 확인", en: "Company check", ja: "会社確認" })} description={tx({ ko: "이미 가지고 있는 정보로 확인합니다. 끝나면 바로 신청할 수 있어요.", en: "Uses details you already have. You can send the request right after.", ja: "お手元の情報で確認します。" })}>
+          <CompanyCheckCard onReady={() => setCheckOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

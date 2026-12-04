@@ -1,0 +1,82 @@
+# 회사·담당자 확인 (Company and contact verification)
+
+작성 2026-12-04 · Claude Code · 브랜치 `feature/graphite-experience` (HEAD `919463c` 위 미커밋 작업 트리 기준).
+
+## 1. 무엇을 확인하나 — 두 질문을 따로
+
+| 항목 | 질문 | 이 서비스의 방법 |
+|---|---|---|
+| `BUSINESS_EXISTS` 사업체 확인 | 회사가 공식 등록돼 있고 영업 중인가? | 한국: 국세청 사업자등록 상태·진위 조회(번호 + 대표자명 + 개업일). 해외: EU VAT(VIES), LEI(GLEIF). 등록부가 없으면 운영팀 확인 |
+| `CONTACT_AFFILIATION` 담당자 확인 | 가입한 사람이 그 회사 소속인가? | 회사 홈페이지와 같은 도메인의 메일로 6자리 코드. 회사 메일이 없으면 재직 증빙 업로드 → 운영팀 확인 |
+
+둘 중 하나만 확인됐다고 "확인된 회사"로 표시하지 않는다. 매출·신용도·판매 실적은 확인 대상이 아니며, 어떤 표시도 "사기 없는 거래"를 보장하지 않는다.
+
+## 2. 다른 서비스는 어떻게 하나 (조사 요약)
+
+- **B2B 도매 마켓플레이스(Faire, Ankorstore)**: 가입 시 사업자 정보(사업자번호·웹사이트·매장 정보)를 받고 운영팀·자동 검사로 승인한다. 결제·신용 문제는 플랫폼이 직접 지는 구조라 더 무겁게 확인한다.
+  - https://www.faire.com/support/brands · https://ankorstore-support.mayday.cx/en-gb/contents/Getting-started-as-a-Retailer-iuaosVQP
+- **무역 플랫폼(Alibaba Verified Supplier, tradeKorea, EC21)**: 기본 가입은 가볍게 두고, 사업자 등록 확인 + 유료 제3자 현장 실사를 별도 "인증 등급"으로 판다. 실사는 비용·시간이 커서 MVP 범위가 아니다.
+  - https://seller.alibaba.com/verified-supplier · https://en.wikipedia.org/wiki/TradeKorea
+- **LinkedIn 직장 확인**: 회사 도메인 메일로 받은 코드로 "그 회사 소속"을 확인한다. 이 서비스의 담당자 확인과 같은 방식이다.
+  - https://www.linkedin.com/help/linkedin/answer/a1423367
+- **KYB(Know Your Business) 업계 관행(Persona, 오픈소스 Ballerine)**: 공식 등록부 조회 → 자동 판정 → 애매하면 사람 검토(수동 큐) 3단 구조.
+  - https://withpersona.com/blog/how-to-build-a-know-your-business-kyb-process/ · https://github.com/ballerine-io/ballerine
+- **송금 사기(BEC) 경고(FBI IC3)**: 거래 사기의 큰 원인은 무료 메일·비슷한 도메인으로 담당자를 사칭하는 것이다. 그래서 무료 메일(gmail, naver 등)은 소속 증명으로 받지 않는다.
+  - https://www.ic3.gov/Home/BEC
+- **공식 조회 API**:
+  - 국세청 사업자등록정보 진위확인 및 상태조회(공공데이터포털 15081808): `https://api.odcloud.kr/api/nts-businessman/v1/status`, `/validate`
+  - EU VIES REST: `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/{국가}/vat/{번호}`
+  - GLEIF LEI: `https://api.gleif.org/api/v1/lei-records/{lei}`
+  - 무료 메일 도메인 목록 참고: https://classic.yarnpkg.com/en/package/free-email-domains
+
+**결론**: 처음 쓰는 사람에게 가장 쉬우면서 확실한 조합은 "이미 갖고 있는 번호(사업자등록증) + 이미 쓰는 회사 메일"이다. 휴대폰으로도 1~2분이면 끝난다. 서류 실사·유료 인증 등급은 나중 단계로 둔다.
+
+## 3. 사용자 흐름
+
+1. **기업 온보딩 1단계**에 사업자등록번호·대표자 이름·개업일(필수). 번호는 입력 중 `123-45-67890` 형식으로 정리되고, 국세청 검증 자리(체크 숫자)로 오타를 바로 잡는다.
+2. 저장 후 **다음 단계로 바로 넘어가고, 조회는 뒤에서** 돈다(기다리지 않음).
+3. **바이어 온보딩**은 회사 등록번호가 선택 항목(나라마다 번호 종류가 달라서).
+4. **미팅 신청 화면**: 두 항목이 '확인 중' 이상이 아니면 보내기 버튼이 잠기고 '회사 확인' 창이 열린다. 거기서 번호 입력 / 회사 메일 코드 / 서류 업로드를 바로 끝낼 수 있다.
+5. **LIVE 결제 확인(관리자)**: 신청자의 두 항목이 모두 '확인 완료'여야 상대에게 요청이 전달된다.
+
+## 4. 판정 규칙 (`src/lib/services/verify.ts`)
+
+| 상황 | 상태 |
+|---|---|
+| 국세청: 계속사업자 + 대표자·개업일 일치 | VERIFIED |
+| 폐업 | UNVERIFIED |
+| 휴업 / 번호 없음 / 대표자·개업일 불일치 / 정보 누락 | NEEDS_CHECK (추가 확인) |
+| 조회 서버 응답 지연 | EVIDENCE_SUBMITTED, 다음 화면 진입 때 다시 조회 |
+| 조회할 등록부가 없는 나라 | EVIDENCE_SUBMITTED, 운영팀 확인 |
+| 회사 메일 코드 확인 | VERIFIED (method `WORK_EMAIL`) |
+| 서류 업로드 | EVIDENCE_SUBMITTED, 운영팀이 VERIFIED로 바꿈 |
+
+- 코드: 6자리, 10분 유효, 5번 틀리면 무효, 1시간에 5번까지 발송, 한 번만 사용. DB에는 해시만 저장.
+- 회사 홈페이지 도메인을 바꾸면 메일 확인은 다시 해야 한다. 가입 메일이 이미 회사 도메인이면 자동 확인(Supabase 이메일 확인 켜짐 전제).
+- 자동 조회는 관리자가 확인 완료한 같은 값의 기록을 덮어쓰지 않는다.
+- 이용자는 확인 항목을 스스로 '확인 완료'로 바꿀 수 없다(서비스 검사 + DB 쓰기 권한 회수).
+
+## 5. 개인정보·보안
+
+- 사업자번호·대표자명·개업일은 별도 테이블 `business_identities`(본인·관리자만 읽기, 쓰기는 서버만)에 저장한다. 회사 공개 정보(`companies`)에 넣지 않는다.
+- 상대방에게는 확인 결과만 보이고, 확인한 번호·메일 주소(`checked_value`)는 숨긴다.
+- 코드 메일은 Resend로 보내며 HTML은 escape.
+
+## 6. DEMO와 LIVE
+
+| | DEMO | LIVE |
+|---|---|---|
+| 사업자 조회 | 체크 숫자가 맞으면 계속사업자로 처리. `999-81-00015`는 폐업 체험 | 국세청 API (`NTS_SERVICE_KEY`) |
+| 해외 조회 | 형식 검사 | VIES·GLEIF (키 불필요), 그 외는 운영팀 |
+| 코드 메일 | 화면에 '데모 코드'로 표시 | Resend (`RESEND_API_KEY`, `EMAIL_FROM`) |
+
+검증 상태(2026-12-04): Vitest 12개(`tests/verification.test.ts`)와 DEMO E2E(`e2e/demo-experience.spec.ts`), DEMO 브라우저 390px 확인.
+**LIVE 미검증**: 국세청·VIES·GLEIF 실제 호출, Resend 코드 메일, 마이그레이션 `20261205090000_company_verification.sql`(어디에도 미적용).
+
+## 7. 운영 전 할 일
+
+1. 공공데이터포털에서 "국세청_사업자등록정보 진위확인 및 상태조회 서비스" 활용 신청 → `NTS_SERVICE_KEY` 등록 (사용자 직접).
+2. Resend 발신 도메인 인증 + `EMAIL_FROM` 설정.
+3. Supabase Auth "Confirm email" 켜짐 확인.
+4. 마이그레이션 `20261205090000` 적용(사용자 승인 후). 기존 LIVE 이용자는 확인 기록이 없으므로 다음 미팅 신청 때 확인 창이 뜬다 — 이미 아는 회사는 관리자가 확인 완료로 바꿔 둘 수 있다.
+5. 나중에 검토: 휴대폰 본인확인(PASS 등)으로 대표자 본인 확인, 영국 Companies House 등 국가 등록부 추가, 유료 현장 실사 등급.

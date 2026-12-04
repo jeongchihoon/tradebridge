@@ -1,6 +1,6 @@
 import type { Actor, NotificationType, Role } from "@/types/domain";
 import type { Repositories } from "@/lib/repositories/types";
-import type { AgentPlanner, AssistantProvider, LocalTestAuthProvider, NotificationProvider, ProfileExtractor, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
+import type { AgentPlanner, AssistantProvider, BusinessRegistryProvider, CodeMailer, LocalTestAuthProvider, NotificationProvider, ProfileExtractor, RequestTranslationProvider, SummaryProvider } from "@/lib/providers/types";
 import { AppError } from "@/lib/errors";
 import { newId } from "@/lib/utils";
 
@@ -20,6 +20,10 @@ export interface ServiceContext {
   /** Post-meeting agent. DEMO: rules; LIVE: OpenAI tool calls (rules if not configured). */
   planner?: AgentPlanner | null;
   localTestAuth?: LocalTestAuthProvider | null;
+  /** Business registry lookups (DEMO: simulated; LIVE: NTS / VIES / GLEIF). Missing = everything goes to ops review. */
+  registry?: BusinessRegistryProvider | null;
+  /** Work-email one-time code delivery. Missing = work-email confirmation unavailable (document review instead). */
+  codeMailer?: CodeMailer | null;
   now: () => Date;
   limits: { translationDaily: number; summaryDaily: number; assistantDaily?: number };
 }

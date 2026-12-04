@@ -21,6 +21,7 @@ const BUYER_SCREENS = [
   "src/features/dashboard/buyer-dashboard.tsx",
   "src/features/dashboard/home-parts.tsx",
   "src/features/meetings/meeting-composer.tsx",
+  "src/features/verification/company-check.tsx",
   "src/features/onboarding/buyer-steps.tsx",
   "src/features/onboarding/kit.tsx",
   "src/features/onboarding/step-kit.tsx",

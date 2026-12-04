@@ -19,6 +19,7 @@ import { cn, normalizeUrl } from "@/lib/utils";
 import { companyUpdateSchema, productInputSchema } from "@/lib/validation/schemas";
 import type { BuyerType, Channel, Company, Currency, CompanyBusinessType, FileRef, Incoterm, Product, ProductCategory, Visibility } from "@/types/domain";
 import { Aside, Block, ChoiceCards, CountryPicker, Initial, VisibilityChoice } from "./kit";
+import { digitsOnly, formatBrn, isValidBrn } from "@/features/verification/rules";
 import { Actions, ErrorLine, PendingNote, Split, SummaryRow, UsageNotes, errText, num, options, submitWith, useStepDraft, type StepApi, type Tx } from "./step-kit";
 
 const lang = (tx: Tx) => tx({ ko: "ko", en: "en", ja: "ja" });
@@ -58,6 +59,13 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
   const [exportTo, setExportTo] = React.useState<string[]>(company?.currentExportCountries ?? []);
   const [exp, setExp] = React.useState<"NO" | "YES" | null>(company ? (company.currentExportCountries.length || company.salesTrackRecord ? "YES" : "NO") : null);
   const [trackVis, setTrackVis] = React.useState<Visibility>(company?.visibility?.trackRecord ?? "MATCHED");
+  // Registration details for the automatic NTS check. Kept out of the step draft (owner/ops only, stored separately).
+  const savedIdn = useOp("verification.identity.get", undefined, { enabled: !!company });
+  const saveIdn = useMutate("verification.identity.save", { silent: true });
+  const [idn, setIdn] = React.useState({ number: "", rep: "", opened: "" });
+  const [idnLoaded, setIdnLoaded] = React.useState<unknown>(null);
+  if (savedIdn.data && savedIdn.data !== idnLoaded) { const d = savedIdn.data; setIdnLoaded(d); setIdn({ number: formatBrn(d.registrationNumber), rep: d.representativeName ?? "", opened: d.openingDate ?? "" }); }
+  const setI = (k: keyof typeof idn) => (e: React.ChangeEvent<HTMLInputElement>) => { const v = k === "number" ? formatBrn(e.target.value) : e.target.value; setIdn({ ...idn, [k]: v }); const key = `ob-${k === "number" ? "bno" : k}`; if (errs[key]) setErrs({ ...errs, [key]: "" }); };
   useStepDraft(api, { f: { ...f, contactName: undefined, email: undefined }, type, exportTo, exp, trackVis }, (d) => {
     if (d.f && typeof d.f === "object") setF((old) => ({ ...old, ...(d.f as Partial<typeof f>) }));
     if (Array.isArray(d.type)) setType(d.type as CompanyBusinessType[]);
@@ -69,12 +77,15 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
   const [error, setError] = React.useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: e.target.value }); if (errs[`ob-${k}`]) setErrs({ ...errs, [`ob-${k}`]: "" }); };
   const setV = (k: keyof typeof f) => (v: string) => { setF({ ...f, [k]: v }); if (errs[`ob-${k}`]) setErrs({ ...errs, [`ob-${k}`]: "" }); };
-  const ORDER = ["ob-brand", "ob-name", "ob-nameEn", "ob-website", "ob-contactName", "ob-email"];
+  const ORDER = ["ob-brand", "ob-name", "ob-nameEn", "ob-website", "ob-bno", "ob-rep", "ob-opened", "ob-contactName", "ob-email"];
   const messages: Record<string, string> = {
     "ob-brand": tx({ ko: "브랜드명을 입력해 주세요. 바이어 화면에 가장 크게 보이는 이름입니다.", en: "Enter your brand name — it's the largest name buyers see.", ja: "ブランド名を入力してください。" }),
     "ob-name": tx({ ko: "사업자등록증에 적힌 회사명을 입력해 주세요.", en: "Enter your registered company name.", ja: "登録上の会社名を入力してください。" }),
     "ob-nameEn": tx({ ko: "영문 회사명을 입력해 주세요. 해외 바이어와 계약서에 쓰입니다.", en: "Enter the company name in English (used with overseas buyers).", ja: "英語の会社名を入力してください。" }),
     "ob-website": tx({ ko: "주소 형식을 확인해 주세요. 예: brand.com", en: "Check the address, e.g. brand.com", ja: "アドレスを確認してください（例：brand.com）" }),
+    "ob-bno": tx({ ko: "사업자등록번호 10자리를 다시 확인해 주세요. 사업자등록증 맨 위에 있습니다.", en: "Check the 10-digit business registration number.", ja: "事業者登録番号（10桁）を確認してください。" }),
+    "ob-rep": tx({ ko: "사업자등록증에 적힌 대표자 이름을 입력해 주세요.", en: "Enter the representative's name as on the certificate.", ja: "代表者名を入力してください。" }),
+    "ob-opened": tx({ ko: "사업자등록증의 개업연월일을 입력해 주세요.", en: "Enter the opening date on the certificate.", ja: "開業日を入力してください。" }),
     "ob-contactName": tx({ ko: "미팅 요청을 받을 담당자 이름을 입력해 주세요.", en: "Enter who should receive meeting requests.", ja: "担当者名を入力してください。" }),
     "ob-email": tx({ ko: "이메일 형식이 올바르지 않습니다. 예: name@company.com", en: "That email doesn't look right, e.g. name@company.com", ja: "メール形式が正しくありません（例：name@company.com）" }),
   };
@@ -86,6 +97,9 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
     if (!f.name.trim()) local["ob-name"] = messages["ob-name"];
     if (!f.nameEn.trim()) local["ob-nameEn"] = messages["ob-nameEn"];
     if (f.website.trim() && !normalizeUrl(f.website)) local["ob-website"] = messages["ob-website"];
+    if (!isValidBrn(idn.number)) local["ob-bno"] = messages["ob-bno"];
+    if (!idn.rep.trim()) local["ob-rep"] = messages["ob-rep"];
+    if (!idn.opened) local["ob-opened"] = messages["ob-opened"];
     if (!f.contactName.trim()) local["ob-contactName"] = messages["ob-contactName"];
     if (!EMAIL.test(f.email.trim())) local["ob-email"] = messages["ob-email"];
     if (Object.keys(local).length) { setErrs(local); focusFirst(local, ORDER); return; }
@@ -98,6 +112,8 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
         contact: { ...(company?.contact ?? {}), name: f.contactName.trim(), email: f.email.trim() },
       });
       if (company) await update.mutateAsync({ ...input, id: company.id }); else await create.mutateAsync(input);
+      // The registry check runs while the user fills in the next steps; the result is waiting at the request step.
+      saveIdn.mutate({ registrationNumber: digitsOnly(idn.number), representativeName: idn.rep.trim(), openingDate: idn.opened });
       await api.next();
     } catch (err) {
       const z = zodErrors(err, { brandName: "ob-brand", name: "ob-name", nameEn: "ob-nameEn", website: "ob-website", "contact.name": "ob-contactName", "contact.email": "ob-email" }, (k) => messages[k]);
@@ -136,6 +152,22 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
             <FieldShell label={tx({ ko: "웹사이트", en: "Website", ja: "ウェブサイト" })} htmlFor="ob-website" tag="optional" error={errs["ob-website"]}>
               <UrlField id="ob-website" placeholder="brand.com" maxLength={300} value={f.website} onChange={setV("website")} invalid={!!errs["ob-website"]} />
             </FieldShell>
+          </div>
+        </Block>
+
+        <Block title={tx({ ko: "사업자 확인", en: "Business registration", ja: "事業者確認" })} required description={tx({ ko: "사업자등록증에 있는 정보 그대로 입력하면 국세청 정보로 바로 확인합니다. 번호는 바이어에게 보이지 않습니다.", en: "Enter the details on your registration certificate; we check them with the National Tax Service. Buyers never see the number.", ja: "登録証の情報で国税庁に照会します。番号はバイヤーに表示されません。" })}>
+          <div className="grid gap-6">
+            <FieldShell label={tx({ ko: "사업자등록번호", en: "Business registration number", ja: "事業者登録番号" })} htmlFor="ob-bno" tag="required" error={errs["ob-bno"]} hint={tx({ ko: "사업자등록증 맨 위 10자리", en: "10 digits at the top of the certificate", ja: "登録証の10桁" })}>
+              <TextField id="ob-bno" inputMode="numeric" autoComplete="off" placeholder="000-00-00000" maxLength={12} value={idn.number} onChange={setI("number")} invalid={!!errs["ob-bno"]} aria-required />
+            </FieldShell>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <FieldShell label={tx({ ko: "대표자명", en: "Representative", ja: "代表者名" })} htmlFor="ob-rep" tag="required" error={errs["ob-rep"]}>
+                <TextField id="ob-rep" autoComplete="off" maxLength={60} value={idn.rep} onChange={setI("rep")} invalid={!!errs["ob-rep"]} aria-required />
+              </FieldShell>
+              <FieldShell label={tx({ ko: "개업연월일", en: "Opening date", ja: "開業日" })} htmlFor="ob-opened" tag="required" error={errs["ob-opened"]}>
+                <TextField id="ob-opened" type="date" max={new Date().toISOString().slice(0, 10)} value={idn.opened} onChange={setI("opened")} invalid={!!errs["ob-opened"]} aria-required />
+              </FieldShell>
+            </div>
           </div>
         </Block>
 

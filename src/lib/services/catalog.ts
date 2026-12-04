@@ -1,5 +1,6 @@
 /** Companies, buyers, products, favorites. */
 import type { Buyer, Company, Product } from "@/types/domain";
+import { onWebsiteChanged } from "./verify";
 import type { BuyerUpdateInput, CompanyUpdateInput, ProductInput } from "@/lib/validation/schemas";
 import { AppError } from "@/lib/errors";
 import { redactBuyer, redactCompany, redactProduct, viewerFor } from "./visibility";
@@ -26,8 +27,11 @@ export async function updateCompany(ctx: ServiceContext, input: CompanyUpdateInp
   const a = requireActor(ctx);
   if (!ownsCompany(a, input.id) && !isAdmin(a)) throw new AppError("FORBIDDEN", "Only the company owner can edit");
   const { id, ...patch } = input;
+  const before = await ctx.repos.companies.get(id);
   // approvalStatus/isDemo are never writable here (not part of the schema).
-  return ctx.repos.companies.update(id, patch as Partial<Company>);
+  const saved = await ctx.repos.companies.update(id, patch as Partial<Company>);
+  if (before && "website" in patch) await onWebsiteChanged(ctx, "company", id, before.website, saved.website);
+  return saved;
 }
 
 /** LIVE onboarding: create company for a freshly signed-up exporter. */
@@ -61,8 +65,11 @@ export async function updateBuyer(ctx: ServiceContext, input: BuyerUpdateInput &
   const a = requireActor(ctx);
   if (!ownsBuyer(a, input.id) && !isAdmin(a)) throw new AppError("FORBIDDEN", "Only the buyer can edit this profile");
   const { id, ...patch } = input;
+  const before = await ctx.repos.buyers.get(id);
   // verification/partner/approval/stats are admin- or system-managed only.
-  return ctx.repos.buyers.update(id, patch as Partial<Buyer>);
+  const saved = await ctx.repos.buyers.update(id, patch as Partial<Buyer>);
+  if (before && "website" in patch) await onWebsiteChanged(ctx, "buyer", id, before.website, saved.website);
+  return saved;
 }
 
 export async function createBuyer(ctx: ServiceContext, input: BuyerUpdateInput) {

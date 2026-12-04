@@ -58,3 +58,22 @@ export interface AgentPlanner {
   readonly name: "DEMO_RULES" | "OPENAI";
   plan(world: import("@/features/agent/plan").AgentWorld): Promise<import("@/features/agent/plan").RawProposal[]>;
 }
+
+/** Official business registry lookups. Return null when no automatic source applies (the item then goes to ops review). */
+export type KrBusinessStatus = "ACTIVE" | "SUSPENDED" | "CLOSED" | "NOT_FOUND";
+export interface KrRegistryResult {
+  status: KrBusinessStatus;
+  /** Representative name + opening date match the registry (null = not checked). */
+  identityMatch: boolean | null;
+}
+export interface IntlRegistryResult { found: boolean; active: boolean; registry: "VIES" | "GLEIF" | "DEMO"; legalName?: string }
+export interface BusinessRegistryProvider {
+  readonly name: "DEMO" | "LIVE";
+  checkKorea(input: { bno: string; representativeName?: string | null; openingDate?: string | null }): Promise<KrRegistryResult | null>;
+  checkIntl(input: { country: string; number: string }): Promise<IntlRegistryResult | null>;
+}
+
+/** Sends the one-time work-email code. DEMO shows the code on screen instead (no email leaves the browser). */
+export interface CodeMailer {
+  send(to: string, code: string, locale: "ko" | "en"): Promise<{ delivered: boolean; previewCode?: string }>;
+}

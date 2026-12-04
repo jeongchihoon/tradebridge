@@ -14,7 +14,7 @@ import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { OnboardingProgress } from "@/types/domain";
-import { BuyerCompanyStep, BuyerDiscovery, BuyerDistribution, BuyerDone, BuyerMeetingStep, BuyerSourcing } from "./buyer-steps";
+import { BuyerCompanyStep, BuyerDistribution, BuyerSourcing } from "./buyer-steps";
 import { SellerBrand, SellerDiscovery, SellerDone, SellerMeeting, SellerProduct, SellerStrategy } from "./seller-steps";
 import { ObsidianFocus, ProgressFill } from "@/components/motion/obsidian-focus";
 import { ActionSlot, StepHead, useEditApi, type StepApi, type Tx } from "./step-kit";
@@ -22,7 +22,8 @@ import { ActionSlot, StepHead, useEditApi, type StepApi, type Tx } from "./step-
 type Role = "EXPORTER" | "BUYER";
 const STEP_KEYS: Record<Role, string[]> = {
   EXPORTER: ["company", "products", "preferences", "matches", "meeting", "complete"],
-  BUYER: ["company", "distribution", "sourcing", "discovery", "meeting", "welcome"],
+  // Buyers mostly receive requests: a short setup, then home. Brand discovery stays in the app menu.
+  BUYER: ["company", "distribution", "sourcing"],
 };
 
 export function OnboardingView() {
@@ -38,7 +39,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
   const router = useRouter();
   const { actor, refresh, logout } = useSession();
   const save = useMutate("onboarding.save", { silent: true });
-  const [step, setStep] = React.useState(saved?.completedAt ? 0 : saved?.step ?? 0);
+  const [step, setStep] = React.useState(saved?.completedAt ? 0 : Math.min(saved?.step ?? 0, STEP_KEYS[role].length - 1));
   const [dir, setDir] = React.useState<1 | -1>(1);
   const [done, setDone] = React.useState<string[]>(saved?.doneSteps ?? []);
   const [busy, setBusy] = React.useState(false);
@@ -168,7 +169,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
   }[saveState];
   const head = (
     <div>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"><span className="tabular-nums text-foreground">{String(step + 1).padStart(2, "0")}</span><span className="mx-2 text-silver-border">/</span>06 · {titles[step].short}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"><span className="tabular-nums text-foreground">{String(step + 1).padStart(2, "0")}</span><span className="mx-2 text-silver-border">/</span>{String(keys.length).padStart(2, "0")} · {titles[step].short}</p>
       <h1 id="onboarding-title" ref={heading} tabIndex={-1} className="mt-4 max-w-[760px] text-[32px] font-semibold leading-[1.14] tracking-[-0.03em] text-foreground outline-none sm:text-[40px]">{titles[step].title}</h1>
       <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">{titles[step].lead}</p>
     </div>
@@ -256,11 +257,8 @@ function sellerTitles(tx: Tx) {
 function buyerTitles(tx: Tx) {
   return [
     { short: tx({ ko: "회사 프로필", en: "Company Profile", ja: "会社プロフィール" }), title: tx({ ko: "어떤 회사인지 브랜드에게 알려 주세요.", en: "Tell Korean brands who you are.", ja: "韓国ブランドに御社を紹介してください。" }), lead: tx({ ko: "한국 브랜드가 귀사를 믿고 미팅을 수락할 수 있도록 첫 번째 회사 프로필을 만들어 보세요.", en: "Create the company profile Korean brands see before they accept a meeting.", ja: "ブランドが商談を受ける前に見る会社プロフィールを作成しましょう。" }) },
-    { short: tx({ ko: "유통 정보", en: "Distribution Profile", ja: "流通情報" }), title: tx({ ko: "어디에서, 어떻게 판매하시나요?", en: "Where and how do you sell?", ja: "どこで、どう販売していますか？" }), lead: tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다. 공개 범위는 직접 정할 수 있습니다.", en: "This is what brands look at most. You decide what is public.", ja: "ブランドが最もよく見る情報です。公開範囲は自分で選べます。" }) },
-    { short: tx({ ko: "소싱 조건", en: "Sourcing Preferences", ja: "仕入れ条件" }), title: tx({ ko: "어떤 제품을 찾고 계신가요?", en: "What are you looking to source?", ja: "どんな製品をお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 그에 맞춰 한국 브랜드를 추천해 드립니다.", en: "Separate must-haves from nice-to-haves and we'll recommend Korean brands to match.", ja: "必須条件と希望条件を分けていただくと、それに合わせてブランドを推薦します。" }) },
-    { short: tx({ ko: "AI 브랜드 탐색", en: "AI Brand Discovery", ja: "AIブランド探索" }), title: tx({ ko: "함께할 한국 브랜드를 발견하세요.", en: "Discover the brands you'll carry.", ja: "取り扱う韓国ブランドを見つけましょう。" }), lead: tx({ ko: "실제로 등록된 제품을 보고 직접 고르세요. 마음에 드는 브랜드는 저장해 두세요.", en: "Browse real listed products and choose for yourself. Save the brands you like.", ja: "実際の製品を見て選んでください。" }) },
-    { short: tx({ ko: "미팅 준비", en: "Prepare a meeting", ja: "商談の準備" }), title: tx({ ko: "미팅 요청을 검토해 보세요.", en: "Review a meeting request.", ja: "商談リクエストを確認しましょう。" }), lead: tx({ ko: "상대와 내용을 확인하고 보낼 수 있습니다. 지금 보내지 않아도 됩니다.", en: "Check the partner and message before sending. You can do this later.", ja: "相手と内容を確認してから送信できます。あとでも大丈夫です。" }) },
-    { short: tx({ ko: "준비 확인", en: "Review setup", ja: "設定の確認" }), title: tx({ ko: "입력한 내용을 확인하세요.", en: "Review what you've set up.", ja: "入力内容を確認しましょう。" }), lead: tx({ ko: "프로필 공개 상태와 미팅 요청 여부를 확인하고, 다음 할 일을 고르세요.", en: "Check your profile status and meeting requests, then choose your next step.", ja: "プロフィールの公開状況と商談リクエストを確認し、次の作業を選びましょう。" }) },
+    { short: tx({ ko: "유통 정보", en: "Distribution Profile", ja: "流通情報" }), title: tx({ ko: "어디에서, 어떻게 판매하시나요?", en: "Where and how do you sell?", ja: "どこで、どう販売していますか？" }), lead: tx({ ko: "브랜드가 귀사를 판단할 때 가장 많이 보는 정보입니다. 거래처·실적은 나중에 프로필에서 더할 수 있습니다.", en: "This is what brands look at most. Add key accounts and track record later in your profile.", ja: "ブランドが最もよく見る情報です。取引先や実績は後からプロフィールで追加できます。" }) },
+    { short: tx({ ko: "소싱 조건", en: "Sourcing Preferences", ja: "仕入れ条件" }), title: tx({ ko: "어떤 제품을 찾고 계신가요?", en: "What are you looking to source?", ja: "どんな製品をお探しですか？" }), lead: tx({ ko: "꼭 필요한 조건과 원하면 좋은 조건을 나눠 주시면, 맞는 한국 브랜드가 귀사에 미팅을 요청합니다.", en: "Separate must-haves from nice-to-haves so the right Korean brands can reach out to you.", ja: "必須条件と希望条件を分けていただくと、条件に合う韓国ブランドから商談の依頼が届きます。" }) },
   ];
 }
 
@@ -286,10 +284,7 @@ function BuyerStep({ step, api, actorName, actorEmail, locale, timezone }: { ste
   if (step === 0) return <BuyerCompanyStep api={api} buyer={b} actorName={actorName} actorEmail={actorEmail} locale={locale} timezone={timezone} />;
   if (!b) return <LoadingRows rows={4} />;
   if (step === 1) return <BuyerDistribution api={api} buyer={b} />;
-  if (step === 2) return <BuyerSourcing api={api} buyer={b} />;
-  if (step === 3) return <BuyerDiscovery api={api} buyer={b} />;
-  if (step === 4) return <BuyerMeetingStep api={api} buyer={b} />;
-  return <BuyerDone api={api} buyer={b} />;
+  return <BuyerSourcing api={api} buyer={b} />;
 }
 
 // ── Edit pages (same forms, outside the setup) ───────────────

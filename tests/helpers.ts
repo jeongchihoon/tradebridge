@@ -1,6 +1,6 @@
 import { createMemoryRepositories, objectStore } from "@/lib/repositories/memory";
 import { createSeed, DEMO_PERSONAS } from "@/lib/demo/seed";
-import { demoNotificationProvider, ruleSummaryProvider } from "@/lib/providers/demo";
+import { demoBusinessRegistry, demoCodeMailer, demoNotificationProvider, ruleSummaryProvider } from "@/lib/providers/demo";
 import type { ServiceContext } from "@/lib/services/context";
 import type { Actor, Profile } from "@/types/domain";
 
@@ -13,7 +13,7 @@ export function makeWorld() {
   const ctxFor = (profileId: string): ServiceContext => {
     const p = store.read().profiles.find((x: Profile) => x.id === profileId)!;
     const actor: Actor = { userId: p.id, role: p.role, name: p.fullName, email: p.email, locale: p.locale, timezone: p.timezone, companyId: p.companyId, buyerId: p.buyerId };
-    return { repos, actor, mode: "demo", meetingBundleOnRequest: "SIMULATED", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, now: () => new Date(clock), limits: { translationDaily: 5, summaryDaily: 5 } };
+    return { repos, actor, mode: "demo", meetingBundleOnRequest: "SIMULATED", notifier: demoNotificationProvider, summarizer: ruleSummaryProvider, registry: demoBusinessRegistry, codeMailer: demoCodeMailer, now: () => new Date(clock), limits: { translationDaily: 5, summaryDaily: 5 } };
   };
   return {
     store, repos,

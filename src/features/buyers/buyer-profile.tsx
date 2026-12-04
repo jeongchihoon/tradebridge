@@ -11,6 +11,7 @@ import { APPROVAL_STATUS_LABELS, BUYER_TYPE_LABELS, CATEGORY_LABELS, CHANNEL_LAB
 import { TriStateSelect, VisibilityFields } from "@/features/profiles/match-fields";
 import { DemandManager } from "@/features/buyers/demand-manager";
 import { VerificationPanel } from "@/features/profiles/verification";
+import { CompanyCheckCard } from "@/features/verification/company-check";
 import { AutofillButton } from "@/features/profiles/autofill-dialog";
 import { buyerUpdateSchema, type BuyerUpdateInput } from "@/lib/validation/schemas";
 import type { Buyer, BuyerType, Channel, ProductCategory, PurchaseTiming } from "@/types/domain";
@@ -137,7 +138,7 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
     {/* Outside the profile <form>: these have their own forms (portaled dialogs still bubble submit events in React). */}
     <div className="mt-6 grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2"><DemandManager buyerId={buyer.id} editable /></div>
-      <VerificationPanel subjectType="buyer" subjectId={buyer.id} mode="owner" />
+      <div className="grid content-start gap-6"><CompanyCheckCard /><VerificationPanel subjectType="buyer" subjectId={buyer.id} mode="owner" /></div>
     </div>
     </>
   );

@@ -6,6 +6,8 @@
 
 ## 1. 구현 및 검증 완료 (DEMO, 실제 브라우저/테스트로 확인)
 - ✅ 공개 홈페이지(ko/en), DEMO 역할 로그인, 탭별 역할 분리, 데모 데이터 초기화
+- ✅ (2026-12-04) 바이어 가입 3단계(회사·판매처·찾는 제품) 후 홈. 브랜드 탐색은 메뉴에서 원할 때. DEMO E2E 확인
+- ✅ (2026-12-04) 회사·담당자 확인: 국세청 사업자 조회·회사 메일 코드·서류 대체, 미팅 신청 전 확인(`docs/VERIFICATION.md`). DEMO 자동 검사 통과. ⚠️ LIVE 조회·메일·마이그레이션 미검증
 - ✅ (2026-12-04) 원클릭 DEMO 체험: 진행 중인 거래(기업/바이어) · 처음부터(새 기업/새 바이어) 버튼, `/login?demo=…` 바로가기, 앱 상단 체험 메뉴. DEMO E2E 24개로 확인. 실제 AI 통역·LIVE 결제는 별도 검증
 - ✅ 수출기업: 대시보드(저장 데이터 기반 수치·차트), 기업 프로필(RHF+Zod), 제품 등록/수정/삭제/검색, 이미지·서류 업로드(로컬 미리보기)
 - ✅ 바이어 탐색: 8개 필터, 카드/테이블, 규칙 기반 점수·추천 이유·데이터 충족도, 바이어 상세(점수 구성 막대)
@@ -35,6 +37,7 @@ LIVE 진행 상황과 남은 확인 항목입니다.
 
 | 기능 | 코드 위치 | 확인할 것 |
 |---|---|---|
+| 회사·담당자 확인(2026-12-04 로컬) | `features/verification`, `services/verify.ts`, `server/business-registry.ts`, migration `20261205090000_company_verification.sql` | ✅ DEMO 자동 검사·브라우저. ⚠️ `NTS_SERVICE_KEY` 발급 후 국세청 실제 조회, VIES·GLEIF 실제 호출, Resend 코드 메일, Supabase 이메일 확인 켜짐, 마이그레이션 적용·RLS 확인 |
 | 미팅 상품+사전 번역 채팅, 샘플·시험 주문 구분(2026-12-04 로컬 구현) | `services/meetings.ts`, `features/meetings`, `features/matching/order-quantity.ts`, migration `20261204150000_meeting_bundle_trial_orders.sql` | ✅ DEMO: `npm run check`(Vitest 173개)·Playwright E2E 22개·사용법 캡처 4개·제품 화면 캡처 1개 통과. 결제 대기 전 상대 차단·관리자 확인·사전 채팅, 샘플/시험/일반 MOQ 분리를 자동 검사. ⚠️ 운영 DB 마이그레이션·배포 미실행. 실제 결제사/요금/외부 입금 확인·LIVE 채팅 번역·실제 사용자 시험은 미검증 |
 | 온보딩 다중 제품 등록(2026-12-04, `feature/graphite-experience`) | `features/onboarding/seller-steps.tsx`, `step-kit.tsx` | ✅ DEMO: 제품 2개 연속 저장, 저장 후 나가기·재진입, 등록 목록, 빈 폼에서 다음 단계 진행, 320·390·1440px 넘침 없음. `npm run check` Vitest 168개·Playwright E2E 21개 통과. 2026-12-04 기존 Vercel production 배포 READY(`13865f6`); 공개 페이지 200·비로그인 온보딩 API 401. ⚠️ 로그인 후 LIVE 신규 계정의 다중 제품 저장은 미검증. 기존 `products.create/update` 사용, DB 변경 없음 |
 | Graphite 인증·온보딩(2026-12-03, `feature/graphite-experience`) | `features/auth`, `features/brand`, `features/onboarding`, `scripts/guides/product-shots.spec.ts` | ✅ DEMO 자동 검사: 인증 화면 미리보기·가입 입력 검증(발송 없음), 320~1920px 가로 넘침, 제품 기본값 제거·미리보기·저장 후 재진입, 실제 DEMO 화면 한·영 10장과 시나리오 자막. `npm run check` Vitest 168개, Playwright E2E 20개(1440/390 시각 회귀·키보드·접근성 포함) 통과. 2026-12-04 운영 배포 READY·새 로그인 문구 HTTP 확인. ⚠️ LIVE 실제 가입·메일·재설정·두 사람 통역 청취는 미검증. 운영 DB 변경 없음. 로컬 초안의 다른 기기 동기화는 서버 초안 저장 설계 필요 |
