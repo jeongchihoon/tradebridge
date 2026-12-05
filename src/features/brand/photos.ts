@@ -44,7 +44,7 @@ export const CARD_SETS = {
       title: { ko: "미팅 일정과 할 일을|홈에서 바로", en: "Meetings and to-dos,|right on Home", ja: "商談の予定と|やることを、|ホームですぐに" } },
     { slot: "login-2", photo: "brand/login-2", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted meetings", ja: "AI通訳ビデオ商談" },
       title: { ko: "통역 자막을 켜고|바로 미팅", en: "Turn on captions|and start talking", ja: "通訳字幕をつけて、|すぐ商談" } },
-    { slot: "login-3", photo: "photos/login-window-city", kicker: { ko: "회의록", en: "Meeting notes", ja: "議事録" },
+    { slot: "login-3", photo: "brand/login-3", kicker: { ko: "회의록", en: "Meeting notes", ja: "議事録" },
       title: { ko: "미팅이 끝나면|회의록이 정리됩니다", en: "Notes are ready|when the meeting ends", ja: "商談が終わると、|議事録がまとまります" } },
   ],
   /** First sign-up screen (both roles): going global, blended with what TradeBridge does. */

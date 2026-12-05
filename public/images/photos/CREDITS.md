@@ -18,7 +18,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `seller-sea-gold.jpg` | https://unsplash.com/photos/sea-under-white-clouds-at-golden-hour--IMlv9Jlb24 (Sebastien Gabriel) |
 | `seller-namsan.jpg` | https://unsplash.com/photos/a-tower-stands-against-a-colorful-sunset-sky-Ln7MQYnE0ls (Ben Kim) |
 | `seller-ship-sun.jpg` | https://unsplash.com/photos/the-sun-is-setting-over-the-ocean-with-a-ship-in-the-distance-nJZlHndE8Jw (Melvin) |
-| `login-window-city.jpg` | https://unsplash.com/photos/city-skyline-seen-through-a-window-at-sunset-XNOgK1esmDg (Maksim Zinchenko) |
 | `login-desk-window.jpg` | https://unsplash.com/photos/laptop-on-a-wooden-table-near-a-window-Rt7WIJIIvyk (Fujiphilm) |
 | `product-serum-plates.jpg` | https://unsplash.com/photos/cosmetic-serums-arranged-on-clear-circular-plates-QbHwPe1HE84 (ibnu ihza) |
 | `product-droppers.jpg` | https://unsplash.com/photos/glass-droppers-with-liquid-skincare-XVXo29r00pQ (Kate Laine) |
