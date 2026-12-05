@@ -53,7 +53,7 @@ export const CARD_SETS = {
       title: { ko: "비행기 대신|화상 미팅으로 세계와", en: "Meet the world|without the flight", ja: "飛行機に乗らずに、|世界と商談" } },
     { slot: "role-2", photo: "brand/role-2", kicker: { ko: "한국에서 세계로", en: "From Korea to the world", ja: "韓国から世界へ" },
       title: { ko: "한국 브랜드와|해외 바이어가|만나는 곳", en: "Where Korean brands|meet global buyers", ja: "韓国ブランドと|海外バイヤーが|出会う場所" } },
-    { slot: "role-3", photo: "photos/role-ocean", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
+    { slot: "role-3", photo: "brand/role-3", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "언어의 벽 너머|새 거래처를", en: "New partners beyond|the language barrier", ja: "言葉の壁の向こうに、|新しい取引先" } },
     { slot: "role-4", photo: "photos/global-wing", kicker: { ko: "국경을 넘는 거래", en: "Trade across borders", ja: "国境を越える取引" },
       title: { ko: "첫 미팅부터 견적까지|한 화면에서", en: "From first meeting|to quote, on one screen", ja: "最初の商談から|見積まで、|ひとつの画面で" } },
