@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `market-hcmc.jpg` | https://unsplash.com/photos/tall-skyscraper-surrounded-by-apartment-buildings-by-river-sDuATQCwRZ4 (Ngoc Nguyen Phuong) |
 | `buyer-cream-marble.jpg` | https://unsplash.com/photos/skincare-cream-serum-eucalyptus-and-fluffy-elements-on-marble-E30Dik5cHO8 (Henry Davidson) |
 | `buyer-serum-leaves.jpg` | https://unsplash.com/photos/skincare-serums-and-leaves-on-a-neutral-background-_e68kz8xKi8 (ibnu ihza) |
 | `buyer-handshake.jpg` | https://unsplash.com/photos/two-people-shaking-hands-over-a-wooden-table-NzIV4vOBA7s (Rock Staar) |
