@@ -27,7 +27,7 @@ export const photoSrc = (photo: string) => `/images/${photo}.jpg`;
 export const CARD_SETS = {
   /** Home page hero: what the platform does. */
   home: [
-    { slot: "home-1", photo: "photos/promo-video-call", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted video meetings", ja: "AI通訳ビデオ商談" },
+    { slot: "home-1", photo: "brand/home-1", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted video meetings", ja: "AI通訳ビデオ商談" },
       title: { ko: "통역 자막과 음성으로|바로 상담", en: "Interpreted captions|and voice, live", ja: "通訳字幕と音声で、|すぐ商談" } },
     { slot: "home-2", photo: "photos/promo-singapore", kicker: { ko: "조건 맞춤 추천", en: "Matched on your terms", ja: "条件で推薦" },
       title: { ko: "국가·채널·제품이 맞는|상대를 추천", en: "Partners matched on|country, channel, product", ja: "国・チャネル・製品が合う|相手を推薦" } },

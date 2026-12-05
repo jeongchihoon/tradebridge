@@ -13,7 +13,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
 | `global-wing.jpg` | https://unsplash.com/photos/a-view-of-the-wing-of-an-airplane-at-sunset-bcGNFkRU7nA (Eleni Afiontzi) |
 | `global-port.jpg` | https://unsplash.com/photos/shipping-port-at-golden-hour-8ep6EkdaguQ (Thomas Wilczynski) |
-| `promo-video-call.jpg` | https://unsplash.com/photos/laptop-showing-video-call-near-houseplant-eTgMFFzroGc (Compagnons) |
 | `promo-seoul-dusk.jpg` | https://unsplash.com/photos/crescent-moon-over-seoul-skyline-5htrsUUbFGI (Ping Onganankun) |
 | `promo-singapore.jpg` | https://unsplash.com/photos/vibrant-singapore-cityscape-at-night-with-illuminated-skyscrapers-and-water-lbBv6o6sfcE (Veer Mickey Shah) |
 | `promo-handshake.jpg` | https://unsplash.com/photos/two-businessmen-shaking-hands-across-a-table-lZXX-QVdyXY (Vitaly Gariev) |
