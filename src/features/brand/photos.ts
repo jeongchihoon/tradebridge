@@ -40,7 +40,7 @@ export const CARD_SETS = {
   ],
   /** Sign-in: returning users, the work that waits for them. */
   login: [
-    { slot: "login-1", photo: "photos/login-laptop-coffee", kicker: { ko: "오늘의 일정", en: "Today", ja: "今日の予定" },
+    { slot: "login-1", photo: "brand/login-1", kicker: { ko: "오늘의 일정", en: "Today", ja: "今日の予定" },
       title: { ko: "미팅 일정과 할 일을|홈에서 바로", en: "Meetings and to-dos,|right on Home", ja: "商談の予定と|やることを、|ホームですぐに" } },
     { slot: "login-2", photo: "photos/login-video", kicker: { ko: "AI 통역 화상 미팅", en: "AI-interpreted meetings", ja: "AI通訳ビデオ商談" },
       title: { ko: "통역 자막을 켜고|바로 미팅", en: "Turn on captions|and start talking", ja: "通訳字幕をつけて、|すぐ商談" } },
