@@ -123,7 +123,7 @@ export const CARD_SETS = {
       title: { ko: "한국 뷰티 소싱을|한곳에서", en: "Korean beauty sourcing|in one place", ja: "韓国コスメの仕入れを、|ひとつの場所で" } },
     { slot: "buyer-company-2", photo: "brand/buyer-company-2", kicker: { ko: "회사 소개", en: "Company profile", ja: "会社紹介" },
       title: { ko: "회사 정보를 보고|브랜드가|미팅을 요청합니다", en: "Brands see your profile|and ask to meet", ja: "会社情報を見て、|ブランドから|商談依頼が届きます" } },
-    { slot: "buyer-company-3", photo: "photos/bcompany-office-view", kicker: { ko: "미팅 요청", en: "Meeting requests", ja: "商談依頼" },
+    { slot: "buyer-company-3", photo: "brand/buyer-company-3", kicker: { ko: "미팅 요청", en: "Meeting requests", ja: "商談依頼" },
       title: { ko: "원하는 요청만|골라서 수락", en: "Accept only|the requests you want", ja: "受けたい依頼だけを、|選んで承諾" } },
     { slot: "buyer-company-4", photo: "photos/bcompany-sydney", kicker: { ko: "세계 어디서나", en: "From anywhere", ja: "世界のどこからでも" },
       title: { ko: "어느 나라에서든|화상으로 미팅", en: "Meet on video|from any country", ja: "どの国からでも、|ビデオで商談" } },
