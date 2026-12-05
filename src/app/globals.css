@@ -160,6 +160,72 @@
   --focus-ring: 0 0 0 4px rgba(89, 89, 89, 0.18);
 }
 
+/* Typography system (user directive 2026-12-06). Fonts and their settings come only from these tokens.
+   Headings: Manrope (Latin, Vietnamese, Cyrillic, Greek) + TB Display KR (SUIT, Hangul): geometric, quiet, matching the
+   porcelain and charcoal surfaces. Japanese headings keep Pretendard JP: Zen Kaku Gothic New was 7% wider and broke
+   headings onto a second line, and the layout must not change. Body, inputs and data: Pretendard /
+   Pretendard JP, a product face that stays clear at 12–15 px. All SIL OFL 1.1; each script falls through to the next
+   face only for glyphs the previous one lacks, then to the system font for scripts without a web font (no downloads). */
+:root {
+  --font-display-latin: var(--font-manrope);
+  --font-display-ko: "TB Display KR";
+  --font-display-ja: "Pretendard JP Variable";
+  --font-ui-latin: "Pretendard Variable";
+  --font-ui-ko: "Pretendard Variable";
+  --font-ui-ja: "Pretendard JP Variable";
+  /* Scripts with no web font of ours: system faces first, Noto as named on most Android and Linux devices. */
+  --font-system-scripts: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Segoe UI", Roboto, "Noto Sans", var(--font-noto-kr), system-ui, sans-serif;
+
+  --font-brand-display: var(--font-display-latin), var(--font-display-ko), var(--font-ui-ko), var(--font-system-scripts);
+  --font-editorial-heading: var(--font-brand-display);
+  --font-product-heading: var(--font-brand-display);
+  --font-editorial-body: var(--font-ui-latin), var(--font-ui-ja), var(--font-system-scripts);
+  --font-product-body: var(--font-ui-latin), var(--font-ui-ja), var(--font-system-scripts);
+  --font-interface: var(--font-product-body);
+  --font-numeric: var(--font-product-body);
+
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.022em;
+  --tracking-body: -0.005em;
+  --tracking-interface: 0em;
+  --tracking-numeric: 0em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  /* Home section titles. Bold in Latin and Japanese: a lighter weight is narrower and would rewrap them. */
+  --weight-editorial-heading: 700;
+  /* Data: same-width lining digits (prices, quantities, dates line up). Entered values: "l" with a tail and "I"
+     with serifs (Pretendard cv05, cv08), so codes and e-mail addresses read without guessing. */
+  --numeric-variant: tabular-nums lining-nums;
+  --data-features: "cv05", "cv08";
+}
+/* Japanese screens: Japanese kana and kanji shapes in headings and body, Japanese line breaking. */
+html:lang(ja) {
+  --font-brand-display: var(--font-display-latin), var(--font-display-ja), var(--font-ui-ja), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, var(--font-noto-jp), var(--font-system-scripts);
+  --font-product-body: var(--font-ui-ja), var(--font-ui-latin), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, var(--font-noto-jp), var(--font-system-scripts);
+  --font-editorial-body: var(--font-product-body);
+  --tracking-heading: -0.005em;
+  --tracking-body: 0.01em;
+}
+/* Korean screens: Hangul and the spaces between Korean words come from the Korean face (Manrope's space is narrower
+   than Hangul needs), Latin words from Manrope. Hangul keeps its width across weights, so the home section titles
+   can be semibold without rewrapping: quieter next to the photos. */
+html:lang(ko) {
+  --font-brand-display: var(--font-display-ko), var(--font-display-latin), var(--font-ui-ko), var(--font-system-scripts);
+  --weight-editorial-heading: 600;
+}
+/* Ready for locales the app does not offer yet (no files are downloaded for them): Chinese uses the script's own
+   system faces for Han shapes; joined and combining scripts keep normal tracking so letters stay connected. */
+html:lang(zh-Hans), html:lang(zh-CN) { --font-product-body: var(--font-ui-latin), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--font-system-scripts); }
+html:lang(zh-Hant), html:lang(zh-TW), html:lang(zh-HK) { --font-product-body: var(--font-ui-latin), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", var(--font-system-scripts); }
+html:lang(th) { --font-product-body: var(--font-ui-latin), "Noto Sans Thai", Thonburi, "Leelawadee UI", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "Noto Sans Thai", Thonburi, "Leelawadee UI", var(--font-system-scripts); }
+html:lang(ar) { --font-product-body: var(--font-ui-latin), "Noto Sans Arabic", "Geeza Pro", "Segoe UI", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "Noto Sans Arabic", "Geeza Pro", "Segoe UI", var(--font-system-scripts); }
+html:lang(hi) { --font-product-body: var(--font-ui-latin), "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", var(--font-system-scripts); }
+html:lang(bn) { --font-product-body: var(--font-ui-latin), "Noto Sans Bengali", "Kohinoor Bangla", "Nirmala UI", var(--font-system-scripts); --font-brand-display: var(--font-display-latin), "Noto Sans Bengali", "Kohinoor Bangla", "Nirmala UI", var(--font-system-scripts); }
+html:is(:lang(th), :lang(ar), :lang(hi), :lang(bn)) { --tracking-display: normal; --tracking-heading: normal; --tracking-body: normal; }
+html:is(:lang(zh-Hans), :lang(zh-Hant), :lang(zh-CN), :lang(zh-TW), :lang(zh-HK)) { --font-editorial-body: var(--font-product-body); --font-editorial-heading: var(--font-brand-display); --font-product-heading: var(--font-brand-display); }
+html:is(:lang(th), :lang(ar), :lang(hi), :lang(bn)) { --font-editorial-body: var(--font-product-body); --font-editorial-heading: var(--font-brand-display); --font-product-heading: var(--font-brand-display); }
+
 /* Dark surfaces (header, navigation, brand panels, video room). The same components flip their tokens
    inside .on-dark, so nothing needs a separate "dark" version. */
 .on-dark {
@@ -328,16 +394,15 @@
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
-  /* Type system (user directive 2026-12-05): one family for body and inputs in all three languages (Pretendard,
-     Inter-based Latin + Hangul + Pretendard JP kana/kanji), and Wanted Sans for headings: denser, sharper forms
-     that read as one brand in Korean and English. Japanese headings use Pretendard JP for kana. Both SIL OFL 1.1. */
-  --font-sans: "Pretendard Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Segoe UI", Roboto, var(--font-noto-kr), system-ui, sans-serif;
-  --font-display: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", "Pretendard JP Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", system-ui, sans-serif;
+  /* Type system: see the typography tokens at the top (user directive 2026-12-06). */
+  --font-sans: var(--font-product-body);
+  --font-display: var(--font-brand-display);
+  --font-weight-heading-editorial: var(--weight-editorial-heading);
 }
 
 * { border-color: var(--border); }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-product-body); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: var(--tracking-body); word-break: keep-all; overflow-wrap: anywhere; }
 /* Headings break at natural word groups instead of leaving one word on the last line.
    Running text avoids a single short word on its last line (Korean, English and Japanese alike). */
 /* In the base layer so utilities still win: `text-wrap` is a shorthand that also sets the wrap mode, so outside a
@@ -346,15 +411,16 @@ body { background: var(--background); color: var(--foreground); font-family: var
 @layer base {
   h1, h2, h3 { text-wrap: balance; }
   p, li, dd, dt, label, figcaption, blockquote, td, th, small, [role="alert"], [role="status"] { text-wrap: pretty; }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.022em; }
-  html:lang(ja) :is(h1, h2, h3) { font-family: "Pretendard JP Variable", var(--font-display); letter-spacing: -0.005em; }
+  h1, h2, h3 { font-family: var(--font-product-heading); letter-spacing: var(--tracking-heading); }
+  /* Data and entered values (utilities such as tabular-nums still win). */
+  td, th, time, output, input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"] { font-variant-numeric: var(--numeric-variant); }
+  input, textarea, select { font-feature-settings: var(--data-features); }
   :where(.lp) :is(h1, h2, h3) { font-family: inherit; letter-spacing: inherit; }
 }
-.font-display { font-family: var(--font-display); }
-html:lang(ja) .font-display { font-family: "Pretendard JP Variable", var(--font-display); }
+.font-display { font-family: var(--font-brand-display); }
 /* Japanese screens: Japanese glyph shapes for kanji (not the Korean font's), and Japanese line breaking
    (no spaces between words, so keep-all would leave lines unbroken). */
-html:lang(ja) body { font-family: "Pretendard JP Variable", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0.01em; }
+html:lang(ja) body { word-break: normal; word-break: auto-phrase; line-break: strict; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
 ::selection { background: var(--charcoal-700); color: var(--porcelain-50); }

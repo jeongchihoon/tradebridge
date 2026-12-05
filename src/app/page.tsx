@@ -87,7 +87,7 @@ export default async function Home() {
             </div>
             <div className="order-1 flex flex-col justify-center lg:order-2">
               <Kicker>{l({ ko: "브랜드 · 수출기업", en: "For brands", ja: "ブランド・輸出企業" })}</Kicker>
-              <h2 id="brands-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">
+              <h2 id="brands-title" className="mt-3 text-[32px] font-heading-editorial leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">
                 {l({ ko: "조건에 맞는 해외 바이어 추천", en: "Overseas buyers that fit your terms", ja: "条件に合う海外バイヤーの推薦" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}
               </h2>
               <ol className="mt-10 space-y-8">
@@ -105,7 +105,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20 lg:px-8 lg:py-28">
             <div className="flex flex-col justify-center">
               <Kicker light>{l({ ko: "해외 바이어", en: "For buyers", ja: "海外バイヤー" })}</Kicker>
-              <h2 id="buyers-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] lg:text-[40px]">
+              <h2 id="buyers-title" className="mt-3 text-[32px] font-heading-editorial leading-tight tracking-[-0.01em] lg:text-[40px]">
                 {l({ ko: "제품 조건으로 찾는 한국 브랜드", en: "Find Korean brands by product terms", ja: "製品条件で探す韓国ブランド" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}
               </h2>
               <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
@@ -128,7 +128,7 @@ export default async function Home() {
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
               <div>
                 <Kicker>{l({ ko: "파트너 탐색", en: "Partner discovery", ja: "パートナー探索" })}</Kicker>
-                <h2 id="discover-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "추천마다 이유를 함께 보여 줍니다", en: "Every recommendation shows its reasons", ja: "推薦ごとに理由を表示します" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
+                <h2 id="discover-title" className="mt-3 text-[32px] font-heading-editorial leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "추천마다 이유를 함께 보여 줍니다", en: "Every recommendation shows its reasons", ja: "推薦ごとに理由を表示します" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
                 <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "TradeBridge는 확인되지 않은 매칭률이나 실적 숫자를 보여주지 않습니다. 상대가 실제로 등록한 정보와, 내 조건과 맞는 부분·확인이 필요한 부분을 나란히 보여줍니다.", en: "We never show unverified match rates or performance numbers. You see what the partner actually registered: what fits your conditions and what still needs checking.", ja: "未確認のマッチ率や実績の数字は表示しません。相手が実際に登録した情報と、条件に合う点・確認が必要な点を並べて示します。" })}</p>
                 <ul className="mt-8 space-y-3 text-[15px]">
                   {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "운영팀 확인 상태와 미팅 가능 여부", en: "Review status and meeting availability", ja: "確認状況と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
@@ -145,7 +145,7 @@ export default async function Home() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <Kicker>{l({ ko: "서비스 이용 방법", en: "How it works", ja: "ご利用の流れ" })}</Kicker>
-                <h2 id="how-title" className="mt-3 text-[32px] font-bold tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "가입부터 첫 미팅까지", en: "From sign-up to the first meeting", ja: "登録から最初の商談まで" })}</h2>
+                <h2 id="how-title" className="mt-3 text-[32px] font-heading-editorial tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "가입부터 첫 미팅까지", en: "From sign-up to the first meeting", ja: "登録から最初の商談まで" })}</h2>
               </div>
               <p className="max-w-md text-[15px] text-muted-foreground">{l({ ko: "가입 후 안내에 따라 프로필을 만들면 맞는 상대를 바로 볼 수 있습니다. 수출기업은 6단계, 바이어는 3단계입니다.", en: "After sign-up, a short setup shows partners that fit right away: six steps for brands, three for buyers.", ja: "登録後の案内に沿ってプロフィールを作ると、合う相手をすぐに確認できます。ブランドは6ステップ、バイヤーは3ステップです。" })}</p>
             </div>
@@ -178,7 +178,7 @@ export default async function Home() {
             </div>
             <div className="flex flex-col justify-center">
               <Kicker>{l({ ko: "비즈니스 미팅", en: "Business meetings", ja: "ビジネス商談" })}</Kicker>
-              <h2 id="meet-title" className="mt-3 text-[32px] font-bold leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "통역 자막으로 진행하는 화상 미팅", en: "Video meetings with interpreted captions", ja: "通訳字幕つきのビデオ商談" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
+              <h2 id="meet-title" className="mt-3 text-[32px] font-heading-editorial leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "통역 자막으로 진행하는 화상 미팅", en: "Video meetings with interpreted captions", ja: "通訳字幕つきのビデオ商談" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "화상 미팅 안에서 상대의 말이 내 언어 자막으로 바로 나옵니다. 수량·가격 같은 숫자는 다시 확인할 수 있게 표시하고, 미팅이 끝나면 회의록이 정리됩니다.", en: "Inside the video call, what the other side says appears as captions in your language. Numbers like quantities and prices are flagged for a second check, and notes are drafted when the call ends.", ja: "ビデオ商談の中で、相手の発言が自分の言語の字幕で表示されます。数量・価格などの数字は再確認できるよう表示し、終了後は議事録をまとめます。" })}</p>
               <p className="mt-6 text-[14px] text-subtle-foreground">{l({ ko: "TradeBridge는 상대 연결과 미팅 진행까지 돕습니다. 가격 협상·계약·발주는 양측이 직접 결정합니다.", en: "TradeBridge connects you and runs the meeting. Pricing, contracts and orders are decided by both sides directly.", ja: "TradeBridgeは相手との接続と商談の進行までを支援します。価格交渉・契約・発注は双方が直接決めます。" })}</p>
             </div>
@@ -188,7 +188,7 @@ export default async function Home() {
         {/* FAQ */}
         <section id="faq" className="scroll-mt-16 border-t bg-background" aria-labelledby="faq-title">
           <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-20 lg:px-8 lg:py-24">
-            <h2 id="faq-title" className="text-[32px] font-bold tracking-[-0.01em] text-obsidian">{t("faqTitle")}</h2>
+            <h2 id="faq-title" className="text-[32px] font-heading-editorial tracking-[-0.01em] text-obsidian">{t("faqTitle")}</h2>
             <div className="divide-y border-y">
               {faqs.map((n) => (
                 <details key={n} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
@@ -206,7 +206,7 @@ export default async function Home() {
         <section className="px-5 py-16 lg:px-8 lg:py-20" aria-labelledby="cta-title">
           <div className="relative mx-auto grid max-w-[1280px] overflow-hidden rounded-[28px] bg-obsidian text-obsidian-foreground lg:grid-cols-2">
             <div className="relative z-10 p-8 sm:p-12 lg:p-16">
-              <h2 id="cta-title" className="text-[30px] font-bold leading-tight tracking-[-0.01em] lg:text-[40px]">{l({ ko: "가입하고 첫 해외 미팅 준비하기", en: "Sign up and prepare your first meeting", ja: "登録して最初の商談を準備する" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
+              <h2 id="cta-title" className="text-[30px] font-heading-editorial leading-tight tracking-[-0.01em] lg:text-[40px]">{l({ ko: "가입하고 첫 해외 미팅 준비하기", en: "Sign up and prepare your first meeting", ja: "登録して最初の商談を準備する" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
               <p className="mt-4 max-w-md text-[16px] text-white/75">{l({ ko: "가입에는 이름과 업무용 이메일만 필요합니다. 회사와 제품 정보는 가입 후 단계별로 입력합니다.", en: "Sign-up needs only your name and work email. Company and product details come step by step afterwards.", ja: "登録に必要なのは名前と業務用メールだけです。会社と製品の情報は登録後に順番に入力します。" })}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button size="lg" className="bg-white text-obsidian hover:bg-white/90" asChild><TrackLink href="/signup?role=EXPORTER" event="home_cta_click" props={{ place: "footer_cta", role: "EXPORTER" }}>{seller}</TrackLink></Button>
