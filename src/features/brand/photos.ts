@@ -79,7 +79,7 @@ export const CARD_SETS = {
       title: { ko: "회사 정보가|바이어에게 보내는|첫인사", en: "Your company details|are your first hello", ja: "会社情報が、|バイヤーへの|最初のあいさつ" } },
     { slot: "seller-company-3", photo: "brand/seller-company-3", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
       title: { ko: "확인된 회사로|신뢰를 먼저", en: "A checked company|earns trust first", ja: "確認済みの会社として、|まず信頼を" } },
-    { slot: "seller-company-4", photo: "photos/buyer-seoul-mountains", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
+    { slot: "seller-company-4", photo: "brand/seller-company-4", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "통역이 붙는 미팅으로|해외 첫 상담을", en: "Your first overseas talk,|with interpretation", ja: "通訳つきの商談で、|海外との最初の相談を" } },
     { slot: "seller-company-5", photo: "photos/company-takeoff", kicker: { ko: "다음 시장", en: "Your next market", ja: "次の市場" },
       title: { ko: "오늘 입력한 정보로|내일의 시장을", en: "Today's details,|tomorrow's markets", ja: "今日の入力が、|明日の市場へ" } },
