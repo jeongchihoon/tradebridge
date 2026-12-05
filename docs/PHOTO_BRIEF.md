@@ -279,49 +279,49 @@ Photorealistic editorial photo, 1536x1024 landscape (3:2). A buyer in a calm air
 
 #### buyer-company-4 · 문구: 세계 어디서나 / 어느 나라에서든 화상으로 미팅
 ```
-Photorealistic photo, 1536x1024 landscape (3:2). A café terrace table in a European city in the morning: an open laptop, an espresso cup, a small notebook, the street and stone buildings softly blurred behind. Generic city, no famous landmarks. Natural colours with blue-grey stone. Work from anywhere, relaxed, professional. Lower 40% simple for white overlay text. No readable text, no logos, no watermarks.
+Photorealistic photo, 1536x1024 landscape (3:2). A café terrace table in a European city in the morning: an open laptop, an espresso cup, a small notebook, the street and stone buildings softly blurred behind. Generic city, no famous landmarks. Natural colours with blue-grey stone. Work from anywhere, relaxed, professional. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no logos, no watermarks.
 ```
 
 ### 바이어 ② 판매처
 
 #### buyer-channel-1 · 문구: 오프라인 매장 / 매장에 맞는 브랜드를 추천
 ```
-Photorealistic interior photo, 1536x1024 landscape (3:2). A bright, modern beauty store with tidy shelves of unlabeled skincare, a tester counter with small mirrors, soft even lighting, one shopper blurred far away. Light stone, brushed steel, blue-grey accents, natural colours. Inviting, curated. Lower 40% simple for white overlay text. No readable text, no labels, no logos, no signage, no watermarks.
+Photorealistic interior photo, 1536x1024 landscape (3:2). A bright, modern beauty store with tidy shelves of unlabeled skincare, a tester counter with small mirrors, soft even lighting, one shopper blurred far away. Light stone, brushed steel, blue-grey accents, natural colours. Inviting, curated. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no labels, no logos, no signage, no watermarks.
 ```
 
 #### buyer-channel-2 · 문구: 온라인 판매 / 온라인 판매처에 공급할 수 있는 브랜드
 ```
-Photorealistic photo, 1536x1024 landscape (3:2). An e-commerce fulfilment station: stacks of plain matte grey parcels and kraft boxes, a packing table with unlabeled cosmetic items and tissue, a laptop showing an order list as unreadable lines. Clean, bright, efficient, blue-grey tones. Lower 40% simple for white overlay text. No readable text, no labels, no logos, no shipping marks, no watermarks.
+Photorealistic photo, 1536x1024 landscape (3:2). An e-commerce fulfilment station: stacks of plain matte grey parcels and kraft boxes, a packing table with unlabeled cosmetic items and tissue, a laptop showing an order list as unreadable lines. Clean, bright, efficient, blue-grey tones. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no labels, no logos, no shipping marks, no watermarks.
 ```
 
 #### buyer-channel-3 · 문구: 도매·유통 / 유통 규모에 맞는 최소 주문 수량
 ```
-Photorealistic photo, 1536x1024 landscape (3:2). A clean distribution warehouse aisle with tall steel racks of neatly stacked plain cartons on pallets, cool daylight from skylights, a forklift far away. Blue-grey steel, natural colours. Scale, order, reliability. Lower 40% simple (polished floor) for white overlay text. No text, no labels, no logos, no watermarks.
+Photorealistic photo, 1536x1024 landscape (3:2). A clean distribution warehouse aisle with tall steel racks of neatly stacked plain cartons on pallets, cool daylight from skylights, a forklift far away. Blue-grey steel, natural colours. Scale, order, reliability. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No text, no labels, no logos, no watermarks.
 ```
 
 #### buyer-channel-4 · 문구: 살롱·스파 / 전문 채널용 제품도 찾습니다
 ```
-Photorealistic interior photo, 1536x1024 landscape (3:2). A calm professional spa treatment room: folded white towels, unlabeled amber and frosted bottles on a stone shelf, soft diffused light, a touch of greenery. Natural warm stone with blue-grey shadows. Serene, premium. Lower 40% simple for white overlay text. No text, no labels, no logos, no watermarks.
+Photorealistic interior photo, 1536x1024 landscape (3:2). A calm professional spa treatment room: folded white towels, unlabeled amber and frosted bottles on a stone shelf, soft diffused light, a touch of greenery. Natural warm stone with blue-grey shadows. Serene, premium. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No text, no labels, no logos, no watermarks.
 ```
 
 #### buyer-channel-5 · 문구: 편집숍·백화점 / 판매 국가와 채널을 함께 보고 추천
 ```
-Photorealistic interior photo, 1536x1024 landscape (3:2). The cosmetics floor of an elegant department store: polished counters, glass displays with unlabeled products, warm spotlights over cool marble, shoppers blurred. Natural colours with blue-grey and champagne tones. Upscale, international. Lower 40% simple for white overlay text. No readable text, no labels, no logos, no signage, no watermarks.
+Photorealistic interior photo, 1536x1024 landscape (3:2). The cosmetics floor of an elegant department store: polished counters, glass displays with unlabeled products, warm spotlights over cool marble, shoppers blurred. Natural colours with blue-grey and champagne tones. Upscale, international. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no labels, no logos, no signage, no watermarks.
 ```
 
 ### 바이어 ③ 찾는 제품
 
 #### buyer-sourcing-1 · 문구: 스킨케어 / 찾는 제품에 맞는 브랜드만 추천
 ```
-Photorealistic macro photo, 1536x1024 landscape (3:2). Skincare gel and essence textures in clear glass petri dishes on a brushed steel lab surface, soft side light showing translucency, a pipette resting beside. Natural colours, blue-grey background. Clean, scientific, refined. Lower 40% simple and darker for white overlay text. No text, no labels, no logos, no watermarks.
+Photorealistic macro photo, 1536x1024 landscape (3:2). Skincare gel and essence textures in clear glass petri dishes on a brushed steel lab surface, soft side light showing translucency, a pipette resting beside. Natural colours, blue-grey background. Clean, scientific, refined. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No text, no labels, no logos, no watermarks.
 ```
 
 #### buyer-sourcing-2 · 문구: 성분·인증 / 필요한 인증이 있는 제품만
 ```
-Photorealistic photo, 1536x1024 landscape (3:2). A cosmetics quality-control lab: gloved hands holding a pipette over sample vials in a rack, blurred lab equipment behind, bright white light with blue-grey steel. Face not shown. Precise, certified, trustworthy. Lower 40% simple for white overlay text. No readable text, no labels, no logos, no watermarks.
+Photorealistic photo, 1536x1024 landscape (3:2). A cosmetics quality-control lab: gloved hands holding a pipette over sample vials in a rack, blurred lab equipment behind, bright white light with blue-grey steel. Face not shown. Precise, certified, trustworthy. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no labels, no logos, no watermarks.
 ```
 
 #### buyer-sourcing-3 · 문구: 메이크업 / 목록에 없는 제품은 기타로 입력
 ```
-Photorealistic macro still life, 1536x1024 landscape (3:2). Crushed pressed-powder shades, a swatch of lipstick texture and a cushion compact's puff on a matte grey stone surface, colours from nude to rose, soft studio light. Unbranded. Elegant, varied, curated. Lower 40% darker and plain for white overlay text. No text, no labels, no logos, no watermarks.
+Photorealistic macro still life, 1536x1024 landscape (3:2). Crushed pressed-powder shades, a swatch of lipstick texture and a cushion compact's puff on a matte grey stone surface, colours from nude to rose, soft studio light. Unbranded. Elegant, varied, curated. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No text, no labels, no logos, no watermarks.
 ```
