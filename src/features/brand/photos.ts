@@ -110,7 +110,7 @@ export const CARD_SETS = {
   ],
   /** Buyer account: what buyers get, no "dream" lines. */
   accountBuyer: [
-    { slot: "account-buyer-1", photo: "photos/buyer-cream-marble", kicker: { ko: "조건 검색", en: "Search by terms", ja: "条件で検索" },
+    { slot: "account-buyer-1", photo: "brand/account-buyer-1", kicker: { ko: "조건 검색", en: "Search by terms", ja: "条件で検索" },
       title: { ko: "제품 종류와 단가로|브랜드 찾기", en: "Find brands by|category and price", ja: "製品の種類と単価で、|ブランドを探す" } },
     { slot: "account-buyer-2", photo: "photos/buyer-serum-leaves", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
       title: { ko: "브랜드마다|회사 확인 상태 표시", en: "See each brand's|company check", ja: "ブランドごとに、|会社確認の状況を表示" } },

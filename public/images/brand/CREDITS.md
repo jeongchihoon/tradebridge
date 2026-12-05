@@ -38,3 +38,4 @@ TradeBridge 운영자가 ChatGPT 이미지 생성으로 직접 만든 사진입�
 | `seller-market-3.jpg` | seller-market-3 | 2026-12-05 |
 | `seller-market-4.jpg` | seller-market-4 | 2026-12-05 |
 | `seller-market-5.jpg` | seller-market-5 | 2026-12-05 |
+| `account-buyer-1.jpg` | account-buyer-1 | 2026-12-05 |
