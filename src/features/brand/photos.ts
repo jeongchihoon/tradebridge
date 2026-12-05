@@ -31,7 +31,7 @@ export const CARD_SETS = {
       title: { ko: "통역 자막과 음성으로|바로 상담", en: "Interpreted captions|and voice, live", ja: "通訳字幕と音声で、|すぐ商談" } },
     { slot: "home-2", photo: "brand/home-2", kicker: { ko: "조건 맞춤 추천", en: "Matched on your terms", ja: "条件で推薦" },
       title: { ko: "국가·채널·제품이 맞는|상대를 추천", en: "Partners matched on|country, channel, product", ja: "国・チャネル・製品が合う|相手を推薦" } },
-    { slot: "home-3", photo: "photos/promo-seoul-dusk", kicker: { ko: "회사 확인", en: "Company checks", ja: "会社確認" },
+    { slot: "home-3", photo: "brand/home-3", kicker: { ko: "회사 확인", en: "Company checks", ja: "会社確認" },
       title: { ko: "회사 확인을 거친|브랜드와 바이어", en: "Brands and buyers,|checked companies", ja: "会社確認を経た|ブランドとバイヤー" } },
     { slot: "home-4", photo: "photos/promo-handshake", kicker: { ko: "회의록", en: "Meeting notes", ja: "議事録" },
       title: { ko: "합의한 조건을|회의록으로 남깁니다", en: "Agreed terms,|kept in the notes", ja: "合意した条件を、|議事録に残します" } },
