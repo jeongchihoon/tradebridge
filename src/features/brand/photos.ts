@@ -88,7 +88,7 @@ export const CARD_SETS = {
   sellerProduct: [
     { slot: "seller-product-1", photo: "brand/seller-product-1", kicker: { ko: "대표 제품", en: "Lead product", ja: "代表製品" },
       title: { ko: "좋은 제품은|분명한 조건에서|돋보입니다", en: "Good products stand out|on clear terms", ja: "良い製品は、|明確な条件で際立つ" } },
-    { slot: "seller-product-2", photo: "photos/product-serum-plates", kicker: { ko: "제형과 특징", en: "Texture and features", ja: "テクスチャーと特徴" },
+    { slot: "seller-product-2", photo: "brand/seller-product-2", kicker: { ko: "제형과 특징", en: "Texture and features", ja: "テクスチャーと特徴" },
       title: { ko: "제품의 강점을|한눈에 보이게", en: "Show your strengths|at a glance", ja: "製品の強みを、|ひと目で" } },
     { slot: "seller-product-3", photo: "photos/product-droppers", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
       title: { ko: "성분과 인증 정보로|신뢰를 더합니다", en: "Ingredients and|certifications|build trust", ja: "成分と認証で、|信頼を高める" } },

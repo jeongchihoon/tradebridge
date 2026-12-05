@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `product-serum-plates.jpg` | https://unsplash.com/photos/cosmetic-serums-arranged-on-clear-circular-plates-QbHwPe1HE84 (ibnu ihza) |
 | `product-droppers.jpg` | https://unsplash.com/photos/glass-droppers-with-liquid-skincare-XVXo29r00pQ (Kate Laine) |
 | `product-cream.jpg` | https://unsplash.com/photos/white-cream-smear-on-beige-surface-kD9qprR6HBI (Kelsey Curtis) |
 | `market-tokyo.jpg` | https://unsplash.com/photos/tokyo-tower-in-tokyo-urban-skyline-ExuxwWB6hfY (Diego Padilla) |
