@@ -7,7 +7,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 |---|---|
 | `hero-serums.jpg` | https://images.unsplash.com/photo-1718490953028-021d352b14fd |
 | `serum-gold.jpg` | https://images.unsplash.com/photo-1781346325200-61cef7b29d76 |
-| `retail-shelves.jpg` | https://images.unsplash.com/photo-1646579360571-de5ecf3af648 |
 | `meeting-table.jpg` | https://images.unsplash.com/photo-1758518730037-a16581a040e8 |
 | `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
 | `global-wing.jpg` | https://unsplash.com/photos/a-view-of-the-wing-of-an-airplane-at-sunset-bcGNFkRU7nA (Eleni Afiontzi) |
