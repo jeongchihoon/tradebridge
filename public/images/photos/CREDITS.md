@@ -6,7 +6,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | File | Source |
 |---|---|
 | `hero-serums.jpg` | https://images.unsplash.com/photo-1718490953028-021d352b14fd |
-| `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
 | `company-cargo-dusk.jpg` | https://unsplash.com/photos/red-and-white-cargo-ship-on-sea-during-sunset-2IzNzeJgjcI (Vidar Nordli-Mathisen) |
 | `company-seoul-night.jpg` | https://unsplash.com/photos/a-city-at-night-rLUZ8ii2LVQ (Minku Kang) |
 | `company-takeoff.jpg` | https://unsplash.com/photos/a-large-airplane-takes-off-against-a-cloudy-sky-WEVw7H8Lv_w (Henry Möllers) |
