@@ -68,7 +68,7 @@ export function TourPlayer({ tourId, className, zoom = 1.35, autoPlay = true }: 
         {box && m && (
           <>
             <span aria-hidden className="pointer-events-none absolute rounded-lg ring-2 ring-primary transition-all duration-700 ease-out"
-              style={{ left: `${cx}%`, top: `${cy}%`, width: `${(box.w / m.width) * 100 * zoom + 2}%`, height: `${(box.h / m.height) * 100 * zoom + 3}%`, transform: "translate(-50%,-50%)", boxShadow: "0 0 0 9999px rgba(48,38,91,0.18)" }} />
+              style={{ left: `${cx}%`, top: `${cy}%`, width: `${(box.w / m.width) * 100 * zoom + 2}%`, height: `${(box.h / m.height) * 100 * zoom + 3}%`, transform: "translate(-50%,-50%)", boxShadow: "0 0 0 9999px rgba(35,42,51,0.18)" }} />
             <MousePointer2 aria-hidden className="pointer-events-none absolute size-6 fill-foreground text-white drop-shadow transition-all duration-700 ease-out"
               style={{ left: `calc(${cx}% + 6px)`, top: `calc(${cy}% + 6px)` }} />
           </>
@@ -85,7 +85,7 @@ export function TourPlayer({ tourId, className, zoom = 1.35, autoPlay = true }: 
         </div>
       </div>
       <div className="absolute inset-x-0 bottom-[45px] flex gap-1 px-3 pb-2" aria-hidden>
-        {Array.from({ length: n }, (_, k) => <span key={k} className={cn("h-1 flex-1 rounded-full", k <= i ? "bg-primary" : "bg-black/15")} />)}
+        {Array.from({ length: n }, (_, k) => <span key={k} className={cn("h-1 flex-1 rounded-full", k <= i ? "bg-primary" : "bg-mist")} />)}
       </div>
     </div>
   );

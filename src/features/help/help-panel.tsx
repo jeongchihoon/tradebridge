@@ -37,7 +37,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
       {children}
       <D.Root open={isOpen} onOpenChange={setOpen}>
         <D.Portal>
-          <D.Overlay className="fixed inset-0 z-50 bg-black/20" />
+          <D.Overlay className="fixed inset-0 z-50 bg-gunmetal-950/30" />
           <D.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l bg-card shadow-xl outline-none" aria-describedby={undefined}>
             <HelpPanelBody tab={tab} setTab={setTab} guideId={guideId} setGuideId={setGuideId} />
           </D.Content>
@@ -206,7 +206,7 @@ function AskHelper({ onOpenGuide }: { onOpenGuide: (id: string) => void }) {
             <div className={cn("max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed", m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
               {m.text}
               {m.guides && m.guides.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-black/10 pt-3">
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
                   {m.guides.map((g) => <button key={g.id} onClick={() => onOpenGuide(g.id)} className="rounded-full bg-card px-3 py-1 text-sm font-medium text-accent hover:underline">{g.title}</button>)}
                 </div>
               )}

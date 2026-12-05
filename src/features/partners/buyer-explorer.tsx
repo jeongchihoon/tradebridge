@@ -145,7 +145,7 @@ function BuyerCard({ b, m, companyId, productId, onPrepareMeeting }: { b: Buyer;
   const tx = useTx();
   const reasons = m ? [...m.hardFailures, ...m.reasons] : [];
   return (
-    <article className="flex flex-col rounded-2xl border bg-card p-5 transition-shadow hover:shadow-[0_20px_40px_-28px_rgba(48,38,91,0.28)]" data-testid="discover-item">
+    <article className="flex flex-col rounded-2xl border bg-card p-5 transition-shadow hover:shadow-[0_20px_40px_-28px_rgba(35,42,51,0.28)]" data-testid="discover-item">
       <div className="flex items-start gap-4">
         <Initial name={b.companyName} src={b.logoUrl} className="size-12 text-[18px]" />
         <div className="min-w-0 flex-1">

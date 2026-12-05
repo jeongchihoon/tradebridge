@@ -1,6 +1,6 @@
 /**
  * Central brand config. Change service name / logo / colors here only.
- * Colors are mirrored as CSS variables in src/app/globals.css (--brand-*).
+ * Colors mirror the Blue Gunmetal tokens in src/app/globals.css, for places that cannot read CSS variables (email).
  */
 export const brand = {
   name: "TradeBridge",
@@ -11,5 +11,8 @@ export const brand = {
   /** Path in /public. Replace with a real logo file when ready. */
   logo: "/logo.svg",
   supportEmail: "support@example.com",
-  colors: { primary: "#202124", primaryForeground: "#ffffff", accent: "#61646a", obsidian: "#25272b" },
+  colors: {
+    primary: "#46505D", primaryForeground: "#FFFFFF", accent: "#516A80", obsidian: "#343A42",
+    text: "#232A33", textSecondary: "#535D6B", textMuted: "#65717E", background: "#F8FAFC", border: "#DFE5EB",
+  },
 } as const;

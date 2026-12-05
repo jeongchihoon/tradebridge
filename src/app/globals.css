@@ -1,88 +1,170 @@
 @import "tailwindcss";
 
-/* Design tokens. Brand colors mirror src/config/brand.ts */
+/* Design tokens. Email colours mirror src/config/brand.ts (email clients cannot read CSS variables). */
 :root {
-  /* SEMI-GLOSS GRAPHITE (user directive 2026-12-03 "Premium Global Business Experience"; evolves OBSIDIAN).
-     Soft graphite instead of pure black, a restrained semi-gloss on brand panels only, crisp matte work areas.
-     Variable names are kept from OBSIDIAN so every component follows; values are graphite.
-     Status colours stay separate so meaning never relies on brand. Contrast (WCAG 2.2 AA) noted per token. */
-  --absolute-black: #1c1d20;  /* deepest graphite: shadows inside brand art */
-  --obsidian-black: #25272b;  /* Graphite: header, navigation, brand panels */
-  --deep-black: #2c2e33;      /* dark content areas */
-  --soft-black: #383b40;      /* Charcoal: raised dark surfaces (white text 11.2:1) */
-  --raised-black: #44474c;    /* hover on dark */
-  --black-border: #55585e;    /* Reflection: dividers on dark (decorative) */
-  --pure-white: #ffffff;      /* main input areas */
-  --soft-white: #fafaf9;      /* Bright White: page background */
-  --porcelain: #f7f7f5;       /* secondary input areas */
-  --primary-ink: #202124;     /* Ink: main text, primary action (16.1:1 on white) */
-  --secondary-ink: #61646a;   /* Muted Ink: descriptions (5.9:1 on white) */
-  --silver-text: #d6d8da;     /* Silver: secondary text on graphite (10.5:1) */
-  --silver-border: #dddfe2;   /* Border: dividers on light (decorative) */
-  --light-divider: #e6e7e9;   /* secondary dividers on light */
+  /* BLUE GUNMETAL (user directive 2026-12-05; replaces Semi-gloss Graphite). A metallic grey with a quiet blue cast,
+     like titanium or a car's gunmetal paint. Every colour in the app comes from these tokens; nothing else is mixed in.
+     Plain tokens for inputs and information surfaces; the metallic gradients below only on brand material
+     (brand panels, header, home hero). Contrast (WCAG 2.2 AA) is noted where a token carries text. */
 
-  --background: var(--soft-white);
-  --foreground: var(--primary-ink);
-  --card: var(--pure-white);
-  --card-foreground: var(--primary-ink);
-  --muted: var(--porcelain);
-  --muted-foreground: var(--secondary-ink);
-  --subtle-foreground: #6e7177;   /* meta text; 4.9:1 on white */
-  --border: var(--light-divider);
-  --input: #8b8e94;               /* field boundary: 3.3:1 on white (WCAG 1.4.11) */
-  --ring: var(--primary-ink);
-  --obsidian: var(--obsidian-black);
-  --obsidian-foreground: #ffffff;
-  --primary: var(--primary-ink);
-  --primary-hover: #33353a;
-  --primary-active: #151618;
-  --primary-foreground: #ffffff;
-  --primary-soft: #eff0f1;        /* selected rows, soft emphasis on light */
-  --selected: #f0f1f2;            /* selected surface on light */
-  --mist: var(--light-divider);   /* stronger neutral emphasis on light */
-  --filled-border: #6e7177;       /* field that has a value */
-  --accent: var(--secondary-ink);
-  /* Status colours: separate from the monochrome brand, tuned for contrast on white and on black. */
-  --success: #13795b;
-  --success-soft: #e7f3ee;
-  --warning: #9a5b0b;
-  --warning-soft: #fbf1e1;
-  --danger: #c4302b;
-  --danger-soft: #fcefee;
-  --on-dark-success: #5fd3a6;
-  --on-dark-danger: #ff8a80;
+  /* 1. Core palette (exact values from the brief) */
+  --gunmetal-950: #232A33;
+  --gunmetal-900: #343A42;
+  --gunmetal-800: #39414B;
+  --gunmetal-700: #46505D;
+  --gunmetal-600: #535D6B;
+  --gunmetal-500: #65717E;
+  --gunmetal-400: #8592A0;
+  --gunmetal-300: #A3ADBA;
+  --gunmetal-200: #C5CDD6;
+  --gunmetal-100: #DFE5EB;
+  --gunmetal-50: #EFF2F5;
+  --frost-white: #F8FAFC;
+  --pure-white: #FFFFFF;
+
+  /* Complementary metallic colours */
+  --steel-blue: #516A80;
+  --silver-blue: #BAC7D4;
+  --polished-silver: #D5DDE5;
+  --chrome-highlight: #E8EDF3;
+
+  /* 2. Semantic tokens (from the brief) */
+  --color-primary: #46505D;          /* white text 8.2:1 */
+  --color-primary-hover: #343A42;
+  --color-primary-active: #232A33;
+  --color-secondary: #65717E;
+  --color-accent: #516A80;           /* white text 5.6:1 */
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFF2F5;
+  --color-surface-secondary: #DFE5EB;
+  --color-surface-dark: #343A42;
+  --color-surface-elevated: #46505D;
+  --color-text-primary: #232A33;     /* 14.5:1 on white */
+  --color-text-secondary: #535D6B;   /* 6.7:1 on white, 5.9:1 on surface-muted */
+  --color-text-muted: #65717E;       /* 5.0:1 on white; use text-meta on muted surfaces */
+  --color-text-inverse: #FFFFFF;
+  --color-text-inverse-muted: #C5CDD6; /* 7.2:1 on surface-dark */
+  --color-border: #C5CDD6;
+  --color-border-subtle: #DFE5EB;
+  --color-border-strong: #7D8997;    /* 3.6:1 on white: field boundaries (WCAG 1.4.11) */
+  --color-border-active: #516A80;
+  --color-focus: #465B70;            /* 7.0:1 on white */
+  --color-selected: #DFE5EB;
+  --color-hover: #EFF2F5;
+  --color-success: #28734F;          /* 5.7:1 on white */
+  --color-warning: #976515;          /* 5.0:1 on white */
+  --color-error: #B94040;            /* 5.4:1 on white */
+
+  /* Additions within the same family, each needed for a contrast rule */
+  --color-text-meta: #5E6976;        /* small meta text: 5.0:1 on surface-muted, 5.6:1 on white */
+  --color-success-soft: #EAF4EE;     /* success text on it 5.1:1 */
+  --color-warning-soft: #FBF3E4;     /* warning text on it 4.6:1 */
+  --color-error-soft: #FBEDED;       /* error text on it 4.8:1 */
+  --color-success-on-dark: #5FD3A6;  /* 5.6:1 on gunmetal-800 */
+  --color-error-on-dark: #FF8A80;    /* 4.5:1 on gunmetal-800 */
+  --color-on-dark-card: #39414B;     /* cards on dark surfaces: meta text #A3ADBA stays 4.6:1 */
+  --color-on-dark-hover: #46505D;
+  --color-on-dark-border: #535D6B;   /* dividers on dark (decorative) */
+  --color-on-dark-input: #8592A0;    /* field boundary on dark: 3.3:1 */
+  --color-on-dark-meta: #A3ADBA;     /* 5.1:1 on surface-dark */
+
+  /* 3. Signature glossy metallic gradients (exact values from the brief). Brand material only. */
+  --gradient-gunmetal-signature: linear-gradient(145deg, #343A42 0%, #535D6B 30%, #A3ADBA 48%, #65717E 65%, #39414B 100%);
+  --gradient-gunmetal-deep: linear-gradient(135deg, #232A33 0%, #39414B 28%, #65717E 47%, #46505D 65%, #343A42 100%);
+  --gradient-gunmetal-soft: linear-gradient(145deg, #65717E 0%, #8592A0 30%, #BAC7D4 48%, #A3ADBA 65%, #65717E 100%);
+  --gradient-silver: linear-gradient(135deg, #A3ADBA 0%, #C5CDD6 30%, #E8EDF3 48%, #D5DDE5 70%, #BAC7D4 100%);
+  --gradient-frost: linear-gradient(145deg, #DFE5EB 0%, #F8FAFC 45%, #FFFFFF 60%, #DFE5EB 100%);
+  --gradient-specular: linear-gradient(115deg, transparent 10%, rgba(255, 255, 255, 0.04) 30%, rgba(232, 237, 243, 0.18) 48%, rgba(255, 255, 255, 0.06) 60%, transparent 85%);
+  --gradient-ambient: radial-gradient(ellipse at 25% 0%, rgba(186, 199, 212, 0.22) 0%, rgba(101, 113, 126, 0.08) 45%, transparent 75%);
+
+  /* 4. Metallic surface effects (exact values from the brief) */
+  --metallic-highlight: rgba(255, 255, 255, 0.24);
+  --metallic-reflection: rgba(186, 199, 212, 0.16);
+  --metallic-shadow: rgba(35, 42, 51, 0.20);
+  --metallic-edge: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --metallic-depth: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(35, 42, 51, 0.22), 0 8px 24px rgba(35, 42, 51, 0.12);
+  --metallic-border: rgba(197, 205, 214, 0.35);
+
+  /* Component tokens. The names come from the OBSIDIAN era so every component keeps working (CLAUDE.md §2);
+     their values are gunmetal tokens only. */
+  --absolute-black: var(--gunmetal-950);
+  --obsidian-black: var(--color-surface-dark);     /* header, navigation, brand panels */
+  --deep-black: var(--gunmetal-800);
+  --soft-black: var(--color-surface-elevated);     /* raised dark surfaces */
+  --raised-black: var(--gunmetal-600);             /* hover on dark */
+  --black-border: var(--color-on-dark-border);
+  --soft-white: var(--color-background);
+  --porcelain: var(--color-surface-muted);
+  --primary-ink: var(--color-text-primary);
+  --secondary-ink: var(--color-text-secondary);
+  --silver-text: var(--color-text-inverse-muted);
+  --silver-border: var(--color-border);
+  --light-divider: var(--color-border-subtle);
+
+  --background: var(--color-background);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text-primary);
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-text-secondary);
+  --subtle-foreground: var(--color-text-meta);
+  --border: var(--color-border-subtle);
+  --input: var(--color-border-strong);
+  --ring: var(--color-focus);
+  --obsidian: var(--color-surface-dark);
+  --obsidian-foreground: var(--color-text-inverse);
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --primary-active: var(--color-primary-active);
+  --primary-foreground: var(--color-text-inverse);
+  --primary-soft: var(--color-hover);
+  --selected: var(--color-selected);
+  --mist: var(--color-border-subtle);
+  --filled-border: var(--color-secondary);
+  --accent: var(--color-accent);
+
+  --success: var(--color-success);
+  --success-soft: var(--color-success-soft);
+  --warning: var(--color-warning);
+  --warning-soft: var(--color-warning-soft);
+  --danger: var(--color-error);
+  --danger-soft: var(--color-error-soft);
+  --on-dark-success: var(--color-success-on-dark);
+  --on-dark-danger: var(--color-error-on-dark);
   --radius: 0.625rem;             /* 10px */
   /* Motion tokens (Obsidian Focus and micro-interactions). */
   --ease-obsidian: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-soft: 0 1px 2px rgba(32, 33, 36, 0.05), 0 8px 24px -14px rgba(32, 33, 36, 0.16);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.05), 0 28px 56px -28px rgba(0, 0, 0, 0.35);
-  --focus-ring: 0 0 0 4px rgba(32, 33, 36, 0.14);
+  --shadow-soft: 0 1px 2px rgba(35, 42, 51, 0.06), 0 8px 24px -14px rgba(35, 42, 51, 0.18);
+  --shadow-lift: 0 2px 4px rgba(35, 42, 51, 0.06), 0 28px 56px -28px var(--metallic-shadow), 0 28px 56px -28px rgba(35, 42, 51, 0.24);
+  --shadow-photo: 0 2px 4px rgba(35, 42, 51, 0.10), 0 24px 48px -24px rgba(35, 42, 51, 0.55);
+  --focus-ring: 0 0 0 4px rgba(70, 91, 112, 0.18);
 }
 
-/* Black surfaces (header, onboarding preview, navigation, video room). The same components flip their tokens
-   inside .on-dark, so nothing needs a separate "dark" version. Matte: no gloss on working UI. */
+/* Dark surfaces (header, navigation, brand panels, video room). The same components flip their tokens
+   inside .on-dark, so nothing needs a separate "dark" version. Plain tokens: no gloss on working UI. */
 .on-dark {
-  --background: var(--obsidian-black);
-  --foreground: #ffffff;
-  --card: var(--soft-black);
-  --card-foreground: #ffffff;
-  --muted: #2c2e33;
-  --muted-foreground: var(--silver-text);
-  --subtle-foreground: #a9acb1;   /* 6.6:1 on graphite */
-  --border: var(--black-border);
-  --input: #7d8086;
-  --ring: #ffffff;
-  --primary: #ffffff;
-  --primary-hover: #ececed;
-  --primary-active: #d6d8da;
-  --primary-foreground: #202124;
-  --primary-soft: #383b40;
-  --selected: #383b40;
-  --mist: var(--black-border);
-  --porcelain: var(--soft-black);
-  --primary-ink: #ffffff;
-  --deep-black: #ffffff;           /* text-deep reads as the strongest text */
-  --filled-border: #8b8e94;
+  --background: var(--color-surface-dark);
+  --foreground: var(--color-text-inverse);
+  --card: var(--color-on-dark-card);
+  --card-foreground: var(--color-text-inverse);
+  --muted: var(--gunmetal-800);
+  --muted-foreground: var(--color-text-inverse-muted);
+  --subtle-foreground: var(--color-on-dark-meta);
+  --border: var(--color-on-dark-border);
+  --input: var(--color-on-dark-input);
+  --ring: var(--pure-white);
+  --primary: var(--pure-white);
+  --primary-hover: var(--color-hover);
+  --primary-active: var(--gunmetal-100);
+  --primary-foreground: var(--color-text-primary);
+  --primary-soft: var(--color-on-dark-hover);
+  --selected: var(--color-on-dark-hover);
+  --mist: var(--color-on-dark-border);
+  --porcelain: var(--gunmetal-800);
+  --primary-ink: var(--pure-white);
+  --deep-black: var(--pure-white);           /* text-deep reads as the strongest text */
+  --filled-border: var(--gunmetal-300);
   --success: var(--on-dark-success);
   --danger: var(--on-dark-danger);
   --success-soft: rgba(95, 211, 166, 0.12);
@@ -94,46 +176,64 @@
 
 /* Light app UI placed on a dark surface (example screens in the brand panel): the light tokens again. */
 .on-light {
-  --background: #fafaf9; --foreground: #202124; --card: #ffffff; --card-foreground: #202124;
-  --muted: #f7f7f5; --muted-foreground: #61646a; --subtle-foreground: #6e7177; --border: #e6e7e9;
-  --input: #8b8e94; --ring: #202124; --primary: #202124; --primary-foreground: #ffffff; --primary-soft: #eff0f1;
-  --selected: #f0f1f2; --mist: #e6e7e9; --porcelain: #f7f7f5; --primary-ink: #202124; --deep-black: #2c2e33;
-  --filled-border: #6e7177; --success: #13795b; --success-soft: #e7f3ee; --danger: #c4302b; --danger-soft: #fcefee;
+  --background: var(--color-background); --foreground: var(--color-text-primary); --card: var(--color-surface); --card-foreground: var(--color-text-primary);
+  --muted: var(--color-surface-muted); --muted-foreground: var(--color-text-secondary); --subtle-foreground: var(--color-text-meta); --border: var(--color-border-subtle);
+  --input: var(--color-border-strong); --ring: var(--color-focus); --primary: var(--color-primary); --primary-foreground: var(--color-text-inverse); --primary-soft: var(--color-hover);
+  --selected: var(--color-selected); --mist: var(--color-border-subtle); --porcelain: var(--color-surface-muted); --primary-ink: var(--color-text-primary); --deep-black: var(--gunmetal-800);
+  --filled-border: var(--color-secondary); --success: var(--color-success); --success-soft: var(--color-success-soft); --danger: var(--color-error); --danger-soft: var(--color-error-soft);
   color: var(--foreground);
   color-scheme: light;
 }
 
-/* Brand material — semi-gloss graphite. Between soft-gloss and high-gloss: an ambient light from the top right,
-   a long, low diagonal sheen, a top inset highlight and a faint grain. Static (never follows the cursor).
-   Brand panels only; text sits in the darker lower area so the sheen never passes behind type. */
-.surface-graphite {
+/* Brand material — glossy blue gunmetal, a semi-gloss metallic finish (user directive 2026-12-05).
+   Brand panels only. The base is the brief's deep gunmetal; the directional reflection (specular) and the soft light
+   from above (ambient) are layered on top and never move. The words sit at the top of the panel, where the base
+   stays between gunmetal-950 and gunmetal-700, so white text keeps ≥ 8:1 and the silver body text ≥ 5:1
+   (measured in e2e/gunmetal-contrast.spec.ts); the bright band of the reflection runs behind the photos. */
+.surface-gunmetal {
   position: relative;
   isolation: isolate;
-  background-color: var(--obsidian-black);
-  background-image:
-    radial-gradient(90% 60% at 92% -6%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 70%),
-    linear-gradient(112deg, transparent 18%, rgba(255, 255, 255, 0.055) 34%, rgba(255, 255, 255, 0.015) 46%, transparent 58%),
-    linear-gradient(168deg, #3b3e43 0%, #2d2f34 34%, #25272b 62%, #222428 82%, #2a2c31 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 rgba(255, 255, 255, 0.03);
+  background-color: var(--gunmetal-900);
+  background-image: linear-gradient(160deg, var(--gunmetal-950) 0%, var(--gunmetal-800) 34%, var(--gunmetal-700) 62%, var(--gunmetal-500) 84%, var(--gunmetal-800) 100%);
+  box-shadow: var(--metallic-edge), inset 1px 0 0 rgba(255, 255, 255, 0.04);
 }
-.surface-graphite::before {
+/* A faint grain, so the metal does not look like flat plastic. */
+.surface-gunmetal::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.06;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* Header and navigation: the same material at a much lower intensity. */
-.surface-graphite-soft {
-  background-color: var(--obsidian-black);
-  background-image: linear-gradient(180deg, #2c2e33 0%, var(--obsidian-black) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+/* The directional reflection and the reflected light at the lower right. Masked away from the top of the panel,
+   where the words are: across a tall panel the brief's 115° band would otherwise cross the headline area. */
+.surface-gunmetal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--gradient-specular), radial-gradient(ellipse 80% 55% at 100% 100%, var(--metallic-reflection) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, #000 58%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, #000 58%);
 }
-/* Kept for existing covers: now the graphite material too. */
-.surface-obsidian { background-color: var(--obsidian-black); background-image: radial-gradient(120% 140% at 80% 0%, #44474c 0%, #2c2e33 50%, var(--absolute-black) 100%); }
+/* Header and navigation: the same metal, much quieter (a top edge highlight and a slight vertical shade). */
+.surface-gunmetal-soft {
+  background-color: var(--gunmetal-900);
+  background-image: linear-gradient(180deg, var(--gunmetal-800) 0%, var(--gunmetal-900) 100%);
+  box-shadow: var(--metallic-edge);
+}
+/* Home hero section: deep gunmetal with the brief's ambient light from above. The deep gradient's bright band would
+   pass behind the headline across a wide section, so the full metal (.surface-gunmetal) is kept to the photo frame. */
+.surface-gunmetal-hero {
+  background-color: var(--gunmetal-950);
+  background-image: var(--gradient-ambient), linear-gradient(180deg, var(--gunmetal-950) 0%, var(--gunmetal-900) 100%);
+}
+/* Covers on light pages (profile cards): the soft gunmetal, dark text is not placed on it. */
+.surface-gunmetal-cover { background-color: var(--gunmetal-600); background-image: var(--gradient-specular), var(--gradient-gunmetal-soft); }
 
 /* Landing A/B page (/buyer-meeting) only: ivory, deep navy, restrained gold. Scoped to .lp so the app keeps its own palette. */
 .lp {
@@ -151,6 +251,21 @@
 }
 
 @theme inline {
+  --color-gunmetal-950: var(--gunmetal-950);
+  --color-gunmetal-900: var(--gunmetal-900);
+  --color-gunmetal-800: var(--gunmetal-800);
+  --color-gunmetal-700: var(--gunmetal-700);
+  --color-gunmetal-600: var(--gunmetal-600);
+  --color-gunmetal-500: var(--gunmetal-500);
+  --color-gunmetal-400: var(--gunmetal-400);
+  --color-gunmetal-300: var(--gunmetal-300);
+  --color-gunmetal-200: var(--gunmetal-200);
+  --color-gunmetal-100: var(--gunmetal-100);
+  --color-gunmetal-50: var(--gunmetal-50);
+  --color-frost: var(--frost-white);
+  --color-steel-blue: var(--steel-blue);
+  --color-silver-blue: var(--silver-blue);
+  --shadow-photo: var(--shadow-photo);
   --color-lp-ivory: var(--lp-ivory);
   --color-lp-paper: var(--lp-paper);
   --color-lp-sand: var(--lp-sand);
@@ -237,11 +352,11 @@ html:lang(ja) .font-display { font-family: "Pretendard JP Variable", var(--font-
 html:lang(ja) body { font-family: "Pretendard JP Variable", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, var(--font-noto-jp), system-ui, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; letter-spacing: 0.01em; }
 /* In the base layer so components can replace it with their own focus ring (utilities win over base). */
 @layer base { :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } }
-::selection { background: var(--primary-ink); color: #ffffff; }
+::selection { background: var(--steel-blue); color: var(--pure-white); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 
-/* IRIS & PEARL motion: popovers grow from their field; content fades in without layout jumps. */
+/* Motion: popovers grow from their field; content fades in without layout jumps. */
 @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-2px); } to { opacity: 1; transform: none; } }
 @keyframes pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
 @keyframes img-in { from { opacity: 0; } to { opacity: 1; } }

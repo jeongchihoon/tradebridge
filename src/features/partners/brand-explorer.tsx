@@ -115,7 +115,7 @@ function BrandCard({ c, products, reasons, buyerId, onPrepareMeeting }: { c: Com
   const hero = c.coverUrl ?? withPhoto[0]?.images[0]?.url ?? null;
   const thumbs = (withPhoto.length ? withPhoto : products).slice(hero && !c.coverUrl ? 1 : 0, (hero && !c.coverUrl ? 1 : 0) + 3);
   return (
-    <li className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-[0_24px_48px_-32px_rgba(48,38,91,0.32)]" data-testid="discover-item">
+    <li className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-[0_24px_48px_-32px_rgba(35,42,51,0.32)]" data-testid="discover-item">
       <div className="relative aspect-[16/10] overflow-hidden">
         {hero ? (<RawImg src={hero} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />) : <NoPhoto label={c.brandName} className="absolute inset-0" />}
         <div className="absolute left-3 top-3"><DemoBadge show={c.isDemo} /></div>

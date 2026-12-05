@@ -10,7 +10,7 @@
  * "|" marks where a line may break (between natural phrases); the panel never breaks inside a phrase,
  * so "추천 이유와 / 함께" or "Mismatched / numbers" cannot happen. It is not a forced break: short text stays on one line.
  */
-import type { VisualId } from "./visuals";
+import type { VisualId } from "./photos";
 
 type T3 = { ko: string; en: string; ja: string };
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("DEMO login and buyer sign-up keep their desktop and phone layouts", async ({ page }) => {
-  // The brand panel examples rotate; reduced motion keeps them on the first card so the comparison is stable.
+  // The brand panel photos move; reduced motion shows the whole stack, still, so the comparison is stable.
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });

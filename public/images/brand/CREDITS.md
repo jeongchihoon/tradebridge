@@ -1,0 +1,6 @@
+# 브랜드 사진 출처
+
+TradeBridge 운영자가 ChatGPT 이미지 생성으로 직접 만든 사진입니다(프롬프트: docs/PHOTO_BRIEF.md). 실제 회사·제품·인물을 나타내지 않습니다. `npm run photos:import`가 행을 추가합니다.
+
+| 파일 | 슬롯 | 만든 날 |
+|---|---|---|

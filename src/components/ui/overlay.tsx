@@ -10,7 +10,7 @@ export const DialogClose = D.Close;
 export function DialogContent({ className, children, title, description, ...props }: React.ComponentProps<typeof D.Content> & { title: string; description?: string }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/30" />
+      <D.Overlay className="fixed inset-0 z-50 bg-gunmetal-950/40" />
       <D.Content className={cn("fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border bg-card p-6 shadow-xl", className)} {...props}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -29,7 +29,7 @@ export function DialogContent({ className, children, title, description, ...prop
 export function SheetContent({ className, children, title, ...props }: React.ComponentProps<typeof D.Content> & { title: string }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/30" />
+      <D.Overlay className="fixed inset-0 z-50 bg-gunmetal-950/40" />
       <D.Content className={cn("fixed inset-y-0 right-0 z-50 flex w-full max-w-[560px] flex-col border-l bg-card shadow-2xl", className)} {...props}>
         <div className="flex items-center justify-between gap-4 border-b px-6 py-4">
           <D.Title className="text-[17px] font-semibold tracking-tight">{title}</D.Title>
