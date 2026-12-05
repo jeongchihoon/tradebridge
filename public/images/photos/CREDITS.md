@@ -6,7 +6,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | File | Source |
 |---|---|
 | `channel-warehouse.jpg` | https://unsplash.com/photos/warehouse-shelving-with-cardboard-boxes-jcav1COVvOc (Jacques Dillies) |
-| `channel-parcel.jpg` | https://unsplash.com/photos/white-box-on-white-table-GopRYASfsOc (Kelli McClintock) |
 | `channel-spa.jpg` | https://unsplash.com/photos/relaxing-lounge-chairs-in-a-sunlit-spa-room-FkB2CUuqU_c (Virginia Marinova) |
 | `channel-boutique.jpg` | https://unsplash.com/photos/modern-retail-interior-with-concrete-arch-and-glass-partitions-4c_He7ut3x8 (Declan Sun) |
 | `sourcing-gels.jpg` | https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA (ibnu ihza) |
