@@ -103,7 +103,7 @@ export const CARD_SETS = {
       title: { ko: "판매 채널이 맞는|바이어부터", en: "Starting with buyers|on matching channels", ja: "販売チャネルが合う|バイヤーから" } },
     { slot: "seller-market-3", photo: "brand/seller-market-3", kicker: { ko: "중동", en: "Middle East", ja: "中東" },
       title: { ko: "할랄 등|필요한 인증도|함께 확인", en: "Certifications|such as Halal,|checked too", ja: "ハラールなど|必要な認証も、|あわせて確認" } },
-    { slot: "seller-market-4", photo: "photos/market-paris", kicker: { ko: "유럽", en: "Europe", ja: "ヨーロッパ" },
+    { slot: "seller-market-4", photo: "brand/seller-market-4", kicker: { ko: "유럽", en: "Europe", ja: "ヨーロッパ" },
       title: { ko: "추천 이유를 보고|미팅을 요청", en: "See why they fit,|then request a meeting", ja: "推薦理由を見て、|商談を依頼" } },
     { slot: "seller-market-5", photo: "photos/market-hcmc", kicker: { ko: "동남아시아", en: "Southeast Asia", ja: "東南アジア" },
       title: { ko: "전 세계|195개국에서|희망 시장을 선택", en: "Choose target markets|from 195 countries", ja: "世界195か国から、|希望市場を選択" } },
