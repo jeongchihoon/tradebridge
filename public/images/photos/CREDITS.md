@@ -11,7 +11,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `company-cargo-dusk.jpg` | https://unsplash.com/photos/red-and-white-cargo-ship-on-sea-during-sunset-2IzNzeJgjcI (Vidar Nordli-Mathisen) |
 | `company-seoul-night.jpg` | https://unsplash.com/photos/a-city-at-night-rLUZ8ii2LVQ (Minku Kang) |
 | `company-takeoff.jpg` | https://unsplash.com/photos/a-large-airplane-takes-off-against-a-cloudy-sky-WEVw7H8Lv_w (Henry Möllers) |
-| `seller-sea-gold.jpg` | https://unsplash.com/photos/sea-under-white-clouds-at-golden-hour--IMlv9Jlb24 (Sebastien Gabriel) |
 | `seller-namsan.jpg` | https://unsplash.com/photos/a-tower-stands-against-a-colorful-sunset-sky-Ln7MQYnE0ls (Ben Kim) |
 | `seller-ship-sun.jpg` | https://unsplash.com/photos/the-sun-is-setting-over-the-ocean-with-a-ship-in-the-distance-nJZlHndE8Jw (Melvin) |
 | `product-serum-plates.jpg` | https://unsplash.com/photos/cosmetic-serums-arranged-on-clear-circular-plates-QbHwPe1HE84 (ibnu ihza) |

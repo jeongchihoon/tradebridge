@@ -62,7 +62,7 @@ export const CARD_SETS = {
   ],
   /** Exporter account: going global, and how we help. */
   accountSeller: [
-    { slot: "account-seller-1", photo: "photos/seller-sea-gold", kicker: { ko: "수출의 시작", en: "Start exporting", ja: "輸出の第一歩" },
+    { slot: "account-seller-1", photo: "brand/account-seller-1", kicker: { ko: "수출의 시작", en: "Start exporting", ja: "輸出の第一歩" },
       title: { ko: "우리 브랜드의|다음 무대,|세계 시장", en: "Your brand's|next stage:|the world", ja: "ブランドの次の舞台は、|世界の市場" } },
     { slot: "account-seller-2", photo: "photos/seller-namsan", kicker: { ko: "바이어 추천", en: "Buyer recommendations", ja: "バイヤー推薦" },
       title: { ko: "희망 국가의 바이어를|먼저 만나 보세요", en: "Meet buyers in|the markets you want", ja: "希望する国の|バイヤーと、|まず出会う" } },

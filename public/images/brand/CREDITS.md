@@ -20,3 +20,4 @@ TradeBridge 운영자가 ChatGPT 이미지 생성으로 직접 만든 사진입�
 | `role-3.jpg` | role-3 | 2026-12-05 |
 | `role-4.jpg` | role-4 | 2026-12-05 |
 | `role-5.jpg` | role-5 | 2026-12-05 |
+| `account-seller-1.jpg` | account-seller-1 | 2026-12-05 |
