@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `channel-boutique.jpg` | https://unsplash.com/photos/modern-retail-interior-with-concrete-arch-and-glass-partitions-4c_He7ut3x8 (Declan Sun) |
 | `sourcing-gels.jpg` | https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA (ibnu ihza) |
 | `sourcing-aloe.jpg` | https://unsplash.com/photos/green-aloe-vera-plant-with-pointed-succulent-leaves-InpanxWJiyI (Marta) |
 | `sourcing-powders.jpg` | https://unsplash.com/photos/assorted-color-powders-3J4HyvV9bwY (Igor Rand) |

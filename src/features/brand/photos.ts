@@ -138,7 +138,7 @@ export const CARD_SETS = {
       title: { ko: "유통 규모에 맞는|최소 주문 수량", en: "MOQs that fit|your volume", ja: "流通規模に合う|最小注文数量" } },
     { slot: "buyer-channel-4", photo: "brand/buyer-channel-4", kicker: { ko: "살롱·스파", en: "Salons and spas", ja: "サロン・スパ" },
       title: { ko: "전문 채널용|제품도 찾습니다", en: "Find products|for professional use", ja: "業務用チャネル向けの|製品も探せます" } },
-    { slot: "buyer-channel-5", photo: "photos/channel-boutique", kicker: { ko: "편집숍·백화점", en: "Boutiques and department stores", ja: "セレクトショップ・百貨店" },
+    { slot: "buyer-channel-5", photo: "brand/buyer-channel-5", kicker: { ko: "편집숍·백화점", en: "Boutiques and department stores", ja: "セレクトショップ・百貨店" },
       title: { ko: "판매 국가와 채널을|함께 보고 추천", en: "Matched on country|and channel together", ja: "販売国とチャネルを、|あわせて推薦" } },
   ],
   /** Buyer sourcing step: the products. */
