@@ -143,7 +143,7 @@ export const CARD_SETS = {
   ],
   /** Buyer sourcing step: the products. */
   buyerSourcing: [
-    { slot: "buyer-sourcing-1", photo: "photos/sourcing-gels", kicker: { ko: "스킨케어", en: "Skincare", ja: "スキンケア" },
+    { slot: "buyer-sourcing-1", photo: "brand/buyer-sourcing-1", kicker: { ko: "스킨케어", en: "Skincare", ja: "スキンケア" },
       title: { ko: "찾는 제품에 맞는|브랜드만 추천", en: "Only brands that make|what you need", ja: "探している製品に合う|ブランドだけを推薦" } },
     { slot: "buyer-sourcing-2", photo: "photos/sourcing-aloe", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
       title: { ko: "필요한 인증이 있는|제품만", en: "Only products with|the certifications|you need", ja: "必要な認証がある|製品だけ" } },
