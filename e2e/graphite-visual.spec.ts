@@ -35,3 +35,17 @@ test("DEMO account forms can be reached and used by keyboard", async ({ page }) 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: /비밀번호 표시|Show password/i })).toBeFocused();
 });
+
+test("home profile example: the company logo sits on top of the cover, not under it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const logo = page.getByTestId("profile-example-logo");
+  await logo.scrollIntoViewIfNeeded();
+  // The top edge of the logo overlaps the cover strip; the element drawn there must be the logo itself.
+  const onTop = await logo.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 8);
+    return !!hit && (hit === el || el.contains(hit));
+  });
+  expect(onTop).toBe(true);
+});

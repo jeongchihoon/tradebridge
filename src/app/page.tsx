@@ -294,8 +294,8 @@ function ProfileAnatomy({ l }: { l: L }) {
       <div className="overflow-hidden rounded-[24px] border bg-card shadow-photo">
         <div className="surface-gunmetal-cover relative h-36" />
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-          <div className="-mt-9 flex items-end justify-between gap-4">
-            <span className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-obsidian text-[22px] font-bold text-white">N</span>
+          <div className="relative z-10 -mt-9 flex items-end justify-between gap-4">
+            <span data-testid="profile-example-logo" className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-obsidian text-[22px] font-bold text-white">N</span>
             <span className="mb-1 rounded-full bg-muted px-3 py-1 text-[12px] font-medium text-muted-foreground">{l({ ko: "화면 예시", en: "Example screen", ja: "画面例" })}</span>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
