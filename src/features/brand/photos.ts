@@ -156,7 +156,7 @@ export type VisualId = keyof typeof CARD_SETS;
 
 /** Single photos in the home page sections. `ratio` is the shape the photo is made in and shown at (never cropped). */
 export const HOME_PHOTOS = {
-  brands: { slot: "home-brands", photo: "photos/brand-stone", ratio: "1:1" },
+  brands: { slot: "home-brands", photo: "brand/home-brands", ratio: "1:1" },
   buyers: { slot: "home-buyers", photo: "photos/retail-shelves", ratio: "3:2" },
   meeting: { slot: "home-meeting", photo: "photos/meeting-table", ratio: "3:2" },
 } as const;

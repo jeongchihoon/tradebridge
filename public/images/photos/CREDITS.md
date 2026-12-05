@@ -6,7 +6,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | File | Source |
 |---|---|
 | `hero-serums.jpg` | https://images.unsplash.com/photo-1718490953028-021d352b14fd |
-| `brand-stone.jpg` | https://images.unsplash.com/photo-1721403396830-d290f04c08a4 |
 | `serum-gold.jpg` | https://images.unsplash.com/photo-1781346325200-61cef7b29d76 |
 | `retail-shelves.jpg` | https://images.unsplash.com/photo-1646579360571-de5ecf3af648 |
 | `meeting-table.jpg` | https://images.unsplash.com/photo-1758518730037-a16581a040e8 |
