@@ -112,7 +112,7 @@ export const CARD_SETS = {
   accountBuyer: [
     { slot: "account-buyer-1", photo: "brand/account-buyer-1", kicker: { ko: "조건 검색", en: "Search by terms", ja: "条件で検索" },
       title: { ko: "제품 종류와 단가로|브랜드 찾기", en: "Find brands by|category and price", ja: "製品の種類と単価で、|ブランドを探す" } },
-    { slot: "account-buyer-2", photo: "photos/buyer-serum-leaves", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
+    { slot: "account-buyer-2", photo: "brand/account-buyer-2", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
       title: { ko: "브랜드마다|회사 확인 상태 표시", en: "See each brand's|company check", ja: "ブランドごとに、|会社確認の状況を表示" } },
     { slot: "account-buyer-3", photo: "photos/buyer-handshake", kicker: { ko: "AI 통역 미팅", en: "AI-interpreted meetings", ja: "AI通訳商談" },
       title: { ko: "통역 자막으로|바로 상담", en: "Talk right away with|interpreted captions", ja: "通訳字幕で、|すぐ商談" } },
