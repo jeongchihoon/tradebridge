@@ -97,7 +97,7 @@ export const CARD_SETS = {
   ],
   /** Exporter market step: the markets themselves. */
   sellerMarket: [
-    { slot: "seller-market-1", photo: "photos/market-tokyo", kicker: { ko: "일본", en: "Japan", ja: "日本" },
+    { slot: "seller-market-1", photo: "brand/seller-market-1", kicker: { ko: "일본", en: "Japan", ja: "日本" },
       title: { ko: "희망 국가의 바이어를|먼저 추천", en: "Buyers in your markets|come first", ja: "希望する国の|バイヤーを、|先に推薦" } },
     { slot: "seller-market-2", photo: "photos/market-la", kicker: { ko: "미국", en: "United States", ja: "アメリカ" },
       title: { ko: "판매 채널이 맞는|바이어부터", en: "Starting with buyers|on matching channels", ja: "販売チャネルが合う|バイヤーから" } },

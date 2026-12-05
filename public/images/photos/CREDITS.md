@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `market-tokyo.jpg` | https://unsplash.com/photos/tokyo-tower-in-tokyo-urban-skyline-ExuxwWB6hfY (Diego Padilla) |
 | `market-la.jpg` | https://unsplash.com/photos/downtown-los-angeles-skyline-at-sunrise-y9eP8uxD4Io (Venti Views) |
 | `market-dubai.jpg` | https://unsplash.com/photos/dubai-cityscape-at-night-with-burj-khalifa-and-light-trails-N5YSZszitII (Aman Kumar) |
 | `market-paris.jpg` | https://unsplash.com/photos/aerial-view-of-city-buildings-during-sunset-pjRxijdMGuE (Bethan James) |
