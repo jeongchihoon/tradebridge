@@ -119,7 +119,7 @@ export const CARD_SETS = {
   ],
   /** Buyer company step. */
   buyerCompany: [
-    { slot: "buyer-company-1", photo: "photos/bcompany-seoul-aerial", kicker: { ko: "한국 소싱", en: "Sourcing from Korea", ja: "韓国からの仕入れ" },
+    { slot: "buyer-company-1", photo: "brand/buyer-company-1", kicker: { ko: "한국 소싱", en: "Sourcing from Korea", ja: "韓国からの仕入れ" },
       title: { ko: "한국 뷰티 소싱을|한곳에서", en: "Korean beauty sourcing|in one place", ja: "韓国コスメの仕入れを、|ひとつの場所で" } },
     { slot: "buyer-company-2", photo: "photos/bcompany-team", kicker: { ko: "회사 소개", en: "Company profile", ja: "会社紹介" },
       title: { ko: "회사 정보를 보고|브랜드가|미팅을 요청합니다", en: "Brands see your profile|and ask to meet", ja: "会社情報を見て、|ブランドから|商談依頼が届きます" } },

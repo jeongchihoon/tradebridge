@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `bcompany-seoul-aerial.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-city-with-mountains-in-the-background-ETE1PylwHII (Nicholas Loh) |
 | `bcompany-team.jpg` | https://unsplash.com/photos/four-business-professionals-in-a-meeting-discussing-ideas-oWp_brmeBdQ (Vitaly Gariev) |
 | `bcompany-office-view.jpg` | https://unsplash.com/photos/a-large-window-with-a-view-of-a-city-U1IgYSrXork (Julien Riedel) |
 | `bcompany-sydney.jpg` | https://unsplash.com/photos/sydney-harbour-bridge-and-opera-house-at-sunrise-Qoa0_qlwEOs (Stephen Sandford) |
