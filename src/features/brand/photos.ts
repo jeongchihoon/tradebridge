@@ -68,7 +68,7 @@ export const CARD_SETS = {
       title: { ko: "희망 국가의 바이어를|먼저 만나 보세요", en: "Meet buyers in|the markets you want", ja: "希望する国の|バイヤーと、|まず出会う" } },
     { slot: "account-seller-3", photo: "brand/account-seller-3", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "서울에서|해외 바이어와 미팅", en: "Meet overseas buyers|from Seoul", ja: "ソウルから、|海外バイヤーと商談" } },
-    { slot: "account-seller-4", photo: "photos/serum-gold", kicker: { ko: "미팅 이후", en: "After the meeting", ja: "商談のあと" },
+    { slot: "account-seller-4", photo: "brand/account-seller-4", kicker: { ko: "미팅 이후", en: "After the meeting", ja: "商談のあと" },
       title: { ko: "견적·샘플·주문까지|이어서 관리", en: "Carry on with quotes,|samples and orders", ja: "見積・サンプル・|注文まで、|続けて管理" } },
   ],
   /** Exporter's first company step: full of going global, mixed with our promise. */
