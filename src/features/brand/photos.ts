@@ -51,7 +51,7 @@ export const CARD_SETS = {
   role: [
     { slot: "role-1", photo: "brand/role-1", kicker: { ko: "TradeBridge", en: "TradeBridge", ja: "TradeBridge" },
       title: { ko: "비행기 대신|화상 미팅으로 세계와", en: "Meet the world|without the flight", ja: "飛行機に乗らずに、|世界と商談" } },
-    { slot: "role-2", photo: "photos/role-han-river", kicker: { ko: "한국에서 세계로", en: "From Korea to the world", ja: "韓国から世界へ" },
+    { slot: "role-2", photo: "brand/role-2", kicker: { ko: "한국에서 세계로", en: "From Korea to the world", ja: "韓国から世界へ" },
       title: { ko: "한국 브랜드와|해외 바이어가|만나는 곳", en: "Where Korean brands|meet global buyers", ja: "韓国ブランドと|海外バイヤーが|出会う場所" } },
     { slot: "role-3", photo: "photos/role-ocean", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "언어의 벽 너머|새 거래처를", en: "New partners beyond|the language barrier", ja: "言葉の壁の向こうに、|新しい取引先" } },
