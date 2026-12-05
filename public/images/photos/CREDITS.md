@@ -5,5 +5,4 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `sourcing-aloe.jpg` | https://unsplash.com/photos/green-aloe-vera-plant-with-pointed-succulent-leaves-InpanxWJiyI (Marta) |
 | `sourcing-powders.jpg` | https://unsplash.com/photos/assorted-color-powders-3J4HyvV9bwY (Igor Rand) |
