@@ -5,4 +5,3 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `sourcing-powders.jpg` | https://unsplash.com/photos/assorted-color-powders-3J4HyvV9bwY (Igor Rand) |
