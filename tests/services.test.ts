@@ -240,6 +240,17 @@ describe("end-to-end service flow (demo repositories)", () => {
     expect((await ask()).status).toBe("REQUESTED");
   });
 
+  it("saves the sign-up choice on meeting requests with the last onboarding step", async () => {
+    const w = makeWorld();
+    const by = w.buyer();
+    const buyerId = by.actor!.buyerId!;
+    const { buyerToInput } = await import("@/features/buyers/buyer-profile");
+    const b = (await w.repos.buyers.get(buyerId))!;
+    // Same patch the "sourcing" step sends when the buyer turns the switch off during sign-up.
+    await catalog.updateBuyer(by, { ...buyerToInput(b), id: buyerId, preferredCategories: ["SKINCARE"], acceptingMeetings: false });
+    expect((await w.repos.buyers.get(buyerId))?.acceptingMeetings).toBe(false);
+  });
+
   it("expires unanswered requests and suggests replacements", async () => {
     const w = makeWorld();
     const ex = w.exporter();

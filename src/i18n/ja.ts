@@ -918,7 +918,7 @@ export const JA: Record<string, string> = {
   "Brands add a first product; buyers add their countries and channels. Use Preview your details to check what partners may see.": "ブランドは最初の製品を、バイヤーは販売国とチャネルを入力します。プレビューボタンで相手に見える内容を確認できます。",
   "Brands can add several products with 'Save and add another', then press 'Continue'. Buyers enter their countries and channels.": "ブランドは「保存して追加」で複数の製品を登録し、終わったら「次へ」を押します。バイヤーは販売国とチャネルを入力します。",
   "Partner criteria": "パートナーの条件",
-  "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank. Buyers finish here and go to Home.": "必要な国、製品、条件を選んで保存します。未定の任意項目は空欄のままにできます。バイヤーはここで設定が終わり、ホームに移動します。",
+  "Choose the countries, products and conditions you need, then save. Leave unknown optional items blank. Buyers set Take meeting requests from brands at the bottom (on by default), then press Save and get started to go to Home. The same switch is at the top right of Meetings later.": "必要な国、製品、条件を選んで保存します。未定の任意項目は空欄のままにできます。バイヤーは最後に「ブランドからの商談リクエストを受け付ける」（初期設定はオン）を決め、「保存して始める」を押すとホームに移動します。このスイッチは後から商談画面の右上で変更できます。",
   "Browse partners": "パートナーを探す",
   "(Brands) Browse listed buyers and press Save on those you want to revisit. Buyers can browse brands any time from Discover brands.": "（ブランド）登録済みのバイヤーを見て、後で確認したい相手は保存します。バイヤーは「ブランド探索」からいつでもブランドを探せます。",
   "Prepare a meeting": "商談を準備",

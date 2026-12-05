@@ -5,6 +5,7 @@ import { AlertCircle, Boxes, Building2, CalendarClock, Clock, Globe2, Handshake,
 import { useMutate, useOp } from "@/components/providers/app-providers";
 import { ChipMulti, Combobox, FieldShell, GuidedTextarea, MoneyInput, QuantityInput, RepeatableField, Segmented, TagField, TextField, UrlField } from "@/components/ui/fields";
 import { LogoUploader } from "@/components/ui/media";
+import { Switch } from "@/components/ui/overlay";
 import { BUYER_TYPE_LABELS, CATEGORY_LABELS, CERTIFICATIONS, CHANNEL_LABELS, PURCHASE_TIMING_LABELS, countryName } from "@/config/catalog";
 import { buyerToInput } from "@/features/buyers/buyer-profile";
 import { BuyerProfileCard } from "@/features/partners/profile-cards";
@@ -254,7 +255,10 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
   const [otherOn, setOtherOn] = React.useState(!!buyer.preferredCategoryOther);
   const [other, setOther] = React.useState(buyer.preferredCategoryOther ?? "");
   const [otherErr, setOtherErr] = React.useState("");
-  useStepDraft(api, { categories, attrs, price, currency, moqMax, certs, timing, purpose, otherOn, other }, (d) => {
+  // "Taking meeting requests": asked once at sign-up (onboarding only); afterwards the switch lives on the Meetings page.
+  const [taking, setTaking] = React.useState(buyer.acceptingMeetings);
+  useStepDraft(api, { categories, attrs, price, currency, moqMax, certs, timing, purpose, otherOn, other, taking }, (d) => {
+    if (typeof d.taking === "boolean") setTaking(d.taking);
     if (Array.isArray(d.categories)) setCategories(d.categories as ProductCategory[]);
     if (typeof d.otherOn === "boolean") setOtherOn(d.otherOn);
     if (typeof d.other === "string") setOther(d.other);
@@ -274,7 +278,7 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
     setPriceErr("");
     if (otherOn && !other.trim()) { setOtherErr(tx({ ko: "찾는 제품 종류를 적어 주세요.", en: "Type the product type you are looking for.", ja: "探している製品の種類を入力してください。" })); document.getElementById("ob-b-cat-other")?.focus(); return; }
     setOtherErr("");
-    await saveAndNext({ preferredCategories: categories, preferredCategoryOther: otherOn ? other.trim() : "", preferredAttributes: attrs, priceRange: { min: lo, max: hi, currency }, moqRange: { ...buyer.moqRange, max: num(moqMax) }, requiredCertifications: certs, purchaseTiming: timing[0] ?? null, sourcingPurpose: purpose });
+    await saveAndNext({ preferredCategories: categories, preferredCategoryOther: otherOn ? other.trim() : "", preferredAttributes: attrs, priceRange: { min: lo, max: hi, currency }, moqRange: { ...buyer.moqRange, max: num(moqMax) }, requiredCertifications: certs, purchaseTiming: timing[0] ?? null, sourcingPurpose: purpose, ...(full ? {} : { acceptingMeetings: taking }) });
   };
   const L = lang(tx);
   const picked = categories.length + (otherOn ? 1 : 0);
@@ -297,6 +301,9 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
               <SummaryRow label={tx({ ko: "필요 인증", en: "Certifications", ja: "認証" })} values={certs} empty={none} />
               <SummaryRow label={tx({ ko: "판매 국가", en: "Selling in", ja: "販売国" })} values={buyer.distributionCountries.map((c) => countryName(c, L))} empty="—" />
             </div>
+            {!full && <div className="border-t px-5 py-4">
+              <SummaryRow label={tx({ ko: "미팅 요청", en: "Meeting requests", ja: "商談リクエスト" })} values={[taking ? tx({ ko: "받음", en: "On", ja: "受け付ける" }) : tx({ ko: "받지 않음", en: "Off", ja: "受け付けない" })]} empty="—" />
+            </div>}
           </div>
           <UsageNotes title={tx({ ko: "이 조건은 이렇게 쓰입니다", en: "How we use this", ja: "条件の使われ方" })} items={[
             { k: tx({ ko: "브랜드 추천", en: "Brand recommendations", ja: "ブランド推薦" }), v: tx({ ko: "카테고리·단가·최소 주문·인증이 맞는 브랜드를 먼저 보여 드립니다.", en: "Brands matching your categories, price, MOQ and certifications come first.", ja: "条件に合うブランドを先に表示します。" }) },
@@ -347,6 +354,19 @@ export function BuyerSourcing({ api, buyer }: { api: StepApi; buyer: Buyer }) {
             placeholder={tx({ ko: "예: 겨울 시즌용 보습 라인을 찾고 있습니다.", en: "e.g. Looking for a hydrating line for the winter season.", ja: "例：冬向けの保湿ラインを探しています。" })} />
         </Block>
         </>}
+        {!full && <Block title={tx({ ko: "미팅 요청", en: "Meeting requests", ja: "商談リクエスト" })} tag={tx({ ko: "미팅 화면에서 변경 가능", en: "Change it on Meetings", ja: "商談画面で変更可" })}>
+          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-[12px] border bg-card px-5 py-3.5" data-testid="ob-b-taking-requests">
+            <span className="min-w-0">
+              <span className="block text-[16px] font-medium text-deep">{tx({ ko: "브랜드의 미팅 요청 받기", en: "Take meeting requests from brands", ja: "ブランドからの商談リクエストを受け付ける" })}</span>
+              <span className="mt-1 block text-[15px] leading-relaxed text-muted-foreground">
+                {taking
+                  ? tx({ ko: "브랜드가 화상 미팅을 요청할 수 있습니다.", en: "Brands can request a video meeting.", ja: "ブランドがビデオ商談をリクエストできます。" })
+                  : tx({ ko: "새 미팅 요청을 받지 않습니다.", en: "New meeting requests are off.", ja: "新しい商談リクエストを受け付けません。" })}
+              </span>
+            </span>
+            <Switch checked={taking} onCheckedChange={setTaking} aria-label={tx({ ko: "브랜드의 미팅 요청 받기", en: "Take meeting requests from brands", ja: "ブランドからの商談リクエストを受け付ける" })} />
+          </label>
+        </Block>}
         <ErrorLine text={error} />
       </Split>
       <Actions api={api} form primary={full ? tx({ ko: "저장", en: "Save", ja: "保存" }) : tx({ ko: "저장하고 시작하기", en: "Save and get started", ja: "保存して始める" })} disabled={picked === 0} hint={picked === 0 ? tx({ ko: "제품 종류를 하나 이상 골라 주세요.", en: "Choose at least one category.", ja: "カテゴリーを1つ以上選んでください。" }) : undefined} />

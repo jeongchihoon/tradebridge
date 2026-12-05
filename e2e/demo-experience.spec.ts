@@ -158,10 +158,17 @@ test("a new buyer finishes a three-step setup and lands on Home", async ({ page 
   await expect(page.locator("#onboarding-title")).toHaveText("What you source");
   await expect(page.getByText("Required certifications")).toHaveCount(0);
   await page.locator("button[aria-pressed], [role=checkbox]").filter({ hasText: /Skincare/ }).first().click();
+  // The last step asks once whether to take meeting requests (on by default); the same switch is on the Meetings page.
+  const taking = page.getByTestId("ob-b-taking-requests").getByRole("switch");
+  await expect(taking).toBeChecked();
+  await taking.click();
+  await expect(taking).not.toBeChecked();
   await page.getByTestId("onboarding-next").click();
   await expect(page).toHaveURL(/\/app\/dashboard/, { timeout: 30_000 });
   await expect(page.getByText("No requests yet.", { exact: false })).toBeVisible();
   await expect(page.getByText("Company and contact check")).toBeVisible();
+  await page.goto("/app/meetings");
+  await expect(page.getByTestId("taking-requests").getByRole("switch")).not.toBeChecked();
 });
 
 test("demo visitors without company data fill each setup step with an example", async ({ page }) => {
