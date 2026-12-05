@@ -5,7 +5,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 
 | File | Source |
 |---|---|
-| `bcompany-sydney.jpg` | https://unsplash.com/photos/sydney-harbour-bridge-and-opera-house-at-sunrise-Qoa0_qlwEOs (Stephen Sandford) |
 | `channel-store.jpg` | https://unsplash.com/photos/interior-of-a-well-lit-retail-store-with-wooden-beams-xUuH6SWak1I (Declan Sun) |
 | `channel-warehouse.jpg` | https://unsplash.com/photos/warehouse-shelving-with-cardboard-boxes-jcav1COVvOc (Jacques Dillies) |
 | `channel-parcel.jpg` | https://unsplash.com/photos/white-box-on-white-table-GopRYASfsOc (Kelli McClintock) |
