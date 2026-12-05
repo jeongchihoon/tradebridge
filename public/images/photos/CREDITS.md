@@ -9,7 +9,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `serum-gold.jpg` | https://images.unsplash.com/photo-1781346325200-61cef7b29d76 |
 | `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
 | `global-wing.jpg` | https://unsplash.com/photos/a-view-of-the-wing-of-an-airplane-at-sunset-bcGNFkRU7nA (Eleni Afiontzi) |
-| `role-plane-window.jpg` | https://unsplash.com/photos/a-view-of-the-sun-through-an-airplane-window-9E92gkoG9zU (Andri Klopfenstein) |
 | `role-han-river.jpg` | https://unsplash.com/photos/aerial-view-of-bridges-during-sunset-WeWfpnynP9Y (Pauli Gene) |
 | `role-ocean.jpg` | https://unsplash.com/photos/calm-body-of-water-during-golden-hour-JP23z_-dA74 (Linus Nylund) |
 | `company-cargo-dusk.jpg` | https://unsplash.com/photos/red-and-white-cargo-ship-on-sea-during-sunset-2IzNzeJgjcI (Vidar Nordli-Mathisen) |

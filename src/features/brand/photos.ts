@@ -49,7 +49,7 @@ export const CARD_SETS = {
   ],
   /** First sign-up screen (both roles): going global, blended with what TradeBridge does. */
   role: [
-    { slot: "role-1", photo: "photos/role-plane-window", kicker: { ko: "TradeBridge", en: "TradeBridge", ja: "TradeBridge" },
+    { slot: "role-1", photo: "brand/role-1", kicker: { ko: "TradeBridge", en: "TradeBridge", ja: "TradeBridge" },
       title: { ko: "비행기 대신|화상 미팅으로 세계와", en: "Meet the world|without the flight", ja: "飛行機に乗らずに、|世界と商談" } },
     { slot: "role-2", photo: "photos/role-han-river", kicker: { ko: "한국에서 세계로", en: "From Korea to the world", ja: "韓国から世界へ" },
       title: { ko: "한국 브랜드와|해외 바이어가|만나는 곳", en: "Where Korean brands|meet global buyers", ja: "韓国ブランドと|海外バイヤーが|出会う場所" } },
