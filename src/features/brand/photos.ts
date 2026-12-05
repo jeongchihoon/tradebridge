@@ -134,7 +134,7 @@ export const CARD_SETS = {
       title: { ko: "매장에 맞는|브랜드를 추천", en: "Brands that fit|your stores", ja: "店舗に合う|ブランドを推薦" } },
     { slot: "buyer-channel-2", photo: "brand/buyer-channel-2", kicker: { ko: "온라인 판매", en: "Online", ja: "オンライン販売" },
       title: { ko: "온라인 판매처에|공급할 수 있는|브랜드", en: "Brands that supply|online sellers", ja: "オンライン販売先に|供給できるブランド" } },
-    { slot: "buyer-channel-3", photo: "photos/channel-warehouse", kicker: { ko: "도매·유통", en: "Wholesale", ja: "卸・流通" },
+    { slot: "buyer-channel-3", photo: "brand/buyer-channel-3", kicker: { ko: "도매·유통", en: "Wholesale", ja: "卸・流通" },
       title: { ko: "유통 규모에 맞는|최소 주문 수량", en: "MOQs that fit|your volume", ja: "流通規模に合う|最小注文数量" } },
     { slot: "buyer-channel-4", photo: "photos/channel-spa", kicker: { ko: "살롱·스파", en: "Salons and spas", ja: "サロン・スパ" },
       title: { ko: "전문 채널용|제품도 찾습니다", en: "Find products|for professional use", ja: "業務用チャネル向けの|製品も探せます" } },
