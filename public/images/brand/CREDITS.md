@@ -7,3 +7,4 @@ TradeBridge 운영자가 ChatGPT 이미지 생성으로 직접 만든 사진입�
 | `home-1.jpg` | home-1 | 2026-12-05 |
 | `home-2.jpg` | home-2 | 2026-12-05 |
 | `home-3.jpg` | home-3 | 2026-12-05 |
+| `home-4.jpg` | home-4 | 2026-12-05 |
