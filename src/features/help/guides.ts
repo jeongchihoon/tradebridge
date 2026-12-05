@@ -140,12 +140,13 @@ export const GUIDES: Guide[] = [
     id: "respond", roles: ["BUYER"], paths: ["/app/meetings"],
     title: { ko: "Answering a meeting request", en: "Answering a meeting request" },
     summary: { ko: "Pick one of the proposed times, suggest another time, or decline. Please answer before the deadline.", en: "Pick one of the proposed times, suggest another time, or decline. Please answer before the deadline." },
-    keywords: ["request", "accept", "decline", "time", "reschedule", "deadline", "미팅", "수락", "거절"],
+    keywords: ["request", "accept", "decline", "time", "reschedule", "deadline", "pause", "taking requests", "미팅", "수락", "거절", "요청 받기"],
     steps: [
       { title: { ko: "Open the request", en: "Open the request" }, body: { ko: "Requests waiting for you are on Home and under Meetings.", en: "Requests waiting for you are on Home and under Meetings." }, href: "/app/meetings", action: { ko: "Meetings", en: "Meetings" } },
       { title: { ko: "Choose a time", en: "Choose a time" }, body: { ko: "Times are shown in your time zone. Press Accept next to the one that works.", en: "Times are shown in your time zone. Press Accept next to the one that works." } },
       { title: { ko: "Or propose / decline", en: "Or propose / decline" }, body: { ko: "None fit? Propose new times. Not interested? Decline with a short reason so the brand can improve.", en: "None fit? Propose new times. Not interested? Decline with a short reason so the brand can improve." } },
       { title: { ko: "Consent", en: "Consent" }, body: { ko: "Turn on consent for interpreting, transcript storage and AI minutes on the meeting page.", en: "Turn on consent for interpreting, transcript storage and AI minutes on the meeting page." } },
+      { title: { ko: "Pause new requests", en: "Pause new requests" }, body: { ko: "Not taking meetings for now? Turn off Taking meeting requests at the top right of Meetings. Brands cannot send new requests; meetings already set up go ahead. Turn it on again any time.", en: "Not taking meetings for now? Turn off Taking meeting requests at the top right of Meetings. Brands cannot send new requests; meetings already set up go ahead. Turn it on again any time." }, href: "/app/meetings", action: { ko: "Meetings", en: "Meetings" } },
     ],
   },
   {

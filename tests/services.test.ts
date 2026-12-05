@@ -220,6 +220,26 @@ describe("end-to-end service flow (demo repositories)", () => {
     expect((await w.repos.buyers.get(b.id))?.preferredCategoryOther).toBe("Nail care");
   });
 
+  it("lets a buyer pause new meeting requests and keeps profile saves from changing it", async () => {
+    const w = makeWorld();
+    const ex = w.exporter();
+    const by = w.buyer();
+    const buyerId = by.actor!.buyerId!;
+    const ask = () => meetings.requestMeeting(ex, { companyId: ex.actor!.companyId!, buyerId, productIds: [], message: "hi", proposals: [{ startsAt: "2026-12-09T01:00:00.000Z", durationMin: 30 }] });
+    // Only the buyer (or an admin) can switch it.
+    await expect(catalog.setAcceptingMeetings(ex, { id: buyerId, acceptingMeetings: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect((await catalog.setAcceptingMeetings(by, { id: buyerId, acceptingMeetings: false })).acceptingMeetings).toBe(false);
+    await expect(ask()).rejects.toThrow(/not accepting/);
+    // Saving the profile form must not turn it back on.
+    const { buyerToInput } = await import("@/features/buyers/buyer-profile");
+    const b = (await w.repos.buyers.get(buyerId))!;
+    await catalog.updateBuyer(by, { ...buyerToInput(b), id: buyerId, description: "updated" });
+    expect((await w.repos.buyers.get(buyerId))?.acceptingMeetings).toBe(false);
+    // On again: requests go through.
+    await catalog.setAcceptingMeetings(by, { id: buyerId, acceptingMeetings: true });
+    expect((await ask()).status).toBe("REQUESTED");
+  });
+
   it("expires unanswered requests and suggests replacements", async () => {
     const w = makeWorld();
     const ex = w.exporter();

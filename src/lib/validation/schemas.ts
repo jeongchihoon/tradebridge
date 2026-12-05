@@ -132,7 +132,8 @@ export const buyerUpdateSchema = z.object({
   availability: z.array(z.object({ weekday: z.number().int().min(0).max(6), startHour: z.number().int().min(0).max(23), endHour: z.number().int().min(1).max(24) })).max(14),
   language: z.enum(["ko", "en"]),
   timezone: z.string().max(64),
-  acceptingMeetings: z.boolean(),
+  /** Only the buyer's own on/off switch on the meetings page sets this (buyers.setAcceptingMeetings); profile saves leave it alone. */
+  acceptingMeetings: z.boolean().optional(),
   purchasesDirectly: z.boolean().nullable().optional(),
   orderingEntity: z.string().trim().max(200).optional(),
   purchaseTiming: purchaseTiming.nullable().optional(),
@@ -142,6 +143,7 @@ export const buyerUpdateSchema = z.object({
   fieldOrigins: fieldOrigins.optional(),
 });
 export type BuyerUpdateInput = z.infer<typeof buyerUpdateSchema>;
+export const acceptingMeetingsSchema = z.object({ id, acceptingMeetings: z.boolean() });
 
 export const productListSchema = z.object({
   companyId: id.optional(),

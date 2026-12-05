@@ -21,7 +21,7 @@ export const buyerToInput = (b: Buyer): BuyerUpdateInput => ({
   companyName: b.companyName, country: b.country, website: b.website ?? "", logoUrl: b.logoUrl ?? null, keyAccounts: b.keyAccounts ?? [], storeCount: b.storeCount ?? null, buyerType: b.buyerType, description: b.description, distributionCountries: b.distributionCountries, channels: b.channels,
   brandsCarried: b.brandsCarried, preferredCategories: b.preferredCategories, preferredCategoryOther: b.preferredCategoryOther ?? "", preferredAttributes: b.preferredAttributes, priceRange: b.priceRange, moqRange: b.moqRange,
   requiredCertifications: b.requiredCertifications, mustHave: { certifications: b.mustHave.certifications ?? [], maxMoq: b.mustHave.maxMoq ?? null, sampleRequired: b.mustHave.sampleRequired ?? false },
-  sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone, acceptingMeetings: b.acceptingMeetings,
+  sourcingPurpose: b.sourcingPurpose, contact: { name: b.contact.name, title: b.contact.title ?? "", email: b.contact.email, phone: b.contact.phone ?? "" }, availability: b.availability, language: b.language, timezone: b.timezone,
   purchasesDirectly: b.purchasesDirectly ?? null, orderingEntity: b.orderingEntity ?? "", purchaseTiming: b.purchaseTiming ?? null, importTrackRecord: b.importTrackRecord ?? "",
   companyDeck: b.companyDeck ?? null, visibility: b.visibility ?? { pricing: "PUBLIC", trackRecord: "MATCHED", evidence: "PRIVATE" }, fieldOrigins: b.fieldOrigins ?? {},
 });
@@ -85,7 +85,6 @@ function BuyerForm({ buyer }: { buyer: Buyer }) {
             <Field label={tx({ ko: "이메일", en: "Email" })} htmlFor="cem" error={errors.contact?.email?.message}><Input id="cem" {...register("contact.email")} /></Field>
             <Field label={tx({ ko: "기본 언어", en: "Language" })} htmlFor="lg"><Select id="lg" {...register("language")}><option value="en">English</option><option value="ko">한국어</option></Select></Field>
             <Field label={tx({ ko: "타임존", en: "Time zone" })} htmlFor="tz"><Input id="tz" {...register("timezone")} /></Field>
-            <Controller control={control} name="acceptingMeetings" render={({ field }) => <label className="flex items-center justify-between text-sm">{tx({ ko: "미팅 요청 받기", en: "Accept meeting requests" })}<Switch checked={field.value} onCheckedChange={field.onChange} /></label>} />
             <div>
               <p className="mb-1 text-sm font-medium">{tx({ ko: "미팅 가능 시간", en: "Availability" })}</p>
               {availability.map((a, i) => (

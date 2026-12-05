@@ -58,6 +58,7 @@ export const ops = {
   "buyers.list": op("GET", "/api/buyers", S.empty, (ctx) => catalog.listBuyers(ctx)),
   "buyers.get": op("GET", "/api/buyers/:id", id, (ctx, i) => catalog.getBuyer(ctx, i)),
   "buyers.create": op("POST", "/api/buyers", S.buyerUpdateSchema, (ctx, i) => catalog.createBuyer(ctx, i)),
+  "buyers.setAcceptingMeetings": op("PATCH", "/api/buyers/:id/accepting-meetings", S.acceptingMeetingsSchema, (ctx, i) => catalog.setAcceptingMeetings(ctx, i)),
   "buyers.update": op("PATCH", "/api/buyers/:id", S.buyerUpdateSchema.extend({ id: z.string() }), (ctx, i) => catalog.updateBuyer(ctx, i)),
 
   "products.list": op("GET", "/api/products", S.productListSchema, (ctx, i) => catalog.listProducts(ctx, i)),

@@ -72,11 +72,18 @@ export async function updateBuyer(ctx: ServiceContext, input: BuyerUpdateInput &
   return saved;
 }
 
+/** The buyer's "taking meeting requests" switch. Off: brands cannot send new requests; meetings already set up go on. */
+export async function setAcceptingMeetings(ctx: ServiceContext, input: { id: string; acceptingMeetings: boolean }) {
+  const a = requireActor(ctx);
+  if (!ownsBuyer(a, input.id) && !isAdmin(a)) throw new AppError("FORBIDDEN", "Only the buyer can change this");
+  return ctx.repos.buyers.update(input.id, { acceptingMeetings: input.acceptingMeetings });
+}
+
 export async function createBuyer(ctx: ServiceContext, input: BuyerUpdateInput) {
   const a = requireRole(ctx, "BUYER");
   if (a.buyerId) throw new AppError("CONFLICT", "Buyer profile already exists");
   const b: Buyer = {
-    id: newId(), industry: "COSMETICS", ...input,
+    id: newId(), industry: "COSMETICS", ...input, acceptingMeetings: input.acceptingMeetings ?? true,
     mustHave: { certifications: input.mustHave.certifications ?? [], maxMoq: input.mustHave.maxMoq ?? null, sampleRequired: input.mustHave.sampleRequired ?? false },
     partnerStatus: "APPLIED", verificationStatus: "UNVERIFIED", approvalStatus: "PENDING",
     stats: { requestsReceived: 0, responded: 0, meetingsHeld: 0, noShows: 0 }, responseDeadlineHours: 72, isDemo: ctx.mode === "demo", ...stamp(ctx),

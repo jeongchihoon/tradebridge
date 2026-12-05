@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useOp, useSession, useTx } from "@/components/providers/app-providers";
+import { toast } from "sonner";
+import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, Table, Td, Th } from "@/components/ui/primitives";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
+import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { DemoBadge, EmptyState, LoadingRows, MeetingStatusBadge, PageHeader, useFmt, RoleName } from "@/components/shared";
 import { PENDING_RESPONSE, TERMINAL_STATUSES, UPCOMING } from "./state-machine";
 import { awaitingBundlePayment } from "./bundle";
@@ -40,7 +41,7 @@ export function MeetingListView() {
   );
   return (
     <div>
-      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} />
+      <PageHeader title={tx({ ko: "미팅 일정", en: "Meetings" })} actions={myRole === "BUYER" && actor!.buyerId ? <TakingRequests buyerId={actor!.buyerId} /> : undefined} />
       {q.isLoading ? <LoadingRows /> : (
         <Tabs defaultValue={paymentPending.length ? "payment" : needsMe.length ? "action" : upcoming.length ? "upcoming" : waiting.length ? "waiting" : past.length ? "past" : "upcoming"}>
           <TabsList className="flex h-auto flex-wrap justify-start">
@@ -58,5 +59,29 @@ export function MeetingListView() {
         </Tabs>
       )}
     </div>
+  );
+}
+
+/**
+ * The buyer's own "taking meeting requests" switch (user directive 2026-12-06: in its natural place, not a banner at the
+ * top). It sits on the meetings page, where requests arrive, and saves at once. Off: brands cannot send new requests and
+ * the buyer leaves recommendations; meetings already set up go on.
+ */
+function TakingRequests({ buyerId }: { buyerId: string }) {
+  const tx = useTx();
+  const buyer = useOp("buyers.get", { id: buyerId });
+  const set = useMutate("buyers.setAcceptingMeetings", {
+    onSuccess: (b) => toast.success(b.acceptingMeetings
+      ? tx({ ko: "미팅 요청을 다시 받습니다.", en: "You are taking meeting requests again.", ja: "商談リクエストの受付を再開しました。" })
+      : tx({ ko: "새 미팅 요청을 받지 않습니다. 잡힌 미팅은 그대로 진행됩니다.", en: "New meeting requests are off. Meetings already set up go ahead.", ja: "新しい商談リクエストを停止しました。決まった商談はそのまま行います。" })),
+  });
+  if (!buyer.data) return null;
+  const on = set.isPending && set.variables ? set.variables.acceptingMeetings : buyer.data.acceptingMeetings;
+  return (
+    <label className="flex h-10 cursor-pointer items-center gap-3 rounded-[10px] border bg-card px-3.5 text-[14px]" data-testid="taking-requests">
+      <span>{tx({ ko: "미팅 요청 받기", en: "Taking meeting requests", ja: "商談リクエストを受け付ける" })}</span>
+      <Switch checked={on} disabled={set.isPending} onCheckedChange={(v) => set.mutate({ id: buyerId, acceptingMeetings: v })}
+        aria-label={tx({ ko: "미팅 요청 받기", en: "Taking meeting requests", ja: "商談リクエストを受け付ける" })} />
+    </label>
   );
 }

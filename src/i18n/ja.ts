@@ -806,6 +806,8 @@ export const JA: Record<string, string> = {
   "Try another": "別の資料で試す",
   "Try the live service with a test account. 'Home' uses it like a normal user; 'Test meeting room' takes the company and the buyer straight into the same room. On one computer, open the second role in a private window.": "テスト用アカウントで実際のサービスをお試しいただけます。「ホーム」は通常のご利用と同じ画面に、「テスト会議室」は企業とバイヤーが同じ会議室に直接入ります。1台のパソコンで試す場合は、2つ目のアカウントをシークレットウィンドウで開いてください。",
   "Turn on consent for interpreting, transcript storage and AI minutes on the meeting page.": "商談ページで、通訳・文字起こしの保存・AI議事録への同意をオンにします。",
+  "Pause new requests": "新しいリクエストを止める",
+  "Not taking meetings for now? Turn off Taking meeting requests at the top right of Meetings. Brands cannot send new requests; meetings already set up go ahead. Turn it on again any time.": "今は商談を受けない場合は、商談ページ右上の「商談リクエストを受け付ける」をオフにします。ブランドは新しいリクエストを送れなくなり、決まった商談はそのまま行います。いつでもオンに戻せます。",
   "Turn on interpreting": "通訳をオンにする",
   "Turn on the AI interpreter to see original and translated subtitles.": "AI通訳をオンにすると、原文と翻訳の字幕が表示されます。",
   "Turn the interpreter off and then on again.": "通訳をいったんオフにしてから、もう一度オンにしてください。",
