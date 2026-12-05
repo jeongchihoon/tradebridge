@@ -35,7 +35,7 @@ export const CARD_SETS = {
       title: { ko: "회사 확인을 거친|브랜드와 바이어", en: "Brands and buyers,|checked companies", ja: "会社確認を経た|ブランドとバイヤー" } },
     { slot: "home-4", photo: "brand/home-4", kicker: { ko: "회의록", en: "Meeting notes", ja: "議事録" },
       title: { ko: "합의한 조건을|회의록으로 남깁니다", en: "Agreed terms,|kept in the notes", ja: "合意した条件を、|議事録に残します" } },
-    { slot: "home-5", photo: "photos/global-port", kicker: { ko: "미팅 이후", en: "After the meeting", ja: "商談のあと" },
+    { slot: "home-5", photo: "brand/home-5", kicker: { ko: "미팅 이후", en: "After the meeting", ja: "商談のあと" },
       title: { ko: "견적·샘플·주문까지|한곳에서 관리", en: "Quotes, samples, orders|in one place", ja: "見積・サンプル・注文を、|ひとつの場所で" } },
   ],
   /** Sign-in: returning users, the work that waits for them. */

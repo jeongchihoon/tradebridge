@@ -12,7 +12,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | `meeting-table.jpg` | https://images.unsplash.com/photo-1758518730037-a16581a040e8 |
 | `global-ship.jpg` | https://unsplash.com/photos/an-aerial-view-of-a-cargo-ship-in-the-ocean-0A7YwYhZhWw (Bent Van Aeken) |
 | `global-wing.jpg` | https://unsplash.com/photos/a-view-of-the-wing-of-an-airplane-at-sunset-bcGNFkRU7nA (Eleni Afiontzi) |
-| `global-port.jpg` | https://unsplash.com/photos/shipping-port-at-golden-hour-8ep6EkdaguQ (Thomas Wilczynski) |
 | `role-plane-window.jpg` | https://unsplash.com/photos/a-view-of-the-sun-through-an-airplane-window-9E92gkoG9zU (Andri Klopfenstein) |
 | `role-han-river.jpg` | https://unsplash.com/photos/aerial-view-of-bridges-during-sunset-WeWfpnynP9Y (Pauli Gene) |
 | `role-ocean.jpg` | https://unsplash.com/photos/calm-body-of-water-during-golden-hour-JP23z_-dA74 (Linus Nylund) |
