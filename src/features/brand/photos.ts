@@ -77,7 +77,7 @@ export const CARD_SETS = {
       title: { ko: "한국 브랜드,|세계 시장으로", en: "Korean brands,|to the world", ja: "韓国ブランドを、|世界の市場へ" } },
     { slot: "seller-company-2", photo: "brand/seller-company-2", kicker: { ko: "브랜드 소개", en: "Your brand page", ja: "ブランド紹介" },
       title: { ko: "회사 정보가|바이어에게 보내는|첫인사", en: "Your company details|are your first hello", ja: "会社情報が、|バイヤーへの|最初のあいさつ" } },
-    { slot: "seller-company-3", photo: "photos/company-seoul-night", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
+    { slot: "seller-company-3", photo: "brand/seller-company-3", kicker: { ko: "회사 확인", en: "Company check", ja: "会社確認" },
       title: { ko: "확인된 회사로|신뢰를 먼저", en: "A checked company|earns trust first", ja: "確認済みの会社として、|まず信頼を" } },
     { slot: "seller-company-4", photo: "photos/buyer-seoul-mountains", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "통역이 붙는 미팅으로|해외 첫 상담을", en: "Your first overseas talk,|with interpretation", ja: "通訳つきの商談で、|海外との最初の相談を" } },
