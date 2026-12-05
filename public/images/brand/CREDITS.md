@@ -45,3 +45,4 @@ TradeBridge 운영자가 ChatGPT 이미지 생성으로 직접 만든 사진입�
 | `buyer-company-2.jpg` | buyer-company-2 | 2026-12-05 |
 | `buyer-company-3.jpg` | buyer-company-3 | 2026-12-05 |
 | `buyer-company-4.jpg` | buyer-company-4 | 2026-12-05 |
+| `buyer-channel-1.jpg` | buyer-channel-1 | 2026-12-05 |
