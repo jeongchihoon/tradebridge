@@ -8,9 +8,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[var(--metallic-edge),0_1px_2px_rgba(35,42,51,0.18)] hover:bg-primary-hover active:bg-primary-active",
+        default: "bg-primary text-primary-foreground shadow-[var(--ceramic-edge),0_1px_2px_rgba(24,24,24,0.18)] hover:bg-primary-hover active:bg-primary-active",
         secondary: "bg-selected text-primary hover:bg-mist",
-        obsidian: "bg-primary text-primary-foreground shadow-[var(--metallic-edge),0_1px_2px_rgba(35,42,51,0.18)] hover:bg-primary-hover active:bg-primary-active",
+        obsidian: "bg-primary text-primary-foreground shadow-[var(--ceramic-edge),0_1px_2px_rgba(24,24,24,0.18)] hover:bg-primary-hover active:bg-primary-active",
         outline: "border border-input bg-card text-foreground hover:border-silver hover:bg-porcelain",
         ghost: "text-foreground hover:bg-porcelain",
         destructive: "bg-danger text-white hover:bg-danger/90",

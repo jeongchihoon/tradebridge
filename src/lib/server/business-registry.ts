@@ -115,7 +115,7 @@ export function createResendCodeMailer(): CodeMailer {
       const { error } = await client.emails.send({
         from: env.emailFrom, to, subject,
         text: `${line}\n\n${code}\n\n${tail}`,
-        html: `<p>${esc(line)}</p><p style="font-size:24px;font-weight:600;letter-spacing:4px">${esc(code)}</p><p style="color:#61646A">${esc(tail)}</p>`,
+        html: `<p>${esc(line)}</p><p style="font-size:24px;font-weight:600;letter-spacing:4px">${esc(code)}</p><p style="color:#595959">${esc(tail)}</p>`,
       });
       return { delivered: !error };
     },

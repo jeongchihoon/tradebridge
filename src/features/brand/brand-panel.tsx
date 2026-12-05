@@ -7,7 +7,7 @@ import { SCENES, type SceneId } from "./scenes";
 import { PanelVisual, Phrases, STAGE_W } from "./visuals";
 
 /**
- * The right-hand brand panel on glossy blue gunmetal (user directives 2026-12-04, 12-05).
+ * The right-hand brand panel on matte charcoal (user directives 2026-12-04, 12-05).
  * Like a billboard read in passing: a headline of about 7 words or fewer, ONE sentence of body at a comfortable
  * line length, and under it this step's photo stack: each new photo comes over the last one a step further right
  * (visuals.tsx).
@@ -18,8 +18,8 @@ export function BrandPanel({ scene, className, children, compact, noShot }: { sc
   const s = SCENES[scene];
   const visual = "visual" in s ? s.visual : undefined;
   const small = !!noShot;
-  // Short panels (phones) are mostly words: the quiet header metal keeps every line on dark gunmetal.
-  const material = small ? "surface-gunmetal-soft" : "surface-gunmetal";
+  // Short panels (phones) are mostly words: the quiet header charcoal keeps every line on dark charcoal.
+  const material = small ? "surface-charcoal-soft" : "surface-charcoal";
 
   if (visual) {
     return (

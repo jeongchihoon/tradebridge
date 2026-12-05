@@ -45,7 +45,7 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
   const display = c.brandName || c.nameEn || c.name;
   return (
     <article className={cn("overflow-hidden rounded-2xl border bg-card", className)} data-testid="brand-profile-card">
-      <div className="surface-gunmetal-cover relative h-32 sm:h-40">
+      <div className="surface-porcelain-cover relative h-32 sm:h-40">
         {c.coverUrl && (<RawImg src={c.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />)}
       </div>
       <div className="px-5 pb-6 sm:px-6">

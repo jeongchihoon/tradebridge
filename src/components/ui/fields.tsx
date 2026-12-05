@@ -201,7 +201,7 @@ export function NumberUnitInput({ id, value, onChange, invalid, placeholder }: {
       <div role="radiogroup" aria-label={tx({ ko: "단위", en: "Unit", ja: "単位" })} className="mr-1.5 flex rounded-[9px] bg-muted p-1">
         {UNITS.slice(0, 4).map((u) => (
           <button key={u} type="button" role="radio" aria-checked={unit === u} onClick={() => emit(n, u)}
-            className={cn("h-9 rounded-[7px] px-2.5 text-[14px] transition-[background-color,color]", unit === u ? "bg-card font-semibold text-primary shadow-[0_1px_2px_rgba(35,42,51,0.12)]" : "text-muted-foreground hover:text-foreground")}>{u}</button>
+            className={cn("h-9 rounded-[7px] px-2.5 text-[14px] transition-[background-color,color]", unit === u ? "bg-card font-semibold text-primary shadow-[0_1px_2px_rgba(24,24,24,0.12)]" : "text-muted-foreground hover:text-foreground")}>{u}</button>
         ))}
       </div>
     </div>
@@ -230,7 +230,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
           <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on || (value == null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)} onKeyDown={(e) => onKey(e, i)}
             className={cn("relative flex-1 rounded-[9px] px-4 text-[15px] transition-colors duration-150 sm:flex-none sm:px-5", size === "sm" && "rounded-[8px] px-3 text-[13px] sm:px-3.5", on ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
-            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-card shadow-[0_1px_3px_rgba(35,42,51,0.14)]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }} aria-hidden />}
+            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-card shadow-[0_1px_3px_rgba(24,24,24,0.14)]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }} aria-hidden />}
             <span className="relative">{o.label}</span>
           </button>
         );

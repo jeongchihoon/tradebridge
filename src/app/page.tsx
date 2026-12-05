@@ -13,7 +13,7 @@ import { HOME_PHOTOS, photoSrc } from "@/features/brand/photos";
 type L = (x: Localized) => string;
 
 /**
- * Public home on blue gunmetal. Photos come from features/brand/visuals.tsx (HOME_PHOTOS, CARD_SETS.home): shown in
+ * Public home on matte charcoal. Photos come from features/brand/visuals.tsx (HOME_PHOTOS, CARD_SETS.home): shown in
  * their own 3:2 or 1:1 shape and colours, never cropped or filtered. Atmosphere only — never presented as a listed
  * company's products. No metrics, logos or scores.
  */
@@ -34,7 +34,7 @@ export default async function Home() {
   return (
     <div className="bg-card text-foreground">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{l({ ko: "본문으로 건너뛰기", en: "Skip to content", ja: "本文へスキップ" })}</a>
-      <header className="on-dark surface-gunmetal-soft sticky top-0 z-30 border-b">
+      <header className="on-dark surface-charcoal-soft sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-8 px-5 lg:px-8">
           <BrandMark />
           <nav aria-label={l({ ko: "주요 메뉴", en: "Main", ja: "メインメニュー" })} className="hidden items-center gap-1 lg:flex">
@@ -50,10 +50,10 @@ export default async function Home() {
 
       <main id="main">
         {/* Hero shows an actual TradeBridge DEMO meeting screen. */}
-        <section className="on-dark surface-gunmetal-hero relative overflow-hidden" aria-labelledby="hero-title">
+        <section className="on-dark surface-charcoal-hero relative overflow-hidden" aria-labelledby="hero-title">
           <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pb-16 pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-24">
             <div className="relative z-10">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-gunmetal-100">TradeBridge · The art of connection</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-porcelain-250">TradeBridge · The art of connection</p>
               <h1 id="hero-title" className="mt-6 break-keep text-[42px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[56px] xl:text-[68px]">
                 {l({ ko: "해외 바이어 찾기부터 통역 화상 미팅까지", en: "From finding overseas buyers to interpreted video meetings", ja: "海外バイヤー探しから通訳つきビデオ商談まで" }).split("\n").map((x, i) => <span key={i} className="block">{i > 0 && " "}{x}</span>)}
               </h1>
@@ -72,7 +72,7 @@ export default async function Home() {
             </div>
 
             <div className="relative">
-              <figure className="on-dark surface-gunmetal flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "TradeBridge 소개 카드", en: "About TradeBridge", ja: "TradeBridgeの紹介カード" })}>
+              <figure className="on-dark surface-charcoal flex flex-col justify-center overflow-hidden rounded-[20px] px-6 py-12 sm:px-12" aria-label={l({ ko: "TradeBridge 소개 카드", en: "About TradeBridge", ja: "TradeBridgeの紹介カード" })}>
                 <HomeCards />
               </figure>
             </div>
@@ -82,7 +82,7 @@ export default async function Home() {
         {/* For brands */}
         <section id="brands" className="scroll-mt-16 border-t bg-background" aria-labelledby="brands-title">
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-20 lg:px-8 lg:py-28">
-            <div className="relative order-2 aspect-square self-center overflow-hidden rounded-[24px] bg-gunmetal-100 shadow-photo lg:order-1">
+            <div className="relative order-2 aspect-square self-center overflow-hidden rounded-[24px] bg-porcelain-250 shadow-photo lg:order-1">
               <Image src={photoSrc(HOME_PHOTOS.brands.photo)} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
             </div>
             <div className="order-1 flex flex-col justify-center lg:order-2">
@@ -116,7 +116,7 @@ export default async function Home() {
               </ul>
               <div className="mt-10"><Button size="lg" className="bg-white text-obsidian hover:bg-white/90" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "buyers", role: "BUYER" }}>{buyer}<ArrowRight /></TrackLink></Button></div>
             </div>
-            <div className="relative aspect-[3/2] self-center overflow-hidden rounded-[24px] bg-gunmetal-800 shadow-photo ring-1 ring-[var(--metallic-border)]">
+            <div className="relative aspect-[3/2] self-center overflow-hidden rounded-[24px] bg-charcoal-800 shadow-photo ring-1 ring-[var(--ceramic-border)]">
               <Image src={photoSrc(HOME_PHOTOS.buyers.photo)} alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
             </div>
           </div>
@@ -169,7 +169,7 @@ export default async function Home() {
         {/* Meeting + interpretation */}
         <section aria-labelledby="meet-title">
           <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20 lg:px-8 lg:py-28">
-            <div className="relative aspect-[3/2] self-center overflow-hidden rounded-[24px] bg-gunmetal-100 shadow-photo">
+            <div className="relative aspect-[3/2] self-center overflow-hidden rounded-[24px] bg-porcelain-250 shadow-photo">
               <Image src={photoSrc(HOME_PHOTOS.meeting.photo)} alt="" fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
               <div className="absolute inset-x-4 bottom-4 grid gap-2 sm:inset-x-6 sm:bottom-6 sm:max-w-md">
                 <Bubble lang="EN" text="Could you share the lead time for 3,000 units?" />
@@ -213,7 +213,7 @@ export default async function Home() {
                 <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "footer_cta", role: "BUYER" }}>{buyer}</TrackLink></Button>
               </div>
             </div>
-            <div className="on-dark surface-gunmetal flex items-center justify-center px-6 py-10 sm:px-12" aria-hidden><AgendaExample /></div>
+            <div className="on-dark surface-charcoal flex items-center justify-center px-6 py-10 sm:px-12" aria-hidden><AgendaExample /></div>
           </div>
         </section>
       </main>
@@ -292,7 +292,7 @@ function ProfileAnatomy({ l }: { l: L }) {
   return (
     <div aria-hidden className="relative">
       <div className="overflow-hidden rounded-[24px] border bg-card shadow-photo">
-        <div className="surface-gunmetal-cover relative h-36" />
+        <div className="surface-porcelain-cover relative h-36" />
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
           <div className="relative z-10 -mt-9 flex items-end justify-between gap-4">
             <span data-testid="profile-example-logo" className="flex size-[72px] items-center justify-center rounded-2xl border-4 border-card bg-obsidian text-[22px] font-bold text-white">N</span>

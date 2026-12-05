@@ -193,7 +193,7 @@ function Wizard({ role, saved }: { role: Role; saved: OnboardingProgress | null 
   return (
     <div data-testid="onboarding" className="flex min-h-dvh flex-col bg-background" style={{ "--ob-top": "116px", "--ob-bar": "81px" } as React.CSSProperties}>
       {/* Black header: wordmark, step, save state and exit stay put while the step body changes. */}
-      <header className="on-dark surface-gunmetal-soft sticky top-0 z-30 border-b border-black-border text-white">
+      <header className="on-dark surface-charcoal-soft sticky top-0 z-30 border-b border-black-border text-white">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-5 lg:px-10">
           <BrandMark href="/" />
           <span className="hidden h-5 w-px bg-black-border md:block" aria-hidden />

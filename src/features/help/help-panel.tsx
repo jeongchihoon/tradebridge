@@ -37,7 +37,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
       {children}
       <D.Root open={isOpen} onOpenChange={setOpen}>
         <D.Portal>
-          <D.Overlay className="fixed inset-0 z-50 bg-gunmetal-950/30" />
+          <D.Overlay className="fixed inset-0 z-50 bg-charcoal-900/30" />
           <D.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l bg-card shadow-xl outline-none" aria-describedby={undefined}>
             <HelpPanelBody tab={tab} setTab={setTab} guideId={guideId} setGuideId={setGuideId} />
           </D.Content>

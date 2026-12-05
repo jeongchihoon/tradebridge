@@ -148,7 +148,7 @@ export function ProductGallery({ images, onChange, max = 6, testId, compact }: {
                 className={cn("group relative aspect-square overflow-hidden rounded-[10px] border-2", i === 0 ? "border-primary" : "border-transparent")}>
                 <RawImg src={im.url} alt="" className="size-full object-cover" />
                 {i > 0 && (
-                  <div className="absolute inset-0 flex items-end justify-between gap-1 bg-gradient-to-t from-gunmetal-950/55 to-transparent p-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                  <div className="absolute inset-0 flex items-end justify-between gap-1 bg-gradient-to-t from-charcoal-900/55 to-transparent p-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
                     <button type="button" onClick={() => makeMain(i)} className="h-7 rounded-[7px] bg-card px-2 text-[12px] font-medium" aria-label={tx({ ko: `${i + 1}번째 사진을 대표로`, en: `Make photo ${i + 1} the main photo`, ja: `${i + 1}枚目をメインに` })}>{tx({ ko: "대표로", en: "Main", ja: "メイン" })}</button>
                     <button type="button" onClick={() => remove(i)} className="flex size-7 items-center justify-center rounded-[7px] bg-card hover:text-danger" aria-label={tx({ ko: `${i + 1}번째 사진 삭제`, en: `Remove photo ${i + 1}`, ja: `${i + 1}枚目を削除` })}><Trash2 className="size-3.5" /></button>
                   </div>

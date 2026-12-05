@@ -89,18 +89,18 @@ function PhotoStack({ cards, every = 3200 }: { cards: Card[]; every?: number }) 
 
 /**
  * One photo. Its words show only while it is on top (covered photos would otherwise show cut-off text at their edge);
- * covered photos are shaded a little so the stack reads as layers of metal-framed prints.
- * The shade under the words is gunmetal-950 and strong enough for white text on any photo (≥ 4.5:1 at the kicker).
+ * covered photos are shaded a little so the stack reads as layers of stacked prints.
+ * The shade under the words is charcoal (#181818) and strong enough for white text on any photo (≥ 4.5:1 at the kicker).
  */
 function PhotoCard({ card, top, priority }: { card: Card; top: boolean; priority?: boolean }) {
   const tx = useTx();
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-gunmetal-800 text-white shadow-photo ring-1 ring-[var(--metallic-border)]">
+    <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-charcoal-800 text-white shadow-photo ring-1 ring-[var(--ceramic-border)]">
       <Image src={photoSrc(card.photo)} alt="" fill sizes="420px" priority={priority} className="object-cover" />
-      <div className={cn("absolute inset-0 bg-gunmetal-950 transition-opacity duration-500", top ? "opacity-0" : "opacity-25")} />
-      <div className={cn("absolute inset-0 bg-[linear-gradient(180deg,rgba(35,42,51,0)_28%,rgba(35,42,51,0.5)_46%,rgba(35,42,51,0.78)_62%,rgba(35,42,51,0.92)_100%)] transition-opacity duration-500", top ? "opacity-100" : "opacity-0")} />
-      {/* A thin specular edge on top of the print: the "metal" finish, static. */}
-      <div className="pointer-events-none absolute inset-0 rounded-[16px] shadow-[var(--metallic-edge)]" />
+      <div className={cn("absolute inset-0 bg-charcoal-900 transition-opacity duration-500", top ? "opacity-0" : "opacity-25")} />
+      <div className={cn("absolute inset-0 bg-[linear-gradient(180deg,rgba(24,24,24,0)_28%,rgba(24,24,24,0.5)_46%,rgba(24,24,24,0.78)_62%,rgba(24,24,24,0.92)_100%)] transition-opacity duration-500", top ? "opacity-100" : "opacity-0")} />
+      {/* A thin matte edge on top of the print, static. */}
+      <div className="pointer-events-none absolute inset-0 rounded-[16px] shadow-[var(--ceramic-edge)]" />
       <div className={cn("absolute inset-x-0 bottom-0 px-5 pb-5 transition-opacity duration-500", top ? "opacity-100 delay-200" : "opacity-0")}>
         <p className="text-[13px] font-medium text-white/85">{tx(card.kicker)}</p>
         <p className="mt-1 font-display text-[21px] font-semibold leading-[1.28] tracking-[-0.02em] text-white"><Phrases text={tx(card.title)} /></p>
@@ -125,7 +125,7 @@ export function AgendaExample() {
     { ko: "샘플 배송 정보 입력", en: "Add sample shipping details", ja: "サンプルの発送情報を入力" },
   ];
   return (
-    <div className="on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-photo ring-1 ring-[var(--metallic-border)]">
+    <div className="on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-photo ring-1 ring-[var(--ceramic-border)]">
       <p className="px-6 pb-3 pt-5 text-[16px] font-semibold">{tx({ ko: "다가오는 미팅", en: "Upcoming meetings", ja: "今後の商談" })}</p>
       <ul className="border-t">
         {meetings.map((m) => (

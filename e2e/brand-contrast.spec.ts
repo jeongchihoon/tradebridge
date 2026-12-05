@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { IDS, loginAs } from "./helpers";
 
 /**
- * Blue Gunmetal (user directive 2026-12-05): text on the metallic gradients must meet WCAG AA against the colour that
+ * Matte Porcelain & Charcoal (user directive 2026-12-06; Blue Gunmetal before it): text on the brand material must meet WCAG AA against the colour that
  * is really behind it. For every text element on the brand material we hide the text, take a screenshot, and compare
  * the text colour with the background pixel inside its box that gives the LOWEST contrast. Photos in the stack are
  * skipped (their words sit on their own shade); buttons and links carry their own background.
@@ -68,7 +68,7 @@ async function worstContrast(page: Page, container: string) {
   expect(failures, `${container} on ${page.url()}`).toEqual([]);
 }
 
-test.describe("Blue Gunmetal text contrast", () => {
+test.describe("Brand material text contrast", () => {
   test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); });
 
   for (const [w, h] of [[1440, 900], [1280, 760], [1920, 1080]]) {

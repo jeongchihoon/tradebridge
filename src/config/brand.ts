@@ -12,7 +12,7 @@ export const brand = {
   logo: "/logo.svg",
   supportEmail: "support@example.com",
   colors: {
-    primary: "#46505D", primaryForeground: "#FFFFFF", accent: "#516A80", obsidian: "#343A42",
-    text: "#232A33", textSecondary: "#535D6B", textMuted: "#65717E", background: "#F8FAFC", border: "#DFE5EB",
+    primary: "#252525", primaryForeground: "#F5F5F5", accent: "#424242", obsidian: "#181818", surface: "#F5F5F5",
+    text: "#181818", textSecondary: "#424242", textMuted: "#595959", background: "#E8E8E8", border: "#D6D6D6",
   },
 } as const;

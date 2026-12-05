@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  */
 export function AuthFrame({ children, wide, scene }: { children: React.ReactNode; wide?: boolean; scene?: SceneId }) {
   const header = (
-    <header className="on-dark surface-gunmetal-soft border-b">
+    <header className="on-dark surface-charcoal-soft border-b">
       <div className={cn("relative mx-auto flex h-16 items-center justify-between px-5 lg:px-8", scene ? "" : wide ? "max-w-[1280px]" : "max-w-5xl")}>
         <BrandMark />
         <LocaleSwitch />
