@@ -55,7 +55,7 @@ export const CARD_SETS = {
       title: { ko: "한국 브랜드와|해외 바이어가|만나는 곳", en: "Where Korean brands|meet global buyers", ja: "韓国ブランドと|海外バイヤーが|出会う場所" } },
     { slot: "role-3", photo: "brand/role-3", kicker: { ko: "AI 통역", en: "AI interpretation", ja: "AI通訳" },
       title: { ko: "언어의 벽 너머|새 거래처를", en: "New partners beyond|the language barrier", ja: "言葉の壁の向こうに、|新しい取引先" } },
-    { slot: "role-4", photo: "photos/global-wing", kicker: { ko: "국경을 넘는 거래", en: "Trade across borders", ja: "国境を越える取引" },
+    { slot: "role-4", photo: "brand/role-4", kicker: { ko: "국경을 넘는 거래", en: "Trade across borders", ja: "国境を越える取引" },
       title: { ko: "첫 미팅부터 견적까지|한 화면에서", en: "From first meeting|to quote, on one screen", ja: "最初の商談から|見積まで、|ひとつの画面で" } },
     { slot: "role-5", photo: "photos/login-desk-window", kicker: { ko: "다음 시장", en: "Your next market", ja: "次の市場" },
       title: { ko: "오늘 시작한 대화가|내일의 수출로", en: "Today's conversation,|tomorrow's exports", ja: "今日の会話が、|明日の輸出へ" } },
