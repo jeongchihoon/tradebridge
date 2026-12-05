@@ -6,7 +6,6 @@ Used as marketing/atmosphere images only. They are not products or stores of com
 | File | Source |
 |---|---|
 | `hero-serums.jpg` | https://images.unsplash.com/photo-1718490953028-021d352b14fd |
-| `company-takeoff.jpg` | https://unsplash.com/photos/a-large-airplane-takes-off-against-a-cloudy-sky-WEVw7H8Lv_w (Henry Möllers) |
 | `product-serum-plates.jpg` | https://unsplash.com/photos/cosmetic-serums-arranged-on-clear-circular-plates-QbHwPe1HE84 (ibnu ihza) |
 | `product-droppers.jpg` | https://unsplash.com/photos/glass-droppers-with-liquid-skincare-XVXo29r00pQ (Kate Laine) |
 | `product-cream.jpg` | https://unsplash.com/photos/white-cream-smear-on-beige-surface-kD9qprR6HBI (Kelsey Curtis) |
