@@ -90,7 +90,7 @@ export const CARD_SETS = {
       title: { ko: "좋은 제품은|분명한 조건에서|돋보입니다", en: "Good products stand out|on clear terms", ja: "良い製品は、|明確な条件で際立つ" } },
     { slot: "seller-product-2", photo: "brand/seller-product-2", kicker: { ko: "제형과 특징", en: "Texture and features", ja: "テクスチャーと特徴" },
       title: { ko: "제품의 강점을|한눈에 보이게", en: "Show your strengths|at a glance", ja: "製品の強みを、|ひと目で" } },
-    { slot: "seller-product-3", photo: "photos/product-droppers", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
+    { slot: "seller-product-3", photo: "brand/seller-product-3", kicker: { ko: "성분·인증", en: "Ingredients and certifications", ja: "成分・認証" },
       title: { ko: "성분과 인증 정보로|신뢰를 더합니다", en: "Ingredients and|certifications|build trust", ja: "成分と認証で、|信頼を高める" } },
     { slot: "seller-product-4", photo: "photos/product-cream", kicker: { ko: "단가·최소 수량", en: "Price and MOQ", ja: "単価・最小数量" },
       title: { ko: "단가와 최소 수량을|바이어가 바로 비교", en: "Buyers compare|price and MOQ at once", ja: "単価と最小数量を、|バイヤーがすぐ比較" } },
