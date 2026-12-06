@@ -4,18 +4,19 @@ import Link from "next/link";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { Input, Label } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
-import { LP_COUNTRIES, LP_EXPORT_STATUS, LP_PRIVACY_VERSION } from "@/config/landing";
+import { LP_COUNTRIES, LP_PRIVACY_VERSION } from "@/config/landing";
+import { LP_APPLY } from "./content";
 import { lpApplicationFields } from "@/lib/validation/landing";
 import { pixelLead } from "./meta-pixel";
 import { landingContext, trackLanding } from "./tracking";
 
-type FieldName = "companyName" | "contactName" | "jobTitle" | "workEmail" | "exportStatus" | "targetCountries" | "privacyConsent";
-const ORDER: FieldName[] = ["companyName", "contactName", "jobTitle", "workEmail", "exportStatus", "targetCountries", "privacyConsent"];
+type FieldName = "companyName" | "contact" | "targetCountries" | "privacyConsent";
+const ORDER: FieldName[] = ["companyName", "contact", "targetCountries", "privacyConsent"];
 
-interface Values { companyName: string; contactName: string; jobTitle: string; workEmail: string; exportStatus: string; targetCountries: string[]; privacyConsent: boolean }
-const EMPTY: Values = { companyName: "", contactName: "", jobTitle: "", workEmail: "", exportStatus: "", targetCountries: [], privacyConsent: false };
+interface Values { companyName: string; contact: string; targetCountries: string[]; privacyConsent: boolean }
+const EMPTY: Values = { companyName: "", contact: "", targetCountries: [], privacyConsent: false };
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done"; duplicate: boolean; email: string } | { kind: "error"; message: string };
+type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done"; duplicate: boolean; contact: string } | { kind: "error"; message: string };
 
 const inputCls = "h-12 rounded-xl border-lp-line bg-white px-4 text-[16px] text-lp-ink placeholder:text-[#9a9faa] focus-visible:border-lp-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-navy/15 aria-invalid:border-[#b4402f]";
 
@@ -82,7 +83,7 @@ export function ApplyForm({ contactEmail }: { contactEmail: string }) {
       const body = await res.json().catch(() => null) as { ok?: boolean; id?: string; duplicate?: boolean; error?: { code?: string; details?: { fields?: Partial<Record<FieldName, string>> } } } | null;
       if (res.ok && body?.ok && body.id) {
         pixelLead(body.id);
-        setStatus({ kind: "done", duplicate: !!body.duplicate, email: parsed.data.workEmail });
+        setStatus({ kind: "done", duplicate: !!body.duplicate, contact: parsed.data.contact });
         requestAnimationFrame(() => document.getElementById("apply-result")?.focus());
         return;
       }
@@ -111,8 +112,8 @@ export function ApplyForm({ contactEmail }: { contactEmail: string }) {
           </h3>
           <p className="mt-3 text-[16px] leading-relaxed text-lp-mute">
             {status.duplicate
-              ? "같은 기업 또는 이메일로 접수된 신청이 있어 함께 확인하겠습니다. 새로 남기신 내용도 반영됩니다."
-              : <>정식 출시 일정과 이용 조건이 정해지면 <span className="font-medium text-lp-ink">{status.email}</span>으로 가장 먼저 안내드리겠습니다.</>}
+              ? "같은 기업 또는 연락처로 접수된 신청이 있어 함께 확인하겠습니다. 새로 남기신 내용도 반영됩니다."
+              : <>남겨 주신 <span className="font-medium text-lp-ink">{status.contact}</span>(으)로 담당자가 연락드리고, 출시 일정과 이용 조건도 가장 먼저 안내드리겠습니다.</>}
           </p>
         </div>
         <ul className="w-full space-y-2.5 border-t border-lp-line pt-5 text-[15px] text-lp-ink">
@@ -129,31 +130,13 @@ export function ApplyForm({ contactEmail }: { contactEmail: string }) {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate onFocus={markStarted} className="space-y-6" data-testid="lp-apply-form" aria-describedby="apply-time">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField name="companyName" label="기업명" autoComplete="organization" placeholder="회사 이름" value={v.companyName} onChange={(x) => set("companyName", x)} error={err("companyName")} describedBy={describedBy("companyName")} className="sm:col-span-2" />
-        <TextField name="contactName" label="담당자명" autoComplete="name" placeholder="이름" value={v.contactName} onChange={(x) => set("contactName", x)} error={err("contactName")} describedBy={describedBy("contactName")} />
-        <TextField name="jobTitle" label="담당 직책" autoComplete="organization-title" placeholder="예: 대표, 해외영업 팀장" value={v.jobTitle} onChange={(x) => set("jobTitle", x)} error={err("jobTitle")} describedBy={describedBy("jobTitle")} />
-        <TextField name="workEmail" label="업무용 이메일" type="email" inputMode="email" autoComplete="email" placeholder="name@company.com" value={v.workEmail} onChange={(x) => set("workEmail", x)} error={err("workEmail")} describedBy={describedBy("workEmail")} className="sm:col-span-2" />
+      <div className="grid gap-5">
+        <TextField name="companyName" label="기업명" autoComplete="organization" placeholder="회사 이름" value={v.companyName} onChange={(x) => set("companyName", x)} error={err("companyName")} describedBy={describedBy("companyName")} />
+        <TextField
+          name="contact" label="연락처" hint="휴대폰 번호나 이메일 중 편한 것 하나" autoComplete="on" inputMode="text"
+          placeholder="010-1234-5678 또는 이메일" value={v.contact} onChange={(x) => set("contact", x)} error={err("contact")} describedBy={describedBy("contact")}
+        />
       </div>
-
-      <fieldset aria-describedby={describedBy("exportStatus")}>
-        <legend className="mb-2.5 text-[15px] font-semibold text-lp-ink">현재 화장품 수출 여부</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {LP_EXPORT_STATUS.map((o, i) => (
-            <label key={o.value} className="relative">
-              <input
-                type="radio" name="exportStatus" value={o.value} checked={v.exportStatus === o.value}
-                onChange={() => set("exportStatus", o.value)} className="peer sr-only"
-                data-field={i === 0 ? "exportStatus" : undefined}
-              />
-              <span className="flex min-h-12 cursor-pointer items-center rounded-xl border border-lp-line bg-white px-4 py-3 text-[15px] leading-snug text-lp-ink transition-colors hover:border-lp-gold peer-checked:border-lp-navy peer-checked:bg-lp-navy peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-lp-navy/30 peer-focus-visible:ring-offset-2">
-                {o.label}
-              </span>
-            </label>
-          ))}
-        </div>
-        <FieldError name="exportStatus" error={err("exportStatus")} />
-      </fieldset>
 
       <fieldset aria-describedby={describedBy("targetCountries")}>
         <legend className="mb-1 text-[15px] font-semibold text-lp-ink">희망 수출 국가</legend>
@@ -211,6 +194,7 @@ export function ApplyForm({ contactEmail }: { contactEmail: string }) {
         >
           {status.kind === "sending" ? <><Loader2 className="size-5 animate-spin" aria-hidden />접수하는 중…</> : <>사전 이용 신청하기<ArrowRight className="size-5" aria-hidden /></>}
         </button>
+        <p className="text-center text-[14px] text-lp-mute">{LP_APPLY.next}</p>
         <p className="text-center text-[13px] text-lp-mute">
           신청은 무료이며 이용 의무가 없습니다 · <Link href="/buyer-meeting/privacy" className="underline underline-offset-4 hover:text-lp-ink">개인정보처리방침</Link>
         </p>
@@ -231,16 +215,18 @@ function FieldError({ name, error, className }: { name: string; error?: string; 
   return <p id={`${name}-error`} className={cn("mt-2 text-[14px] text-[#a1382a]", className)}>{error}</p>;
 }
 
-function TextField({ name, label, value, onChange, error, describedBy, className, ...rest }: {
-  name: FieldName; label: string; value: string; onChange: (v: string) => void; error?: string; describedBy?: string; className?: string;
+function TextField({ name, label, hint, value, onChange, error, describedBy, className, ...rest }: {
+  name: FieldName; label: string; hint?: string; value: string; onChange: (v: string) => void; error?: string; describedBy?: string; className?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "name">) {
   const id = `lp-${name}`;
+  const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <Label htmlFor={id} className="text-[15px] font-semibold text-lp-ink">{label}</Label>
+      {hint && <p id={hintId} className="-mt-1 text-[14px] text-lp-mute">{hint}</p>}
       <Input
         id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} data-field={name}
-        aria-invalid={!!error || undefined} aria-describedby={describedBy} aria-required="true" className={inputCls} {...rest}
+        aria-invalid={!!error || undefined} aria-describedby={[hintId, describedBy].filter(Boolean).join(" ") || undefined} aria-required="true" className={inputCls} {...rest}
       />
       <FieldError name={name} error={error} className="mt-0" />
     </div>
@@ -249,7 +235,7 @@ function TextField({ name, label, value, onChange, error, describedBy, className
 
 export function PrivacySummary() {
   const rows = [
-    ["수집 항목", "기업명, 담당자명, 담당 직책, 업무용 이메일, 현재 수출 여부, 희망 수출 국가 (필수)"],
+    ["수집 항목", "기업명, 연락처(휴대폰 번호 또는 이메일), 희망 수출 국가 (필수). 연락드릴 때 담당자 이름·직책과 수출 현황을 여쭐 수 있습니다."],
     ["이용 목적", "서비스 출시와 이용 조건 안내, 사전 이용 신청 확인과 상담 연락, 서비스 수요 분석"],
     ["보유 기간", "신청일로부터 1년. 그 전에 삭제를 요청하시면 지체 없이 파기합니다."],
     ["보관 위치", "Supabase Inc.의 싱가포르 데이터센터에 보관됩니다(국외 이전). 자세한 내용은 개인정보처리방침에 있습니다."],

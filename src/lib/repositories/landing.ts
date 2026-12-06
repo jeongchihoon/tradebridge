@@ -40,13 +40,17 @@ export interface LpApplicationRow extends LpUtmFields {
   visitorId: string | null;
   createdAt: string;
   companyName: string;
-  contactName: string;
-  jobTitle: string;
-  workEmail: string;
-  emailNormalized: string;
+  /** Asked on the callback since the short form (2026-12-07); older rows have them. */
+  contactName: string | null;
+  jobTitle: string | null;
+  /** Exactly one of workEmail / contactPhone is set by the short form (older rows: email only). */
+  workEmail: string | null;
+  contactPhone: string | null;
+  emailNormalized: string | null;
+  phoneNormalized: string | null;
   companyKey: string;
   freeEmailDomain: boolean;
-  exportStatus: string;
+  exportStatus: string | null;
   targetCountries: string[];
   privacyConsent: true;
   privacyPolicyVersion: string;
@@ -71,8 +75,8 @@ export interface LandingRepo {
   insertEvent(row: LpEventRow): Promise<void>;
   /** All sessions of one browser, oldest first. */
   visitorSessions(visitorId: string): Promise<Pick<LpSessionRow, "adVariant" | "createdAt">[]>;
-  /** Applications with the same normalized email OR the same normalized company name. */
-  findApplications(match: { emailNormalized: string; companyKey: string }): Promise<LpExistingApplication[]>;
+  /** Applications with the same normalized email, the same phone digits, OR the same normalized company name. */
+  findApplications(match: { emailNormalized: string | null; phoneNormalized: string | null; companyKey: string }): Promise<LpExistingApplication[]>;
   insertApplication(row: LpApplicationRow): Promise<void>;
   /** Deletes applications past retain_until and sessions (with their events) created before `sessionsBefore`. */
   purgeExpired(now: string, sessionsBefore: string): Promise<{ applications: number; sessions: number }>;
@@ -92,8 +96,11 @@ export function createMemoryLandingRepo(data: LandingMemoryData = { sessions: []
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map((s) => ({ adVariant: s.adVariant, createdAt: s.createdAt }));
     },
-    async findApplications({ emailNormalized, companyKey }) {
-      return data.applications.filter((a) => a.emailNormalized === emailNormalized || a.companyKey === companyKey)
+    async findApplications({ emailNormalized, phoneNormalized, companyKey }) {
+      return data.applications.filter((a) =>
+        (emailNormalized !== null && a.emailNormalized === emailNormalized)
+        || (phoneNormalized !== null && a.phoneNormalized === phoneNormalized)
+        || a.companyKey === companyKey)
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map((a) => ({ id: a.id, createdAt: a.createdAt, isDuplicate: a.isDuplicate }));
     },

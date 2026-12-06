@@ -4,7 +4,7 @@
  */
 
 /** Bump when the privacy notice text changes. Stored with every application as proof of what was agreed to. */
-export const LP_PRIVACY_VERSION = "2026-12-02";
+export const LP_PRIVACY_VERSION = "2026-12-07";
 
 /** The experiment: both ads point at the same page and differ only in utm_content. */
 export const LP_EXPERIMENT = {
@@ -50,8 +50,19 @@ export type LpCountryCode = (typeof LP_COUNTRIES)[number]["code"];
 export const LP_CTA_LOCATIONS = ["header", "hero", "values", "process", "guarantee", "faq", "mobile_bar"] as const;
 export type LpCtaLocation = (typeof LP_CTA_LOCATIONS)[number];
 
-export const LP_EVENTS = ["page_view", "cta_click", "form_start", "form_error", "application_submitted"] as const;
+/**
+ * section_view: a section reached the screen (detail = section id). engaged: the tab stayed visible this long
+ * (detail = 10s/30s/60s). Both store their detail in lp_events.cta_location, so no new column is needed.
+ */
+export const LP_EVENTS = ["page_view", "cta_click", "form_start", "form_error", "application_submitted", "section_view", "engaged"] as const;
 export type LpEvent = (typeof LP_EVENTS)[number];
+
+/** Sections measured by section_view, top to bottom (the hero is covered by page_view). */
+export const LP_SECTIONS = ["service", "process", "guarantee", "apply", "faq"] as const;
+export type LpSection = (typeof LP_SECTIONS)[number];
+/** Visible time marks measured by engaged. */
+export const LP_ENGAGED_MARKS = ["10s", "30s", "60s"] as const;
+export type LpEngagedMark = (typeof LP_ENGAGED_MARKS)[number];
 
 /** Free mailbox domains. Not rejected (many small companies use them), only flagged for review. */
 export const LP_FREE_EMAIL_DOMAINS = [

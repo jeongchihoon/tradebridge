@@ -48,22 +48,23 @@ export function createSupabaseLandingRepo(sb: SupabaseClient): LandingRepo {
       fail("visitorSessions", error);
       return (data ?? []).map((r) => ({ adVariant: r.ad_variant, createdAt: r.created_at }));
     },
-    async findApplications({ emailNormalized, companyKey }) {
-      // Two simple equality queries instead of a PostgREST `or` filter, so user text never becomes filter syntax.
-      const [byEmail, byCompany] = await Promise.all([
-        sb.from("lp_applications").select("id, created_at, is_duplicate").eq("email_normalized", emailNormalized).limit(50),
-        sb.from("lp_applications").select("id, created_at, is_duplicate").eq("company_key", companyKey).limit(50),
-      ]);
-      fail("findApplications", byEmail.error ?? byCompany.error);
+    async findApplications({ emailNormalized, phoneNormalized, companyKey }) {
+      // Simple equality queries instead of a PostgREST `or` filter, so user text never becomes filter syntax.
+      const sel = "id, created_at, is_duplicate";
+      const queries = [sb.from("lp_applications").select(sel).eq("company_key", companyKey).limit(50)];
+      if (emailNormalized) queries.push(sb.from("lp_applications").select(sel).eq("email_normalized", emailNormalized).limit(50));
+      if (phoneNormalized) queries.push(sb.from("lp_applications").select(sel).eq("phone_normalized", phoneNormalized).limit(50));
+      const results = await Promise.all(queries);
+      fail("findApplications", results.find((r) => r.error)?.error ?? null);
       const rows = new Map<string, { id: string; createdAt: string; isDuplicate: boolean }>();
-      for (const r of [...(byEmail.data ?? []), ...(byCompany.data ?? [])]) rows.set(r.id, { id: r.id, createdAt: r.created_at, isDuplicate: r.is_duplicate });
+      for (const r of results.flatMap((x) => x.data ?? [])) rows.set(r.id, { id: r.id, createdAt: r.created_at, isDuplicate: r.is_duplicate });
       return [...rows.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     },
     async insertApplication(a: LpApplicationRow) {
       const { error } = await sb.from("lp_applications").insert({
         id: a.id, session_id: a.sessionId, visitor_id: a.visitorId, created_at: a.createdAt,
         company_name: a.companyName, contact_name: a.contactName, job_title: a.jobTitle, work_email: a.workEmail,
-        email_normalized: a.emailNormalized, company_key: a.companyKey, free_email_domain: a.freeEmailDomain,
+        contact_phone: a.contactPhone, phone_normalized: a.phoneNormalized, email_normalized: a.emailNormalized, company_key: a.companyKey, free_email_domain: a.freeEmailDomain,
         export_status: a.exportStatus, target_countries: a.targetCountries,
         privacy_consent: a.privacyConsent, privacy_policy_version: a.privacyPolicyVersion, consented_at: a.consentedAt,
         ad_variant: a.adVariant, first_ad_variant: a.firstAdVariant, cross_exposed: a.crossExposed, ...utm(a),

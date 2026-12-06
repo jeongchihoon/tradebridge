@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Compass, Handshake, Info, Languages, Minus, UsersRound } from "lucide-react";
 import { ApplyForm } from "./apply-form";
-import { LP_APPLY, LP_FAQ, LP_FEATURES, LP_GUARANTEE, LP_HERO, LP_STEPS, LP_TRUST, LP_VALUES } from "./content";
+import type { LpAdVariant } from "@/config/landing";
+import { LP_APPLY, LP_FAQ, LP_FEATURES, LP_GUARANTEE, LP_HERO, LP_HERO_AD_TITLES, LP_STEPS, LP_TRUST, LP_VALUES } from "./content";
 import { LandingClient } from "./landing-client";
 import { HeroVisual } from "./visuals";
 import { lpSerif } from "./fonts";
@@ -12,8 +13,9 @@ const FEATURE_ICONS = { explore: Compass, match: UsersRound, arrange: Handshake,
 
 const ctaCls = "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lp-navy px-7 text-[16px] font-semibold text-white transition-colors hover:bg-lp-navy-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-gold focus-visible:ring-offset-2";
 
-/** /buyer-meeting — shared destination of Facebook ads A and B. Same content for every visitor. */
-export function LandingPage({ contact, pixelId }: { contact: LandingContact; pixelId: string }) {
+/** /buyer-meeting — shared destination of Facebook ads A and B. Same content for every visitor except the first title. */
+export function LandingPage({ contact, pixelId, variant = "direct" }: { contact: LandingContact; pixelId: string; variant?: LpAdVariant }) {
+  const adTitle = variant === "ad_a" || variant === "ad_b" ? LP_HERO_AD_TITLES[variant] : null;
   return (
     <div lang="ko" className={`lp ${lpSerif.variable} min-h-dvh bg-lp-ivory text-lp-ink [font-size:16px]`}>
       <a href="#apply" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-lp-navy focus:px-4 focus:py-2 focus:text-white">신청 양식으로 바로 가기</a>
@@ -42,10 +44,17 @@ export function LandingPage({ contact, pixelId }: { contact: LandingContact; pix
               <p className="flex items-center gap-3 text-[13px] font-medium tracking-[0.08em] text-lp-gold-ink">
                 <span className="h-px w-8 bg-lp-gold" aria-hidden />{LP_HERO.eyebrow}
               </p>
-              <h1 className="mt-5 font-lp-serif text-[34px] font-semibold leading-[1.24] tracking-[-0.02em] text-lp-navy sm:text-[48px] lg:text-[44px] xl:text-[54px]">
-                <span className="block sm:whitespace-nowrap">{LP_HERO.title[0]}</span>
-                <span className="block sm:whitespace-nowrap">{LP_HERO.title[1]}</span>
-              </h1>
+              {adTitle ? (
+                <h1 className="mt-5 font-lp-serif text-[30px] font-semibold leading-[1.28] tracking-[-0.02em] text-lp-navy [text-wrap:balance] sm:text-[42px] lg:text-[38px] xl:text-[46px]" data-testid="lp-hero-title">
+                  <span className="block">{adTitle[0]}</span>
+                  <span className="block">{adTitle[1]}</span>
+                </h1>
+              ) : (
+                <h1 className="mt-5 font-lp-serif text-[34px] font-semibold leading-[1.24] tracking-[-0.02em] text-lp-navy sm:text-[48px] lg:text-[44px] xl:text-[54px]" data-testid="lp-hero-title">
+                  <span className="block sm:whitespace-nowrap">{LP_HERO.title[0]}</span>
+                  <span className="block sm:whitespace-nowrap">{LP_HERO.title[1]}</span>
+                </h1>
+              )}
               <p className="mt-6 max-w-xl text-[17px] leading-[1.75] text-lp-mute sm:text-[18px]">{LP_HERO.lead}</p>
 
               <ul className="mt-8 grid max-w-xl gap-3 sm:grid-cols-2" aria-label="바이어를 만나는 두 가지 방법">
@@ -180,7 +189,7 @@ export function LandingPage({ contact, pixelId }: { contact: LandingContact; pix
                 ))}
               </ul>
               <p id="apply-time" className="mt-8 inline-flex items-center gap-2 rounded-full border border-lp-line bg-lp-paper px-3.5 py-1.5 text-[13px] text-lp-mute">
-                <CalendarClock className="size-4 text-lp-gold" aria-hidden />{LP_APPLY.time} · 7개 항목
+                <CalendarClock className="size-4 text-lp-gold" aria-hidden />{LP_APPLY.time} · 3개 항목
               </p>
             </div>
             <div className="relative rounded-[28px] border border-lp-line bg-lp-paper p-5 shadow-[0_30px_60px_-40px_rgba(14,27,47,0.4)] sm:p-9">
@@ -190,7 +199,7 @@ export function LandingPage({ contact, pixelId }: { contact: LandingContact; pix
         </section>
 
         {/* FAQ */}
-        <section className="py-20 lg:py-24" aria-labelledby="faq-title">
+        <section id="faq" className="scroll-mt-20 py-20 lg:py-24" aria-labelledby="faq-title">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div>
               <SectionLabel>FAQ</SectionLabel>

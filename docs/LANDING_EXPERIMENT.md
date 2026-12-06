@@ -9,14 +9,15 @@
 
 - 1차 지표(광고별 링크 클릭률)는 Meta 광고 관리자에서 본다. 이 페이지는 2차 지표(방문 → 신청 전환)를 저장한다.
 - 페이지는 두 가치 제안(추천 매칭 / 직접 선택)을 항상 함께, 같은 비중으로 보여 준다 (`src/features/landing/content.ts`).
+- 2026-12-07부터 첫 화면 제목만 광고 문구와 같다(`LP_HERO_AD_TITLES`, 광고 없이 온 방문은 기존 제목). 신청 양식은 기업명·연락처(휴대폰 또는 이메일)·희망 국가·동의 4개(입력 3칸)로 줄였다. 12-07 이전과 이후의 전환율은 나눠서 본다.
 
 ## 저장 구조 (기존 MVP 테이블과 분리)
 
 | 테이블 | 내용 |
 |---|---|
 | `lp_sessions` | 방문(탭 단위) 1행. 받은 UTM 원문, 판정된 `ad_variant`(`ad_a`·`ad_b`·`other_campaign`·`direct`), 기기 유형, 유입 도메인, `is_test` |
-| `lp_events` | `page_view`, `cta_click`(+위치: header·hero·process·faq·mobile_bar), `form_start`, `form_error`, `application_submitted`(서버가 기록) |
-| `lp_applications` | 신청 7개 항목 + 동의 버전·일시, 신청 세션의 광고, 같은 브라우저의 첫 광고(`first_ad_variant`), 두 광고를 모두 본 경우 `cross_exposed`, `is_duplicate`/`duplicate_of`(같은 이메일 또는 정규화한 기업명), `free_email_domain`, `is_test`, `retain_until`(1년) |
+| `lp_events` | `page_view`, `cta_click`(+위치: header·hero·process·faq·mobile_bar), `form_start`, `form_error`, `application_submitted`(서버가 기록), `section_view`(+구역: service·process·guarantee·apply·faq), `engaged`(+화면에 보인 시간: 10s·30s·60s). 위치·구역·시간은 모두 `cta_location` 열에 저장 |
+| `lp_applications` | 신청 항목(12-07부터 기업명·`work_email` 또는 `contact_phone`·희망 국가, 이전 행은 담당자·직책·수출 여부 포함) + 동의 버전·일시, 신청 세션의 광고, 같은 브라우저의 첫 광고(`first_ad_variant`), 두 광고를 모두 본 경우 `cross_exposed`, `is_duplicate`/`duplicate_of`(같은 이메일 또는 정규화한 기업명), `free_email_domain`, `is_test`, `retain_until`(1년) |
 | `lp_ad_summary` (view) | 광고별 세션·방문자·CTA 클릭·양식 시작·신청(테스트·중복 제외)·수출 중인 기업 신청 수 |
 
 - 방문의 광고 구분은 그 탭의 **첫 페이지 조회 UTM**으로 고정된다.
@@ -38,6 +39,12 @@ from lp_applications where not is_test order by created_at desc;
 
 -- 두 광고를 모두 본 방문자를 빼고 보기
 select ad_variant, count(*) from lp_applications where not is_test and not is_duplicate and not cross_exposed group by 1;
+
+-- 어디까지 읽고 나가는지 (12-07 이후, 테스트 제외)
+select s.ad_variant, e.event, e.cta_location as detail, count(distinct e.session_id) as sessions
+from lp_events e join lp_sessions s on s.id = e.session_id
+where not s.is_test and e.event in ('section_view', 'engaged', 'cta_click', 'form_start')
+group by 1, 2, 3 order by 1, 2, 4 desc;
 ```
 
 ## 광고 집행 전 확인 (미완료)

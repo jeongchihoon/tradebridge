@@ -3,9 +3,10 @@
  * Pure business rules over a LandingRepo, so tests run the exact code the server runs.
  * Public (no sign-in) by design; the route adds rate limiting. Never logs or returns personal data.
  */
-import { LP_EXPERIMENT, LP_FREE_EMAIL_DOMAINS, LP_TEST_EMAIL_DOMAINS, type LpAdVariant } from "@/config/landing";
+import { LP_ENGAGED_MARKS, LP_EXPERIMENT, LP_FREE_EMAIL_DOMAINS, LP_SECTIONS, LP_TEST_EMAIL_DOMAINS, type LpAdVariant } from "@/config/landing";
+import { AppError } from "@/lib/errors";
 import type { LandingRepo, LpApplicationRow, LpSessionRow } from "@/lib/repositories/landing";
-import type { LpApplicationInput, LpContext, LpEventInput, LpUtm } from "@/lib/validation/landing";
+import { parseContact, phoneDigits, type LpApplicationInput, type LpContext, type LpEventInput, type LpUtm } from "@/lib/validation/landing";
 
 export interface LandingEnv {
   /** Requests from localhost, preview deployments or development: everything recorded is test data. */
@@ -81,14 +82,20 @@ async function ensureSession(repo: LandingRepo, ctx: LpContext, env: LandingEnv)
 
 export async function recordLandingEvent(repo: LandingRepo, input: LpEventInput, env: LandingEnv): Promise<{ ok: true }> {
   const session = await ensureSession(repo, input, env);
+  // cta_location holds the CTA position for cta_click, the section for section_view and the time mark for engaged.
+  const detail = input.event === "cta_click" ? input.ctaLocation
+    : input.event === "section_view" ? (LP_SECTIONS as readonly string[]).includes(input.detail ?? "") ? input.detail : undefined
+    : input.event === "engaged" ? (LP_ENGAGED_MARKS as readonly string[]).includes(input.detail ?? "") ? input.detail : undefined
+    : null;
+  if (detail === undefined) throw new AppError("VALIDATION", "Invalid event");
   await repo.insertEvent({
-    sessionId: session.id, event: input.event, ctaLocation: input.event === "cta_click" ? input.ctaLocation ?? null : null,
+    sessionId: session.id, event: input.event, ctaLocation: detail ?? null,
     adVariant: session.adVariant, isTest: session.isTest, createdAt: (env.now?.() ?? new Date()).toISOString(),
   });
   return { ok: true };
 }
 
-/** Faster than any person can fill seven fields: treated as automated. */
+/** Faster than any person can fill the form: treated as automated. */
 export const LP_MIN_FILL_MS = 2500;
 
 export interface SubmitResult { ok: true; id: string; duplicate: boolean }
@@ -103,12 +110,16 @@ export async function submitLandingApplication(repo: LandingRepo, input: LpAppli
   const at = now.toISOString();
   const session = await ensureSession(repo, input, env);
   const f = input.fields;
-  const emailNormalized = normalizeEmail(f.workEmail);
-  const key = companyKey(f.companyName) || emailNormalized;
+  const contact = parseContact(f.contact);
+  if (!contact) throw new AppError("VALIDATION", "입력 내용을 확인해 주세요.", { fields: { contact: "휴대폰 번호나 이메일을 확인해 주세요." } });
+  const email = contact.kind === "email" ? contact.value : null;
+  const emailNormalized = email ? normalizeEmail(email) : null;
+  const phoneNormalized = contact.kind === "phone" ? phoneDigits(contact.value) : null;
+  const key = companyKey(f.companyName) || emailNormalized || phoneNormalized || f.companyName;
 
   const [visits, existing] = await Promise.all([
     repo.visitorSessions(input.visitorId),
-    repo.findApplications({ emailNormalized, companyKey: key }),
+    repo.findApplications({ emailNormalized, phoneNormalized, companyKey: key }),
   ]);
   const arms = new Set(visits.map((v) => v.adVariant).filter((v) => v === "ad_a" || v === "ad_b"));
   const original = existing.find((a) => !a.isDuplicate) ?? existing[0];
@@ -118,13 +129,14 @@ export async function submitLandingApplication(repo: LandingRepo, input: LpAppli
 
   const row: LpApplicationRow = {
     id: newId(), sessionId: session.id, visitorId: input.visitorId, createdAt: at,
-    companyName: f.companyName, contactName: f.contactName, jobTitle: f.jobTitle, workEmail: f.workEmail.trim(),
-    emailNormalized, companyKey: key, freeEmailDomain: LP_FREE_EMAIL_DOMAINS.includes(emailDomain(f.workEmail)),
-    exportStatus: f.exportStatus, targetCountries: f.targetCountries,
+    companyName: f.companyName, contactName: null, jobTitle: null,
+    workEmail: email, contactPhone: contact.kind === "phone" ? contact.value : null,
+    emailNormalized, phoneNormalized, companyKey: key, freeEmailDomain: email ? LP_FREE_EMAIL_DOMAINS.includes(emailDomain(email)) : false,
+    exportStatus: null, targetCountries: f.targetCountries,
     privacyConsent: true, privacyPolicyVersion: input.privacyVersion, consentedAt: at,
     adVariant: session.adVariant, firstAdVariant: visits[0]?.adVariant ?? session.adVariant, crossExposed: arms.size > 1,
     utmSource: session.utmSource, utmMedium: session.utmMedium, utmCampaign: session.utmCampaign, utmContent: session.utmContent, utmTerm: session.utmTerm,
-    isTest: session.isTest || isTestSubmission({ email: f.workEmail, companyName: f.companyName }, env),
+    isTest: session.isTest || isTestSubmission({ email: email ?? undefined, companyName: f.companyName }, env),
     isDuplicate: !!original, duplicateOf: original?.id ?? null, status: "NEW", retainUntil: retain.toISOString(),
   };
   await repo.insertApplication(row);

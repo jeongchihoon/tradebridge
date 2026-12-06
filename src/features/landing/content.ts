@@ -19,6 +19,16 @@ export const LP_HERO = {
   notice: "정식 출시를 준비하고 있습니다. 사전 신청 기업에 출시 일정과 이용 조건을 먼저 안내합니다.",
 };
 
+/**
+ * First-screen title per ad (user decision 2026-12-07): a visitor from an ad sees that ad's own words first,
+ * so the page visibly continues what they clicked. Everything below the title is the same for both ads.
+ * Visits without an ad (direct, other campaigns) keep LP_HERO.title.
+ */
+export const LP_HERO_AD_TITLES = {
+  ad_a: ["우리 브랜드에 맞는 해외 바이어,", "미팅까지 보장."],
+  ad_b: ["우리 브랜드가 직접 고른 해외 바이어,", "미팅까지 보장."],
+} as const;
+
 export const LP_TRUST = ["화장품 수출기업 전용", "추천 매칭과 직접 선택", "주선 · 일정 조율 · 통역 지원"];
 
 export const LP_VALUES = [
@@ -48,7 +58,7 @@ export const LP_FEATURES = [
 ] as const;
 
 export const LP_STEPS = [
-  { title: "사전 이용 신청", body: "기업명과 연락처, 희망 국가를 남겨 주세요. 1분이면 충분합니다." },
+  { title: "사전 이용 신청", body: "기업명과 연락처, 희망 국가만 남겨 주세요. 30초면 충분합니다." },
   { title: "출시 안내와 기업 정보 등록", body: "출시 일정과 이용 조건을 먼저 안내하고, 브랜드·제품 정보를 등록합니다." },
   { title: "바이어 추천 또는 직접 선택", body: "추천받은 바이어를 검토하거나 바이어 정보를 보고 직접 골라 미팅을 요청합니다." },
   { title: "비즈니스 미팅", body: "일정 조율과 통역을 지원받아 바이어와 화상으로 상담합니다." },
@@ -77,7 +87,9 @@ export const LP_APPLY = {
   title: "사전 이용 신청",
   lead: "출시 일정과 이용 조건을 가장 먼저 받아보세요.",
   benefits: ["정식 출시 일정 우선 안내", "이용 조건과 미팅 보장 세부 기준 사전 안내", "신청은 무료, 이용 의무 없음"],
-  time: "입력 시간 약 1분",
+  /** Shown under the form: what happens after submitting, so the short form does not look like a dead end. */
+  next: "담당자와 수출 현황은 연락드릴 때 여쭙겠습니다.",
+  time: "입력 시간 약 30초",
 };
 
 export const LP_FAQ = [

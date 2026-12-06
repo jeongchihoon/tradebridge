@@ -3,7 +3,7 @@
  * Browser side of the landing A/B measurement. First-party only: random IDs (no personal data), the UTM
  * parameters of the landing URL, and four funnel events. Meta Pixel is separate (meta-pixel.tsx) and opt-in.
  */
-import type { LpCtaLocation, LpEvent } from "@/config/landing";
+import type { LpCtaLocation, LpEngagedMark, LpEvent, LpSection } from "@/config/landing";
 import type { LpContext, LpUtm } from "@/lib/validation/landing";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
@@ -58,9 +58,9 @@ export function landingContext(): LpContext {
   return cached;
 }
 
-export function trackLanding(event: Exclude<LpEvent, "application_submitted">, ctaLocation?: LpCtaLocation) {
+export function trackLanding(event: Exclude<LpEvent, "application_submitted">, ctaLocation?: LpCtaLocation, detail?: LpSection | LpEngagedMark) {
   try {
-    const body = JSON.stringify({ ...landingContext(), event, ctaLocation });
+    const body = JSON.stringify({ ...landingContext(), event, ctaLocation, detail });
     void fetch("/api/landing/event", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
   } catch { /* measurement must never break the page */ }
 }
