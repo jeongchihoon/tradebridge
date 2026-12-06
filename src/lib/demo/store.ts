@@ -68,16 +68,22 @@ export function resetDemoData() {
   window.dispatchEvent(new Event(DEMO_SESSION_EVENT));
 }
 
+/**
+ * "buyer": entered from the buyer-only demo page (/for-buyers). The demo then hides the brand side
+ * (role switching, brand demo entries) and sends the visitor back to /for-buyers instead of the public home.
+ */
+export type DemoScope = "buyer";
+
 /** Demo session is per-tab (sessionStorage) so two tabs can act as different roles. */
-export function getDemoSession(): { profileId: string } | null {
+export function getDemoSession(): { profileId: string; scope?: DemoScope } | null {
   try {
     const raw = window.sessionStorage.getItem(DEMO_SESSION_KEY) ?? window.localStorage.getItem(DEMO_SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch { return null; }
 }
-export function setDemoSession(profileId: string | null) {
+export function setDemoSession(profileId: string | null, scope?: DemoScope) {
   if (profileId) {
-    const v = JSON.stringify({ profileId });
+    const v = JSON.stringify(scope ? { profileId, scope } : { profileId });
     window.sessionStorage.setItem(DEMO_SESSION_KEY, v);
     window.localStorage.setItem(DEMO_SESSION_KEY, v);
   } else {

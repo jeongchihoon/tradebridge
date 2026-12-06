@@ -10,7 +10,7 @@ import type { PublicConfig } from "@/config/env";
 import { createDemoClient, createLiveClient, type ApiClient } from "@/lib/api/client";
 import type { OpInput, OpName, OpOutput } from "@/lib/api/operations";
 import { FRESH_PERSONAS, resetFreshPersona, type FreshRole } from "@/lib/demo/fresh";
-import { getDemoSession, localSnapshotStore, onExternalDemoChange, resetDemoData, setDemoSession, subscribeDemoSession } from "@/lib/demo/store";
+import { getDemoSession, localSnapshotStore, onExternalDemoChange, resetDemoData, setDemoSession, subscribeDemoSession, type DemoScope } from "@/lib/demo/store";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AppError } from "@/lib/errors";
 import type { DataSnapshot } from "@/lib/repositories/memory";
@@ -21,7 +21,11 @@ interface SessionValue {
   actor: Actor | null;
   ready: boolean;
   /** DEMO only. Never available in LIVE (role switching cannot bypass auth). */
-  loginDemo?: (profileId: string) => void;
+  loginDemo?: (profileId: string, opts?: { scope?: DemoScope }) => void;
+  /** DEMO only: "buyer" when the visitor came in through the buyer-only demo page (brand side hidden). */
+  demoScope?: DemoScope | null;
+  /** Where to go after signing out or leaving the app: the buyer-only demo returns to its own page. */
+  exitHref: string;
   /** DEMO only: clears the "start from scratch" persona for this role and signs in as it (setup starts at step 1). */
   loginFreshDemo?: (role: FreshRole) => void;
   demoProfiles?: () => Profile[];
@@ -60,7 +64,7 @@ function profileToActor(p: Profile): Actor {
 }
 
 const SERVER = "__server__";
-const sessionSnapshot = () => getDemoSession()?.profileId ?? "";
+const sessionSnapshot = () => { const d = getDemoSession(); return d ? `${d.profileId}|${d.scope ?? ""}` : ""; };
 
 function demoActor(): Actor | null {
   const id = getDemoSession()?.profileId;
@@ -86,13 +90,16 @@ function DemoSession({ config, children }: { config: PublicConfig; children: Rea
 
   React.useEffect(() => onExternalDemoChange(() => { qc.invalidateQueries(); }), [qc]);
 
+  const demoScope = ready ? (getDemoSession()?.scope ?? null) : null;
   const value: SessionValue = {
-    config, client, actor, ready,
-    loginDemo: (profileId) => {
+    config, client, actor, ready, demoScope,
+    exitHref: demoScope === "buyer" ? "/for-buyers" : "/",
+    loginDemo: (profileId, opts) => {
       const p = localSnapshotStore.read().profiles.find((x) => x.id === profileId);
-      if (p) setLocaleCookie(localeAfterLogin(p.role));
+      // The buyer-only demo is in English only (user decision 2026-12-06).
+      if (p) setLocaleCookie(opts?.scope === "buyer" ? "en" : localeAfterLogin(p.role));
       qc.clear();
-      setDemoSession(profileId);
+      setDemoSession(profileId, opts?.scope);
     },
     loginFreshDemo: (role) => {
       localSnapshotStore.write(resetFreshPersona(localSnapshotStore.read(), role, new Date()));
@@ -135,7 +142,7 @@ function LiveSession({ config, children }: { config: PublicConfig; children: Rea
 
   const need = () => { if (!supabase) throw new AppError("NOT_CONFIGURED", "Supabase is not configured"); return supabase; };
   const value: SessionValue = {
-    config, client, actor, ready, refresh,
+    config, client, actor, ready, refresh, exitHref: "/",
     loginLocalTest: async (account, password) => {
       const result = await client.call("auth.localTestLogin", { account, password });
       // Synchronize the browser auth client as well as the server cookie, as in a normal sign-in.

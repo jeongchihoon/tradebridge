@@ -110,7 +110,7 @@ function Account() {
       <Row label={tx({ ko: "언어", en: "Language", ja: "言語" })}><LocaleSwitch /></Row>
       <Row label={tx({ ko: "시간대", en: "Time zone", ja: "タイムゾーン" })}><span className="text-[15px]">{a.timezone}</span></Row>
       <div className="p-5">
-        <Button variant="outline" onClick={async () => { await s.logout(); router.push("/"); }}><LogOut />{t("logout")}</Button>
+        <Button variant="outline" onClick={async () => { const to = s.exitHref; await s.logout(); router.push(to); }}><LogOut />{t("logout")}</Button>
       </div>
     </Card>
   );

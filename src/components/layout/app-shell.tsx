@@ -183,13 +183,13 @@ function ProfileMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 sm:hidden"><LocaleSwitch /></div>
-        {s.config.mode === "demo" && (
+        {s.config.mode === "demo" && s.demoScope !== "buyer" && (
           <>
             <DropdownMenuItem onSelect={() => { router.push("/login"); }}><Repeat />{t("switchRole")}</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => { if (window.confirm(t("resetConfirm"))) { s.resetDemo?.(); router.push("/login"); } }} data-testid="reset-demo"><RotateCcw />{t("resetDemo")}</DropdownMenuItem>
           </>
         )}
-        <DropdownMenuItem onSelect={async () => { await s.logout(); router.push("/"); }}><LogOut />{t("logout")}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={async () => { const to = s.exitHref; await s.logout(); router.push(to); }}><LogOut />{t("logout")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <p className="px-2 py-1 text-[11px] text-muted-foreground">{tx({ ko: `표시 시간대: ${a.timezone}`, en: `Time zone: ${a.timezone}`, ja: `タイムゾーン：${a.timezone}` })}</p>
       </DropdownMenuContent>
@@ -209,6 +209,19 @@ function DemoMenu() {
   const role = s.actor?.role;
   const go = (fn: () => void) => { fn(); router.push("/app"); router.refresh(); };
   const other = role === "EXPORTER" ? "buyer" : "seller";
+  // Buyer-only demo (from /for-buyers): no brand side, no role switching; starting over keeps the buyer view.
+  if (s.demoScope === "buyer") return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-warning/40 bg-warning-soft px-2.5 text-[13px] font-semibold text-warning hover:bg-warning-soft/70" data-demo-mark data-testid="demo-menu">
+        DEMO<span className="hidden sm:inline"> · {tx({ ko: "체험", en: "Demo", ja: "体験" })}</span><ChevronDown className="size-3.5" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuLabel>{tx({ ko: "가상 데이터", en: "Fictional data", ja: "架空データ" })}</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => { if (window.confirm(t("resetConfirm"))) go(() => { s.resetDemo?.(); s.loginDemo?.(DEMO_PERSONAS.buyer, { scope: "buyer" }); }); }} data-testid="demo-menu-restart-buyer"><RotateCcw />{tx({ ko: "처음부터 다시 체험", en: "Start the demo again", ja: "最初から体験し直す" })}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => router.push("/for-buyers")} data-testid="demo-menu-overview"><Repeat />{tx({ ko: "소개 화면으로", en: "Back to the overview", ja: "紹介ページへ" })}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-warning/40 bg-warning-soft px-2.5 text-[13px] font-semibold text-warning hover:bg-warning-soft/70" data-demo-mark data-testid="demo-menu">
