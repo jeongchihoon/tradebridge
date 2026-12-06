@@ -5,7 +5,8 @@ import { demoTranslate } from "@/lib/demo/translations";
 import { extractTradeTerms } from "@/features/translation/extract";
 import { buildRuleSummary } from "@/features/summaries/rules";
 import { createSeed } from "@/lib/demo/seed";
-import type { ExtractedTradeTerm, TranscriptSegment } from "@/types/domain";
+import type { ExtractedTradeTerm, GlossaryTerm, TranscriptSegment } from "@/types/domain";
+import { verifyTranslation } from "@/features/translation/verify";
 
 describe("buyer-facing wording", () => {
   it("says match reasons to the buyer as 'you' and leaves brands' wording alone", () => {
@@ -44,6 +45,15 @@ describe("meeting room script", () => {
     expect(text).not.toMatch(/한울랩|Hanul Lab|Jihyun|김지현|시카 배리어 크림|Cica Barrier Cream/);
     expect(text).toMatch(/IROUN/);
     expect(text).toMatch(/Melting Cleansing Balm/);
+  });
+
+  it("uses the right Korean particle and does not flag a product name ending in a symbol", () => {
+    const cushion = scenarioFor({ brandKo: "모아글로우", brandEn: "MOAGLOW", productKo: "글로우 쿠션 SPF50+", productEn: "Glow Cushion SPF50+" });
+    expect(cushion[0].source).toContain("글로우 쿠션 SPF50+를");
+    expect(scenarioFor({ brandKo: "이로운", brandEn: "IROUN", productKo: "멜팅 클렌징 밤", productEn: "Melting Cleansing Balm" })[0].source).toContain("멜팅 클렌징 밤을");
+    const glossary = [{ id: "g", ko: "글로우 쿠션 SPF50+", en: "Glow Cushion SPF50+", aliases: [], avoid: [], category: "PRODUCT", createdAt: "", updatedAt: "" }] as unknown as GlossaryTerm[];
+    const r = verifyTranslation(cushion[0].source, cushion[0].translated, "ko", glossary);
+    expect(r.issues.filter((i) => i.type === "TERM_MISSING")).toEqual([]);
   });
 });
 

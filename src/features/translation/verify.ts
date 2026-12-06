@@ -28,7 +28,8 @@ export interface VerifyResult {
 const fmt = (n: number) => n.toLocaleString("en-US");
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const containsTerm = (text: string, term: string) =>
-  /^[\x00-\x7F]+$/.test(term) ? new RegExp(`\\b${escapeRe(term)}\\b`, "i").test(text) : text.includes(term);
+  // Edges are "not a letter or digit" (not \b), so terms ending in a symbol such as "SPF50+" still match before "." or a space.
+  /^[\x00-\x7F]+$/.test(term) ? new RegExp(`(?<![A-Za-z0-9])${escapeRe(term)}(?![A-Za-z0-9])`, "i").test(text) : text.includes(term);
 
 function compareNumbers(source: string, target: string, srcLang: Locale, tgtLang: Locale): IssueCandidate[] {
   const src = extractComparisonNumbers(stripDatesAndDurations(source, srcLang), srcLang);

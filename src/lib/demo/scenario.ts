@@ -42,7 +42,14 @@ export function scenarioFor(names: { brandKo: string; brandEn: string; productKo
   const swap = (t: string) => t
     .replace("한울랩 해외영업팀 김지현입니다", `${names.brandKo} 해외영업팀입니다`)
     .replace("I'm Jihyun Kim from Hanul Lab's overseas sales team", `this is ${names.brandEn}'s overseas sales team`)
+    .replace(/시카 배리어 크림을/g, `${names.productKo}${objectParticle(names.productKo)}`)
     .replace(/시카 배리어 크림/g, names.productKo)
     .replace(/Cica Barrier Cream/g, names.productEn);
   return DEMO_SCENARIO.map((l) => ({ ...l, source: swap(l.source), translated: swap(l.translated), corrected: l.corrected && swap(l.corrected) }));
+}
+
+/** 을 after a final consonant, otherwise 를 (names ending in Latin letters, digits or "+" are read with a vowel ending). */
+function objectParticle(word: string): string {
+  const c = word.trim().charCodeAt(word.trim().length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? "을" : "를";
 }
