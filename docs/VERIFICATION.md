@@ -72,14 +72,14 @@
 | 코드 메일 | 화면에 '데모 코드'로 표시 | Resend (`RESEND_API_KEY`, `EMAIL_FROM`) |
 
 검증 상태(2026-12-04): Vitest 12개(`tests/verification.test.ts`)와 DEMO E2E(`e2e/demo-experience.spec.ts`), DEMO 브라우저 390px 확인.
-**LIVE 미검증**: 국세청·VIES·GLEIF 실제 호출, Resend 코드 메일, 마이그레이션 `20261205090000_company_verification.sql`(어디에도 미적용).
+**LIVE 미검증**: 국세청·VIES·GLEIF 실제 호출, Resend 코드 메일, (마이그레이션 `20261205090000_company_verification.sql`은 2026-12-06 운영 DB 적용 완료.)
 
 ## 7. 운영 전 할 일
 
 1. 공공데이터포털에서 "국세청_사업자등록정보 진위확인 및 상태조회 서비스" 활용 신청 → `NTS_SERVICE_KEY` 등록 (사용자 직접).
 2. Resend 발신 도메인 인증 + `EMAIL_FROM` 설정.
 3. Supabase Auth "Confirm email" 켜짐 확인.
-4. 마이그레이션 `20261205090000` 적용(사용자 승인 후). 기존 LIVE 이용자는 확인 기록이 없으므로 다음 미팅 신청 때 확인 창이 뜬다 — 이미 아는 회사는 관리자가 확인 완료로 바꿔 둘 수 있다.
+4. 마이그레이션 `20261205090000` 적용 — 2026-12-06 완료. 기존 LIVE 이용자는 확인 기록이 없으므로 다음 미팅 신청 때 확인 창이 뜬다 — 이미 아는 회사는 관리자가 확인 완료로 바꿔 둘 수 있다.
 5. 나중에 검토: 휴대폰 본인확인(PASS 등)으로 대표자 본인 확인, 영국 Companies House 등 국가 등록부 추가, 유료 현장 실사 등급.
 
 ## 8. 바이어 국가별 등록번호 (2026-12-05, `src/features/verification/schemes.ts`)
