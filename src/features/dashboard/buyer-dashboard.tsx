@@ -61,7 +61,7 @@ export function BuyerDashboard() {
           <SavedList kind="COMPANY" />
           {rw.length > 0 && (
             <Section title={tx({ ko: "미팅 참여 보상", en: "Meeting rewards", ja: "商談参加の報酬" })} href="/app/rewards" linkLabel={tx({ ko: "전체", en: "All", ja: "すべて" })}>
-              <ul className="divide-y">{rw.slice(0, 4).map((r) => <li key={r.id} className="flex justify-between px-5 py-3 text-[14px]"><span className="tabular-nums">{f.money(r.amount, r.currency)}</span><span className="text-muted-foreground">{tx(REWARD_STATUS_LABELS[r.status])}</span></li>)}</ul>
+              <ul className="divide-y">{rw.slice(0, 4).map((r) => <li key={r.id} className="flex justify-between px-5 py-3 text-[14px]"><span className="tabular-nums">{f.d(r.createdAt)}</span><span className="text-muted-foreground">{tx(REWARD_STATUS_LABELS[r.status])}</span></li>)}</ul>
             </Section>
           )}
         </div>

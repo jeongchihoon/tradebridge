@@ -17,7 +17,7 @@ function SearchResults() {
   const meetings = useOp("meetings.list");
   const matchedBuyers = (buyers.data ?? []).filter((b) => `${b.companyName} ${b.country} ${b.sourcingPurpose}`.toLowerCase().includes(ql));
   const matchedCompanies = (companies.data ?? []).filter((c) => `${c.name} ${c.nameEn} ${c.brandName}`.toLowerCase().includes(ql));
-  const nameOf = (cid: string, bid: string) => `${companies.data?.find((c) => c.id === cid)?.brandName ?? ""} × ${buyers.data?.find((b) => b.id === bid)?.companyName ?? ""}`;
+  const nameOf = (cid: string, bid: string) => actor!.role === "BUYER" ? companies.data?.find((c) => c.id === cid)?.brandName ?? "" : `${companies.data?.find((c) => c.id === cid)?.brandName ?? ""} × ${buyers.data?.find((b) => b.id === bid)?.companyName ?? ""}`;
   const matchedMeetings = (meetings.data ?? []).filter((m) => `${m.message} ${nameOf(m.companyId, m.buyerId)}`.toLowerCase().includes(ql));
   const productHref = (id: string) => (actor!.role === "EXPORTER" ? `/app/products/${id}` : `/app/marketplace/${id}`);
   return (

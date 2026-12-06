@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, CircleCheck, Search, SlidersHorizontal } from "lucide-react";
 import { useOp, useSession, useTx } from "@/components/providers/app-providers";
+import { reasonLabelFor } from "@/features/matching/viewer-labels";
 import { DemoBadge, EmptyState, LoadingRows } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, SheetContent } from "@/components/ui/overlay";
@@ -24,13 +25,15 @@ type Sort = "recommended" | "name" | "newest";
 /** Reasons split into "fits" and "to confirm" so a recommendation never reads as a promise. */
 export function ReasonList({ reasons, limit = 4, className }: { reasons: MatchReason[]; limit?: number; className?: string }) {
   const tx = useTx();
+  const { actor } = useSession();
+  const label = (r: MatchReason) => tx(reasonLabelFor(r.label, actor?.role));
   const fits = reasons.filter((r) => r.kind === "match").slice(0, limit);
   const check = reasons.filter((r) => r.kind !== "match").slice(0, Math.max(1, limit - fits.length));
   if (!fits.length && !check.length) return null;
   return (
     <ul className={cn("space-y-1.5 text-[14px] leading-snug", className)}>
-      {fits.map((r) => <li key={r.code} className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /><span>{tx(r.label)}</span></li>)}
-      {check.map((r) => <li key={r.code} className="flex gap-2 text-muted-foreground"><CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /><span>{tx(r.label)}</span></li>)}
+      {fits.map((r) => <li key={r.code} className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /><span>{label(r)}</span></li>)}
+      {check.map((r) => <li key={r.code} className="flex gap-2 text-muted-foreground"><CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /><span>{label(r)}</span></li>)}
     </ul>
   );
 }
@@ -127,7 +130,11 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
           : tx({ ko: "추천과 상관없이 모든 협력 바이어를 직접 살펴보고 고를 수 있습니다.", en: "Browse every partner buyer and choose for yourself, recommended or not.", ja: "推薦に関係なく、すべてのバイヤーを見て自分で選べます。" })}
       </p>
       <div className="mt-5">
-        {loading ? <LoadingRows rows={4} /> : list.length === 0 ? (
+        {loading ? <LoadingRows rows={4} /> : all.length === 0 ? (
+          // No reviewed partner buyer on the platform yet: say so plainly instead of "no match".
+          <EmptyState title={tx({ ko: "협력 바이어를 확인하는 중입니다", en: "Buyers are joining", ja: "バイヤーを確認しています" })}
+            description={tx({ ko: "운영팀이 확인한 바이어만 보이며, 확인이 끝나는 대로 이 목록에 추가됩니다.", en: "Each buyer appears here once our team has reviewed them.", ja: "運営チームが確認したバイヤーだけが、確認が終わりしだいここに表示されます。" })} />
+        ) : list.length === 0 ? (
           <EmptyState title={tab === "ai" ? tx({ ko: "지금 조건에 맞는 바이어가 없습니다", en: "No buyers fit right now", ja: "現在条件に合うバイヤーはいません" }) : tx({ ko: "필터에 맞는 바이어가 없습니다", en: "No buyers match these filters", ja: "フィルターに合うバイヤーはいません" })}
             description={tab === "ai" ? tx({ ko: "'전체 협력 바이어'에서 직접 찾아보거나 조건을 넓혀 보세요.", en: "Browse 'All partner buyers', or widen your conditions.", ja: "「すべてのバイヤー」から探すか、条件を広げてください。" }) : undefined}
             action={tab === "ai" ? <Button variant="outline" onClick={() => changeTab("all")}>{tx({ ko: "전체 바이어 보기", en: "See all buyers", ja: "すべて見る" })}</Button> : undefined} />

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { Meeting } from "@/types/domain";
 import { MeetingMessagesCard } from "./messages-card";
 import { awaitingBundlePayment, chatAvailable } from "./bundle";
+import { needsTranslation } from "./message-lang";
 
 export function MessagesInbox() {
   const tx = useTx();
@@ -23,6 +24,8 @@ export function MessagesInbox() {
   const name = (m: Meeting) => exporter ? buyers.data?.find((b) => b.id === m.buyerId)?.companyName : companies.data?.find((c) => c.id === m.companyId)?.brandName;
   const list = [...(meetings.data ?? [])].filter((m) => !awaitingBundlePayment(m) && chatAvailable(m)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const current = list.find((m) => m.id === picked) ?? list[0];
+  // The other side's request may be in a language this reader doesn't use: the list shows a label, the open thread a translation.
+  const readable = (m: Meeting) => !actor || actor.role === "ADMIN" || actor.role === m.requestedBy || !needsTranslation(m.message, actor.role === "EXPORTER" ? "ko" : "en");
 
   return (
     <div>
@@ -40,7 +43,7 @@ export function MessagesInbox() {
                   <button type="button" onClick={() => setPicked(m.id)} aria-current={current?.id === m.id ? "true" : undefined}
                     className={cn("flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-muted", current?.id === m.id && "bg-primary-soft hover:bg-primary-soft")}>
                     <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{name(m) ?? "…"}</span><span className="shrink-0 text-xs text-subtle-foreground">{f.d(m.updatedAt)}</span></span>
-                    <span className="line-clamp-1 text-sm text-muted-foreground">{m.message}</span>
+                    <span className="line-clamp-1 text-sm text-muted-foreground">{readable(m) ? m.message : tx({ ko: "미팅 요청 메시지", en: "Meeting request message", ja: "商談リクエストのメッセージ" })}</span>
                     <span><MeetingStatusBadge status={m.status} /></span>
                   </button>
                 </li>
@@ -52,7 +55,7 @@ export function MessagesInbox() {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-4">
                 <div className="flex items-center gap-3">
                   <span className="flex size-10 items-center justify-center rounded-full bg-porcelain text-obsidian"><MessagesSquare className="size-5" aria-hidden /></span>
-                  <div><p className="font-semibold">{name(current) ?? "…"}</p><p className="text-sm text-muted-foreground">{tx({ ko: "첫 요청 메시지", en: "Request message", ja: "最初のリクエスト" })}: {current.message}</p></div>
+                  <div><p className="font-semibold">{name(current) ?? "…"}</p><p className="text-sm text-muted-foreground">{tx({ ko: "첫 요청 메시지", en: "Request message", ja: "最初のリクエスト" })}: <RequestText meeting={current} readable={readable(current)} /></p></div>
                 </div>
                 <Button variant="outline" size="sm" asChild><Link href={`/app/meetings/${current.id}`}>{tx({ ko: "미팅 보기", en: "Open meeting", ja: "商談を開く" })}<ArrowRight /></Link></Button>
               </div>
@@ -63,4 +66,10 @@ export function MessagesInbox() {
       )}
     </div>
   );
+}
+
+/** The request message in the reader's language when a translation is available; otherwise the original. */
+function RequestText({ meeting, readable }: { meeting: Meeting; readable: boolean }) {
+  const q = useOp("meetings.translateRequest", { id: meeting.id }, { enabled: !readable, staleTime: 3600000, retry: false });
+  return <>{!readable && q.data?.message ? q.data.message : meeting.message}</>;
 }

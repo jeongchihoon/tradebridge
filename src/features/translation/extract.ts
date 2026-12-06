@@ -67,8 +67,11 @@ export function extractTradeTerms(segments: TranscriptSegment[], glossary: Gloss
     const date = extractDates(t, lang)[0];
     if (date && /납품|도착|배송|선적|deliver|arrive|ship/i.test(t)) put("deliveryDate", `${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`, seg);
 
-    const pay = t.match(/T\/T[^.,?!]*|L\/C[^.,?!]*|(\d{1,3})\s*%\s*(?:deposit|선금|계약금|advance)[^.?!]*|(?:선금|계약금)\s*(\d{1,3})\s*%[^.?!]*/i);
-    if (pay) put("paymentTerms", pay[0].trim(), seg);
+    const PAY = /T\/T[^.,?!]*|L\/C[^.,?!]*|(\d{1,3})\s*%\s*(?:deposit|선금|계약금|advance)[^.?!]*|(?:선금|계약금)\s*(\d{1,3})\s*%[^.?!]*/i;
+    const pay = t.match(PAY);
+    // Terms are kept in English (the shared trade language); Korean speech uses its checked English interpretation when that names the terms.
+    const payEn = lang === "ko" ? (seg.correctedText ?? seg.translatedText ?? "").match(PAY) : null;
+    if (pay) put("paymentTerms", (payEn ?? pay)[0].trim(), seg);
 
     if (/샘플|sample/i.test(t) && /요청|보내|받|request|send|need|could/i.test(t)) put("sampleRequested", "yes", seg);
 

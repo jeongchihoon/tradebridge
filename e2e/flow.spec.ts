@@ -53,7 +53,7 @@ test("end-to-end demo deal flow", async ({ page }) => {
   await loginAs(page, "BUYER", IDS.buyerLionCity);
   await page.goto(meetingUrl);
   await expect(page.getByTestId("meeting-messages")).toContainText("안녕하세요. 미팅 전에 조건을 확인하고 싶습니다.");
-  await expect(page.getByTestId("meeting-messages")).toContainText("In the trial, messages stay untranslated.");
+  await expect(page.getByTestId("meeting-messages")).toContainText("In the trial, messages you type are not translated.");
   await page.getByTestId("accept-proposal").first().click();
   await page.getByTestId("confirm-schedule").click();
   await expect(page.getByText("Scheduled").first()).toBeVisible();

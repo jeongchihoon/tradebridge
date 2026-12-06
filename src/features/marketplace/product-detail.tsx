@@ -27,7 +27,7 @@ export function ProductDetailView({ id }: { id: string }) {
   const isFav = favs.data?.some((x) => x.productId === p.id);
   return (
     <div>
-      <PageHeader title={p.nameEn} description={`${p.brand} · ${p.name}`} actions={<>
+      <PageHeader title={p.nameEn} description={loc === "ko" ? `${p.brand} · ${p.name}` : p.brand} actions={<>
         <DemoBadge show={p.isDemo} />
         {actor?.role === "BUYER" && <>
           <Button variant="outline" onClick={() => fav.mutate({ productId: p.id })} aria-pressed={isFav}><Heart className={isFav ? "fill-danger text-danger" : ""} />{isFav ? tx({ ko: "저장됨", en: "Saved" }) : tx({ ko: "관심 제품", en: "Save" })}</Button>

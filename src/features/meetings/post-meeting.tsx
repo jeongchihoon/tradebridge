@@ -64,7 +64,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
           <Badge tone={s.status === "APPROVED" ? "success" : "warning"}>{s.status === "APPROVED" ? tx({ ko: "양측 승인 완료", en: "Approved by both" }) : tx({ ko: "초안", en: "Draft" })}</Badge>
           <Badge tone="outline" data-demo-mark={s.provider === "OPENAI" ? undefined : ""}>{s.provider === "OPENAI" ? "OpenAI" : tx({ ko: "체험용 요약", en: "Trial summary" })}</Badge>
           <span className="flex gap-1 text-xs text-muted-foreground">
-            {tx({ ko: "승인", en: "Approved by" })}:
+            {tx({ ko: "승인", en: "Approved by" })}:{" "}
             {s.approvedBy.length === 0 ? "–" : s.approvedBy.map((role, i) => <React.Fragment key={role}>{i > 0 && " · "}<RoleName role={role} /></React.Fragment>)}
           </span>
         </div>
@@ -96,7 +96,7 @@ function SummaryPanel({ meeting, onJump }: { meeting: Meeting; onJump: (ids: str
           </div>
           <div>
             <h4 className="mb-1 text-xs font-semibold uppercase text-muted-foreground">{tx({ ko: "후속 업무", en: "Follow-ups" })}</h4>
-            <ul className="list-inside list-disc">{s.followUps.map((x, i) => <li key={i}>{x.text[lang]} <span className="text-xs text-muted-foreground">({x.owner}{x.dueDate ? ` · ${f.d(x.dueDate)}` : ""})</span></li>)}</ul>
+            <ul className="list-inside list-disc">{s.followUps.map((x, i) => <li key={i}>{x.text[lang]} <span className="text-xs text-muted-foreground">(<RoleName role={x.owner} />{x.dueDate ? ` · ${f.d(x.dueDate)}` : ""})</span></li>)}</ul>
           </div>
         </>
       )}

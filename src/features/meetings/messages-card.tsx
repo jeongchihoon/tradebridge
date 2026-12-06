@@ -27,7 +27,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
     <Card data-testid="meeting-messages">
       <CardHeader><CardTitle>{meeting.status === "REQUESTED" || meeting.status === "ACCEPTED" || meeting.status === "SCHEDULED" ? tx({ ko: "미팅 전 메시지", en: "Before-meeting messages", ja: "商談前のメッセージ" }) : tx({ ko: "메시지", en: "Messages" })}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "데모에서는 메시지 번역 없이 원문을 보여 줍니다. 실제 연결에서는 상대 언어로 번역을 시도합니다.", en: "In the trial, messages stay untranslated. The full service translates them into the recipient's language.", ja: "デモでは翻訳せず原文を表示します。実際の接続では相手の言語への翻訳を試みます。" })}</p>}
+        {meeting.isDemo && <p className="text-sm text-muted-foreground">{tx({ ko: "체험에서는 직접 쓴 메시지를 번역하지 않습니다. 실제 서비스에서는 상대 언어로 번역합니다.", en: "In the trial, messages you type are not translated. The full service translates them into the recipient's language.", ja: "体験版では入力したメッセージは翻訳されません。実際のサービスでは相手の言語に翻訳します。" })}</p>}
         {q.isLoading && <LoadingRows rows={2} />}
         {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
         {!q.isLoading && !list.length && <p className="text-[15px] text-muted-foreground">{tx({ ko: "아직 주고받은 메시지가 없습니다.", en: "No messages yet." })}</p>}

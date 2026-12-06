@@ -36,6 +36,30 @@ const COMPANIES: CompanyRow[] = [
   ["그린노트", "Green Note", "GREEN NOTE", "제주 제주시", "제주 식물 원료를 활용한 니치 향수와 헤어 퍼퓸.", 2021, ["FRAGRANCE"], [], ["JP", "US", "FR"], ["DEPARTMENT_STORE", "OWN_ECOMMERCE"], 20000, [], "문채원", "chaewon.moon@greennote.example"],
 ];
 
+/** English location and description for each company above (buyers read these; same order as COMPANIES). */
+const COMPANY_EN: [string, string][] = [
+  ["Seongnam, Gyeonggi", "Derma skincare brand focused on skin-barrier care. Its in-house lab develops formulas built on centella and ceramide."],
+  ["Cheongju, Chungbuk", "Premium skincare that gives Korean herbal ingredients such as ginseng and mugwort a modern formula."],
+  ["Seongdong-gu, Seoul", "Color makeup led by cushions, lip tints and eye palettes."],
+  ["Yeonsu-gu, Incheon", "Sun care specialist with light mineral and hybrid sunscreens that leave no white cast."],
+  ["Mapo-gu, Seoul", "Scalp-science hair care, including functional shampoos and treatments that relieve hair-loss symptoms."],
+  ["Haeundae-gu, Busan", "Sheet masks and wash-off packs made with deep-sea water and seaweed extracts."],
+  ["Hwaseong, Gyeonggi", "Vegan-certified, low-pH cleansing specialist."],
+  ["Gangnam-gu, Seoul", "All-in-one skincare and shaving products for men."],
+  ["Dalseo-gu, Daegu", "Gentle body lotions and body washes for families with sensitive skin."],
+  ["Jeju", "Niche perfumes and hair perfumes made with Jeju botanicals."],
+];
+
+/** English differentiator for each product below (same order as PRODUCTS). */
+const PRODUCT_DIFF_EN = [
+  "40% centella asiatica extract", "Five types of hyaluronic acid", "10% niacinamide, functional brightening", "Embossed double-sided pads",
+  "Fermented six-year-old red ginseng", "Ganghwa mugwort", "Retinol with a herbal complex", "21 shades", "12-hour wear", "Nine neutral shades",
+  "Mineral filters with no white cast", "Clear stick texture", "Lavender tone-up", "Functional shampoo that relieves hair-loss symptoms",
+  "Protein care for damaged hair", "Cooling tonic", "Deep-sea water base", "Clears pores", "Firming care", "pH 5.5", "Balm with ceramide", "0.5% BHA",
+  "Toner, lotion and serum in one", "Cooling shaving gel", "Tone-up cushion for men", "Gentle for the whole family", "Fragrance-free option", "Gift set",
+  "Jeju green tea accord", "With camellia oil", "Portable solid perfume", "Gentle retinol formula", "Mineral sunscreen for kids",
+];
+
 type ProductRow = [number, string, string, ProductCategory, string[], string, number | null, Currency, number, number, boolean, string[], string];
 // companyIdx, name, nameEn, category, keyIngredients, volume, price, currency, moq, leadDays, sample, certs, differentiator
 const PRODUCTS: ProductRow[] = [
@@ -148,7 +172,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   COMPANIES.forEach((c, i) => {
     push("companies", {
       id: did(T.company, i + 1), industry: "COSMETICS", name: c[0], nameEn: c[1], brandName: c[2], logoUrl: null,
-      description: `[DEMO] ${c[4]}`, descriptionEn: `[DEMO] Fictional brand for demonstration purposes.`, location: c[3], foundedYear: c[5],
+      description: `[DEMO] ${c[4]}`, descriptionEn: COMPANY_EN[i][1], location: COMPANY_EN[i][0], foundedYear: c[5],
       website: `https://${c[1].toLowerCase().replace(/\s+/g, "")}.example`, contact: { name: c[12], title: "Overseas Sales", email: c[13] },
       productCategories: c[6], currentExportCountries: c[7], targetCountries: c[8], targetChannels: c[9], monthlyCapacityUnits: c[10], certifications: c[11],
       catalogFile: null, approvalStatus: i === 9 ? "PENDING" : "APPROVED", isDemo: true, ...st(24 * (200 - i * 7)),
@@ -160,8 +184,8 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     const company = COMPANIES[p[0]];
     push("products", {
       id: did(T.product, i + 1), companyId: did(T.company, p[0] + 1), industry: "COSMETICS", name: p[1], nameEn: p[2], brand: company[2], category: p[3],
-      description: `[DEMO] ${p[1]} — ${p[12]}.`, descriptionEn: `[DEMO] ${p[2]}. Fictional product for demonstration.`,
-      keyIngredients: p[4], fullIngredients: `Water, Glycerin, ${p[4].join(", ")}, Butylene Glycol, 1,2-Hexanediol`, differentiators: [p[12]],
+      description: `[DEMO] ${p[1]} — ${p[12]}.`, descriptionEn: `${p[2]} — ${PRODUCT_DIFF_EN[i]}.`,
+      keyIngredients: p[4], fullIngredients: `Water, Glycerin, ${p[4].join(", ")}, Butylene Glycol, 1,2-Hexanediol`, differentiators: [PRODUCT_DIFF_EN[i]],
       volume: p[5], unitPrice: p[6], priceNegotiable: p[6] == null, currency: p[7], moq: p[8], leadTimeDays: p[9], sampleAvailable: p[10],
       targetCountries: company[8], certifications: p[11], documents: [], tradeTerms: { incoterms: ["FOB", "EXW"], paymentTerms: "T/T 30% deposit, 70% before shipment" },
       images: [{ name: `${p[3].toLowerCase()}.svg`, size: 1200, mimeType: "image/svg+xml", url: `/demo/${p[3].toLowerCase()}.svg` }],
@@ -174,7 +198,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     const pending = b[12] === "APPLIED" && b[13] === "UNVERIFIED";
     push("buyers", {
       id: did(T.buyer, i + 1), industry: "COSMETICS", companyName: b[0], country: b[1], website: `https://${b[0].toLowerCase().replace(/[^a-z]/g, "")}.example`,
-      buyerType: b[2], description: `[DEMO] Fictional buyer. ${b[15]}.`, distributionCountries: b[3], channels: b[4], brandsCarried: ["(demo) Brand A", "(demo) Brand B"],
+      buyerType: b[2], description: `${b[15]}.`, distributionCountries: b[3], channels: b[4], brandsCarried: [],
       preferredCategories: b[5], preferredAttributes: ["clean formula", "clinical claims"], priceRange: { min: b[6][0], max: b[6][1], currency: "USD" }, moqRange: { min: b[7][0], max: b[7][1] },
       requiredCertifications: b[8], mustHave: { certifications: b[16], maxMoq: null, sampleRequired: false }, sourcingPurpose: b[15],
       contact: { name: b[9], title: "Buying Manager", email: b[10] }, availability: [1, 2, 3, 4].map((w) => ({ weekday: w, startHour: 9, endHour: 17 })),
@@ -198,7 +222,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   data.buyers.slice(0, 6).forEach((b, i) => {
     push("buyer_demands", {
       id: did(10, i + 1), buyerId: b.id,
-      title: `${CATEGORY_LABELS[b.preferredCategories[0] ?? "SKINCARE"].en} for ${b.channels[0] ? CHANNEL_LABELS[b.channels[0]].en.toLowerCase() : "retail"} (demo)`,
+      title: `${CATEGORY_LABELS[b.preferredCategories[0] ?? "SKINCARE"].en} for ${b.channels[0] ? CHANNEL_LABELS[b.channels[0]].en.toLowerCase() : "retail"}`,
       categories: b.preferredCategories.slice(0, 2), countries: [], channels: b.channels.slice(0, 2),
       priceRange: b.priceRange, quantity: { min: b.moqRange.min ?? null, max: b.moqRange.max ?? null }, quantityUndecided: b.moqRange.max == null,
       timing: (["NOW", "WITHIN_3M", "WITHIN_6M"] as const)[i % 3], requiredCertifications: b.requiredCertifications, notes: "",
@@ -243,6 +267,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     meeting(3, { companyId: C(1), buyerId: B(3), requestedBy: "BUYER", requestedByUserId: did(T.profile, 203), productIds: [P(2)], status: "REQUESTED", message: "We'd like to discuss the Ceramide Hydra Toner for Japanese drugstores.", proposals: [prop(4, day(2, 1), "BUYER"), prop(5, day(2, 5), "BUYER")], respondBy: day(2, 12) }, 10),
     meeting(4, { companyId: C(1), buyerId: B(4), requestedBy: "EXPORTER", productIds: [P(1), P(2)], status: "SCHEDULED", message: "베트남 리테일 채널 상담", proposals: [prop(6, day(1, 2), "EXPORTER")], scheduledAt: day(1, 2) }, 24 * 3),
     meeting(5, { companyId: C(1), buyerId: B(5), requestedBy: "EXPORTER", productIds: [P(1)], status: "EXPIRED", message: "UAE 백화점 채널 상담 요청", proposals: [prop(7, day(-1, 3), "EXPORTER")], respondBy: day(-1) }, 24 * 5),
+    // Follow-up with HANUL LAB on the product of m1, so the scripted demo meeting room matches the brand and product.
     meeting(6, { companyId: C(3), buyerId: B(1), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 3), productIds: [P(8)], status: "SCHEDULED", message: "쿠션 제품 캐나다 진출 상담", proposals: [prop(8, day(3, 1), "EXPORTER")], scheduledAt: day(3, 1) }, 24 * 2),
     meeting(7, { companyId: C(2), buyerId: B(1), requestedBy: "BUYER", requestedByUserId: did(T.profile, 201), productIds: [P(5)], status: "RESCHEDULE_REQUESTED", message: "Interested in your ginseng essence for premium doors.", proposals: [prop(9, day(1, 6), "BUYER"), prop(10, day(5, 1), "EXPORTER")], respondBy: day(2) }, 30),
     meeting(8, { companyId: C(6), buyerId: B(2), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 6), productIds: [P(17)], status: "NO_SHOW", message: "시트마스크 대량 공급 상담", proposals: [prop(11, day(-3), "EXPORTER")], scheduledAt: day(-3), attendance: { exporter: true, buyer: false } }, 24 * 8),
@@ -250,6 +275,9 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     meeting(10, { companyId: C(2), buyerId: B(5), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 2), productIds: [P(5), P(7)], status: "COMPLETED", message: "중동 백화점 한방 라인 상담", proposals: [prop(13, day(-20), "EXPORTER")], scheduledAt: day(-20), startedAt: day(-20), endedAt: day(-20, 0.8), attendance: { exporter: true, buyer: true } }, 24 * 25),
     meeting(11, { companyId: C(3), buyerId: B(2), requestedBy: "BUYER", requestedByUserId: did(T.profile, 202), productIds: [P(8), P(9)], status: "ACCEPTED", message: "Cushion + tint bundle for TikTok Shop", proposals: [prop(14, day(2, 4), "BUYER")], scheduledAt: day(2, 4) }, 26),
     meeting(12, { companyId: C(7), buyerId: B(10), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 7), productIds: [P(20)], status: "DECLINED", message: "영국 클린뷰티 채널 상담", proposals: [prop(15, day(1), "EXPORTER")], declineReason: "Category already covered this season" }, 24 * 4),
+    // New brand requests waiting for the buyer persona (the buyer-only demo starts with requests to answer).
+    meeting(13, { companyId: C(7), buyerId: B(1), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 7), productIds: [P(21)], status: "REQUESTED", message: "비건 인증 약산성 클렌징 밤을 캐나다 드럭스토어에 소개하고 싶습니다. 샘플 발송도 가능합니다.", proposals: [prop(16, day(2, 3), "EXPORTER"), prop(17, day(3, 5), "EXPORTER")], respondBy: day(2, 20) }, 6),
+    meeting(14, { companyId: C(8), buyerId: B(1), requestedBy: "EXPORTER", requestedByUserId: did(T.profile, 8), productIds: [P(23)], status: "REQUESTED", message: "캐나다 드럭스토어 남성 스킨케어 매대용 올인원 플루이드 상담을 요청드립니다.", proposals: [prop(18, day(4, 2), "EXPORTER"), prop(19, day(5, 4), "EXPORTER")], respondBy: day(2, 8) }, 14),
   ];
   meetings.forEach((m) => push("meetings", m));
 
@@ -266,7 +294,8 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   const segs: TranscriptSegment[] = DEMO_SCENARIO.map((line, i) => {
     offset += line.pauseMs + 2500;
     const v = verifyTranslation(line.source, line.translated, line.lang, glossary);
-    const seg: TranscriptSegment = { id: did(T.misc, 100 + i), meetingId: m1.id, speakerRole: line.speaker, sourceLang: line.lang, targetLang: line.lang === "ko" ? "en" : "ko", sourceText: line.source, translatedText: line.translated, correctedText: v.correctedText, offsetMs: offset, ...st(24 * 5) };
+    // Confirmed errors were fixed after the meeting, so the notes read the corrected interpretation.
+    const seg: TranscriptSegment = { id: did(T.misc, 100 + i), meetingId: m1.id, speakerRole: line.speaker, sourceLang: line.lang, targetLang: line.lang === "ko" ? "en" : "ko", sourceText: line.source, translatedText: line.translated, correctedText: line.corrected ?? v.correctedText, offsetMs: offset, ...st(24 * 5) };
     v.issues.forEach((iss, k) => push("translation_issues", { id: did(T.misc, 300 + i * 10 + k), meetingId: m1.id, segmentId: seg.id, ...iss, status: "CONFIRMED_ERROR", ...st(24 * 5) } satisfies TranslationIssue));
     return seg;
   });
@@ -277,11 +306,11 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     status: ["moq", "unitPrice", "currency", "incoterms"].includes(c.field) ? "CONFIRMED" : "CANDIDATE", ...st(24 * 5),
   }));
   terms.forEach((t) => push("extracted_trade_terms", t));
-  const draft = buildRuleSummary({ segments: segs, terms, participants: ["HANUL LAB (김지현)", "Maple Glow Distribution (Olivia Tremblay)"], productNames: ["Cica Barrier Cream"], heldAt: m1.startedAt! });
+  const draft = buildRuleSummary({ segments: segs, terms, participants: ["HANUL LAB (Jihyun Kim)", "Maple Glow Distribution (Olivia Tremblay)"], productNames: ["Cica Barrier Cream"], heldAt: m1.startedAt! });
   push("meeting_summaries", { id: did(T.misc, 4), meetingId: m1.id, ...draft, status: "DRAFT", approvedBy: ["EXPORTER"], ...st(24 * 5) });
 
-  push("meeting_messages", { id: did(T.misc, 5), meetingId: m1.id, senderRole: "EXPORTER", senderName: "김지현", body: "제품 카탈로그 PDF 공유드립니다.", ...st(24 * 5) });
-  push("meeting_messages", { id: did(T.misc, 6), meetingId: m1.id, senderRole: "BUYER", senderName: "Olivia Tremblay", body: "Thanks! Received.", ...st(24 * 5) });
+  push("meeting_messages", { id: did(T.misc, 5), meetingId: m1.id, senderRole: "EXPORTER", senderName: "김지현", body: "제품 카탈로그 PDF 공유드립니다.", translation: { lang: "en", text: "Here is our product catalog PDF." }, ...st(24 * 5) });
+  push("meeting_messages", { id: did(T.misc, 6), meetingId: m1.id, senderRole: "BUYER", senderName: "Olivia Tremblay", body: "Thanks! Received.", translation: { lang: "ko", text: "감사합니다! 잘 받았습니다." }, ...st(24 * 5) });
 
   // ── Deals ──
   const D = (n: number) => did(T.deal, n);
@@ -301,7 +330,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   act(4, D(3), { type: "STAGE_CHANGE", body: "Order confirmed by both parties", fromStage: "CONTRACT_REVIEW", toStage: "ORDER_CONFIRMED", actorName: "박서윤" }, 24 * 3);
   act(5, D(4), { type: "QUOTE", body: "Quote sent: USD 4.50/unit, 3,000 units FOB", fromStage: "QUOTE_REQUESTED", toStage: "QUOTE_SENT", actorName: "이도현" }, 24 * 2);
 
-  push("sample_requests", { id: did(T.misc, 800), dealId: D(1), productId: P(1), companyId: C(1), buyerId: B(1), quantity: 20, shippingAddress: "[DEMO] 100 Example St, Toronto, ON, Canada", note: "For drugstore buyer panel", status: "REQUESTED", ...st(24 * 4) } satisfies SampleRequest);
+  push("sample_requests", { id: did(T.misc, 800), dealId: D(1), productId: P(1), companyId: C(1), buyerId: B(1), quantity: 20, shippingAddress: "88 Harbour Lane, Toronto, ON, Canada", note: "For drugstore buyer panel", status: "REQUESTED", ...st(24 * 4) } satisfies SampleRequest);
   push("quotation_requests", { id: did(T.misc, 810), dealId: D(1), productId: P(1), companyId: C(1), buyerId: B(1), quantity: 3000, targetPrice: 3.0, currency: "USD", incoterm: "FOB", destination: "Toronto, CA", note: "Initial order", status: "REQUESTED", ...st(24 * 4) } satisfies QuotationRequest);
   push("quotation_requests", { id: did(T.misc, 811), dealId: D(4), productId: P(8), companyId: C(3), buyerId: B(2), quantity: 5000, targetPrice: 4.2, currency: "USD", incoterm: "FOB", destination: "Los Angeles, US", status: "QUOTED", quotedUnitPrice: 4.5, quotedLeadTimeDays: 40, validUntil: day(20), ...st(24 * 3) } satisfies QuotationRequest);
 
@@ -326,7 +355,9 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
   notif(3, { recipientRole: "EXPORTER", recipientId: C(1), type: "RESPONSE_EXPIRED", title: { ko: "미팅 요청 응답 기한 만료", en: "Meeting request expired" }, body: { ko: "Desert Bloom Trading이 기한 내 응답하지 않았습니다. 대체 바이어를 확인하세요.", en: "Desert Bloom did not respond in time." }, link: `/app/meetings/${M(5)}` }, 24);
   notif(4, { recipientRole: "BUYER", recipientId: B(1), type: "MEETING_SCHEDULED", title: { ko: "미팅 일정 확정", en: "Meeting scheduled" }, body: { ko: "MOAGLOW와의 미팅이 확정되었습니다.", en: "Your meeting with MOAGLOW is scheduled." }, link: `/app/meetings/${M(6)}` }, 24 * 2);
   notif(5, { recipientRole: "BUYER", recipientId: B(1), type: "MEETING_RESCHEDULE", title: { ko: "일정 변경 제안", en: "New time proposed" }, body: { ko: "SEORIDAM이 다른 시간을 제안했습니다.", en: "SEORIDAM proposed a different time." }, link: `/app/meetings/${M(7)}` }, 6);
-  notif(6, { recipientRole: "BUYER", recipientId: B(1), type: "REWARD_STATUS", title: { ko: "보상 지급 완료", en: "Reward paid" }, body: { ko: "50 USD 보상이 지급 완료 처리되었습니다.", en: "Your 50 USD reward was marked as paid." }, link: "/app/rewards" }, 24 * 8, true);
+  notif(6, { recipientRole: "BUYER", recipientId: B(1), type: "REWARD_STATUS", title: { ko: "보상 지급 완료", en: "Reward paid" }, body: { ko: "미팅 참여 보상이 지급 완료 처리되었습니다.", en: "Your meeting reward was marked as paid." }, link: "/app/rewards" }, 24 * 8, true);
+  notif(9, { recipientRole: "BUYER", recipientId: B(1), type: "MEETING_REQUESTED", title: { ko: "새 미팅 요청", en: "New meeting request" }, body: { ko: "IROUN이 미팅을 요청했습니다.", en: "IROUN requested a meeting." }, link: `/app/meetings/${M(13)}` }, 6);
+  notif(10, { recipientRole: "BUYER", recipientId: B(1), type: "MEETING_REQUESTED", title: { ko: "새 미팅 요청", en: "New meeting request" }, body: { ko: "DANJEONG MEN이 미팅을 요청했습니다.", en: "DANJEONG MEN requested a meeting." }, link: `/app/meetings/${M(14)}` }, 14);
   notif(7, { recipientRole: "ADMIN", recipientId: "admin", type: "ADMIN_APPROVAL", title: { ko: "신규 기업 승인 요청", en: "New company awaiting approval" }, body: { ko: "그린노트", en: "Green Note" }, link: "/app/admin/approvals" }, 48);
   notif(8, { recipientRole: "ADMIN", recipientId: "admin", type: "RESPONSE_EXPIRED", title: { ko: "미응답 미팅 요청", en: "Unanswered meeting request" }, body: { ko: "Desert Bloom Trading 미응답 – 대체 연결 검토", en: "Desert Bloom did not respond" }, link: "/app/admin/meetings" }, 24);
 

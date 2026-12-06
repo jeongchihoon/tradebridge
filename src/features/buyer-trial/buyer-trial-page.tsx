@@ -16,6 +16,8 @@ export function BuyerTrialPage() {
   const s = useSession();
   const router = useRouter();
   const start = () => {
+    // Every visit starts from fresh demo data, so requests have not expired or been answered by an earlier visit.
+    s.resetDemo?.();
     s.loginDemo?.(DEMO_PERSONAS.buyer, { scope: "buyer" });
     router.push("/app");
     router.refresh();
@@ -106,9 +108,9 @@ function Step({ n, title, body }: { n: string; title: string; body: string }) {
 /** Example of the buyer's request list, drawn with app tokens (fictional brands, no photos). */
 function RequestsExample() {
   const rows = [
-    { brand: "HANUL LAB", product: "Cica Barrier Cream", when: "Thu 10:00 AM" },
-    { brand: "SEORIDAM", product: "Ginseng First Essence", when: "Fri 9:30 AM" },
-    { brand: "SUNDAY BRICK", product: "Airy Sun Cream", when: "Mon 4:00 PM" },
+    { brand: "IROUN", product: "Melting Cleansing Balm", when: "Thu 10:00 AM" },
+    { brand: "DANJEONG MEN", product: "All-in-one Fluid", when: "Fri 9:30 AM" },
+    { brand: "SEORIDAM", product: "Ginseng First Essence", when: "Mon 4:00 PM" },
   ];
   return (
     <div className="on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-photo ring-1 ring-[var(--ceramic-border)]" aria-label="Example screen: meeting requests">

@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import type { Actor, Profile } from "@/types/domain";
 import type { ServiceContext } from "@/lib/services/context";
 import { createSupabaseRepositories, rowToDomain } from "@/lib/repositories/supabase";
+import { hideDemoRows } from "@/lib/repositories/hide-demo";
 import { createSupabaseServiceClient, createSupabaseUserClient } from "@/lib/supabase/server";
 import { createResendProvider, noEmailProvider } from "@/lib/providers/resend";
 import { createOpenAISummaryProvider } from "@/lib/openai/summary-provider";
@@ -38,7 +39,8 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     }
   }
   return {
-    repos: createSupabaseRepositories(service),
+    // Fictional demo rows in the production database are hidden from real users (admins and the test pair still see them).
+    repos: hideDemoRows(createSupabaseRepositories(service), actor),
     actor,
     mode: "live",
     meetingBundleOnRequest: "PENDING",

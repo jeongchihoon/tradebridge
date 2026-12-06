@@ -135,7 +135,7 @@ export async function actOnReward(ctx: ServiceContext, input: { id: string; acti
   }
   const u = await ctx.repos.rewards.update(r.id, patch);
   await audit(ctx, `reward.${input.action}`, "reward", r.id, input.paymentReference ?? input.note);
-  await notify(ctx, { role: "BUYER", id: r.buyerId }, "REWARD_STATUS", { ko: "보상 상태 변경", en: "Reward status updated" }, { ko: `보상 ${r.amount} ${r.currency}: ${patch.status}`, en: `Reward ${r.amount} ${r.currency}: ${patch.status}` }, "/app/rewards");
+  await notify(ctx, { role: "BUYER", id: r.buyerId }, "REWARD_STATUS", { ko: "보상 상태 변경", en: "Reward status updated" }, { ko: "미팅 참여 보상의 상태가 바뀌었습니다.", en: "The status of your meeting reward has changed." }, "/app/rewards");
   return u;
 }
 

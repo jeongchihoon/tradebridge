@@ -260,7 +260,7 @@ async function onMeetingCompleted(ctx: ServiceContext, m: Meeting) {
       id: newId(), buyerId: m.buyerId, meetingId: m.id, amount: policy.amountPerMeeting, currency: policy.currency,
       status: !policy.requireBothAttendance || both ? "ELIGIBLE" : "PENDING_ATTENDANCE", ...stamp(ctx),
     });
-    await notify(ctx, { role: "BUYER", id: m.buyerId }, "REWARD_STATUS", { ko: "미팅 참여 보상 등록", en: "Meeting reward recorded" }, { ko: `${policy.amountPerMeeting} ${policy.currency} 보상이 지급 예정으로 등록되었습니다 (관리자 승인 후 수동 지급).`, en: `${policy.amountPerMeeting} ${policy.currency} reward recorded (manual payout after admin approval).` }, "/app/rewards");
+    await notify(ctx, { role: "BUYER", id: m.buyerId }, "REWARD_STATUS", { ko: "미팅 참여 보상 등록", en: "Meeting reward recorded" }, { ko: "미팅 참여 보상이 등록되었습니다(운영팀 확인 후 지급).", en: "Your meeting reward has been recorded. It is paid after our team confirms attendance." }, "/app/rewards");
   }
 }
 

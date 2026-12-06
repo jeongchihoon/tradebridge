@@ -6,9 +6,11 @@ import type { ProfileExtractor } from "./types";
 import { buildRuleSummary } from "@/features/summaries/rules";
 import { rulePlan } from "@/features/agent/plan";
 import { digitsOnly, euVat, isLei, isValidBrn } from "@/features/verification/rules";
+import { demoTranslate } from "@/lib/demo/translations";
 
+/** DEMO: fixed translations of the seeded messages only (see demo/translations.ts); anything else stays untranslated. */
 export const demoRequestTranslator: RequestTranslationProvider = {
-  async translate() { return null; },
+  async translate(message, language) { return demoTranslate(message, language); },
 };
 
 /** DEMO: never sends real email. Records a SIMULATED delivery in notification history. */

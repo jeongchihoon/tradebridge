@@ -34,7 +34,7 @@ export function MeetingListView() {
           <Td>{awaitingBundlePayment(m) && m.status === "REQUESTED" ? <Badge tone="warning">{tx({ ko: "결제 확인 대기", en: "Awaiting payment" })}</Badge> : <MeetingStatusBadge status={m.status} />}</Td>
           <Td className="whitespace-nowrap">{m.scheduledAt ? f.dt(m.scheduledAt) : tx({ ko: `제안 ${m.proposals.length}개`, en: `${m.proposals.length} proposed`, ja: `候補 ${m.proposals.length}件` })}</Td>
           <Td className="whitespace-nowrap text-xs">{!awaitingBundlePayment(m) && PENDING_RESPONSE.includes(m.status) ? f.dt(m.respondBy) : "-"}</Td>
-          <Td className="text-sm"><RoleName role={m.requestedBy} /></Td>
+          <Td className="text-sm">{m.requestedBy === myRole ? tx({ ko: "나", en: "You", ja: "自分" }) : <RoleName role={m.requestedBy} />}</Td>
         </tr>
       ))}</tbody>
     </Table></Card>

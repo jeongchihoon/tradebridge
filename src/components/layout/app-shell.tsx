@@ -141,10 +141,12 @@ function GlobalSearch() {
   const t = useTranslations("nav");
   const router = useRouter();
   const [q, setQ] = React.useState("");
+  const { actor } = useSession();
+  const placeholder = t(actor?.role === "BUYER" ? "searchPlaceholderBuyer" : "searchPlaceholder");
   return (
     <form role="search" className="relative w-full max-w-md" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/app/search?q=${encodeURIComponent(q.trim())}`); }}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
-      <Input aria-label={t("searchPlaceholder")} placeholder={t("searchPlaceholder")} className="rounded-full border-transparent bg-muted pl-10 focus:border-input focus:bg-card" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input aria-label={placeholder} placeholder={placeholder} className="rounded-full border-transparent bg-muted pl-10 focus:border-input focus:bg-card" value={q} onChange={(e) => setQ(e.target.value)} />
     </form>
   );
 }

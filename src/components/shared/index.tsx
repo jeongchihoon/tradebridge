@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, CheckCircle2, CircleDashed, HelpCircle, Inbox, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useSession, useTx } from "@/components/providers/app-providers";
+import { reasonLabelFor } from "@/features/matching/viewer-labels";
 import { Badge, Card, Input, Skeleton } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
@@ -95,11 +96,12 @@ const REASON_ICON = { match: CheckCircle2, partial: CircleDashed, mismatch: XCir
 const REASON_CLS = { match: "text-success", partial: "text-primary", mismatch: "text-danger", missing: "text-muted-foreground", check: "text-warning" };
 export function MatchReasons({ reasons, limit }: { reasons: MatchReason[]; limit?: number }) {
   const tx = useTx();
+  const { actor } = useSession();
   return (
     <ul className="space-y-1">
       {reasons.slice(0, limit ?? reasons.length).map((r) => {
         const Icon = REASON_ICON[r.kind];
-        return <li key={r.code} className={cn("flex items-start gap-2 text-[14px] leading-snug", REASON_CLS[r.kind])}><Icon className="mt-0.5 size-4 shrink-0" aria-hidden /><span className="text-foreground/80">{tx(r.label)}</span></li>;
+        return <li key={r.code} className={cn("flex items-start gap-2 text-[14px] leading-snug", REASON_CLS[r.kind])}><Icon className="mt-0.5 size-4 shrink-0" aria-hidden /><span className="text-foreground/80">{tx(reasonLabelFor(r.label, actor?.role))}</span></li>;
       })}
     </ul>
   );

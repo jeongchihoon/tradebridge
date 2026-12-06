@@ -18,6 +18,7 @@ import { DemoVideoProvider } from "./demo-provider";
 import { LiveKitVideoProvider } from "./livekit-provider";
 import type { FinalSegment, LiveCaption, SpeakerActivity, TranslationProvider, TranslationState } from "@/features/translation/provider-types";
 import { DemoScenarioTranslationProvider } from "@/features/translation/demo-provider";
+import { scenarioFor } from "@/lib/demo/scenario";
 import { OpenAIRealtimeTranslationProvider } from "@/features/translation/openai-provider";
 import { bySpokenOrder } from "@/features/translation/segment-order";
 import { SpecialistInterpretingProvider } from "@/features/translation/specialist-provider";
@@ -168,6 +169,9 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const consents = useOp("consents.list", { meetingId: meeting.id }, { refetchInterval: 4000 });
   const complete = useMutate("meetings.act", { silent: true });
   const partnerName = myRole === "EXPORTER" ? buyers.data?.find((b) => b.id === meeting.buyerId)?.companyName : companies.data?.find((c) => c.id === meeting.companyId)?.brandName;
+  const meetingCompany = companies.data?.find((c) => c.id === meeting.companyId);
+  const firstProduct = useOp("products.list", { companyId: meeting.companyId }).data?.find((p) => meeting.productIds.includes(p.id));
+  const scenarioNames = React.useMemo(() => meetingCompany && firstProduct ? { brandKo: meetingCompany.name, brandEn: meetingCompany.brandName, productKo: firstProduct.name, productEn: firstProduct.nameEn } : null, [meetingCompany, firstProduct]);
   const bothConsented = (consents.data ?? []).filter((c) => c.transcription).length >= 2;
 
   const [vState, setVState] = React.useState<{ s: VideoState; d?: string }>({ s: "IDLE" });
@@ -262,7 +266,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     setOrigVol(0);
     // ?demoSpeed=4 plays the scripted scenario faster (presentations, E2E tests).
     const speed = Math.min(8, Math.max(0.5, Number(new URLSearchParams(window.location.search).get("demoSpeed")) || 1));
-    const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, undefined, speed)
+    const tp: TranslationProvider = config.mode === "demo" ? new DemoScenarioTranslationProvider(myLang, scenarioFor(scenarioNames), speed)
       : tMode === "specialist" ? new SpecialistInterpretingProvider() : new OpenAIRealtimeTranslationProvider();
     transP.current = tp;
     if (tp instanceof DemoScenarioTranslationProvider) tp.ttsVolume = transVol;
@@ -274,7 +278,8 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     if (transP.current !== tp) return;
     tp.on("state", setTState);
     tp.on("caption", (c) => setCaption(c));
-    tp.on("subtitle", (s) => setOverlay(s));
+    // The strip shows only the other side, in my language; my own words translated for them are not for me.
+    tp.on("subtitle", (s) => { if (s.speakerRole !== myRole) setOverlay(s); });
     tp.on("activity", (role, a) => {
       setActivity((prev) => ({ ...prev, [role]: a }));
       // Tell the speaker their words are being heard / translated (LIVE: they only see it from us).
@@ -307,7 +312,7 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
     });
     inputTrack.current = remote?.audioTrack ?? null;
     await tp.start({ meetingId: meeting.id, inputTrack: remote?.audioTrack ?? null, sourceLang: langOf(partnerRole), targetLang: config.mode === "demo" ? myLang : listenLang, speakerRole: partnerRole, clockBase: meeting.startedAt ? new Date(meeting.startedAt).getTime() : undefined });
-  }, [bothConsented, config.mode, myLang, listenLang, tMode, transVol, client, meeting.id, meeting.startedAt, remote?.audioTrack, partnerRole, qc, tx]);
+  }, [bothConsented, config.mode, myLang, myRole, scenarioNames, listenLang, tMode, transVol, client, meeting.id, meeting.startedAt, remote?.audioTrack, partnerRole, qc, tx]);
 
   const stopTranslation = React.useCallback(async () => {
     const provider = transP.current;

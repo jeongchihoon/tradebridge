@@ -75,7 +75,9 @@ export function NewBrands() {
   return (
     <Section title={tx({ ko: "조건에 맞는 한국 브랜드", en: "Korean brands that fit", ja: "条件に合う韓国ブランド" })} href="/app/discover" linkLabel={tx({ ko: "브랜드 탐색", en: "Discover", ja: "探索" })}>
       {matches.isLoading || companies.isLoading ? <div className="p-5"><LoadingRows rows={3} /></div> : top.length === 0 ? (
-        <p className="px-5 py-8 text-[15px] text-muted-foreground">{tx({ ko: "지금은 조건에 맞는 브랜드가 없습니다.", en: "No brands fit your sourcing preferences yet.", ja: "現在条件に合うブランドはありません。" })}</p>
+        <p className="px-5 py-8 text-[15px] text-muted-foreground">{(companies.data ?? []).some((c) => c.approvalStatus === "APPROVED")
+          ? tx({ ko: "지금은 조건에 맞는 브랜드가 없습니다.", en: "No brands fit your sourcing preferences yet.", ja: "現在条件に合うブランドはありません。" })
+          : tx({ ko: "운영팀이 확인한 브랜드만 보이며, 확인이 끝나는 대로 여기에 추가됩니다.", en: "Brands appear here once our team has reviewed them.", ja: "運営チームが確認したブランドだけが、確認が終わりしだいここに表示されます。" })}</p>
       ) : (
         <ul className="grid gap-4 p-5 md:grid-cols-3" data-testid="home-new-brands">
           {top.map((m) => {
