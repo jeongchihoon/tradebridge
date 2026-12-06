@@ -78,6 +78,8 @@ function extractSpokenNumbers(text: string, lang: "ko" | "en"): NumberMention[] 
   for (const match of text.matchAll(lang === "ko" ? KO_SPOKEN : EN_SPOKEN)) {
     const raw = match[0];
     if (lang === "ko") {
+      // One numeral syllable joined to 일 is almost always a word, not "N days": 오일 (oil), 세일 (sale), 한일, 일일.
+      if (raw.length === 1 && text[match.index + 1] === "일") continue;
       const value = KO_NATIVE[raw] ?? parseKoreanNumber(raw);
       if (value !== null) out.push({ value, raw, index: match.index });
       continue;

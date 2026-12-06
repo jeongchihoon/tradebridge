@@ -27,7 +27,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { key: "grow", label: true, items: [
       { href: "/app/discover", key: "discoverBrands", icon: Compass, also: ["/app/marketplace", "/app/companies"] },
       { href: "/app/saved", key: "savedBrands", icon: Bookmark, also: ["/app/favorites"] },
-      { href: "/app/deals", key: "matches", icon: Handshake },
+      { href: "/app/deals", key: "deals", icon: Handshake },
       { href: "/app/messages", key: "messages", icon: MessagesSquare },
       { href: "/app/meetings", key: "meetingsShort", icon: CalendarDays },
     ] },

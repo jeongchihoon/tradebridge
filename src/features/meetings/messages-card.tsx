@@ -17,6 +17,8 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
   const tx = useTx();
   const f = useFmt();
   const { actor } = useSession();
+  // A Korean contact name is left out for readers who do not read Korean; the role already says who wrote.
+  const readsKorean = tx({ ko: "ko", en: "en", ja: "ja" }) === "ko";
   const q = useOp("messages.list", { meetingId: meeting.id }, { refetchInterval: 5_000 });
   const send = useMutate("messages.send", { success: tx({ ko: "보냈습니다", en: "Sent" }) });
   const [body, setBody] = React.useState("");
@@ -34,7 +36,7 @@ export function MeetingMessagesCard({ meeting }: { meeting: Meeting }) {
         <ul className="space-y-2">
           {list.slice(-20).map((m) => (
             <li key={m.id} className={cn("rounded-lg p-3 text-[15px]", m.senderRole === actor?.role ? "bg-primary-soft/50" : "bg-muted/60")}>
-              <p className="text-sm text-muted-foreground"><RoleName role={m.senderRole} /> · {m.senderName} · {f.dt(m.createdAt)}</p>
+              <p className="text-sm text-muted-foreground">{m.senderRole === actor?.role ? tx({ ko: "나", en: "You", ja: "自分" }) : <><RoleName role={m.senderRole} />{readsKorean || !hasHangul(m.senderName) ? ` · ${m.senderName}` : ""}</>} · {f.dt(m.createdAt)}</p>
               <MessageText m={m} mine={m.senderRole === actor?.role} />
             </li>
           ))}

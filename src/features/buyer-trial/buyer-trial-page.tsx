@@ -110,13 +110,12 @@ function RequestsExample() {
   const rows = [
     { brand: "IROUN", product: "Melting Cleansing Balm", when: "Thu 10:00 AM" },
     { brand: "DANJEONG MEN", product: "All-in-one Fluid", when: "Fri 9:30 AM" },
-    { brand: "SEORIDAM", product: "Ginseng First Essence", when: "Mon 4:00 PM" },
   ];
   return (
     <div className="on-light w-full max-w-[500px] overflow-hidden rounded-[18px] bg-card text-[14px] text-foreground shadow-photo ring-1 ring-[var(--ceramic-border)]" aria-label="Example screen: meeting requests">
       <div className="flex items-center justify-between px-6 pb-3 pt-5">
         <p className="text-[16px] font-semibold">Meeting requests</p>
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12.5px] font-medium tabular-nums text-muted-foreground">3 new</span>
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12.5px] font-medium tabular-nums text-muted-foreground">{rows.length} new</span>
       </div>
       <ul className="border-t">
         {rows.map((r) => (

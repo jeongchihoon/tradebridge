@@ -26,6 +26,7 @@ test("request keeps an IME draft across renders and sends the composed Korean te
   await page.getByTestId("submit-meeting-request").click();
   await expect(page).toHaveURL(/\/app\/meetings\/[0-9a-f-]+$/);
   await expect(page.getByTestId("request-original")).toHaveText("수출 상담을 요청합니다. 최소 주문은 1,500개입니다.");
+  await page.getByRole("button", { name: "상대방이 읽는 번역 보기" }).click();
   await page.getByLabel("번역 언어", { exact: true }).selectOption("ja");
   await expect(page.getByTestId("request-message")).toContainText("DEMO에서는 원문으로 확인합니다");
   await page.reload();

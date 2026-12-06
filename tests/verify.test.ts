@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { verifyTranslation } from "@/features/translation/verify";
+import { verifyTranslation, type GlossaryEntry } from "@/features/translation/verify";
 import { parseKoreanNumber, extractNumbers, detectCurrencies } from "@/features/translation/numbers";
 import { extractTradeTerms } from "@/features/translation/extract";
 import { DEMO_SCENARIO } from "@/lib/demo/scenario";
@@ -97,6 +97,16 @@ describe("trade term extraction", () => {
 });
 
 describe("verification regressions", () => {
+  it("does not compare numbers inside a product name", () => {
+    const glossary = [{ ko: "핸드크림 3종", en: "Hand Cream Trio", aliases: [], category: "PRODUCT" }] as GlossaryEntry[];
+    expect(verifyTranslation("오늘 핸드크림 3종을 소개합니다.", "Today we introduce our Hand Cream Trio.", "ko", glossary).issues).toEqual([]);
+    expect(verifyTranslation("핸드크림 3종을 1,500개 보냅니다.", "We send 15,000 Hand Cream Trio sets.", "ko", glossary).issues.map((i) => i.type)).toContain("NUMBER_MISMATCH");
+  });
+  it("does not read 오일 (oil) or 세일 (sale) as a number of days", () => {
+    expect(verifyTranslation("핵심 성분은 호호바 오일입니다.", "The key ingredient is jojoba oil.", "ko").issues).toEqual([]);
+    expect(verifyTranslation("이번 달 세일 가격입니다.", "This is the sale price for this month.", "ko").issues).toEqual([]);
+    expect(verifyTranslation("리드타임은 오 일입니다.", "Lead time is 7 days.", "ko").issues.map((i) => i.type)).toContain("UNIT_MISMATCH");
+  });
   it("treats spoken durations and split currency amounts as equivalent across languages", () => {
     const ko = "최소 주문 수량은 천오백 개입니다. 납품까지 4주가 걸립니다. 제품 한 개 가격은 삼달러 오십 센트입니다.";
     const en = "The minimum order quantity is 1,500 units. It takes four weeks to deliver. The price is $3.50 per product.";

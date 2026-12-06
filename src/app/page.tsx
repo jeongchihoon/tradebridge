@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Bookmark, CalendarClock, Globe2, Languages, MapPin, Search, ShieldCheck, Store } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { getAppMode } from "@/config/env";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { TrackLink } from "@/components/shared/track-link";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,12 @@ type L = (x: Localized) => string;
  * their own 3:2 or 1:1 shape and colours, never cropped or filtered. Atmosphere only — never presented as a listed
  * company's products. No metrics, logos or scores.
  */
+const ogDescription = "Korean beauty brands and global buyers find each other and meet on video with interpreted captions.";
+export const metadata = {
+  openGraph: { title: "TradeBridge", description: ogDescription, images: [{ url: "/og/home", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: "TradeBridge", description: ogDescription, images: ["/og/home"] },
+};
+
 export default async function Home() {
   const t = await getTranslations("landing");
   const ta = await getTranslations("auth");
@@ -30,6 +37,8 @@ export default async function Home() {
     { href: "#how", label: l({ ko: "서비스 이용 방법", en: "How it works", ja: "ご利用の流れ" }) },
   ];
   const faqs = [1, 2, 3, 4, 5] as const;
+  // The production site lists real, reviewed companies; only the DEMO site says its companies are fictional.
+  const answer = (n: (typeof faqs)[number]) => (n === 5 && getAppMode() === "live" ? t("a5Live") : t(`a${n}`));
 
   return (
     <div className="bg-card text-foreground">
@@ -195,7 +204,7 @@ export default async function Home() {
                   <summary className="flex cursor-pointer items-center justify-between gap-4 text-[17px] font-medium">
                     {t(`q${n}`)}<span className="text-2xl font-light text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>+</span>
                   </summary>
-                  <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t(`a${n}`)}</p>
+                  <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{answer(n)}</p>
                 </details>
               ))}
             </div>

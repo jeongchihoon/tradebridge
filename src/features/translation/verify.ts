@@ -86,7 +86,10 @@ export function verifyTranslation(
   const issues: IssueCandidate[] = [];
   if (!source.trim() || !translated.trim()) return { issues, correctedText: null };
 
-  issues.push(...compareNumbers(source, translated, sourceLang, targetLang));
+  // Numbers inside a product's own name ("핸드크림 3종" ↔ "Hand Cream Trio") are names, not quantities to compare.
+  const productNames = glossary.filter((g) => g.category === "PRODUCT").flatMap((g) => [g.ko, g.en, ...g.aliases]).filter(Boolean).sort((a, b) => b.length - a.length);
+  const withoutNames = (t: string) => productNames.reduce((acc, name) => acc.split(name).join(" "), t);
+  issues.push(...compareNumbers(withoutNames(source), withoutNames(translated), sourceLang, targetLang));
 
   // Currency
   const sc = detectCurrencies(source);

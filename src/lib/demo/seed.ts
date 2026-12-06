@@ -184,7 +184,7 @@ export function createSeed(now: Date = new Date()): DataSnapshot {
     const company = COMPANIES[p[0]];
     push("products", {
       id: did(T.product, i + 1), companyId: did(T.company, p[0] + 1), industry: "COSMETICS", name: p[1], nameEn: p[2], brand: company[2], category: p[3],
-      description: `[DEMO] ${p[1]} — ${p[12]}.`, descriptionEn: `${p[2]} — ${PRODUCT_DIFF_EN[i]}.`,
+      description: `[DEMO] ${p[1]} — ${p[12]}.`, descriptionEn: `Made in Korea · ${CATEGORY_LABELS[p[3] as keyof typeof CATEGORY_LABELS].en} · ${p[5]}`, // the differentiator is listed right below
       keyIngredients: p[4], fullIngredients: `Water, Glycerin, ${p[4].join(", ")}, Butylene Glycol, 1,2-Hexanediol`, differentiators: [PRODUCT_DIFF_EN[i]],
       volume: p[5], unitPrice: p[6], priceNegotiable: p[6] == null, currency: p[7], moq: p[8], leadTimeDays: p[9], sampleAvailable: p[10],
       targetCountries: company[8], certifications: p[11], documents: [], tradeTerms: { incoterms: ["FOB", "EXW"], paymentTerms: "T/T 30% deposit, 70% before shipment" },

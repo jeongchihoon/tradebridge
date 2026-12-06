@@ -171,7 +171,11 @@ function InRoom({ meeting, devices }: { meeting: Meeting; devices: { mic?: strin
   const partnerName = myRole === "EXPORTER" ? buyers.data?.find((b) => b.id === meeting.buyerId)?.companyName : companies.data?.find((c) => c.id === meeting.companyId)?.brandName;
   const meetingCompany = companies.data?.find((c) => c.id === meeting.companyId);
   const firstProduct = useOp("products.list", { companyId: meeting.companyId }).data?.find((p) => meeting.productIds.includes(p.id));
-  const scenarioNames = React.useMemo(() => meetingCompany && firstProduct ? { brandKo: meetingCompany.name, brandEn: meetingCompany.brandName, productKo: firstProduct.name, productEn: firstProduct.nameEn } : null, [meetingCompany, firstProduct]);
+  const scenarioNames = React.useMemo(() => meetingCompany && firstProduct ? {
+    brand: meetingCompany.brandName, productKo: firstProduct.name, productEn: firstProduct.nameEn, ingredients: firstProduct.keyIngredients,
+    moq: firstProduct.moq, unitPrice: firstProduct.unitPrice ?? null, currency: firstProduct.currency, leadTimeDays: firstProduct.leadTimeDays,
+    certifications: [...meetingCompany.certifications, ...firstProduct.certifications],
+  } : null, [meetingCompany, firstProduct]);
   const bothConsented = (consents.data ?? []).filter((c) => c.transcription).length >= 2;
 
   const [vState, setVState] = React.useState<{ s: VideoState; d?: string }>({ s: "IDLE" });
@@ -581,7 +585,7 @@ function SidePanel({ meeting, segments, caption, myLang, liveChats, onLocalChat,
             const mine = m.senderRole === actor!.role;
             return (
               <div key={m.id} className={cn("max-w-[85%] rounded-md px-2.5 py-1.5 text-[15px]", mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted")} data-testid="chat-line">
-                <p className="text-[11px] opacity-70">{m.senderName}{m.sending && ` · ${tx({ ko: "보내는 중", en: "Sending", ja: "送信中" })}`}</p>
+                <p className="text-[11px] opacity-70">{mine ? tx({ ko: "나", en: "You", ja: "自分" }) : myLang !== "ko" && /[가-힣]/.test(m.senderName) ? <RoleName role={m.senderRole} /> : m.senderName}{m.sending && ` · ${tx({ ko: "보내는 중", en: "Sending", ja: "送信中" })}`}</p>
                 {!mine && m.translation ? <>{m.translation}<p className="mt-0.5 text-[12px] opacity-70">{m.body}</p></> : m.body}
               </div>
             );

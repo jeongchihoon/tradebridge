@@ -7,7 +7,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field, Input, Textarea
 import { countryName } from "@/config/catalog";
 import { Dialog, DialogContent, DialogTrigger, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, useFmt, useNow, RoleName } from "@/components/shared";
+import { DemoBadge, ErrorState, LoadingRows, MatchReasons, MeetingStatusBadge, useFmt, useNow, RoleName, PartyName } from "@/components/shared";
 import { MeetingRequestDialog } from "./request-dialog";
 import { PostMeetingPanels } from "./post-meeting";
 import { MeetingMessagesCard } from "./messages-card";
@@ -95,7 +95,7 @@ export function MeetingDetailView({ id }: { id: string }) {
                 {meetingProducts.map((p) => <Link key={p.id} href={actor!.role === "BUYER" ? `/app/marketplace/${p.id}` : `/app/products/${p.id}`} className="block truncate text-accent hover:underline">{p.nameEn}</Link>)}
               </Info>
             )}
-            <Info label={tx({ ko: "요청", en: "Requested", ja: "依頼日時" })}><span>{f.dt(m.createdAt)}</span><span className="block text-muted-foreground"><RoleName role={m.requestedBy} /></span></Info>
+            <Info label={tx({ ko: "요청", en: "Requested", ja: "依頼日時" })}><span>{f.dt(m.createdAt)}</span><span className="block text-muted-foreground"><PartyName role={m.requestedBy} /></span></Info>
             {m.attendance && (m.status === "COMPLETED" || m.status === "NO_SHOW") && (
               <Info label={tx({ ko: "참석", en: "Attendance" })}>
                 <span className="block"><RoleName role="EXPORTER" /> {m.attendance.exporter == null ? "?" : m.attendance.exporter ? "✓" : "✗"}</span>
@@ -148,7 +148,7 @@ function TimesCard({ m, myRole }: { m: Meeting; myRole: Role | null }) {
       <ul className="divide-y">
         {m.proposals.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3">
-            <span className="text-[15px]">{f.dt(p.startsAt)} <span className="text-sm text-muted-foreground">· {tx({ ko: `${p.durationMin}분`, en: `${p.durationMin} min`, ja: `${p.durationMin}分` })} · <RoleName role={p.proposedBy} />{tx({ ko: " 제안", en: " proposed", ja: "が提案" })}</span></span>
+            <span className="text-[15px]">{f.dt(p.startsAt)} <span className="text-sm text-muted-foreground">· {tx({ ko: `${p.durationMin}분`, en: `${p.durationMin} min`, ja: `${p.durationMin}分` })} · {p.proposedBy === myRole ? tx({ ko: "내 제안", en: "You proposed", ja: "自分が提案" }) : <><RoleName role={p.proposedBy} />{tx({ ko: " 제안", en: " proposed", ja: "が提案" })}</>}</span></span>
             {iAmReceiver && p.proposedBy === lastProposer && <AcceptButton m={m} proposalId={p.id} startsAt={p.startsAt} />}
             {m.scheduledAt === p.startsAt && !PENDING_RESPONSE.includes(m.status) && <Badge tone="success">{tx({ ko: "선택됨", en: "Selected" })}</Badge>}
           </li>
@@ -175,12 +175,17 @@ function RequestCard({ m }: { m: Meeting }) {
  */
 function AcceptButton({ m, proposalId, startsAt }: { m: Meeting; proposalId: string; startsAt: string }) {
   const tx = useTx();
-  const { actor } = useSession();
+  const { actor, demoScope } = useSession();
   const past = new Date(startsAt).getTime() <= useNow();
   const buyer = actor?.role === "BUYER";
+  // Buyer trial: the brand side does not exist, so its schedule confirmation is simulated right after the accept.
+  const simulateBrand = demoScope === "buyer";
   const check = useOp("verification.me", undefined, { enabled: buyer });
   const [checkOpen, setCheckOpen] = React.useState(false);
-  const act = useMutate("meetings.act", { success: tx({ ko: "수락했습니다. 상대방이 일정을 확정합니다.", en: "Accepted. The other party will confirm.", ja: "承諾しました。相手が日程を確定します。" }) });
+  const confirm = useMutate("meetings.act", { success: tx({ ko: "수락했습니다. 일정이 확정되었습니다(체험: 브랜드 확정은 시뮬레이션).", en: "Accepted. The meeting is scheduled (trial: the brand's confirmation is simulated).", ja: "承諾しました。日程が確定しました（体験：ブランドの確定はシミュレーション）。" }) });
+  const act = useMutate("meetings.act", simulateBrand
+    ? { onSuccess: () => confirm.mutate({ id: m.id, action: "confirm" }) }
+    : { success: tx({ ko: "수락했습니다. 상대방이 일정을 확정합니다.", en: "Accepted. The other party will confirm.", ja: "承諾しました。相手が日程を確定します。" }) });
   const accept = () => act.mutate({ id: m.id, action: "accept", proposalId });
   const afterCheck = React.useRef(false); // the check card reports "ready" on every render once done: accept once
   const onClick = () => (buyer && check.data && !check.data.canRequest ? setCheckOpen(true) : accept());

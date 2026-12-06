@@ -9,7 +9,8 @@ export function buildMeetingGlossary(base: GlossaryTerm[], company: Company | nu
     const k = `${e.ko}|${e.en}`.toLowerCase();
     if (!seen.has(k) && e.ko && e.en) { seen.add(k); entries.push(e); }
   };
-  if (company) push({ ko: company.brandName, en: company.nameEn, aliases: [company.name], category: "BRAND" });
+  // The brand name itself ("IROUN") is a correct rendering too; only the legal English name was accepted before.
+  if (company) push({ ko: company.brandName, en: company.nameEn, aliases: [company.name, company.brandName], category: "BRAND" });
   const ingredientText = products.flatMap((p) => [...p.keyIngredients, p.fullIngredients ?? ""]).join(" ").toLowerCase();
   for (const p of products) {
     push({ ko: p.name, en: p.nameEn, aliases: [], category: "PRODUCT" });

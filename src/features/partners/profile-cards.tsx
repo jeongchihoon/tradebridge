@@ -63,7 +63,9 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
         <p className={cn("mt-4 whitespace-pre-line text-[15px] leading-relaxed", desc ? "text-foreground/85" : "text-subtle-foreground")}>{desc || tx({ ko: "브랜드 소개를 입력하면 여기에 보입니다.", en: "Your brand story will appear here.", ja: "ブランド紹介を入力するとここに表示されます。" })}</p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Facet title={tx({ ko: "제품 카테고리", en: "Categories", ja: "カテゴリー" })}>{c.productCategories?.length ? <Chips items={c.productCategories.map((x) => tx(CATEGORY_LABELS[x]))} /> : <Missing tx={tx} />}</Facet>
-          <Facet title={tx({ ko: "수출 중인 국가", en: "Exporting to", ja: "輸出中の国" })}>{c.currentExportCountries?.length ? <Chips items={c.currentExportCountries.map((x) => countryLabel(tx, x))} /> : <Missing tx={tx} />}</Facet>
+          <Facet title={tx({ ko: "현재 수출 국가", en: "Currently exporting to", ja: "現在の輸出国" })}>{c.currentExportCountries?.length ? <Chips items={c.currentExportCountries.map((x) => countryLabel(tx, x))} /> : <Missing tx={tx} />}</Facet>
+          {/* Shown next to current exports so "You're in one of the brand's target markets" can be checked on the card. */}
+          {!!c.targetCountries?.length && <Facet title={tx({ ko: "희망 진출 시장", en: "Target markets", ja: "進出希望市場" })}><Chips items={c.targetCountries.map((x) => countryLabel(tx, x))} /></Facet>}
         </div>
         {!!c.certifications?.length && <div className="mt-5"><Facet title={tx({ ko: "보유 인증", en: "Certifications", ja: "保有認証" })}><Chips items={c.certifications} tone="soft" /></Facet></div>}
         {children}

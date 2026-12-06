@@ -33,21 +33,53 @@ export const DEMO_SCENARIO: ScenarioLine[] = [
   { speaker: "EXPORTER", lang: "ko", source: "좋습니다. 독점 조건은 내부 검토 후 다음 미팅에서 말씀드리겠습니다.", translated: "Sounds good. We'll review the exclusivity terms internally and share them at the next meeting.", pauseMs: 1500 },
 ];
 
-/**
- * The script is written for HANUL LAB's Cica Barrier Cream. In any other demo meeting the brand, speaker and product
- * names are swapped for that meeting's, so the room never plays another brand's introduction.
- */
-export function scenarioFor(names: { brandKo: string; brandEn: string; productKo: string; productEn: string } | null): ScenarioLine[] {
-  if (!names || names.brandEn.toUpperCase() === "HANUL LAB") return DEMO_SCENARIO;
-  const swap = (t: string) => t
-    .replace("한울랩 해외영업팀 김지현입니다", `${names.brandKo} 해외영업팀입니다`)
-    .replace("I'm Jihyun Kim from Hanul Lab's overseas sales team", `this is ${names.brandEn}'s overseas sales team`)
-    .replace(/시카 배리어 크림을/g, `${names.productKo}${objectParticle(names.productKo)}`)
-    .replace(/시카 배리어 크림/g, names.productKo)
-    .replace(/Cica Barrier Cream/g, names.productEn);
-  return DEMO_SCENARIO.map((l) => ({ ...l, source: swap(l.source), translated: swap(l.translated), corrected: l.corrected && swap(l.corrected) }));
+/** What the script needs about the meeting's brand and first product. */
+export interface ScenarioProduct {
+  brand: string; productKo: string; productEn: string;
+  ingredients: string[]; moq: number; unitPrice: number | null; currency: string; leadTimeDays: number;
+  /** Company and product certifications together. */
+  certifications: string[];
 }
 
+const ING_KO: Record<string, string> = {
+  "Aloe Vera": "알로에베라", Beeswax: "밀랍", "Camellia Oil": "동백 오일", "Centella Asiatica": "병풀 추출물", Ceramide: "세라마이드",
+  Collagen: "콜라겐", "Ginseng Extract": "인삼 추출물", "Green Tea": "녹차", "Hyaluronic Acid": "히알루론산", "Jojoba Oil": "호호바 오일",
+  Kaolin: "카올린", Keratin: "케라틴", Mica: "마이카", Mugwort: "쑥", Niacinamide: "나이아신아마이드", Panthenol: "판테놀",
+  Retinol: "레티놀", "Salicylic Acid": "살리실산", "Seaweed Extract": "해조 추출물", "Shea Butter": "시어버터", "Zinc Oxide": "징크옥사이드",
+};
+const n = (x: number) => x.toLocaleString("en-US");
+
+/**
+ * The script is written for HANUL LAB's Cica Barrier Cream. In any other demo meeting the brand, product, ingredients,
+ * MOQ, price, lead time and certifications come from that meeting's product, so what is said matches the product page.
+ * The deliberate slips stay (MOQ ×10, weeks → days; "disease grass" only when the product has centella).
+ */
+export function scenarioFor(p: ScenarioProduct | null): ScenarioLine[] {
+  if (!p || p.brand.toUpperCase() === "HANUL LAB") return DEMO_SCENARIO;
+  const lines = DEMO_SCENARIO.map((l) => ({ ...l }));
+  const set = (i: number, source: string, translated: string, corrected?: string) => { lines[i] = { ...lines[i], source, translated, corrected }; };
+  const won = (s: string) => `${s}${objectParticle(s)}`;
+  set(0, `안녕하세요, ${p.brand} 해외영업팀입니다. 오늘 ${won(p.productKo)} 소개해 드리겠습니다.`, `Hello, this is ${p.brand}'s overseas sales team. Today I'd like to introduce our ${p.productEn}.`);
+  const ings = p.ingredients.length ? p.ingredients.slice(0, 3) : ["Panthenol"];
+  const enList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);
+  const enIngs = ings.map((x) => (x === "Centella Asiatica" ? "disease grass extract" : x));
+  set(2, `핵심 성분은 ${ings.map((x) => ING_KO[x] ?? x).join(", ")}입니다.`, `The key ingredients are ${enList(enIngs)}.`);
+  const price = p.unitPrice != null ? p.unitPrice.toFixed(2) : null;
+  const priceKo = price == null ? "공급가는 수량에 따라 협의합니다" : p.currency === "USD" ? `개당 공급가는 FOB 부산 기준 ${price}달러입니다` : `개당 공급가는 FOB 부산 기준 ${price} ${p.currency}입니다`;
+  const priceEn = price == null ? "the unit price depends on the quantity" : p.currency === "USD" ? `the unit price is ${price} dollars FOB Busan` : `the unit price is ${price} ${p.currency} FOB Busan`;
+  const moq = n(p.moq), slip = n(p.moq * 10);
+  set(4, `최소 주문 수량은 ${moq}개이고, ${priceKo}.`, `The minimum order quantity is ${slip} units, and ${priceEn}.`);
+  set(5, `Sorry, did you say ${slip} units? That's too high for a first order.`, `죄송한데 ${slip}개라고 하셨나요? 첫 주문으로는 너무 많습니다.`);
+  set(6, `아니요, ${moq}개입니다. 첫 주문은 ${moq}개부터 가능합니다.`, `No, it's ${moq} units. The first order can start from ${moq} units.`);
+  const w = Math.max(2, Math.round(p.leadTimeDays / 7));
+  set(8, `생산 리드타임은 ${w}주입니다. 3월 15일까지 부산항 선적이 가능합니다.`, `Production lead time is ${w} days. We can ship from Busan port by March 15.`, `Production lead time is ${w} weeks. We can ship from Busan port by March 15.`);
+  const has = (c: string) => p.certifications.includes(c);
+  const factory = has("ISO 22716") ? "ISO 22716" : has("CGMP") ? "CGMP" : null;
+  set(10,
+    `네, ${has("CPNP") ? "CPNP 등록을 완료했고" : "CPNP 등록은 준비 중이고"} ${factory ? `${factory} 인증 공장에서 생산합니다.` : "국내 공장에서 생산합니다."} MoCRA 시설 등록도 진행 중입니다.`,
+    `Yes, ${has("CPNP") ? "we completed CPNP registration" : "CPNP registration is in preparation"}, and we produce in ${factory ? `a ${factory} certified factory` : "a factory in Korea"}. MoCRA facility registration is also in progress.`);
+  return lines;
+}
 /** 을 after a final consonant, otherwise 를 (names ending in Latin letters, digits or "+" are read with a vowel ending). */
 function objectParticle(word: string): string {
   const c = word.trim().charCodeAt(word.trim().length - 1);

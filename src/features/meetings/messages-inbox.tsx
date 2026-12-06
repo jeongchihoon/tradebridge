@@ -43,7 +43,7 @@ export function MessagesInbox() {
                   <button type="button" onClick={() => setPicked(m.id)} aria-current={current?.id === m.id ? "true" : undefined}
                     className={cn("flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-muted", current?.id === m.id && "bg-primary-soft hover:bg-primary-soft")}>
                     <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{name(m) ?? "…"}</span><span className="shrink-0 text-xs text-subtle-foreground">{f.d(m.updatedAt)}</span></span>
-                    <span className="line-clamp-1 text-sm text-muted-foreground">{readable(m) ? m.message : tx({ ko: "미팅 요청 메시지", en: "Meeting request message", ja: "商談リクエストのメッセージ" })}</span>
+                    <span className="line-clamp-1 text-sm text-muted-foreground"><RequestText meeting={m} readable={readable(m)} /></span>
                     <span><MeetingStatusBadge status={m.status} /></span>
                   </button>
                 </li>
@@ -71,5 +71,7 @@ export function MessagesInbox() {
 /** The request message in the reader's language when a translation is available; otherwise the original. */
 function RequestText({ meeting, readable }: { meeting: Meeting; readable: boolean }) {
   const q = useOp("meetings.translateRequest", { id: meeting.id }, { enabled: !readable, staleTime: 3600000, retry: false });
+  // While the translation loads, show nothing rather than flashing text the reader cannot read.
+  if (!readable && q.isLoading) return <>…</>;
   return <>{!readable && q.data?.message ? q.data.message : meeting.message}</>;
 }

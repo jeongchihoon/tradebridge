@@ -40,9 +40,11 @@ export function BrandExplorer({ onPrepareMeeting }: { onPrepareMeeting?: (compan
   const byCompany = new Map<string, Product[]>();
   for (const p of products.data ?? []) if (p.isPublic) byCompany.set(p.companyId, [...(byCompany.get(p.companyId) ?? []), p]);
   const approved = (companies.data ?? []).filter((c) => c.approvalStatus === "APPROVED");
-  const aiCount = approved.filter((c) => match.get(c.id)?.m.eligible).length;
+  // "Picked for you" leaves out brands whose categories the buyer does not source, even when nothing else rules them out.
+  const picked = (id: string) => { const m = match.get(id)?.m; return !!m?.eligible && !m.reasons.some((r) => r.code === "CATEGORY_MISMATCH"); };
+  const aiCount = approved.filter((c) => picked(c.id)).length;
   const list = approved.filter((c) => {
-    if (tab === "ai" && !match.get(c.id)?.m.eligible) return false;
+    if (tab === "ai" && !picked(c.id)) return false;
     const ps = byCompany.get(c.id) ?? [];
     if (q && !`${c.brandName} ${c.nameEn} ${c.name} ${c.description} ${ps.map((p) => `${p.nameEn} ${p.name} ${p.keyIngredients.join(" ")}`).join(" ")}`.toLowerCase().includes(q.toLowerCase())) return false;
     if (category && !c.productCategories.includes(category) && !ps.some((p) => p.category === category)) return false;

@@ -295,6 +295,13 @@ export function RoleName({ role }: { role: string }) {
   return <>{["EXPORTER", "BUYER", "ADMIN"].includes(role) ? t(role as "EXPORTER" | "BUYER" | "ADMIN") : role}</>;
 }
 
+/** Like RoleName, but the reader's own side is "You" (a buyer never reads "Buyer" for themselves). */
+export function PartyName({ role }: { role: string }) {
+  const { actor } = useSession();
+  const tx = useTx();
+  return actor?.role === role ? <>{tx({ ko: "나", en: "You", ja: "自分" })}</> : <RoleName role={role} />;
+}
+
 /**
  * Form submit that failed validation must never look like nothing happened: tells the user which fields
  * to fix (by their on-screen label) and moves focus to the first one. Use as `handleSubmit(onValid, onInvalid)`.

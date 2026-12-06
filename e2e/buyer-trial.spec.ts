@@ -41,3 +41,18 @@ test("the buyer-only page fits a phone", async ({ page }) => {
   await expect(page.getByTestId("buyer-trial-start")).toBeVisible();
   await noHorizontalOverflow(page);
 });
+
+test("in the buyer trial, accepting a brand request schedules it and shows the buyer's own side as You", async ({ page }) => {
+  await page.goto("/for-buyers");
+  await page.getByTestId("buyer-trial-start").click();
+  await expect(page).toHaveURL(/\/app\//, { timeout: 30_000 });
+  await page.goto("/app/meetings");
+  await expect(page.getByTestId("meeting-row").filter({ hasText: "SEORIDAM" })).toContainText("You");
+  await page.getByRole("link", { name: "IROUN" }).click();
+  await expect(page.getByTestId("request-translated")).toContainText("Melting Cleansing Balm");
+  await page.getByTestId("accept-proposal").first().click();
+  // The brand's confirmation is simulated, so the buyer never sees a "Confirm schedule" step of their own.
+  await expect(page.locator('[data-status="SCHEDULED"]').first()).toBeVisible();
+  await expect(page.getByTestId("confirm-schedule")).toHaveCount(0);
+  await expect(page.getByTestId("join-room")).toBeVisible();
+});

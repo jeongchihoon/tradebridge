@@ -9,7 +9,7 @@
     "dashboard": "Home", "company": "Company info", "products": "Products", "buyers": "Find buyers", "marketplace": "Browse products", "favorites": "Saved",
     "profile": "Company profile", "meetings": "Meetings", "deals": "Deals", "rewards": "Meeting rewards", "notifications": "Notifications",
     "admin": "Operations", "approvals": "Approvals", "adminMeetings": "Meetings", "adminMatches": "Manual matching", "adminRewards": "Rewards", "glossary": "Glossary",
-    "accountSettings": "Settings", "settings": "Settings", "integrations": "Integrations", "dataExport": "Data export", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "searchPlaceholderBuyer": "Search brands, products, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification", "ourCompany": "Our company", "discoverBuyers": "Discover buyers", "savedBuyers": "Saved buyers", "matchManagement": "Match management", "messages": "Messages", "meetingsShort": "Meetings", "productManagement": "Products", "companyProfile": "Company profile", "matchConditions": "Buyer criteria", "discoverBrands": "Discover brands", "savedBrands": "Saved brands", "matches": "Matches", "distributionProfile": "Distribution profile", "sourcingPreferences": "Sourcing preferences", "grow": "Deals", "manage": "Manage", "browseProducts": "Browse products"
+    "accountSettings": "Settings", "settings": "Settings", "integrations": "Integrations", "dataExport": "Data export", "audit": "Audit log", "searchPlaceholder": "Search products, buyers, meetings", "searchPlaceholderBuyer": "Search brands, products, meetings", "workspace": "Menu", "operations": "Operations", "help": "Help & guides", "support": "Support", "verifications": "Verification", "ourCompany": "Our company", "discoverBuyers": "Discover buyers", "savedBuyers": "Saved buyers", "matchManagement": "Match management", "messages": "Messages", "meetingsShort": "Meetings", "productManagement": "Products", "companyProfile": "Company profile", "matchConditions": "Buyer criteria", "discoverBrands": "Discover brands", "savedBrands": "Saved brands", "matches": "Matches", "distributionProfile": "Distribution profile", "sourcingPreferences": "Sourcing preferences", "grow": "Trade", "manage": "Manage", "browseProducts": "Browse products"
   },
   "roles": { "EXPORTER": "Korean brand", "BUYER": "Buyer", "ADMIN": "Admin" },
   "banner": {
@@ -26,11 +26,11 @@
     "f2t": "Interpretation built for beauty trade", "f2d": "Each speaker's audio is translated separately. A glossary and trade-term checker flag errors like 'MOQ 1,500 → 15,000' as they happen.",
     "f3t": "Deal tracking", "f3d": "A board that follows each deal from meeting to quote, sample, contract review and order. Orders count only when both sides confirm.",
     "faqTitle": "FAQ",
-    "q1": "Which languages are supported?", "a1": "Korean and English, both directions, at launch.",
+    "q1": "Which languages are supported?", "a1": "Video meeting interpretation is Korean ↔ English for now. Screens and message translation also support Japanese.",
     "q2": "What if the interpretation is wrong?", "a2": "Prices, quantities, dates, Incoterms and key terms are compared with the original speech and flagged for both sides to confirm. AI never finalizes trade terms.",
     "q3": "Is the meeting recorded?", "a3": "Subtitles are stored and summarized only if both parties consent. Audio and video recordings are not stored by default.",
-    "q4": "How are buyer rewards paid?", "a4": "TradeBridge doesn't send money itself. Our team confirms attendance, approves the reward and records the payout made outside the service.",
-    "q5": "Are the companies on this site real?", "a5": "No. Every company, buyer and product in the trial is fictional.",
+    "q4": "How are buyer rewards paid?", "a4": "Partner buyers receive a reward for attending meetings. The amount and payout schedule will be announced at launch. Rewards are paid on a fixed schedule after our team confirms attendance and a short review period ends.",
+    "q5": "Are the companies on this site real?", "a5": "No. Every company, buyer and product in the trial is fictional.", "a5Live": "Yes. Only real companies that our team has reviewed are listed. The companies and products in the separate trial are fictional.",
     "noClaims": "TradeBridge has not launched yet. We don't publish match counts, deal volume or partner logos.",
     "footer": "© TradeBridge. Not yet launched. No payments, remittance, e-contracts or customs services."
   },
