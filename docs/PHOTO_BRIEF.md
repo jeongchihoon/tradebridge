@@ -256,9 +256,13 @@ Photorealistic editorial photo, 1536x1024 landscape (3:2). A purchasing manager 
 ```
 
 #### account-buyer-3 · 문구: AI 통역 미팅 / 통역 자막으로 바로 상담
-2026-12-06 다시 만들기(2차): 화면 속 사람을 흐리게 하라고 하면 모자이크처럼 나오고 AI 티가 났다. 화면 내용을 아예 보이지 않게(태블릿이 옆으로 돌아가 있음) 하고, 실제 카메라 촬영 조건을 적는다.
+2026-12-06 다시 만들기(3차): 1차는 화면 속 얼굴이 또렷했고, 2차(화면 흐리게)는 모자이크처럼 나왔고, 3차(태블릿을 카메라 반대로)는 말하는 사람과 화면 방향이 어긋났다. 화면은 사람을 향하고, 카메라는 사람 뒤 옆에서 비스듬히 봐서 화면이 창빛 반사로 하얗게 보이게 한다.
 ```
-Candid documentary photograph, 1536x1024 landscape (3:2), shot on a full-frame camera with a 35mm lens at f/2.8, natural window light only, slight film grain, true-to-life colours. A buyer sits at a light oak table in a quiet office, seen from behind and slightly to the side, wearing wireless earbuds, mid-conversation on a video call. The tablet on its stand is turned away from the camera at a steep angle, so only the thin edge and back of the tablet are visible and none of the screen can be seen. On the table: a notebook with a pen, a ceramic coffee cup, a glass of water. Everyday, unstaged moment with natural imperfections: a slightly wrinkled sleeve, a few loose papers, uneven daylight. Neutral white, light grey and charcoal interior, matte surfaces. Lower 40% falls into soft natural shadow (not white, not faded, no fog) for white overlay text. Do not show any screen content, faces, text, letters, labels, logos or watermarks. No blur effects, no pixelation, no mosaic, no glow, no CGI or 3D-render look, no overly smooth skin, no perfect symmetry.
+Candid documentary photograph, 1536x1024 landscape (3:2), shot on a full-frame camera with a 35mm lens at f/2.8, natural window light only, slight film grain, true-to-life colours. A buyer sits at a wooden table in a quiet office, seen from behind and slightly to the left, wearing wireless earbuds, gesturing with one hand while talking on a video call. The tablet on its stand faces him directly, as it would in a real call. Because the camera sees the tablet at a steep angle and the bright window behind reflects across the glass, the screen shows only a soft pale reflection: no people, no faces and no letters are visible on it. On the table: a notebook with a pen, a ceramic cup, a glass of water, a few papers. Everyday, unstaged moment with natural imperfections. Neutral white, light grey and charcoal interior, matte surfaces. Lower 40% falls into soft natural shadow (not white, not faded, no fog) for white overlay text. No text, letters, labels, logos or watermarks. No blur effects, no pixelation, no mosaic, no glow, no CGI or 3D-render look, no overly smooth skin, no perfect symmetry.
+```
+이미 만든 사진을 같은 대화에서 고칠 때:
+```
+Keep this photo exactly as it is, but turn the tablet so its screen faces the man, as in a real video call. The camera sees the screen at a steep angle, and the window light reflects across it, so the screen looks softly pale: no people, faces or letters visible on it. Do not change the man, the table, the objects or the lighting.
 ```
 
 ### 바이어 ① 회사 정보
