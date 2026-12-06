@@ -63,7 +63,7 @@ export function scenarioFor(p: ScenarioProduct | null): ScenarioLine[] {
   const ings = p.ingredients.length ? p.ingredients.slice(0, 3) : ["Panthenol"];
   const enList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);
   const enIngs = ings.map((x) => (x === "Centella Asiatica" ? "disease grass extract" : x));
-  set(2, `핵심 성분은 ${ings.map((x) => ING_KO[x] ?? x).join(", ")}입니다.`, `The key ingredients are ${enList(enIngs)}.`);
+  set(2, `핵심 성분은 ${ings.map((x) => ING_KO[x] ?? x).join(", ")}입니다.`, enIngs.length > 1 ? `The key ingredients are ${enList(enIngs)}.` : `The key ingredient is ${enIngs[0]}.`);
   const price = p.unitPrice != null ? p.unitPrice.toFixed(2) : null;
   const priceKo = price == null ? "공급가는 수량에 따라 협의합니다" : p.currency === "USD" ? `개당 공급가는 FOB 부산 기준 ${price}달러입니다` : `개당 공급가는 FOB 부산 기준 ${price} ${p.currency}입니다`;
   const priceEn = price == null ? "the unit price depends on the quantity" : p.currency === "USD" ? `the unit price is ${price} dollars FOB Busan` : `the unit price is ${price} ${p.currency} FOB Busan`;
