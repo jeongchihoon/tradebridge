@@ -256,8 +256,9 @@ Photorealistic editorial photo, 1536x1024 landscape (3:2). A purchasing manager 
 ```
 
 #### account-buyer-3 · 문구: AI 통역 미팅 / 통역 자막으로 바로 상담
+2026-12-06 다시 만들기(2차): 화면 속 사람을 흐리게 하라고 하면 모자이크처럼 나오고 AI 티가 났다. 화면 내용을 아예 보이지 않게(태블릿이 옆으로 돌아가 있음) 하고, 실제 카메라 촬영 조건을 적는다.
 ```
-Photorealistic editorial photo, 1536x1024 landscape (3:2). A buyer in a bright coworking space with large plants, seen from behind, on a video call on a tablet propped on a stand; the Korean brand on screen softly blurred with a subtitle band glowing at the bottom (no readable letters). White, light oak and blue-grey, natural colours. Direct, efficient, friendly. Lower 40% simple for white overlay text. No readable text, no logos, no watermarks.
+Candid documentary photograph, 1536x1024 landscape (3:2), shot on a full-frame camera with a 35mm lens at f/2.8, natural window light only, slight film grain, true-to-life colours. A buyer sits at a light oak table in a quiet office, seen from behind and slightly to the side, wearing wireless earbuds, mid-conversation on a video call. The tablet on its stand is turned away from the camera at a steep angle, so only the thin edge and back of the tablet are visible and none of the screen can be seen. On the table: a notebook with a pen, a ceramic coffee cup, a glass of water. Everyday, unstaged moment with natural imperfections: a slightly wrinkled sleeve, a few loose papers, uneven daylight. Neutral white, light grey and charcoal interior, matte surfaces. Lower 40% falls into soft natural shadow (not white, not faded, no fog) for white overlay text. Do not show any screen content, faces, text, letters, labels, logos or watermarks. No blur effects, no pixelation, no mosaic, no glow, no CGI or 3D-render look, no overly smooth skin, no perfect symmetry.
 ```
 
 ### 바이어 ① 회사 정보
@@ -268,8 +269,9 @@ Photorealistic interior photo, 1536x1024 landscape (3:2). A sourcing manager's o
 ```
 
 #### buyer-company-2 · 문구: 회사 소개 / 회사 정보를 보고 브랜드가 미팅을 요청합니다
+2026-12-06 다시 만들기: 이전 사진은 옆얼굴이 주인공이고 아래쪽이 하얗게 날아갔다. 얼굴 없이 책상 위 손·자료가 주인공, 아래는 어둡게.
 ```
-Photorealistic editorial photo, 1536x1024 landscape (3:2). A small international buying team discussing around a meeting table with a few unlabeled cosmetic samples and a laptop; diverse people seen mostly from the side and behind, faces not the subject. Bright modern office, blue-grey and white, natural colours. Collaborative, decisive. Lower 40% simple for white overlay text. No readable text, no logos, no watermarks.
+Photorealistic editorial photo, 1536x1024 landscape (3:2). Top-down angled view of a meeting table during a buying team's discussion: several hands pointing at printed product sheets with blank, unreadable content, a laptop, a few unlabeled cosmetic samples and pens; people's faces are outside the frame. Bright modern office, neutral white, light grey and charcoal tones, natural colours, matte surfaces. Collaborative, decisive. Lower 40% darker, in soft shadow (not white, not faded, no fog), for white overlay text. No readable text, no labels, no logos, no watermarks, no faces.
 ```
 
 #### buyer-company-3 · 문구: 미팅 요청 / 원하는 요청만 골라서 수락
