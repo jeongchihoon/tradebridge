@@ -52,9 +52,9 @@ function HowTo() {
   return (
     <div className="space-y-8">
       {clips.length > 0 && (
-        <section>
+        <section className="@container">
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{tx({ ko: "보면서 따라 하기", en: "Watch and follow", ja: "見ながら操作" })}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @xl:grid-cols-2">
             {clips.map((t) => <Clip key={t.id} tour={t} />)}
           </div>
         </section>
