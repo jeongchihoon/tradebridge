@@ -43,7 +43,9 @@ export async function buildLiveContext(): Promise<ServiceContext> {
     repos: hideDemoRows(createSupabaseRepositories(service), actor),
     actor,
     mode: "live",
-    meetingBundleOnRequest: "PENDING",
+    // Trial period (user decision 2026-12-07): no payment step, requests reach the other side at once.
+    // Set back to "PENDING" to require an admin-recorded external payment again.
+    meetingBundleOnRequest: null,
     notifier: configured("resend") ? createResendProvider() : noEmailProvider,
     summarizer: configured("openaiSummary") ? createOpenAISummaryProvider() : null,
     assistant: configured("openaiSummary") ? createOpenAIAssistantProvider() : null,

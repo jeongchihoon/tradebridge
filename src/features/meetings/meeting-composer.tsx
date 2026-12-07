@@ -178,7 +178,7 @@ export function MeetingComposer({ side, companyId, buyerId, candidates, onChange
           <div className="flex gap-4 py-3"><dt className="w-16 shrink-0 text-muted-foreground">{tx({ ko: "일정", en: "Times", ja: "日時" })}</dt>
             <dd className="min-w-0"><ul className="space-y-2">{slots.filter(Boolean).map((s) => <li key={s} className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{fmt(s, myTz)} · {tx({ ko: `${duration}분`, en: `${duration} min`, ja: `${duration}分` })}<span className="block text-[13px] text-muted-foreground">{tx({ ko: "상대 시간", en: "Their time", ja: "相手の時間" })} {fmt(s, theirTz)}</span></span></li>)}</ul></dd></div>
         </dl>
-        <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "미팅 전 번역 채팅이 포함됩니다. 결제가 확인되면 요청이 전달되고 채팅이 열립니다.", en: "Includes translated chat before the meeting. Once payment is confirmed, the request is delivered and chat opens.", ja: "商談前の翻訳チャットが含まれます。決済が確認されると依頼が届き、チャットが開きます。" })}</p>
+        <p className="mt-4 text-[14px] text-muted-foreground">{tx({ ko: "신청하면 상대에게 바로 전달되고, 미팅 전 번역 채팅이 열립니다.", en: "The request goes to the other side right away, and a translated chat opens before the meeting.", ja: "申し込むと相手にすぐ届き、商談前の翻訳チャットが開きます。" })}</p>
         {needsCheck && (
           <div className="mt-5 rounded-[10px] border p-3.5 text-[14px]" data-testid="composer-check-needed">
             <p className="font-semibold">{tx({ ko: "신청 전에 회사 확인이 필요합니다", en: "Confirm your company first", ja: "申し込み前に会社確認が必要です" })}</p>

@@ -50,7 +50,7 @@ export function LoginView({ notice = null, emailPreview = false, demoEntry = nul
   const roleCards: { role: Role; icon: typeof Building2; desc: { ko: string; en: string; ja: string } }[] = [
     { role: "EXPORTER", icon: Building2, desc: { ko: "가상의 국내 브랜드 가운데 하나를 골라 들어갑니다.", en: "Enter as one of the fictional Korean brands.", ja: "架空の韓国ブランドから選んで入ります。" } },
     { role: "BUYER", icon: Globe2, desc: { ko: "가상의 해외 바이어 가운데 하나를 골라 들어갑니다.", en: "Enter as one of the fictional overseas buyers.", ja: "架空の海外バイヤーから選んで入ります。" } },
-    { role: "ADMIN", icon: ShieldCheck, desc: { ko: "승인, 결제 확인, 보상, 용어 사전을 운영합니다.", en: "Run approvals, payment checks, rewards and the glossary.", ja: "承認・決済確認・報酬・用語集を運用します。" } },
+    { role: "ADMIN", icon: ShieldCheck, desc: { ko: "승인, 보상, 용어 사전을 운영합니다.", en: "Run approvals, rewards and the glossary.", ja: "承認・報酬・用語集を運用します。" } },
   ];
 
   // LIVE sign-in (also shown read-only in DEMO at /login?view=email so the screen can be reviewed).
@@ -60,7 +60,7 @@ export function LoginView({ notice = null, emailPreview = false, demoEntry = nul
     <AuthFrame wide>
       <div data-testid="demo-start">
         <h1 className="text-[28px] font-semibold tracking-[-0.02em] sm:text-[32px]">{tx({ ko: "TradeBridge 체험하기", en: "Try TradeBridge", ja: "TradeBridgeを体験" })}</h1>
-        <p className="mt-2 max-w-[720px] text-[15px] leading-relaxed text-muted-foreground">{tx({ ko: "비밀번호 없이 버튼 한 번으로 들어갑니다. 모든 회사·제품·대화는 가상 데이터이고 결제는 모의 결제라서, 실제 메일이나 결제는 일어나지 않습니다.", en: "One click, no password. Every company, product and conversation is fictional and payments are simulated, so no real email or payment happens.", ja: "パスワード不要、ワンクリックで入れます。会社・製品・会話はすべて架空のデータで、決済は模擬決済です。実際のメールや決済は発生しません。" })}</p>
+        <p className="mt-2 max-w-[720px] text-[15px] leading-relaxed text-muted-foreground">{tx({ ko: "비밀번호 없이 버튼 한 번으로 들어갑니다. 모든 회사·제품·대화는 가상 데이터이고 실제 메일은 보내지 않습니다.", en: "One click, no password. Every company, product and conversation is fictional, and no real email is sent.", ja: "パスワード不要、ワンクリックで入れます。会社・製品・会話はすべて架空のデータで、実際のメールは送信されません。" })}</p>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
           <DemoScenario testId="demo-scenario-deal"

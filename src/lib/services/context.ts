@@ -9,7 +9,8 @@ export interface ServiceContext {
   actor: Actor | null;
   mode: "demo" | "live";
   /** Configured by the provider: demo checkout or external payment confirmation. */
-  meetingBundleOnRequest: "SIMULATED" | "PENDING";
+  /** null = the request goes straight to the other side (no payment step). "PENDING" holds it until an admin records an external payment. */
+  meetingBundleOnRequest: "SIMULATED" | "PENDING" | null;
   notifier: NotificationProvider;
   summarizer: SummaryProvider | null;
   /** In-app help assistant. DEMO: guide retrieval; LIVE: OpenAI grounded on the guides (null if not configured). */

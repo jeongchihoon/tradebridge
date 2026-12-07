@@ -230,7 +230,7 @@ function DemoMenu() {
         DEMO<span className="hidden sm:inline"> · {tx({ ko: "체험", en: "Demo", ja: "体験" })}</span><ChevronDown className="size-3.5" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuLabel>{tx({ ko: "가상 데이터 · 모의 결제", en: "Fictional data · simulated payment", ja: "架空データ・模擬決済" })}</DropdownMenuLabel>
+        <DropdownMenuLabel>{tx({ ko: "가상 데이터", en: "Fictional data", ja: "架空データ" })}</DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.exporter))} data-testid="demo-menu-seller"><Building2 />{tx({ ko: "기업으로 체험(HANUL LAB)", en: "Try as a brand (HANUL LAB)", ja: "企業として体験（HANUL LAB）" })}</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => go(() => s.loginDemo?.(DEMO_PERSONAS.buyer))} data-testid="demo-menu-buyer"><Globe2 />{tx({ ko: "바이어로 체험(Maple Glow)", en: "Try as a buyer (Maple Glow)", ja: "バイヤーとして体験（Maple Glow）" })}</DropdownMenuItem>
         {role !== "ADMIN" && (

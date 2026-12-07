@@ -66,7 +66,7 @@ describe("meeting package and pre-meeting chat", () => {
   it("opens the same translated chat with the demo meeting package", async () => {
     const w = makeWorld();
     const m = await meetings.requestMeeting(w.exporter(), request(w));
-    expect(m.bundlePayment).toBe("SIMULATED");
+    expect(m.bundlePayment).toBeNull();
     const ex = w.exporter();
     ex.requestTranslator = { translate: vi.fn().mockResolvedValue("Hello, can we talk before the meeting?") };
     const sent = await room.sendMessage(ex, { meetingId: m.id, body: "안녕하세요. 미팅 전에 이야기할까요?" });
@@ -74,6 +74,13 @@ describe("meeting package and pre-meeting chat", () => {
     const received = await room.listMessages(w.buyer(), { meetingId: m.id });
     expect(received[0].body).toBe("안녕하세요. 미팅 전에 이야기할까요?");
     expect(received[0].translation?.lang).toBe("en");
+  });
+
+  it("without a payment step (trial period), a request reaches the other side at once", async () => {
+    const w = makeWorld();
+    const m = await meetings.requestMeeting(w.exporter(), request(w));
+    expect(m.bundlePayment).toBeNull();
+    expect((await meetings.listMeetings(w.buyer())).map((x) => x.id)).toContain(m.id);
   });
 
   it("keeps live requests hidden and chat closed until an admin verifies external payment", async () => {
