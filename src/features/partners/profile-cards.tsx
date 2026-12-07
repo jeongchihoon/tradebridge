@@ -58,7 +58,7 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
           {(c.nameEn || c.name) && <span>{lang === "ko" ? c.name || c.nameEn : c.nameEn || c.name}</span>}
           {c.businessType && <span className="inline-flex items-center gap-1"><Store className="size-3.5" aria-hidden />{tx(COMPANY_BUSINESS_TYPE_LABELS[c.businessType])}</span>}
           {c.location && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{c.location}</span>}
-          {c.website && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{host(c.website)}</span>}
+          {c.website && <span className="inline-flex min-w-0 max-w-full items-center gap-1"><Globe className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{host(c.website)}</span></span>}
         </p>
         <p className={cn("mt-4 whitespace-pre-line text-[15px] leading-relaxed", desc ? "text-foreground/85" : "text-subtle-foreground")}>{desc || tx({ ko: "브랜드 소개를 입력하면 여기에 보입니다.", en: "Your brand story will appear here.", ja: "ブランド紹介を入力するとここに表示されます。" })}</p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -88,7 +88,7 @@ export function BuyerProfileCard({ b, className, children }: { b: BuyerDraft; cl
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted-foreground">
             {b.country && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{countryLabel(tx, b.country)}</span>}
             {b.buyerType && <span className="inline-flex items-center gap-1"><Store className="size-3.5" aria-hidden />{tx(BUYER_TYPE_LABELS[b.buyerType])}</span>}
-            {b.website && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{host(b.website)}</span>}
+            {b.website && <span className="inline-flex min-w-0 max-w-full items-center gap-1"><Globe className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{host(b.website)}</span></span>}
           </p>
           <BuyerBadges b={b} className="mt-2" />
         </div>

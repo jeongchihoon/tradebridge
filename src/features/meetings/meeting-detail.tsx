@@ -115,7 +115,7 @@ export function MeetingDetailView({ id }: { id: string }) {
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 px-4 py-3 text-sm">
-      <span className="w-16 shrink-0 text-muted-foreground">{label}</span>
+      <span className="w-[5.5rem] shrink-0 text-muted-foreground">{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

@@ -25,7 +25,7 @@ export function ProductCard({ p, favorited }: { p: Product; favorited: boolean }
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-xs text-muted-foreground">{p.brand} · {tx(CATEGORY_LABELS[p.category])}</p>
-            <Link href={`/app/marketplace/${p.id}`} className="line-clamp-1 font-medium hover:underline">{p.nameEn}</Link>
+            <Link href={`/app/marketplace/${p.id}`} className="line-clamp-2 font-medium [text-wrap:balance] hover:underline">{p.nameEn}</Link>
           </div>
           {actor?.role === "BUYER" && (
             <button type="button" onClick={() => fav.mutate({ productId: p.id })} aria-pressed={favorited} aria-label={tx({ ko: "관심 제품 저장", en: "Save product" })} className="rounded p-1 hover:bg-muted">

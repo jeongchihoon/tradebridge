@@ -114,7 +114,7 @@ export function CountryPicker({ value, onChange, label, exclude = ["KR"], single
         </ul>
       ) : (
         <div>
-          <div role="tablist" aria-label={tx({ ko: "지역", en: "Region", ja: "地域" })} className="flex gap-1 overflow-x-auto border-b px-3 pt-2 [scrollbar-width:none]">
+          <div role="tablist" aria-label={tx({ ko: "지역", en: "Region", ja: "地域" })} className="flex gap-1 overflow-x-auto border-b px-3 pt-2 [contain:inline-size] [scrollbar-width:none]">
             {[{ key: "main", label: MAIN }, ...TABS].map((t) => (
               <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                 className={cn("relative h-10 shrink-0 whitespace-nowrap px-3 text-[14px] transition-colors duration-150",

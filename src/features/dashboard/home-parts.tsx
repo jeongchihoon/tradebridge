@@ -90,7 +90,7 @@ export function NewBrands() {
                   {img ? <img src={img} alt="" className="aspect-[16/10] w-full object-cover" /> : <NoPhoto className="aspect-[16/10] w-full" label={c.brandName} />}
                 </Link>
                 <div className="p-4">
-                  <div className="flex items-center gap-2.5"><Initial name={c.brandName} src={c.logoUrl} className="size-8 rounded-lg text-[13px]" /><Link href={`/app/companies/${c.id}`} className="truncate text-[15px] font-semibold hover:underline">{c.brandName}</Link></div>
+                  <div className="flex items-center gap-2.5"><Initial name={c.brandName} src={c.logoUrl} className="size-8 rounded-lg text-[13px]" /><Link href={`/app/companies/${c.id}`} className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-snug hover:underline">{c.brandName}</Link></div>
                   <ReasonList reasons={m.reasons} limit={2} className="mt-3" />
                 </div>
               </li>

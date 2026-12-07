@@ -161,7 +161,7 @@ export function SegmentRow({ seg, issues, highlight, onIssue }: { seg: Transcrip
           <div className="flex-1"><p className="font-medium">{tx(i.message)}</p><p className="text-danger/80">{tx({ ko: "원문", en: "Source" })}: {i.sourceValue} · {tx({ ko: "번역", en: "Translation" })}: {i.translatedValue}{i.suggestion ? ` · ${tx({ ko: "제안", en: "Suggest" })}: ${i.suggestion}` : ""}</p>
             <p className="mt-0.5 text-[10px] text-danger/70">{tx({ ko: "오류 후보입니다. 확정된 사실이 아니므로 당사자 재확인이 필요합니다.", en: "Candidate only. Confirm it with the other party." })}</p></div>
           {onIssue && i.status === "OPEN" && <div className="flex gap-1"><Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "CONFIRMED_ERROR")}>{tx({ ko: "오역 확인", en: "Is error" })}</Button><Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => onIssue(i.id, "DISMISSED")}>{tx({ ko: "무시", en: "Dismiss" })}</Button></div>}
-          {i.status !== "OPEN" && <Badge tone="outline">{i.status}</Badge>}
+          {i.status !== "OPEN" && <Badge tone="outline">{i.status === "CONFIRMED_ERROR" ? tx({ ko: "오역 확인됨", en: "Confirmed error", ja: "誤訳と確認" }) : tx({ ko: "문제 없음", en: "Dismissed", ja: "問題なし" })}</Badge>}
         </div>
       ))}
     </div>

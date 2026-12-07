@@ -402,7 +402,9 @@ html:is(:lang(th), :lang(ar), :lang(hi), :lang(bn)) { --font-editorial-body: var
 
 * { border-color: var(--border); }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--background); color: var(--foreground); font-family: var(--font-product-body); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: var(--tracking-body); word-break: keep-all; overflow-wrap: anywhere; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-product-body); font-size: 15px; -webkit-font-smoothing: antialiased; line-height: 1.55; letter-spacing: var(--tracking-body); word-break: keep-all; overflow-wrap: break-word; }
+/* break-word, not anywhere: a long word still wraps when it cannot fit, but it no longer lets table columns and
+   labels shrink below their longest word ("DANJEONG" → "DANJEON / G", "Requeste / d" on buyer screens, 2026-12-07). */
 /* Headings break at natural word groups instead of leaving one word on the last line.
    Running text avoids a single short word on its last line (Korean, English and Japanese alike). */
 /* In the base layer so utilities still win: `text-wrap` is a shorthand that also sets the wrap mode, so outside a
@@ -412,6 +414,9 @@ body { background: var(--background); color: var(--foreground); font-family: var
   h1, h2, h3 { text-wrap: balance; }
   p, li, dd, dt, label, figcaption, blockquote, td, th, small, [role="alert"], [role="status"] { text-wrap: pretty; }
   h1, h2, h3 { font-family: var(--font-product-heading); letter-spacing: var(--tracking-heading); }
+  /* Manrope's space minus the negative tracking is ~0.18em, so short Latin headings read as one word
+     ("HANULLAB", "Pickatime"). Korean and Japanese headings take their space from their own fonts. */
+  html:not(:lang(ko)):not(:lang(ja)) :is(h1, h2, h3, .font-display) { word-spacing: 0.06em; }
   /* Data and entered values (utilities such as tabular-nums still win). */
   td, th, time, output, input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"] { font-variant-numeric: var(--numeric-variant); }
   input, textarea, select { font-feature-settings: var(--data-features); }

@@ -39,7 +39,7 @@ export function BuyerDashboard() {
                   return (
                     <li key={m.id}><Link href={`/app/meetings/${m.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-muted/50">
                       <Initial name={c?.brandName ?? "·"} src={c?.logoUrl} className="size-10 rounded-lg text-[15px]" />
-                      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{c?.brandName ?? "…"}</span><span className="block truncate text-[13px] text-muted-foreground">{f.dt(m.scheduledAt ?? m.proposals.at(-1)?.startsAt)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="line-clamp-2 block text-[15px] font-medium leading-snug">{c?.brandName ?? "…"}</span><span className="block text-[13px] text-muted-foreground">{f.dt(m.scheduledAt ?? m.proposals.at(-1)?.startsAt)}</span></span>
                       <MeetingStatusBadge status={m.status} />
                     </Link></li>
                   );

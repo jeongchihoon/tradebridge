@@ -223,13 +223,13 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
     onChange(options[j].value); refs.current[j]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} data-testid={testId} className={cn("inline-flex w-full rounded-[12px] border bg-muted p-1 sm:w-auto", size === "lg" ? "min-h-[52px]" : size === "md" ? "min-h-11" : "min-h-9 rounded-[10px] p-0.5")}>
+    <div role="radiogroup" aria-label={label} data-testid={testId} className={cn("inline-flex w-full max-w-full rounded-[12px] border bg-muted p-1 sm:w-auto", size === "lg" ? "min-h-[52px]" : size === "md" ? "min-h-11" : "min-h-9 rounded-[10px] p-0.5")}>
       {options.map((o, i) => {
         const on = value === o.value;
         return (
           <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on || (value == null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)} onKeyDown={(e) => onKey(e, i)}
-            className={cn("relative flex-1 rounded-[9px] px-4 text-[15px] transition-colors duration-150 sm:flex-none sm:px-5", size === "sm" && "rounded-[8px] px-3 text-[13px] sm:px-3.5", on ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
+            className={cn("relative min-w-min flex-1 rounded-[9px] px-4 text-[15px] leading-snug transition-colors duration-150 sm:flex-initial sm:px-5", size === "sm" && "rounded-[8px] px-3 text-[13px] sm:px-3.5", on ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
             {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-card shadow-[0_1px_3px_rgba(24,24,24,0.14)]" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }} aria-hidden />}
             <span className="relative">{o.label}</span>
           </button>

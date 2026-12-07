@@ -35,7 +35,7 @@ export function ChoiceCards<T extends string>({ options, value, onChange, multip
 }) {
   // Columns follow the space the cards actually get (container queries), not the window width.
   const cols = stacked ? { 2: "@sm:grid-cols-2", 3: "@md:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns]
-    : compact ? { 2: "@xs:grid-cols-2", 3: "@sm:grid-cols-2 @xl:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns]
+    : compact ? { 2: "@xs:grid-cols-2", 3: "@md:grid-cols-2 @xl:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns]
     : { 2: "@xs:grid-cols-2", 3: "@md:grid-cols-2 @3xl:grid-cols-3", 4: "@sm:grid-cols-2 @3xl:grid-cols-4" }[columns];
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: React.KeyboardEvent, i: number) => {

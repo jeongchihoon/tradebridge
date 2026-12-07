@@ -77,7 +77,7 @@ export function TourPlayer({ tourId, className, zoom = 1.35, autoPlay = true }: 
       </div>
       <div className="flex items-center gap-3 border-t bg-card px-4 py-2.5">
         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground tabular-nums">{i + 1}</span>
-        <p className="min-w-0 flex-1 truncate text-[15px] font-medium" aria-live="polite">{caption}</p>
+        <p className="line-clamp-2 min-w-0 flex-1 text-[15px] font-medium leading-snug" aria-live="polite">{caption}</p>
         <div className="flex items-center gap-0.5">
           <button type="button" onClick={() => setI((x) => (x - 1 + n) % n)} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={tx({ ko: "이전", en: "Previous", ja: "前へ" })}><ChevronLeft className="size-4" /></button>
           <button type="button" onClick={() => setPlaying(!playing)} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={playing ? tx({ ko: "멈춤", en: "Pause", ja: "一時停止" }) : tx({ ko: "재생", en: "Play", ja: "再生" })}>{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</button>

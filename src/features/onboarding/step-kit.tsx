@@ -124,9 +124,9 @@ export function Split({ children, aside, scene }: { children: React.ReactNode; a
   const [open, setOpen] = React.useState(false);
   if (head === null) {
     return (
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-12">
         <div className="min-w-0">{children}</div>
-        <div className="on-dark self-start rounded-[16px] bg-obsidian p-6 lg:sticky lg:top-6">{aside}</div>
+        <div className="on-dark min-w-0 self-start rounded-[16px] bg-obsidian p-6 lg:sticky lg:top-6">{aside}</div>
       </div>
     );
   }

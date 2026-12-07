@@ -44,12 +44,12 @@ export default async function Home() {
     <div className="bg-card text-foreground">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{l({ ko: "본문으로 건너뛰기", en: "Skip to content", ja: "本文へスキップ" })}</a>
       <header className="on-dark surface-charcoal-soft sticky top-0 z-30 border-b">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-8 px-5 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-3 px-3 min-[360px]:px-4 sm:gap-8 sm:px-5 lg:px-8">
           <BrandMark />
           <nav aria-label={l({ ko: "주요 메뉴", en: "Main", ja: "メインメニュー" })} className="hidden items-center gap-1 lg:flex">
             {nav.map((n) => <a key={n.href} href={n.href} className="rounded-md px-3 py-2 text-[15px] text-muted-foreground transition-colors hover:text-foreground">{n.label}</a>)}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 min-[360px]:gap-2">
             <LocaleSwitch className="hidden sm:inline-flex" />
             <Button variant="ghost" size="sm" asChild><Link href="/login">{ta("login")}</Link></Button>
             <Button size="sm" asChild><TrackLink href="/signup" event="home_cta_click" props={{ place: "header" }}>{l({ ko: "시작하기", en: "Get started", ja: "はじめる" })}</TrackLink></Button>

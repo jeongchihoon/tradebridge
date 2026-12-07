@@ -139,7 +139,7 @@ function BrandCard({ c, products, reasons, buyerId, onPrepareMeeting }: { c: Com
             {thumbs.map((p) => (
               <li key={p.id} className="min-w-0">
                 <div className="relative aspect-square overflow-hidden rounded-lg">{p.images[0]?.url ? (<RawImg src={p.images[0].url} alt="" className="absolute inset-0 size-full object-cover" />) : <NoPhoto category={p.category} className="absolute inset-0 [&_span:last-child]:hidden" />}</div>
-                <p className="mt-1 truncate text-[12px] text-muted-foreground">{lang === "ko" ? p.name : p.nameEn}</p>
+                <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted-foreground">{lang === "ko" ? p.name : p.nameEn}</p>
               </li>
             ))}
           </ul>

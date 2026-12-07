@@ -17,12 +17,12 @@ import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 /** Page title row: title, an optional one-line subtitle (data such as "brand · product", not instructions), actions. */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0">
-        <h1 className="truncate text-[22px] font-semibold leading-tight tracking-tight">{title}</h1>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight [text-wrap:balance]">{title}</h1>
         {description && <p className="mt-1 truncate text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 flex-wrap gap-2 lg:justify-end">{actions}</div>}
     </div>
   );
 }
@@ -66,7 +66,8 @@ export function StatCard({ label, value, hint, icon: Icon }: { label: string; va
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between gap-2 text-sm text-muted-foreground"><span className="line-clamp-2">{label}</span>{Icon && <Icon className="size-[18px] shrink-0" />}</div>
-      <p className="mt-1.5 truncate text-[22px] font-semibold tabular-nums leading-tight">{value}</p>
+      {/* Words ("Announced at launch") get a smaller size than figures so a narrow card never splits a word. */}
+      <p className={cn("mt-1.5 line-clamp-2 font-semibold tabular-nums leading-tight [text-wrap:balance]", typeof value === "string" && /\p{L}{4,}/u.test(value) ? "text-[18px]" : "text-[22px]")}>{value}</p>
       {hint && <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p>}
     </Card>
   );

@@ -5,10 +5,24 @@ import { CheckCircle2, FileText } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DealStageBadge, DemoBadge, ErrorState, FileUpload, LoadingRows, MeetingStatusBadge, PageHeader, useFmt, RoleName } from "@/components/shared";
+import { DealStageBadge, DemoBadge, ErrorState, FileUpload, LoadingRows, MeetingStatusBadge, PageHeader, PartyName, useFmt, RoleName } from "@/components/shared";
 import { DEAL_STAGES, DEAL_STAGE_LABELS, TRADE_TERM_LABELS } from "@/config/catalog";
 import { UPLOAD_LIMITS } from "@/lib/validation/schemas";
 import type { DealStage, TradeTermField } from "@/types/domain";
+
+const QUOTE_STATUS_LABELS = {
+  REQUESTED: { ko: "요청됨", en: "Requested", ja: "依頼済み" },
+  QUOTED: { ko: "견적 도착", en: "Quoted", ja: "見積あり" },
+  ACCEPTED: { ko: "수락함", en: "Accepted", ja: "承諾済み" },
+  DECLINED: { ko: "거절됨", en: "Declined", ja: "辞退" },
+} as const;
+const SAMPLE_STATUS_LABELS = {
+  REQUESTED: { ko: "요청됨", en: "Requested", ja: "依頼済み" },
+  APPROVED: { ko: "승인됨", en: "Approved", ja: "承認済み" },
+  SHIPPED: { ko: "발송됨", en: "Shipped", ja: "発送済み" },
+  DELIVERED: { ko: "도착함", en: "Delivered", ja: "到着" },
+  DECLINED: { ko: "거절됨", en: "Declined", ja: "辞退" },
+} as const;
 
 export function DealDetailView({ id }: { id: string }) {
   const tx = useTx();
@@ -54,7 +68,7 @@ export function DealDetailView({ id }: { id: string }) {
         }}>{DEAL_STAGES.map((s) => <option key={s} value={s}>{tx(DEAL_STAGE_LABELS[s])}</option>)}</Select>}
         {isParty && d.stage !== "ORDER_CONFIRMED" && d.stage !== "CLOSED" && <Button onClick={() => stage.mutate({ id: d.id, stage: "ORDER_CONFIRMED" })} disabled={myConfirmed} data-testid="confirm-order"><CheckCircle2 />{myConfirmed ? tx({ ko: "상대방 확인 대기", en: "Waiting for other party" }) : tx({ ko: "주문 확정 확인", en: "Confirm order" })}</Button>}
       </>} />
-      <p className="mb-4 text-xs text-muted-foreground">{tx({ ko: "주문 확정 확인", en: "Order confirmed by" })}: EXPORTER {(d.orderConfirmedBy ?? []).includes("EXPORTER") ? "✓" : "–"} · BUYER {(d.orderConfirmedBy ?? []).includes("BUYER") ? "✓" : "–"} · {tx({ ko: "결제·통관·전자계약은 이 MVP 범위가 아닙니다.", en: "Payments, customs and e-contracts are not part of the service yet." })}</p>
+      <p className="mb-4 text-xs text-muted-foreground">{tx({ ko: "주문 확정 확인", en: "Order confirmed by" })}: <PartyName role="EXPORTER" /> {(d.orderConfirmedBy ?? []).includes("EXPORTER") ? "✓" : "–"} · <PartyName role="BUYER" /> {(d.orderConfirmedBy ?? []).includes("BUYER") ? "✓" : "–"} · {tx({ ko: "결제·통관·전자계약은 이 MVP 범위가 아닙니다.", en: "Payments, customs and e-contracts are not part of the service yet." })}</p>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
@@ -72,7 +86,7 @@ export function DealDetailView({ id }: { id: string }) {
               {quotes.length === 0 && <p className="text-muted-foreground">-</p>}
               {quotes.map((qq) => (
                 <div key={qq.id} className="rounded-md border p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{pname(qq.productId)} × {f.num(qq.quantity)} · {qq.incoterm} {qq.destination}</span><Badge tone={qq.status === "ACCEPTED" ? "success" : qq.status === "QUOTED" ? "primary" : qq.status === "DECLINED" ? "outline" : "warning"}>{qq.status}</Badge></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{pname(qq.productId)} × {f.num(qq.quantity)} · {qq.incoterm} {qq.destination}</span><Badge tone={qq.status === "ACCEPTED" ? "success" : qq.status === "QUOTED" ? "primary" : qq.status === "DECLINED" ? "outline" : "warning"}>{tx(QUOTE_STATUS_LABELS[qq.status])}</Badge></div>
                   <p className="mt-1 text-xs text-muted-foreground">{tx({ ko: "희망가", en: "Target" })} {qq.targetPrice ? f.money(qq.targetPrice, qq.currency) : "-"}{qq.quotedUnitPrice ? ` · ${tx({ ko: "견적가", en: "Quoted" })} ${f.money(qq.quotedUnitPrice, qq.currency)}` : ""}{qq.quotedLeadTimeDays ? ` · ${qq.quotedLeadTimeDays}d` : ""}{qq.note ? ` · ${qq.note}` : ""}</p>
                   {isExporter && qq.status === "REQUESTED" && (
                     <div className="mt-2 flex gap-2"><Input className="h-8 w-32" type="number" step="0.01" placeholder={tx({ ko: "단가", en: "Unit price" })} value={quotePrice[qq.id] ?? ""} onChange={(e) => setQuotePrice({ ...quotePrice, [qq.id]: e.target.value })} aria-label="quote unit price" />
@@ -90,7 +104,7 @@ export function DealDetailView({ id }: { id: string }) {
               {samples.map((s) => (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
                   <span>{pname(s.productId)} × {s.quantity}<span className="block text-xs text-muted-foreground">{s.shippingAddress}{s.trackingNo ? ` · #${s.trackingNo}` : ""}</span></span>
-                  <div className="flex items-center gap-2"><Badge tone={s.status === "DELIVERED" ? "success" : "primary"}>{s.status}</Badge>
+                  <div className="flex items-center gap-2"><Badge tone={s.status === "DELIVERED" ? "success" : "primary"}>{tx(SAMPLE_STATUS_LABELS[s.status])}</Badge>
                     {isExporter && s.status === "REQUESTED" && <Button size="sm" variant="outline" onClick={() => sampleStatus.mutate({ id: s.id, status: "APPROVED" })}>{tx({ ko: "승인", en: "Approve" })}</Button>}
                     {isExporter && (s.status === "REQUESTED" || s.status === "APPROVED") && <Button size="sm" onClick={() => { const t = window.prompt(tx({ ko: "운송장 번호", en: "Tracking number" })) ?? ""; sampleStatus.mutate({ id: s.id, status: "SHIPPED", trackingNo: t }); }} data-testid="ship-sample">{tx({ ko: "발송 처리", en: "Mark shipped" })}</Button>}
                     {actor!.role === "BUYER" && s.status === "SHIPPED" && <Button size="sm" onClick={() => sampleStatus.mutate({ id: s.id, status: "DELIVERED" })}>{tx({ ko: "수령 확인", en: "Mark received" })}</Button>}
@@ -132,7 +146,7 @@ export function DealDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle>{tx({ ko: "다음 할 일", en: "Next steps" })}</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              {tasks.map((t) => <label key={t.id} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={t.done} disabled={!isParty} onChange={(e) => updateTask.mutate({ id: t.id, done: e.target.checked })} /><span className={t.done ? "line-through text-muted-foreground" : ""}>{t.title}<span className="block text-xs text-muted-foreground">{t.ownerRole} · {f.d(t.dueDate)}</span></span></label>)}
+              {tasks.map((t) => <label key={t.id} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={t.done} disabled={!isParty} onChange={(e) => updateTask.mutate({ id: t.id, done: e.target.checked })} /><span className={t.done ? "line-through text-muted-foreground" : ""}>{t.title}<span className="block text-xs text-muted-foreground"><PartyName role={t.ownerRole} /> · {f.d(t.dueDate)}</span></span></label>)}
               {isParty && <form className="flex flex-col gap-2 border-t pt-2" onSubmit={(e) => { e.preventDefault(); if (taskTitle.trim()) createTask.mutate({ dealId: d.id, title: taskTitle, ownerRole: actor!.role as "EXPORTER", dueDate: taskDue ? new Date(taskDue).toISOString() : null }, { onSuccess: () => setTaskTitle("") }); }}>
                 <Input placeholder={tx({ ko: "업무 추가(담당: 나)", en: "Add task (owner: me)" })} value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} />
                 <div className="flex gap-2"><Input type="date" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} aria-label="due" /><Button size="sm" type="submit">{tx({ ko: "추가", en: "Add" })}</Button></div>

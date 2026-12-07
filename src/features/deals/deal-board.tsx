@@ -5,7 +5,7 @@ import { Columns3, List } from "lucide-react";
 import { useMutate, useOp, useSession, useTx } from "@/components/providers/app-providers";
 import { Card, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { DealStageBadge, DemoBadge, LoadingRows, PageHeader, useFmt } from "@/components/shared";
+import { DealStageBadge, DemoBadge, LoadingRows, PageHeader, PartyName, useFmt } from "@/components/shared";
 import { DEAL_STAGES, DEAL_STAGE_LABELS } from "@/config/catalog";
 import type { Deal, DealStage } from "@/types/domain";
 
@@ -48,7 +48,7 @@ export function DealBoardView() {
                       <div className="mt-2 flex items-center justify-between"><DemoBadge show={d.isDemo} />
                         {canMove && <Select className="h-7 w-32 text-xs" aria-label={tx({ ko: "단계 변경", en: "Move stage", ja: "段階を変更" })} value={d.stage} onChange={(e) => move(d, e.target.value as DealStage)}>{DEAL_STAGES.map((x) => <option key={x} value={x}>{tx(DEAL_STAGE_LABELS[x])}</option>)}</Select>}
                       </div>
-                      {d.stage !== "ORDER_CONFIRMED" && (d.orderConfirmedBy ?? []).length === 1 && <p className="mt-1 text-[10px] text-warning">{tx({ ko: "주문 확정 대기", en: "Order confirmation pending" })} ({d.orderConfirmedBy![0]} ✓)</p>}
+                      {d.stage !== "ORDER_CONFIRMED" && (d.orderConfirmedBy ?? []).length === 1 && <p className="mt-1 text-[10px] text-warning">{tx({ ko: "주문 확정 대기", en: "Order confirmation pending" })} (<PartyName role={d.orderConfirmedBy![0]} /> ✓)</p>}
                     </Card>
                   ))}
                 </div>
