@@ -8,6 +8,7 @@ import { matchOperation, ops } from "@/lib/api/operations";
 import { AppError } from "@/lib/errors";
 import { buildLiveContext } from "@/lib/server/context";
 import { handle } from "@/lib/server/http";
+import { hideOtherPartiesContacts } from "@/lib/services/contact-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ async function dispatch(req: NextRequest, method: string) {
     const parsed = def.input.safeParse({ ...body, ...m.params });
     if (!parsed.success) throw new AppError("VALIDATION", "Invalid request", parsed.error.flatten());
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (def.handler as any)(ctx, parsed.data);
+    return hideOtherPartiesContacts(ctx.actor, await (def.handler as any)(ctx, parsed.data));
   });
 }
 

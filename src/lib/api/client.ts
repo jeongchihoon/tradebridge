@@ -6,6 +6,7 @@ import type { ServiceContext } from "@/lib/services/context";
 import { createMemoryRepositories } from "@/lib/repositories/memory";
 import { localSnapshotStore } from "@/lib/demo/store";
 import { demoNotificationProvider, demoProfileExtractor, demoRequestTranslator, ruleAgentPlanner, ruleAssistantProvider, ruleSummaryProvider, demoBusinessRegistry, demoCodeMailer } from "@/lib/providers/demo";
+import { hideOtherPartiesContacts } from "@/lib/services/contact-privacy";
 
 export interface ApiClient {
   call<N extends OpName>(name: N, input?: OpInput<N>): Promise<OpOutput<N>>;
@@ -24,7 +25,7 @@ export function createDemoClient(getActor: () => Actor | null): ApiClient {
         now: () => new Date(), limits: { translationDaily: 1000, summaryDaily: 1000 },
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (def.handler as any)(ctx, parsed.data);
+      return hideOtherPartiesContacts(ctx.actor, await (def.handler as any)(ctx, parsed.data));
     },
   };
 }
