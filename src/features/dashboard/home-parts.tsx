@@ -77,7 +77,7 @@ export function NewBrands() {
       {matches.isLoading || companies.isLoading ? <div className="p-5"><LoadingRows rows={3} /></div> : top.length === 0 ? (
         <p className="px-5 py-8 text-[15px] text-muted-foreground">{(companies.data ?? []).some((c) => c.approvalStatus === "APPROVED")
           ? tx({ ko: "지금은 조건에 맞는 브랜드가 없습니다.", en: "No brands fit your sourcing preferences yet.", ja: "現在条件に合うブランドはありません。" })
-          : tx({ ko: "운영팀이 확인한 브랜드만 보이며, 확인이 끝나는 대로 여기에 추가됩니다.", en: "Brands appear here once our team has reviewed them.", ja: "運営チームが確認したブランドだけが、確認が終わりしだいここに表示されます。" })}</p>
+          : tx({ ko: "아직 가입한 브랜드가 없습니다. 새 브랜드가 가입하면 여기에 바로 보입니다.", en: "No brands have joined yet. New brands appear here as soon as they sign up.", ja: "まだ登録したブランドがありません。新しいブランドが登録するとすぐここに表示されます。" })}</p>
       ) : (
         <ul className="grid gap-4 p-5 md:grid-cols-3" data-testid="home-new-brands">
           {top.map((m) => {
@@ -162,7 +162,7 @@ export function ProfileStatus() {
         <Initial name={name} src={c?.logoUrl ?? b?.logoUrl} className="size-11 text-[16px]" />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold">{name}</p>
-          <p className={cn("inline-flex items-center gap-1.5 text-[13px]", approved ? "text-success" : "text-deep")}><span className={cn("size-1.5 rounded-full", approved ? "bg-current" : "bg-silver")} aria-hidden />{approved ? (c ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "公開中" }) : tx({ ko: "브랜드에게 공개 중", en: "Visible to brands", ja: "公開中" })) : tx({ ko: "운영팀 확인 중", en: "Under review", ja: "運営チーム確認中" })}</p>
+          <p className={cn("inline-flex items-center gap-1.5 text-[13px]", approved ? "text-success" : "text-deep")}><span className={cn("size-1.5 rounded-full", approved ? "bg-current" : "bg-silver")} aria-hidden />{approved ? (c ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "公開中" }) : tx({ ko: "브랜드에게 공개 중", en: "Visible to brands", ja: "公開中" })) : tx({ ko: "공개 중지됨", en: "Hidden", ja: "非公開" })}</p>
         </div>
       </div>
       <ul className="space-y-1 px-5 pb-4 pt-3">

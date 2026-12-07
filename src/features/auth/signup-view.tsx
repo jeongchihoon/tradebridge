@@ -183,7 +183,7 @@ export function SignupView() {
               <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
                 <li>{tx({ ko: "받는 정보: 이름, 업무용 이메일, 가입 후 입력하는 회사·제품·담당자 정보", en: "What: your name, work email, and the company, product and contact details you add after signing up", ja: "収集する情報：氏名、業務用メール、登録後に入力する会社・製品・担当者情報" })}</li>
                 <li>{tx({ ko: "쓰는 곳: 계정 만들기, 파트너 추천, 미팅 요청·진행과 그에 필요한 안내 메일", en: "Why: creating your account, partner recommendations, meeting requests and meetings, and the emails these need", ja: "利用目的：アカウント作成、パートナー推薦、商談の依頼・実施と必要な案内メール" })}</li>
-                <li>{tx({ ko: "회사 정보는 운영팀 확인 후 상대 회사에 공개됩니다.", en: "Your company profile is shown to other companies after our team reviews it.", ja: "会社情報は運営チームの確認後に相手企業へ公開されます。" })}</li>
+                <li>{tx({ ko: "회사 정보는 가입을 마치면 상대 회사에 공개됩니다. 이메일·전화번호는 공개되지 않습니다.", en: "Your company profile is shown to other companies once you finish. Your email and phone are never shown.", ja: "会社情報は登録完了後に相手企業へ公開されます。メールと電話番号は公開されません。" })}</li>
               </ul>
             </details>
           </Consent>

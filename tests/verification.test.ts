@@ -67,6 +67,13 @@ async function freshExporter(website = "https://freshbrand.example") {
 const code = async (p: Promise<unknown>) => p.then(() => "OK", (e: { code: string }) => e.code);
 
 describe("company verification flow", () => {
+  it("lists a new company right away; no one has to approve it by hand", async () => {
+    const { w, ctx } = await freshExporter();
+    const id = ctx().actor!.companyId!;
+    expect((await w.repos.companies.get(id))!.approvalStatus).toBe("APPROVED");
+    expect((await catalog.listCompanies(w.buyer())).map((c) => c.id)).toContain(id);
+  });
+
   it("blocks a request until the business and the contact are checked, then lets it through", async () => {
     const { ctx, request } = await freshExporter();
     expect(await code(meetings.requestMeeting(ctx(), request()))).toBe("VERIFICATION_REQUIRED");

@@ -74,7 +74,7 @@ export default async function Home() {
                 <Button size="xl" variant="outline" className="px-7 text-[16px]" asChild><TrackLink href="/signup?role=BUYER" event="home_cta_click" props={{ place: "hero", role: "BUYER" }} data-testid="home-cta-buyer">{buyer}</TrackLink></Button>
               </div>
               <dl className="mt-14 grid max-w-[36rem] grid-cols-3 gap-6 border-t pt-6 text-[14px]">
-                <Fact icon={BadgeCheck} term={l({ ko: "운영팀 확인 후 공개", en: "Reviewed listings", ja: "運営確認後に公開" })} />
+                <Fact icon={BadgeCheck} term={l({ ko: "회사 확인 표시", en: "Company checks shown", ja: "会社確認を表示" })} />
                 <Fact icon={Languages} term={l({ ko: "AI 통역 화상 미팅", en: "AI-interpreted meetings", ja: "AI通訳つき商談" })} />
                 <Fact icon={Globe2} term={l({ ko: "한국어 · English · 日本語", en: "Korean · English · 日本語", ja: "韓国語・English・日本語" })} />
               </dl>
@@ -119,7 +119,7 @@ export default async function Home() {
               </h2>
               <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
                 <DarkPoint icon={Search} title={l({ ko: "제품 중심 브랜드 탐색", en: "Browse by product", ja: "製品から探す" })} body={l({ ko: "제품 사진, 성분, MOQ, 인증을 한 화면에서 비교합니다.", en: "Compare product photos, ingredients, MOQ and certifications in one view.", ja: "製品写真・成分・MOQ・認証を一画面で比較。" })} />
-                <DarkPoint icon={ShieldCheck} title={l({ ko: "운영팀이 확인한 브랜드", en: "Reviewed brands only", ja: "確認済みブランドのみ" })} body={l({ ko: "가입한 브랜드는 운영팀 확인을 거친 뒤에만 공개됩니다.", en: "Brands appear only after our team has reviewed them.", ja: "運営チームの確認後にのみ公開されます。" })} />
+                <DarkPoint icon={ShieldCheck} title={l({ ko: "회사 확인 상태 공개", en: "Company checks on every profile", ja: "会社確認の状況を表示" })} body={l({ ko: "사업자 정보와 회사 메일 확인 결과를 프로필마다 보여 줍니다.", en: "Each profile shows whether its business registration and work email were checked.", ja: "事業者情報と会社メールの確認結果をプロフィールごとに表示します。" })} />
                 <DarkPoint icon={Bookmark} title={l({ ko: "관심 브랜드 저장", en: "Save what you like", ja: "気になるブランドを保存" })} body={l({ ko: "마음에 드는 브랜드를 모아 두고 비교한 뒤 연락하세요.", en: "Keep a shortlist and compare before you reach out.", ja: "候補を集めて比較してから連絡できます。" })} />
                 <DarkPoint icon={CalendarClock} title={l({ ko: "내 시간대로 미팅", en: "Meet in your time zone", ja: "自分のタイムゾーンで商談" })} body={l({ ko: "일정은 각자의 시간대로 표시되고, 통역은 미팅 안에서 제공됩니다.", en: "Times show in your own time zone. Interpretation runs inside the call.", ja: "時間は各自のタイムゾーンで表示、通訳は通話内で提供。" })} />
               </ul>
@@ -140,7 +140,7 @@ export default async function Home() {
                 <h2 id="discover-title" className="mt-3 text-[32px] font-heading-editorial leading-tight tracking-[-0.01em] text-obsidian lg:text-[40px]">{l({ ko: "추천마다 이유를 함께 보여 줍니다", en: "Every recommendation shows its reasons", ja: "推薦ごとに理由を表示します" }).split("\n").map((s, i) => <span key={i} className="block">{s}</span>)}</h2>
                 <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">{l({ ko: "TradeBridge는 확인되지 않은 매칭률이나 실적 숫자를 보여주지 않습니다. 상대가 실제로 등록한 정보와, 내 조건과 맞는 부분·확인이 필요한 부분을 나란히 보여줍니다.", en: "We never show unverified match rates or performance numbers. You see what the partner actually registered: what fits your conditions and what still needs checking.", ja: "未確認のマッチ率や実績の数字は表示しません。相手が実際に登録した情報と、条件に合う点・確認が必要な点を並べて示します。" })}</p>
                 <ul className="mt-8 space-y-3 text-[15px]">
-                  {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "운영팀 확인 상태와 미팅 가능 여부", en: "Review status and meeting availability", ja: "確認状況と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
+                  {[l({ ko: "국가 · 유통 채널 · 취급 카테고리", en: "Country, channels and categories", ja: "国・流通チャネル・取扱カテゴリー" }), l({ ko: "회사 확인 상태와 미팅 가능 여부", en: "Company check and meeting availability", ja: "会社確認と商談可否" }), l({ ko: "맞는 이유와 추가 확인이 필요한 조건", en: "Why it fits and what to confirm", ja: "合う理由と確認が必要な条件" })].map((x) => <li key={x} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-primary" aria-hidden />{x}</li>)}
                 </ul>
               </div>
               <ProfileAnatomy l={l} />
@@ -309,7 +309,7 @@ function ProfileAnatomy({ l }: { l: L }) {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <p className="text-[22px] font-semibold">{l({ ko: "예시 유통사", en: "Example Distributor", ja: "流通会社の例" })}</p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[12px] font-medium text-success"><BadgeCheck className="size-3.5" />{l({ ko: "운영팀 확인", en: "Reviewed", ja: "確認済み" })}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[12px] font-medium text-success"><BadgeCheck className="size-3.5" />{l({ ko: "회사 확인", en: "Verified", ja: "確認済み" })}</span>
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted-foreground"><span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{l({ ko: "싱가포르", en: "Singapore", ja: "シンガポール" })}</span><span className="inline-flex items-center gap-1"><Store className="size-3.5" />{l({ ko: "수입·도매", en: "Importer / wholesaler", ja: "輸入・卸" })}</span></p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2">

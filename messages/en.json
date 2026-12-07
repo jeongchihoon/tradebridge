@@ -30,7 +30,7 @@
     "q2": "What if the interpretation is wrong?", "a2": "Prices, quantities, dates, Incoterms and key terms are compared with the original speech and flagged for both sides to confirm. AI never finalizes trade terms.",
     "q3": "Is the meeting recorded?", "a3": "Subtitles are stored and summarized only if both parties consent. Audio and video recordings are not stored by default.",
     "q4": "How are buyer rewards paid?", "a4": "Partner buyers receive a reward for attending meetings. The amount and payout schedule will be announced at launch. Rewards are paid on a fixed schedule after our team confirms attendance and a short review period ends.",
-    "q5": "Are the companies on this site real?", "a5": "No. Every company, buyer and product in the trial is fictional.", "a5Live": "Yes. Only real companies that our team has reviewed are listed. The companies and products in the separate trial are fictional.",
+    "q5": "Are the companies on this site real?", "a5": "No. Every company, buyer and product in the trial is fictional.", "a5Live": "Yes. Companies that sign up are listed right away, and each profile shows its company check. The companies and products in the separate trial are fictional.",
     "noClaims": "TradeBridge has not launched yet. We don't publish match counts, deal volume or partner logos.",
     "footer": "© TradeBridge. Not yet launched. No payments, remittance, e-contracts or customs services."
   },

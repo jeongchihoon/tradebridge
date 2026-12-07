@@ -133,7 +133,7 @@ export function SellerBrand({ api, company, actorName, actorEmail }: { api: Step
       <Split scene="sellerCompany" wideAside aside={
         <Aside title={tx({ ko: "바이어에게 보이는 프로필", en: "What buyers will see", ja: "バイヤーに表示されるプロフィール" })}>
           <BrandProfileCard c={preview} className="shadow-[var(--shadow-lift)]" />
-          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀이 확인한 뒤 해외 바이어에게 공개됩니다.", en: "Updates as you type. Shown to overseas buyers after our team's review.", ja: "入力に合わせて更新されます。運営確認後にバイヤーへ公開されます。" })}</p>
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영되고, 해외 바이어에게 공개됩니다.", en: "Updates as you type and is shown to overseas buyers.", ja: "入力に合わせて更新され、バイヤーに公開されます。" })}</p>
         </Aside>
       }>
         <DemoFill api={api} onFill={() => {
@@ -741,7 +741,7 @@ export function SellerDone({ api, company }: { api: StepApi; company: Company })
   const savedN = (saved.data ?? []).filter((s) => s.kind === "BUYER").length;
   const mine = (meetings.data ?? []).filter((m) => m.companyId === company.id);
   const items = [
-    { key: "company", ok: true, title: tx({ ko: "브랜드 프로필", en: "Brand profile", ja: "ブランドプロフィール" }), body: company.approvalStatus === "APPROVED" ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "バイヤーに公開中" }) : tx({ ko: "운영팀 확인 중 · 확인 후 바이어에게 공개", en: "Under review · shown to buyers once approved", ja: "運営チーム確認中" }), href: "/app/company" },
+    { key: "company", ok: true, title: tx({ ko: "브랜드 프로필", en: "Brand profile", ja: "ブランドプロフィール" }), body: company.approvalStatus === "APPROVED" ? tx({ ko: "바이어에게 공개 중", en: "Visible to buyers", ja: "バイヤーに公開中" }) : tx({ ko: "공개 중지됨 · 운영팀에 문의해 주세요", en: "Hidden · please contact us", ja: "非公開・運営チームにお問い合わせください" }), href: "/app/company" },
     { key: "products", ok: (products.data ?? []).length > 0, title: tx({ ko: "제품", en: "Products", ja: "製品" }), body: (products.data ?? []).length ? tx({ ko: `${products.data!.length}개 등록`, en: `${products.data!.length} listed`, ja: `${products.data!.length}件登録` }) : tx({ ko: "아직 없음", en: "None yet", ja: "まだありません" }), href: "/app/products" },
     { key: "preferences", ok: company.targetCountries.length > 0, title: tx({ ko: "바이어 조건", en: "Buyer conditions", ja: "バイヤー条件" }), body: company.targetCountries.length ? company.targetCountries.slice(0, 4).map((c) => countryName(c, L)).join(", ") + (company.targetCountries.length > 4 ? ` +${company.targetCountries.length - 4}` : "") : tx({ ko: "아직 없음", en: "Not set", ja: "未設定" }), href: "/app/preferences" },
     { key: "saved", ok: savedN > 0, title: tx({ ko: "저장한 바이어", en: "Saved buyers", ja: "保存したバイヤー" }), body: savedN ? tx({ ko: `${savedN}곳`, en: `${savedN} saved`, ja: `${savedN}社` }) : tx({ ko: "아직 없음", en: "None yet", ja: "まだありません" }), href: "/app/saved" },

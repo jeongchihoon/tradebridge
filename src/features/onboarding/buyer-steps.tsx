@@ -91,7 +91,7 @@ export function BuyerCompanyStep({ api, buyer, actorName, actorEmail, locale, ti
       <Split scene="buyerCompany" wideAside aside={
         <Aside title={tx({ ko: "브랜드에게 보이는 회사 프로필", en: "What brands will see", ja: "ブランドに表示される内容" })}>
           <BuyerProfileCard b={preview} className="shadow-[var(--shadow-lift)]" />
-          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영됩니다. 운영팀 확인 뒤 브랜드에게 공개됩니다.", en: "Updates as you type. Shown to brands after our team's review.", ja: "入力に合わせて更新されます。運営確認後にブランドへ公開されます。" })}</p>
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{tx({ ko: "입력하는 대로 바로 반영되고, 브랜드에게 공개됩니다.", en: "Updates as you type and is shown to brands.", ja: "入力に合わせて更新され、ブランドに公開されます。" })}</p>
         </Aside>
       }>
         <DemoFill api={api} onFill={() => {

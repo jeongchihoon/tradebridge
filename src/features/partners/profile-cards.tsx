@@ -51,7 +51,6 @@ export function BrandProfileCard({ c, className, children }: { c: BrandDraft; cl
       <div className="px-5 pb-6 sm:px-6">
         <div className="relative z-10 -mt-8 flex items-end justify-between gap-3">
           <Initial name={display || "B"} src={c.logoUrl} className="size-16 border-4 border-card text-[22px]" />
-          {c.approvalStatus === "APPROVED" && <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[12px] font-medium text-success"><BadgeCheck className="size-3.5" aria-hidden />{tx({ ko: "운영팀 확인", en: "Reviewed", ja: "確認済み" })}</span>}
         </div>
         <h3 className="mt-3 text-[21px] font-semibold leading-tight">{display || tx({ ko: "브랜드명", en: "Brand name", ja: "ブランド名" })}</h3>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted-foreground">

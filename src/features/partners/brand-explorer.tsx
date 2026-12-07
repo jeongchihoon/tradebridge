@@ -93,13 +93,13 @@ export function BrandExplorer({ onPrepareMeeting }: { onPrepareMeeting?: (compan
       <p className="text-[14px] text-muted-foreground">
         {tab === "ai"
           ? tx({ ko: "구매 조건(제품 종류·가격·MOQ·인증·국가)과 브랜드가 등록한 정보를 비교해 맞는 곳을 먼저 보여줍니다.", en: "Brands whose registered products fit your sourcing terms (category, price, MOQ, certifications, country) come first.", ja: "仕入れ条件（カテゴリー・価格・MOQ・認証・国）とブランドの登録情報を比べ、合うブランドを先に表示します。" })
-          : tx({ ko: "운영팀 확인을 마친 모든 브랜드입니다.", en: "Every brand our team has reviewed.", ja: "運営チームの確認を終えたすべてのブランドです。" })}
+          : tx({ ko: "가입한 모든 브랜드입니다.", en: "Every brand on TradeBridge.", ja: "登録しているすべてのブランドです。" })}
       </p>
       <div className="mt-5">
         {loading ? <LoadingRows rows={4} /> : companies.error ? <ErrorState error={companies.error} onRetry={() => companies.refetch()} /> : approved.length === 0 ? (
           // No reviewed brand on the platform yet (e.g. right after launch): say so plainly instead of "no match".
-          <EmptyState title={tx({ ko: "브랜드를 확인하는 중입니다", en: "Brands are joining", ja: "ブランドを確認しています" })}
-            description={tx({ ko: "운영팀이 확인한 브랜드만 보이며, 확인이 끝나는 대로 이 목록에 추가됩니다.", en: "Each brand appears here once our team has reviewed it.", ja: "運営チームが確認したブランドだけが、確認が終わりしだいここに表示されます。" })} />
+          <EmptyState title={tx({ ko: "아직 가입한 브랜드가 없습니다", en: "No brands yet", ja: "まだブランドがありません" })}
+            description={tx({ ko: "새 브랜드가 가입하면 이 목록에 바로 보입니다.", en: "New brands appear here as soon as they sign up.", ja: "新しいブランドが登録するとすぐこの一覧に表示されます。" })} />
         ) : list.length === 0 ? (
           <EmptyState title={tx({ ko: "조건에 맞는 브랜드가 없습니다", en: "No brands match", ja: "条件に合うブランドはありません" })}
             description={tab === "ai" ? tx({ ko: "'전체 브랜드'에서 직접 찾아보거나 구매 조건을 넓혀 보세요.", en: "Browse 'All brands', or widen your sourcing terms.", ja: "「すべてのブランド」から探すか、条件を広げてください。" }) : tx({ ko: "검색어나 필터를 바꿔 보세요.", en: "Try another search or filter.", ja: "検索語やフィルターを変えてみてください。" })}

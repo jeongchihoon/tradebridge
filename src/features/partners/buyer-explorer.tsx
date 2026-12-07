@@ -132,8 +132,8 @@ export function BuyerExplorer({ companyId, onPrepareMeeting, compactHeader }: { 
       <div className="mt-5">
         {loading ? <LoadingRows rows={4} /> : all.length === 0 ? (
           // No reviewed partner buyer on the platform yet: say so plainly instead of "no match".
-          <EmptyState title={tx({ ko: "협력 바이어를 확인하는 중입니다", en: "Buyers are joining", ja: "バイヤーを確認しています" })}
-            description={tx({ ko: "운영팀이 확인한 바이어만 보이며, 확인이 끝나는 대로 이 목록에 추가됩니다.", en: "Each buyer appears here once our team has reviewed them.", ja: "運営チームが確認したバイヤーだけが、確認が終わりしだいここに表示されます。" })} />
+          <EmptyState title={tx({ ko: "아직 가입한 바이어가 없습니다", en: "No buyers yet", ja: "まだバイヤーがいません" })}
+            description={tx({ ko: "새 바이어가 가입하면 이 목록에 바로 보입니다.", en: "New buyers appear here as soon as they sign up.", ja: "新しいバイヤーが登録するとすぐこの一覧に表示されます。" })} />
         ) : list.length === 0 ? (
           <EmptyState title={tab === "ai" ? tx({ ko: "지금 조건에 맞는 바이어가 없습니다", en: "No buyers fit right now", ja: "現在条件に合うバイヤーはいません" }) : tx({ ko: "필터에 맞는 바이어가 없습니다", en: "No buyers match these filters", ja: "フィルターに合うバイヤーはいません" })}
             description={tab === "ai" ? tx({ ko: "'전체 협력 바이어'에서 직접 찾아보거나 조건을 넓혀 보세요.", en: "Browse 'All partner buyers', or widen your conditions.", ja: "「すべてのバイヤー」から探すか、条件を広げてください。" }) : undefined}
